@@ -11,5 +11,5 @@ export const toBarnFormValues = (søknadsdata: BarnSøknadsdata | undefined): Pa
 };
 
 export const toBarnSøknadsdata = (data: BarnFormValues): BarnSøknadsdata => ({
-    informasjonStemmer: data.harBarn === YesOrNo.NO && data.informasjonStemmer === YesOrNo.YES,
+    informasjonStemmer: data.informasjonStemmer === YesOrNo.YES,
 });

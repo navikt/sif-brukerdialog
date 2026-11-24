@@ -30,13 +30,15 @@ export const BarnForm = () => {
     const { registrerteBarn } = useAppContext();
 
     const { lagretData, commit, draftFormValues } = useStepData<BarnSøknadsdata, BarnFormValues>(stepId);
-    const methods = useForm<BarnFormValues>({ defaultValues: draftFormValues ?? toBarnFormValues(lagretData) });
+    const methods = useForm<BarnFormValues>({
+        defaultValues: draftFormValues ?? toBarnFormValues(lagretData),
+    });
     useSaveSøknadFormValues(stepId, methods.getValues);
 
     const onSubmit = (data: BarnFormValues) => commit(toBarnSøknadsdata(data));
 
     const infoStemmer = methods.watch('informasjonStemmer');
-    const harBarn = methods.watch('harBarn');
+    const harBarn = registrerteBarn.length > 0;
 
     return (
         <SøknadStep stepId={stepId}>
@@ -53,24 +55,23 @@ export const BarnForm = () => {
                                 registrerteBarn={registrerteBarn}
                             />
                         )}
-                        {registrerteBarn.length === 0 ? (
-                            <YesOrNoQuestion
-                                name="harBarn"
-                                useCards={true}
-                                legend={text('barnSteg.spørsmål.ingenBarn')}
-                                validate={validateField('harBarn', getYesOrNoValidator())}
-                            />
-                        ) : (
-                            <YesOrNoQuestion
-                                name="informasjonStemmer"
-                                useCards={true}
-                                legend={text('barnSteg.spørsmål.harBarn', {
-                                    antallBarn: registrerteBarn.length,
-                                })}
-                                validate={validateField('informasjonStemmer', getYesOrNoValidator())}
-                            />
-                        )}
-                        <AriaLiveRegion visible={harBarn === YesOrNo.YES || infoStemmer === YesOrNo.NO}>
+                        <YesOrNoQuestion
+                            name="informasjonStemmer"
+                            useCards={true}
+                            legend={
+                                harBarn
+                                    ? text('barnSteg.spørsmål.harBarn', {
+                                          antallBarn: registrerteBarn.length,
+                                      })
+                                    : text('barnSteg.spørsmål.ingenBarn')
+                            }
+                            validate={validateField('informasjonStemmer', getYesOrNoValidator())}
+                        />
+
+                        <AriaLiveRegion
+                            visible={
+                                (harBarn && infoStemmer === YesOrNo.NO) || (!harBarn && infoStemmer === YesOrNo.YES)
+                            }>
                             <FormLayout.QuestionRelatedMessage>
                                 <SifInfoCard>
                                     <Heading level="2" size="small" spacing>
