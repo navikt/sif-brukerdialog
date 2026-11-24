@@ -36,6 +36,7 @@ export const BarnForm = () => {
     const onSubmit = (data: BarnFormValues) => commit(toBarnSøknadsdata(data));
 
     const infoStemmer = methods.watch('informasjonStemmer');
+    const harBarn = methods.watch('harBarn');
 
     return (
         <SøknadStep stepId={stepId}>
@@ -52,20 +53,24 @@ export const BarnForm = () => {
                                 registrerteBarn={registrerteBarn}
                             />
                         )}
-                        <YesOrNoQuestion
-                            name="informasjonStemmer"
-                            useCards={true}
-                            legend={text(
-                                registrerteBarn.length === 0
-                                    ? 'barnSteg.spørsmål.ingenBarn'
-                                    : 'barnSteg.spørsmål.harBarn',
-                                {
+                        {registrerteBarn.length === 0 ? (
+                            <YesOrNoQuestion
+                                name="harBarn"
+                                useCards={true}
+                                legend={text('barnSteg.spørsmål.ingenBarn')}
+                                validate={validateField('harBarn', getYesOrNoValidator())}
+                            />
+                        ) : (
+                            <YesOrNoQuestion
+                                name="informasjonStemmer"
+                                useCards={true}
+                                legend={text('barnSteg.spørsmål.harBarn', {
                                     antallBarn: registrerteBarn.length,
-                                },
-                            )}
-                            validate={validateField('informasjonStemmer', getYesOrNoValidator())}
-                        />
-                        <AriaLiveRegion visible={infoStemmer === YesOrNo.NO}>
+                                })}
+                                validate={validateField('informasjonStemmer', getYesOrNoValidator())}
+                            />
+                        )}
+                        <AriaLiveRegion visible={harBarn === YesOrNo.YES || infoStemmer === YesOrNo.NO}>
                             <FormLayout.QuestionRelatedMessage>
                                 <SifInfoCard>
                                     <Heading level="2" size="small" spacing>

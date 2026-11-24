@@ -4,7 +4,7 @@ export const barnStegMessages_nb = {
     'barnSteg.registrerteBarn.tittel': 'Barn vi har registrert på deg:',
     'barnSteg.barnStemmer.ja.label': 'Ja',
     'barnSteg.barnStemmer.nei.label': 'Nei',
-    'barnSteg.spørsmål.ingenBarn': 'Stemmer det at du ikke har barn?',
+    'barnSteg.spørsmål.ingenBarn': 'Har du barn?',
     'barnSteg.spørsmål.harBarn': 'Stemmer opplysningen om {antallBarn, plural, one {barnet} other {barna}}?',
     'barnForm.validation.informasjonStemmer.yesOrNoIsUnanswered': 'Du må svare på om informasjonen stemmer',
     'barnSteg.opplysninger.info.tittel': 'Vi henter opplysninger fra folkeregisteret',
