@@ -3,29 +3,20 @@ import { AppText, useAppIntl } from '@app/i18n';
 import getLenker from '@app/lenker';
 import { BarnSøknadsdata } from '@app/types/Soknadsdata';
 import { SøknadStepId } from '@app/types/SoknadStepId';
-import { BodyLong, Heading } from '@navikt/ds-react';
-import { createSifFormComponents, useSifValidate, YesOrNo } from '@sif/rhf';
+import { BodyLong, Heading, ReadMore } from '@navikt/ds-react';
 import { SøknadStep, SøknadStepForm, useSaveSøknadFormValues, useStepData } from '@sif/soknad-app';
-import {
-    AriaLiveRegion,
-    ExternalLink,
-    FormLayout,
-    RegistrerteBarnListe,
-    SifGuidePanel,
-    SifInfoCard,
-} from '@sif/soknad-ui/components';
-import { getYesOrNoValidator } from '@sif/validation';
+import { ExternalLink, FormLayout, RegistrerteBarnListe, SifGuidePanel, SifInfoCard } from '@sif/soknad-ui/components';
 import { useForm } from 'react-hook-form';
 
 import { toBarnFormValues, toBarnSøknadsdata } from './barnStegUtils';
 import { BarnFormValues } from './types';
 
-const { YesOrNoQuestion } = createSifFormComponents<BarnFormValues>();
+// const { YesOrNoQuestion } = createSifFormComponents<BarnFormValues>();
 
 const stepId = SøknadStepId.BARN;
 
 export const BarnForm = () => {
-    const { validateField } = useSifValidate('barnForm');
+    // const { validateField } = useSifValidate('barnForm');
     const { text } = useAppIntl();
     const { registrerteBarn } = useAppContext();
 
@@ -37,7 +28,7 @@ export const BarnForm = () => {
 
     const onSubmit = (data: BarnFormValues) => commit(toBarnSøknadsdata(data));
 
-    const infoStemmer = methods.watch('informasjonStemmer');
+    // const infoStemmer = methods.watch('informasjonStemmer');
     const harBarn = registrerteBarn.length > 0;
 
     return (
@@ -59,7 +50,7 @@ export const BarnForm = () => {
                                 <AppText id="barnSteg.barnInfo.ingenBarn" />
                             </SifInfoCard>
                         )}
-                        <YesOrNoQuestion
+                        {/* <YesOrNoQuestion
                             name="informasjonStemmer"
                             useCards={true}
                             legend={
@@ -71,27 +62,27 @@ export const BarnForm = () => {
                             }
                             validate={validateField('informasjonStemmer', getYesOrNoValidator())}
                         />
-                        <AriaLiveRegion visible={infoStemmer === YesOrNo.NO}>
-                            <FormLayout.QuestionRelatedMessage>
-                                <SifInfoCard>
-                                    <Heading level="2" size="small" spacing>
-                                        <AppText id="barnSteg.opplysninger.info.tittel" />
-                                    </Heading>
-                                    <BodyLong>
-                                        <AppText
-                                            id="barnSteg.opplysninger.info.text"
-                                            values={{
-                                                Lenke: (children) => (
-                                                    <ExternalLink href={getLenker().skatteetatenForside}>
-                                                        {children}
-                                                    </ExternalLink>
-                                                ),
-                                            }}
-                                        />
-                                    </BodyLong>
-                                </SifInfoCard>
-                            </FormLayout.QuestionRelatedMessage>
-                        </AriaLiveRegion>
+                        <AriaLiveRegion visible={infoStemmer === YesOrNo.NO}> */}
+
+                        <ReadMore header="Hvis informasjonen om barn ikke stemmer">
+                            <Heading level="2" size="small" spacing>
+                                <AppText id="barnSteg.opplysninger.info.tittel" />
+                            </Heading>
+                            <BodyLong>
+                                <AppText
+                                    id="barnSteg.opplysninger.info.text"
+                                    values={{
+                                        Lenke: (children) => (
+                                            <ExternalLink href={getLenker().skatteetatenForside}>
+                                                {children}
+                                            </ExternalLink>
+                                        ),
+                                    }}
+                                />
+                            </BodyLong>
+                        </ReadMore>
+                        {/* </FormLayout.QuestionRelatedMessage> */}
+                        {/* </AriaLiveRegion> */}
                     </FormLayout.Questions>
                 </FormLayout.Content>
             </SøknadStepForm>

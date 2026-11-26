@@ -10,5 +10,5 @@ export const barnStegMessages_nb = {
     'barnSteg.opplysninger.info.tittel': 'Vi henter opplysninger fra folkeregisteret',
     'barnSteg.opplysninger.info.text':
         'Du må være registrert som forelder med foreldreansvar i Folkeregisteret for å ha rett på barnetillegg. Hvis du mener opplysningene fra Folkeregisteret er feil, må du ta kontakt med <Lenke>Skatteetaten</Lenke>. Hos Skatteetaten kan du registrere foreldreansvar.',
-    'barnSteg.barnInfo.ingenBarn': 'Du har ingen registrerte barn i Folkeregisteret.',
+    'barnSteg.barnInfo.ingenBarn': 'Du har ingen barn registrert i Folkeregisteret.',
 };
