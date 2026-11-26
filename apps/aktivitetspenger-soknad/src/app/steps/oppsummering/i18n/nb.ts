@@ -22,6 +22,7 @@ export const oppsummeringStegMessages_nb = {
     'oppsummeringSteg.kontonummer.kontonummerInfoMangler.tekst':
         'Vi klarer ikke se om du har registrert kontonummer hos oss.',
     'oppsummeringSteg.barn.tittel': 'Barn',
+    'oppsummeringSteg.barn.ingenBarn.label': 'Registrerte barn i Folkeregisteret',
 
     'oppsummeringSteg.startdato.testing': 'Kun for testing i Q',
     'oppsummeringSteg.startdato.velgStartdato': 'Startdato',

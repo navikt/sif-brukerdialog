@@ -6,11 +6,11 @@ export const barnStegMessages_nn: Record<keyof typeof barnStegMessages_nb, strin
     'barnSteg.registrerteBarn.tittel': 'Barn me har registrert på deg:',
     'barnSteg.barnStemmer.ja.label': 'Ja',
     'barnSteg.barnStemmer.nei.label': 'Nei',
-    'barnSteg.spørsmål.ingenBarn': 'Stemmer det at du ikkje har barn?',
+    'barnSteg.spørsmål.ingenBarn': 'Stemmer opplysninga om at du ikkje har barn?',
     'barnSteg.spørsmål.harBarn': 'Stemmer opplysninga om {antallBarn, plural, one {barnet} other {barna}}?',
     'barnForm.validation.informasjonStemmer.yesOrNoIsUnanswered': 'Du må svare på om informasjonen stemmer',
     'barnSteg.opplysninger.info.tittel': 'Me hentar opplysningar frå Folkeregisteret',
     'barnSteg.opplysninger.info.text':
         'Du må vere registrert som forelder med foreldreansvar i Folkeregisteret for å ha rett på barnetillegg. Viss du meiner opplysningane frå Folkeregisteret er feil, må du ta kontakt med <Lenke>Skatteetaten</Lenke>. Hos Skatteetaten kan du registrere foreldreansvar.',
-    'barnSteg.barnInfo.ingenBarn': 'Me har ikkje registrert at du har barn.',
+    'barnSteg.barnInfo.ingenBarn': 'Du har ingen registrerte barn i Folkeregisteret.',
 };

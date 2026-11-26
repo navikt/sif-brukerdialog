@@ -48,12 +48,16 @@ export const BarnForm = () => {
                         <AppText id="barnSteg.beskrivelse" />
                     </SifGuidePanel>
                     <FormLayout.Questions>
-                        {registrerteBarn.length > 0 && (
+                        {harBarn ? (
                             <RegistrerteBarnListe
                                 headingProps={{ size: 'small' }}
                                 listetittel={text('barnSteg.registrerteBarn.tittel')}
                                 registrerteBarn={registrerteBarn}
                             />
+                        ) : (
+                            <SifInfoCard variant="info">
+                                <AppText id="barnSteg.barnInfo.ingenBarn" />
+                            </SifInfoCard>
                         )}
                         <YesOrNoQuestion
                             name="informasjonStemmer"
@@ -67,11 +71,7 @@ export const BarnForm = () => {
                             }
                             validate={validateField('informasjonStemmer', getYesOrNoValidator())}
                         />
-
-                        <AriaLiveRegion
-                            visible={
-                                (harBarn && infoStemmer === YesOrNo.NO) || (!harBarn && infoStemmer === YesOrNo.YES)
-                            }>
+                        <AriaLiveRegion visible={infoStemmer === YesOrNo.NO}>
                             <FormLayout.QuestionRelatedMessage>
                                 <SifInfoCard>
                                     <Heading level="2" size="small" spacing>
