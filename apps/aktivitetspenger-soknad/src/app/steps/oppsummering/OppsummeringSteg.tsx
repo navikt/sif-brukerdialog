@@ -1,5 +1,5 @@
+import { sendSøknad } from '@app/api/sendSoknad';
 import { useAppContext } from '@app/context/AppContext';
-import { useSendSøknad } from '@app/hooks/useSendSoknad';
 import { AppText, useAppIntl } from '@app/i18n';
 import { Søknadsdata } from '@app/types/Soknadsdata';
 import { SøknadStepId } from '@app/types/SoknadStepId';
@@ -7,7 +7,7 @@ import { søknadsdataToSøknadDTO } from '@app/utils/soknadsdataToSoknadDTO';
 import { BodyLong, Heading, VStack } from '@navikt/ds-react';
 import { isProd } from '@sif/env';
 import { createSifFormComponents, useSifValidate } from '@sif/rhf';
-import { SøknadStep, SøknadStepForm, useSøknadsdata } from '@sif/soknad-app';
+import { SøknadStep, SøknadStepForm, useSendSøknad, useSøknadsdata } from '@sif/soknad-app';
 import { FormLayout, SifInfoCard } from '@sif/soknad-ui';
 import { dateToISODate, ISODate } from '@sif/utils';
 import { getCheckedValidator } from '@sif/validation';
@@ -38,10 +38,6 @@ export const OppsummeringSteg = () => {
     const { søker, kontoInfo, registrerteBarn } = useAppContext();
     const søknadsdata = useSøknadsdata<Søknadsdata>();
 
-    const methods = useForm<FormValues>({ defaultValues: {} });
-
-    const { sendSøknad, isPending, sendSøknadError } = useSendSøknad();
-
     const dto = søknadsdataToSøknadDTO(
         {
             søker,
@@ -53,13 +49,13 @@ export const OppsummeringSteg = () => {
         inkluderStartdatoSpørsmål,
     );
 
-    const harBekreftetOpplysninger = methods.watch('bekrefterOpplysninger');
+    const methods = useForm<FormValues>();
+    const { sendSøknad: send, isPending, sendSøknadError } = useSendSøknad(sendSøknad);
 
-    const onSubmit = () => {
-        if (dto === undefined) {
-            return;
+    const onSubmit = ({ bekrefterOpplysninger }: FormValues) => {
+        if (dto) {
+            send({ ...dto, harBekreftetOpplysninger: bekrefterOpplysninger });
         }
-        sendSøknad({ ...dto, harBekreftetOpplysninger });
     };
 
     return (

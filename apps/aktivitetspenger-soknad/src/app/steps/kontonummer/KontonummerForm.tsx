@@ -6,11 +6,10 @@ import { SøknadStepId } from '@app/types/SoknadStepId';
 import { BodyLong, BodyShort, Heading } from '@navikt/ds-react';
 import { HarKontonummerEnum } from '@sif/api/ung-deltakelse-opplyser-deltaker';
 import { createSifFormComponents, useSifValidate, YesOrNo } from '@sif/rhf';
-import { SøknadStep, SøknadStepForm, useSaveSøknadFormValues, useStepData } from '@sif/soknad-app';
+import { SøknadStep, SøknadStepForm, useSøknadStepForm } from '@sif/soknad-app';
 import { FormLayout } from '@sif/soknad-ui';
 import { AriaLiveRegion, ExternalLink, SifGuidePanel, SifInfoCard } from '@sif/soknad-ui/components';
 import { getYesOrNoValidator } from '@sif/validation';
-import { useForm } from 'react-hook-form';
 
 import { toKontonummerFormValues, toKontonummerSøknadsdata } from './kontonummerStegUtils';
 import { KontonummerFormValues } from './types';
@@ -24,13 +23,11 @@ export const KontonummerForm = () => {
     const { validateField } = useSifValidate('kontonummerForm');
     const { kontoInfo: kontonummerInfo } = useAppContext();
 
-    const { lagretData, commit, draftFormValues } = useStepData<KontonummerSøknadsdata, KontonummerFormValues>(stepId);
-    const methods = useForm<KontonummerFormValues>({
-        defaultValues: draftFormValues ?? toKontonummerFormValues(lagretData),
+    const { methods, onSubmit } = useSøknadStepForm<KontonummerSøknadsdata, KontonummerFormValues>({
+        stepId,
+        toFormValues: toKontonummerFormValues,
+        toSøknadsdata: toKontonummerSøknadsdata,
     });
-    useSaveSøknadFormValues(stepId, methods.getValues);
-
-    const onSubmit = (data: KontonummerFormValues) => commit(toKontonummerSøknadsdata(data));
 
     const kontonummerErRiktig = methods.watch('kontonummerErRiktig');
 

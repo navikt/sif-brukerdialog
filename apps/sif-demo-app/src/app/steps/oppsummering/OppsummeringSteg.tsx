@@ -4,7 +4,13 @@ import { Søknadsdata } from '@app/types/Soknadsdata';
 import { SøknadStepId } from '@app/types/SoknadStepId';
 import { FormSummary, InlineMessage } from '@navikt/ds-react';
 import { createSifFormComponents, useSifValidate } from '@sif/rhf';
-import { SøknadStep, SøknadStepForm, useSøknadsdata } from '@sif/soknad-app';
+import {
+    SøknadStep,
+    SøknadStepForm,
+    SøknadSubmitErrorAlert,
+    useSendSøknad,
+    useSøknadsdata,
+} from '@sif/soknad-app';
 import { PersistedVedlegg } from '@sif/soknad-forms';
 import { FormLayout } from '@sif/soknad-ui';
 import { VedleggSummaryList } from '@sif/soknad-ui/components';
@@ -12,7 +18,8 @@ import { dateFormatter, formatName } from '@sif/utils';
 import { getCheckedValidator } from '@sif/validation';
 import { useForm } from 'react-hook-form';
 
-import { useSendSøknad } from '../../hooks/useSendSoknad';
+import { sendSøknad } from '../../api/sendSoknad';
+import { SøknadApiData } from '../../types/SoknadApiData';
 import { getSøknadApiDataFromSøknad } from '../../utils/soknadsdataToSoknadApiData';
 
 enum FormFields {
@@ -33,9 +40,6 @@ export const OppsummeringSteg = () => {
     const { søker, barn: registrerteBarn } = useAppContext();
     const søknadsdata = useSøknadsdata<Søknadsdata>();
 
-    const methods = useForm<FormValues>({ defaultValues: {} });
-    const { sendSøknad, isPending } = useSendSøknad();
-
     const dto = getSøknadApiDataFromSøknad({
         søker,
         registrerteBarn,
@@ -43,11 +47,13 @@ export const OppsummeringSteg = () => {
         språk: 'nb',
     });
 
-    const harBekreftetOpplysninger = methods.watch(FormFields.bekrefterOpplysninger);
+    const methods = useForm<FormValues>();
+    const { sendSøknad: send, isPending, sendSøknadError } = useSendSøknad<SøknadApiData, Error>(sendSøknad);
 
-    const onSubmit = () => {
-        if (!dto) return;
-        sendSøknad({ ...dto, harBekreftetOpplysninger });
+    const onSubmit = (values: FormValues) => {
+        if (dto) {
+            send({ ...dto, harBekreftetOpplysninger: values[FormFields.bekrefterOpplysninger] });
+        }
     };
 
     return (
@@ -91,6 +97,7 @@ export const OppsummeringSteg = () => {
                         <AppText id="oppsummeringSteg.bekrefterOpplysninger.label" />
                     </Checkbox>
                 </FormLayout.Questions>
+                {sendSøknadError && <SøknadSubmitErrorAlert error={sendSøknadError} />}
             </SøknadStepForm>
         </SøknadStep>
     );

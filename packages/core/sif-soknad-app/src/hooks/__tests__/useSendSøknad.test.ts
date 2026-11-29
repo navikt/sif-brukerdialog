@@ -1,19 +1,19 @@
-import { sendSøknad } from '@app/api/sendSoknad';
-import { useSendSøknad } from '@app/hooks/useSendSoknad';
-import { SøknadApiData } from '@app/types/SoknadApiData';
-import { ApiError, ApiErrorType } from '@sif/api';
+import { useAnalyticsInstance } from '@sif/analytics';
+import { type ApiError, ApiErrorType } from '@sif/api';
 import { appLogger } from '@sif/apm';
-import { useAnalyticsInstance, useSøknadSendt } from '@sif/soknad-app';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { useSendSøknad } from '../useSendSøknad';
+import { useSøknadSendt } from '../useSøknadSendt';
+
+type Request = { value: string };
 type MutationOptions = {
-    mutationFn: (data: SøknadApiData) => Promise<void>;
+    mutationFn: (data: Request) => Promise<void>;
     onSuccess: () => void;
     onError: (error: ApiError) => void;
 };
 
 const mocks = vi.hoisted(() => ({
-    sendSøknad: vi.fn(),
     isApiAxiosError: vi.fn(),
     logSkjemaFeilet: vi.fn(),
     onSøknadSendt: vi.fn(),
@@ -22,14 +22,15 @@ const mocks = vi.hoisted(() => ({
     mutate: vi.fn(),
 }));
 
-vi.mock('@app/api/sendSoknad', () => ({ sendSøknad: mocks.sendSøknad }));
 vi.mock('@sif/api', async (importOriginal) => ({
     ...(await importOriginal<typeof import('@sif/api')>()),
     isApiAxiosError: mocks.isApiAxiosError,
 }));
 vi.mock('@sif/apm', () => ({ appLogger: { logError: mocks.logError, logApiError: mocks.logApiError } }));
-vi.mock('@sif/soknad-app', () => ({
+vi.mock('@sif/analytics', () => ({
     useAnalyticsInstance: () => ({ logSkjemaFeilet: mocks.logSkjemaFeilet }),
+}));
+vi.mock('../useSøknadSendt', () => ({
     useSøknadSendt: () => ({ onSøknadSendt: mocks.onSøknadSendt }),
 }));
 
@@ -43,31 +44,35 @@ vi.mock('@tanstack/react-query', () => ({
     }),
 }));
 
-const søknad = {} as SøknadApiData;
-
 describe('useSendSøknad', () => {
     beforeEach(() => {
         vi.clearAllMocks();
         mutationError = null;
     });
 
-    it('sender søknaden og markerer den som sendt ved vellykket innsending', async () => {
-        mocks.sendSøknad.mockResolvedValue(undefined);
+    it('sender data og markerer søknaden som sendt ved vellykket innsending', async () => {
+        const mutationFn = vi.fn().mockResolvedValue(undefined);
+        const { sendSøknad, sendSøknadError } = useSendSøknad<Request>(mutationFn);
 
-        const { sendSøknad: send, sendSøknadError } = useSendSøknad();
-        await mutationOptions.mutationFn(søknad);
+        const data = { value: 'test' };
+        await mutationOptions.mutationFn(data);
         mutationOptions.onSuccess();
 
-        expect(send).toBe(mocks.mutate);
+        expect(sendSøknad).toBe(mocks.mutate);
         expect(sendSøknadError).toBeNull();
-        expect(sendSøknad).toHaveBeenCalledWith(søknad);
+        expect(mutationFn).toHaveBeenCalledWith(data);
         expect(useSøknadSendt().onSøknadSendt).toHaveBeenCalledOnce();
     });
 
     it('logger teknisk feilmelding ved request-valideringsfeil', () => {
-        const error = { type: ApiErrorType.ZodValidationError, message: 'startdato: Invalid input' } as ApiError;
-        useSendSøknad();
+        const error = {
+            type: ApiErrorType.ZodValidationError,
+            context: 'sendSøknad',
+            originalError: new Error(),
+            message: 'startdato: Invalid input',
+        } satisfies ApiError;
 
+        useSendSøknad<Request>(vi.fn());
         mutationOptions.onError(error);
 
         expect(useAnalyticsInstance().logSkjemaFeilet).toHaveBeenCalledOnce();
@@ -76,13 +81,18 @@ describe('useSendSøknad', () => {
         );
     });
 
-    it('logger opprinnelig feil ved API-feil og eksponerer mutation-feilen', () => {
+    it('logger opprinnelig feil ved API-feil og returnerer mutation-feilen', () => {
         const originalError = new Error('Nettverksfeil');
-        const error = { type: ApiErrorType.NetworkError, originalError } as ApiError;
+        const error = {
+            type: ApiErrorType.NetworkError,
+            context: 'sendSøknad',
+            originalError,
+            message: 'Nettverksfeil',
+        } as ApiError;
         mutationError = error;
         mocks.isApiAxiosError.mockReturnValue(true);
 
-        const { sendSøknadError } = useSendSøknad();
+        const { sendSøknadError } = useSendSøknad<Request>(vi.fn());
         mutationOptions.onError(error);
 
         expect(sendSøknadError).toBe(error);

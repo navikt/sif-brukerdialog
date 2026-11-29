@@ -1,8 +1,7 @@
 import '@navikt/ds-css';
 import './app.css';
 
-import { SøknadAppProvider } from '@sif/soknad-app';
-import { InitialDataErrorPage, LoadingPage, NoAccessPage } from '@sif/soknad-ui';
+import { SøknadAppProvider, SøknadInitialDataLoader } from '@sif/soknad-app';
 import { BrowserRouter } from 'react-router-dom';
 
 import { initApiClients } from './app/api/initApiClients';
@@ -16,26 +15,16 @@ import { useInitialData } from './useInitialData';
 const SøknadDataWrapper = () => {
     const result = useInitialData();
     const { text } = useAppIntl();
-    switch (result.status) {
-        case 'loading':
-            return <LoadingPage applicationTitle={text('application.title')} />;
-        case 'forbidden':
-            return <NoAccessPage applicationTitle={text('application.title')} />;
-        case 'error':
-            if (import.meta.env.MODE === 'development') {
-                // eslint-disable-next-line no-console
-                console.error(
-                    result.errors.map((e) => (e as Error).message).join(', ') || 'Ukjent feil ved innlasting',
-                );
-            }
-            return <InitialDataErrorPage applicationTitle={text('application.title')} />;
-        case 'success':
-            return (
-                <AppContextProvider value={{ søker: result.data.søker, barn: result.data.barn }}>
+
+    return (
+        <SøknadInitialDataLoader applicationTitle={text('application.title')} result={result}>
+            {(data) => (
+                <AppContextProvider value={{ søker: data.søker, barn: data.barn }}>
                     <Søknad />
                 </AppContextProvider>
-            );
-    }
+            )}
+        </SøknadInitialDataLoader>
+    );
 };
 
 initApiClients();

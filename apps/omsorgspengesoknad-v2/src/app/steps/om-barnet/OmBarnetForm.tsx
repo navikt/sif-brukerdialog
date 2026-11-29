@@ -8,7 +8,7 @@ import { Box, Heading, ReadMore, Tag } from '@navikt/ds-react';
 import { useInnvilgedeVedtakForRegistrerteBarn } from '@sif/api/k9-sak-innsyn';
 import { isDevMode } from '@sif/env';
 import { createSifFormComponents, useSifValidate, YesOrNo } from '@sif/rhf';
-import { SøknadStepForm, useSaveSøknadFormValues, useStepData } from '@sif/soknad-app';
+import { SøknadStepForm, useSøknadStepForm } from '@sif/soknad-app';
 import { VelgBarnEkstrainfo, VelgRegistrertBarnPanel } from '@sif/soknad-forms';
 import { AriaLiveRegion, FormContentLoader, FormLayout, SifInfoCard } from '@sif/soknad-ui/components';
 import { dateFormatter, getDateToday } from '@sif/utils';
@@ -20,7 +20,6 @@ import {
     getYesOrNoValidator,
 } from '@sif/validation';
 import { useEffect, useMemo } from 'react';
-import { useForm } from 'react-hook-form';
 
 import {
     getMinDatoForBarnetsFødselsdato,
@@ -41,11 +40,11 @@ export const OmBarnetForm = () => {
     const { text } = useAppIntl();
     const { barn: registrerteBarn, søker } = useAppContext();
 
-    const { lagretData, draftFormValues, commit } = useStepData<OmBarnetSøknadsdata, OmBarnetFormValues>(stepId);
-    const methods = useForm<OmBarnetFormValues>({
-        defaultValues: draftFormValues ?? toOmBarnetFormValues(lagretData),
+    const { methods, onSubmit } = useSøknadStepForm<OmBarnetSøknadsdata, OmBarnetFormValues>({
+        stepId,
+        toFormValues: toOmBarnetFormValues,
+        toSøknadsdata: (data) => toOmBarnetSøknadsdata(data, registrerteBarn),
     });
-    useSaveSøknadFormValues(stepId, methods.getValues);
 
     const { watch } = methods;
 
@@ -115,12 +114,6 @@ export const OmBarnetForm = () => {
     }, [visHøyereRisikoBeskrivelseSpørsmål]);
 
     const minDatoForBarnetsFødselsdato = getMinDatoForBarnetsFødselsdato();
-
-    const onSubmit = (data: OmBarnetFormValues) => {
-        const result = toOmBarnetSøknadsdata(data, registrerteBarn);
-        if (!result) throw new Error('OmBarnet: mangler nødvendig data etter validering');
-        commit(result);
-    };
 
     if (vedtakIsLoading) {
         return <FormContentLoader />;

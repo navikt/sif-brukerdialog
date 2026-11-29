@@ -5,7 +5,13 @@ import { SøknadStepId } from '@app/types/SoknadStepId';
 import { BodyLong, FormSummary, Heading, InlineMessage, VStack } from '@navikt/ds-react';
 import { Søker, useManglendeVedlegg } from '@sif/api/k9-brukerdialog-prosessering';
 import { createSifFormComponents, useSifValidate } from '@sif/rhf';
-import { SøknadStep, SøknadStepForm, useSøknadsdata, useStepNavigation } from '@sif/soknad-app';
+import {
+    SøknadStep,
+    SøknadStepForm,
+    useSendSøknad,
+    useSøknadsdata,
+    useStepNavigation,
+} from '@sif/soknad-app';
 import { PersistedVedlegg } from '@sif/soknad-forms';
 import { FormLayout, SifInfoCard, VedleggSummaryList } from '@sif/soknad-ui/components';
 import { useSkyraReloader } from '@sif/surveys';
@@ -13,7 +19,7 @@ import { dateFormatter, formatName, ISODate } from '@sif/utils';
 import { getCheckedValidator } from '@sif/validation';
 import { useForm } from 'react-hook-form';
 
-import { useSendSøknad } from '../../hooks/useSendSoknad';
+import { sendSøknad } from '../../api/sendSoknad';
 import { BarnSammeAdresse } from '../../types/BarnSammeAdresse';
 import { SøkersRelasjonTilBarnet } from '../../types/SøkersRelasjonTilBarnet';
 import { SøknadApiData } from '../../types/SoknadApiData';
@@ -35,21 +41,15 @@ export const OppsummeringSteg = () => {
     const stepId = SøknadStepId.OPPSUMMERING;
 
     const { validateField } = useSifValidate('oppsummeringForm');
-    const methods = useForm<FormValues>({ defaultValues: {} });
-
     const { søker } = useAppContext();
     const søknadsdata = useSøknadsdata<Søknadsdata>();
 
     const { locale } = useAppIntl();
-    const { sendSøknad, isPending, sendSøknadError } = useSendSøknad();
-
     const dto = søknadsdataToSøknadDTO({
         søker,
         søknadsdata,
         språk: locale,
     });
-
-    const harBekreftetOpplysninger = methods.watch(FormFields.bekrefterOpplysninger);
 
     const legeerklæring = søknadsdata[SøknadStepId.LEGEERKLÆRING]?.vedlegg ?? [];
     const samværsavtale = søknadsdata[SøknadStepId.DELT_BOSTED]?.samværsavtale;
@@ -60,11 +60,13 @@ export const OppsummeringSteg = () => {
     );
     const kanSendeInn = !!dto && !sjekkerVedlegg && manglendeVedleggIder.length === 0;
 
-    const onSubmit = () => {
-        if (dto === undefined || !kanSendeInn) {
-            return;
+    const methods = useForm<FormValues>();
+    const { sendSøknad: send, isPending, sendSøknadError } = useSendSøknad(sendSøknad);
+
+    const onSubmit = (values: FormValues) => {
+        if (dto && kanSendeInn) {
+            send({ ...dto, harBekreftetOpplysninger: values[FormFields.bekrefterOpplysninger] });
         }
-        sendSøknad({ ...dto, harBekreftetOpplysninger });
     };
 
     return (

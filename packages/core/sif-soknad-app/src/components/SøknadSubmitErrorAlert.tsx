@@ -1,8 +1,12 @@
-import type { ApiError } from '@sif/api';
 import { SifAlert } from '@sif/soknad-ui/components';
-import { useEffect, useRef } from 'react';
+import { type ReactNode, useEffect, useRef } from 'react';
 
-export const InnsendingFeiletAlert = ({ error }: { error: ApiError }) => {
+interface Props {
+    error: { message: string };
+    children?: ReactNode;
+}
+
+export const SøknadSubmitErrorAlert = ({ error, children }: Readonly<Props>) => {
     const alertRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
@@ -11,7 +15,7 @@ export const InnsendingFeiletAlert = ({ error }: { error: ApiError }) => {
 
     return (
         <SifAlert variant="error" ref={alertRef} tabIndex={-1}>
-            {error.message}
+            {children ?? error.message}
         </SifAlert>
     );
 };

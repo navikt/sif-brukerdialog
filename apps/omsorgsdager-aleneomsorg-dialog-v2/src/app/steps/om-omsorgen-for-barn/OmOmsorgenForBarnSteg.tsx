@@ -4,11 +4,10 @@ import type { OmOmsorgenForBarnSøknadsdata } from '@app/types/Soknadsdata';
 import { SøknadStepId } from '@app/types/SoknadStepId';
 import { Heading } from '@navikt/ds-react';
 import { YesOrNo } from '@sif/rhf';
-import { SøknadStep, SøknadStepForm, useSaveSøknadFormValues, useStepData } from '@sif/soknad-app';
+import { SøknadStep, SøknadStepForm, useSøknadStepForm } from '@sif/soknad-app';
 import type { AnnetBarn } from '@sif/soknad-forms';
 import { FormLayout, RegistrerteBarnListe, SifInfoCard } from '@sif/soknad-ui/components';
 import { useEffect } from 'react';
-import { useForm } from 'react-hook-form';
 
 import {
     fjernValgForUkjenteBarn,
@@ -26,14 +25,14 @@ export const OmOmsorgenForBarnSteg = () => {
     const { søker, registrerteBarn } = useAppContext();
     const { text } = useAppIntl();
 
-    const { lagretData, draftFormValues, commit } = useStepData<
+    const { methods, onSubmit } = useSøknadStepForm<
         OmOmsorgenForBarnSøknadsdata,
         OmOmsorgenForBarnFormValues
-    >(stepId);
-    const methods = useForm<OmOmsorgenForBarnFormValues>({
-        defaultValues: draftFormValues ?? toOmOmsorgenForBarnFormValues(lagretData),
+    >({
+        stepId,
+        toFormValues: toOmOmsorgenForBarnFormValues,
+        toSøknadsdata: toOmOmsorgenForBarnSøknadsdata,
     });
-    useSaveSøknadFormValues(stepId, methods.getValues);
 
     const { clearErrors, getValues, setValue, watch } = methods;
     const { annetBarn = [], avtaleOmDeltBosted, harAleneomsorgFor = [] } = watch();
@@ -56,14 +55,6 @@ export const OmOmsorgenForBarnSteg = () => {
             'harAleneomsorgFor',
             fjernValgForUkjenteBarn(getValues('harAleneomsorgFor') ?? [], [...registrerteBarn, ...nyeAnnetBarn]),
         );
-    };
-
-    const onSubmit = async (values: OmOmsorgenForBarnFormValues) => {
-        const søknadsdata = toOmOmsorgenForBarnSøknadsdata(values);
-        if (!søknadsdata) {
-            throw new Error('OmOmsorgenForBarnSteg: mangler nødvendig data etter validering');
-        }
-        await commit(søknadsdata);
     };
 
     const advarselKey =

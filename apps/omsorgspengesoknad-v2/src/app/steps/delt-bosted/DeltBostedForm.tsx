@@ -7,14 +7,12 @@ import { UploadedFile, useSifValidate } from '@sif/rhf';
 import {
     SøknadStepForm,
     useMellomlagring,
-    useSaveSøknadFormValues,
     useSøknadsdata,
-    useStepData,
+    useSøknadStepForm,
 } from '@sif/soknad-app';
 import { toUploadedFile, VedleggPanel } from '@sif/soknad-forms';
 import { FormLayout, SifGuidePanel } from '@sif/soknad-ui/components';
 import { getVedleggValidator } from '@sif/validation';
-import { useForm } from 'react-hook-form';
 
 import { toDeltBostedFormValues, toSøknadsdata } from './deltBostedStegUtils';
 import { DeltBostedFormFields, DeltBostedFormValues } from './types';
@@ -29,14 +27,13 @@ export const DeltBostedForm = () => {
     const søknadsdata = useSøknadsdata<Søknadsdata>();
     const legeerklæringFiles = (søknadsdata[SøknadStepId.LEGEERKLÆRING]?.vedlegg ?? []).map(toUploadedFile);
 
-    const { lagretData, draftFormValues, commit } = useStepData<DeltBostedSøknadsdata, DeltBostedFormValues>(stepId);
-    const defaultValues = draftFormValues ?? toDeltBostedFormValues(lagretData);
-    const methods = useForm<DeltBostedFormValues>({ defaultValues });
-    useSaveSøknadFormValues(stepId, methods.getValues);
+    const { methods, onSubmit, defaultValues } = useSøknadStepForm<DeltBostedSøknadsdata, DeltBostedFormValues>({
+        stepId,
+        toFormValues: toDeltBostedFormValues,
+        toSøknadsdata,
+    });
 
     const { lagre } = useMellomlagring();
-
-    const onSubmit = (data: DeltBostedFormValues) => commit(toSøknadsdata(data));
 
     const samværsavtale: UploadedFile[] = methods.watch(DeltBostedFormFields.samværsavtale) ?? [];
     const hasPendingUploads = samværsavtale.some((file) => file.pending);

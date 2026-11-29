@@ -3,10 +3,9 @@ import { useAppIntl } from '@app/i18n';
 import { BarnSøknadsdata } from '@app/types/Soknadsdata';
 import { SøknadStepId } from '@app/types/SoknadStepId';
 import { useSifValidate } from '@sif/rhf';
-import { SøknadStep, SøknadStepForm, useSaveSøknadFormValues, useStepData } from '@sif/soknad-app';
+import { SøknadStep, SøknadStepForm, useSøknadStepForm } from '@sif/soknad-app';
 import { VelgRegistrertBarnPanel } from '@sif/soknad-forms';
 import { getRequiredFieldValidator } from '@sif/validation';
-import { useForm } from 'react-hook-form';
 
 import { toBarnFormValues, toBarnSøknadsdata } from './barnStegUtils';
 import { BarnFormFields, BarnFormValues } from './types';
@@ -18,17 +17,20 @@ export const BarnForm = () => {
     const { text } = useAppIntl();
     const { barn: registrerteBarn } = useAppContext();
 
-    const { lagretData, commit, draftFormValues } = useStepData<BarnSøknadsdata, BarnFormValues>(stepId);
-    const methods = useForm<BarnFormValues>({ defaultValues: draftFormValues ?? toBarnFormValues(lagretData) });
-    useSaveSøknadFormValues(stepId, methods.getValues);
-
-    const onSubmit = (data: BarnFormValues) => {
-        const søknadsdata = toBarnSøknadsdata(data);
-        if (!søknadsdata || !registrerteBarn.some((barn) => barn.aktørId === søknadsdata.barnetSøknadenGjelder)) {
-            throw new Error('Barn: mangler valgt registrert barn etter validering');
-        }
-        return commit(søknadsdata);
-    };
+    const { methods, onSubmit } = useSøknadStepForm<BarnSøknadsdata, BarnFormValues>({
+        stepId,
+        toFormValues: toBarnFormValues,
+        toSøknadsdata: (data) => {
+            const søknadsdata = toBarnSøknadsdata(data);
+            if (
+                !søknadsdata ||
+                !registrerteBarn.some((barn) => barn.aktørId === søknadsdata.barnetSøknadenGjelder)
+            ) {
+                throw new Error('Barn: mangler valgt registrert barn etter validering');
+            }
+            return søknadsdata;
+        },
+    });
 
     return (
         <SøknadStep stepId={stepId}>

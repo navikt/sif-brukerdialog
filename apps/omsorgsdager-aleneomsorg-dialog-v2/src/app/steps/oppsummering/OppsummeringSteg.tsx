@@ -1,17 +1,23 @@
+import { sendSoknad } from '@app/api/sendSoknad';
 import { useAppContext } from '@app/context/AppContext';
 import { AppText, useAppIntl } from '@app/i18n';
 import type { Søknadsdata } from '@app/types/Soknadsdata';
 import { SøknadStepId } from '@app/types/SoknadStepId';
 import { soknadsdataToSoknadDTO } from '@app/utils/soknadsdataToSoknadDTO';
 import { BodyLong, Button, Heading, VStack } from '@navikt/ds-react';
-import { SøknadStep, SøknadStepForm, useAvbryt, useSøknadsdata } from '@sif/soknad-app';
+import {
+    SøknadStep,
+    SøknadStepForm,
+    SøknadSubmitErrorAlert,
+    useAvbryt,
+    useSendSøknad,
+    useSøknadsdata,
+} from '@sif/soknad-app';
 import { FormLayout, SifInfoCard } from '@sif/soknad-ui/components';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 
-import { useSendSøknad } from '../../hooks/useSendSoknad';
 import { BarnOppsummering } from './BarnOppsummering';
-import { InnsendingFeiletAlert } from './InnsendingFeiletAlert';
 import { OmSøkerOppsummering } from './OmSøkerOppsummering';
 import {
     BekrefterOpplysningerSpørsmål,
@@ -24,26 +30,27 @@ export const OppsummeringSteg = () => {
     const { avbryt } = useAvbryt();
     const [starterPåNytt, setStarterPåNytt] = useState(false);
     const søknadsdata = useSøknadsdata<Søknadsdata>();
-    const { sendSøknad, isPending, sendSøknadError } = useSendSøknad();
-    const methods = useForm<OppsummeringFormValues>();
     const dto = soknadsdataToSoknadDTO({
         søker,
         registrerteBarn,
         søknadsdata,
         språk: locale,
     });
-    const harBekreftetOpplysninger = methods.watch('bekrefterOpplysninger');
+    const methods = useForm<OppsummeringFormValues>();
+    const { sendSøknad, isPending, sendSøknadError } = useSendSøknad(sendSoknad);
+
+    const onSubmit = ({ bekrefterOpplysninger }: OppsummeringFormValues) => {
+        if (dto) {
+            sendSøknad({ ...dto, harBekreftetOpplysninger: bekrefterOpplysninger });
+        }
+    };
 
     return (
         <SøknadStep stepId={SøknadStepId.OPPSUMMERING}>
             <SøknadStepForm
                 stepId={SøknadStepId.OPPSUMMERING}
                 methods={methods}
-                onSubmit={() => {
-                    if (dto) {
-                        sendSøknad({ ...dto, harBekreftetOpplysninger });
-                    }
-                }}
+                onSubmit={onSubmit}
                 isPending={isPending}
                 isFinalSubmit={true}
                 submitLabel={text('oppsummeringSteg.sendSøknad')}
@@ -83,7 +90,7 @@ export const OppsummeringSteg = () => {
                             </FormLayout.Questions>
                         </>
                     )}
-                    {sendSøknadError && <InnsendingFeiletAlert error={sendSøknadError} />}
+                    {sendSøknadError && <SøknadSubmitErrorAlert error={sendSøknadError} />}
                 </FormLayout.Content>
             </SøknadStepForm>
         </SøknadStep>
