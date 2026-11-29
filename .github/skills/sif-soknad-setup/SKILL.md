@@ -436,6 +436,16 @@ Se `sif-initial-data-loader` for fullt mønster. Mellomlagring håndteres av `S�
 
 ## Viktige regler
 
+### Dockerfile følger v2-standarden
+
+Kopier `Dockerfile`-strukturen fra `apps/omsorgspengesoknad-v2` uten å lage et nytt oppsett. Bruk samme base images, stages, kommandoer og rekkefølge. Bare `APP` og `SCOPE` skal peke på den nye appen.
+
+Ikke introduser andre build images eller egen `USER`-håndtering. Slike avvik endrer rettighetene til bygget og kan gi nye feilsituasjoner i deploy. Avvik skal verifiseres mot referanseappen før de tas inn.
+
+### Sjekk build og runtime-navn separat
+
+`APP` og `SCOPE` i `Dockerfile` skal bruke workspace- og pakkenavnet. `app`, ingress, URL og APM-navn i Nais-miljøet kan fortsatt bruke v1-navnet når v2-appen skal erstatte v1-appen.
+
 ### Stegtitler kommer fra i18n
 
 `SøknadStep` henter stegtittel via `step.${stepId}.title` fra IntlProvider. Dette er den **eneste** nøkkelen `@sif/soknad-app` slår opp — ingen `useStepTitles`-hook. Legg bare til `'step.<id>.title': 'Min tittel'` i `nb.ts`.
@@ -526,4 +536,5 @@ Kaller `useStartSøknad` internt. Ingen manuell navigering eller `lagreSøknad()
 - [ ] `app/Soknad.tsx` med `SøknadProvider` og `SøknadStepGuard`
 - [ ] `App.tsx` med `SøknadAppProvider` og `SøknadDataWrapper`
 - [ ] `appStatusConfig` og `useLanguageSelector` er koblet til env, ikke hardkodet
+- [ ] `Dockerfile` har samme images og struktur som `apps/omsorgspengesoknad-v2`; bare `APP` og `SCOPE` er appspesifikke
 - [ ] `pnpm check:types` passerer

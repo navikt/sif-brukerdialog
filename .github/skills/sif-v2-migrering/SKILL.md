@@ -36,6 +36,7 @@ Regler for hvordan en v2-app er bygd, står i `sif-soknad-setup`, `sif-soknad-ad
 ## Snubletråder
 
 - **Appskallet er mer enn ruter.** v1 sin `SoknadApplication` og `App.tsx` har innstillinger for appstatus, språkvelger og analytics. Alle skal ha en v2-motpart. At en env-variabel ligger i Nais, betyr ikke at koden bruker den.
+- **Dockerfile skal være lik referanseappens.** Bruk samme images, stages, kommandoer og rekkefølge som `apps/omsorgspengesoknad-v2`. Bare `APP` og `SCOPE` skal peke på v2-workspace og -pakken. Ikke legg inn egne base images eller `USER`-håndtering. V2-workspacen kan bruke v1 sitt Nais-navn, ingress og URL når den skal erstatte v1.
 - **Legacy kommer inn bakveien.** Kopierte filer tar med seg `@navikt/sif-common-*`, også CSS-importer som `sif-ds-theme.css` (v2-versjonen ligger i `@sif/soknad-ui`). Legacy skal erstattes, ikke pakkes inn i en wrapper.
 - **Indirekte avhengigheter.** Bygget kan virke selv om `@sif/soknad-forms` eller `@sif/validation` bare kommer med via en annen pakke. Hver pakke appen importerer fra, skal stå i appens `package.json`.
 - **Tekst skrives om.** Agenten «forbedrer» formuleringer. Kopier ordrett. Bevisste avvik skal stå i PR-en.
@@ -51,7 +52,8 @@ Regler for hvordan en v2-app er bygd, står i `sif-soknad-setup`, `sif-soknad-ad
 - [ ] Alle `SIF_PUBLIC_*`-variabler i v1 sine Nais-filer finnes i v2 og er enten brukt i koden eller bevisst utelatt
 - [ ] Endringer i oppstartsdata som gjør en mellomlagret søknad ugyldig, har en v2-mekanisme i `mellomlagringGrunnlag`
 - [ ] V1-mellomlagring blir ignorert og appen starter ryddig på velkomstsiden
-- [ ] `Dockerfile` og `Dockerfile.dockerignore` er sammenlignet med en fungerende v2 Vite-app og bruker samme base images og oppsett
+- [ ] `Dockerfile` har samme images, stages, kommandoer og rekkefølge som `apps/omsorgspengesoknad-v2`; bare `APP` og `SCOPE` er appspesifikke
+- [ ] `Dockerfile.dockerignore` er sammenlignet med samme referanseapp
 - [ ] nb- og nn-tekster er sammenlignet med v1, og avvik står i PR-en
 - [ ] Kode i appen eller pakken bruker lokal intl-hook i stedet for direkte `useIntl` når en slik hook finnes
 - [ ] Endringer i delte pakker står i PR-en
