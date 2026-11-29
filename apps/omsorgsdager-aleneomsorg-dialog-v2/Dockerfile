@@ -1,8 +1,8 @@
 FROM europe-north1-docker.pkg.dev/cgr-nav/pull-through/nav.no/node:26-dev AS base
 
-ENV APP="omsorgsdager-aleneomsorg-dialog-v2"
+ENV APP="omsorgsdager-aleneomsorg-dialog"
 ENV SERVER="server"
-ENV SCOPE=@navikt/omsorgsdager-aleneomsorg-dialog-v2
+ENV SCOPE=@navikt/omsorgsdager-aleneomsorg-dialog
 
 RUN npm install -g turbo@2.10.13
 RUN npm install -g pnpm@10.33.4
