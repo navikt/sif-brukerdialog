@@ -6,7 +6,7 @@
 **/.next
 **/build
 **/coverage
-.env
-.env.*
+**/.env
+**/.env.*
 *.md
 docker-compose*.yml
