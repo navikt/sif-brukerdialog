@@ -55,7 +55,6 @@ src/
       initApiClients.ts
       sendSoknad.ts
     context/AppContext.tsx
-    hooks/useSendSoknad.ts
     i18n/
       index.tsx
       nb.ts
@@ -331,8 +330,7 @@ export const Kvittering = () => {
 ```tsx
 import '@navikt/ds-css';
 import { SomAppKey } from '@sif/app-register';
-import { SøknadAppProvider } from '@sif/soknad-app';
-import { InitialDataErrorPage, LoadingPage, NoAccessPage } from '@sif/soknad-ui';
+import { SøknadAppProvider, SøknadInitialDataLoader } from '@sif/soknad-app';
 import { BrowserRouter } from 'react-router-dom';
 
 import { initApiClients } from './app/api/initApiClients';
@@ -346,20 +344,16 @@ import { useInitialData } from './useInitialData';
 const SøknadDataWrapper = () => {
     const result = useInitialData();
     const { text } = useAppIntl();
-    switch (result.status) {
-        case 'loading':
-            return <LoadingPage applicationTitle={text('application.title')} />;
-        case 'forbidden':
-            return <NoAccessPage applicationTitle={text('application.title')} />;
-        case 'error':
-            return <InitialDataErrorPage applicationTitle={text('application.title')} />;
-        case 'success':
-            return (
-                <AppContextProvider value={{ søker: result.data.søker }}>
+
+    return (
+        <SøknadInitialDataLoader applicationTitle={text('application.title')} result={result}>
+            {(data) => (
+                <AppContextProvider value={{ søker: data.søker }}>
                     <Søknad />
                 </AppContextProvider>
-            );
-    }
+            )}
+        </SøknadInitialDataLoader>
+    );
 };
 
 initApiClients();
@@ -450,7 +444,9 @@ Knappetekster, avbryt- og fortsett-senere-dialogene eies av `@sif/soknad-ui` und
 
 ### Ingen boilerplate-hooks i app
 
-`useSoknadStore`, `useSoknadRhfForm`, `useStepSubmit`, `useStepDefaultValues`, `AppForm`, `SoknadStep` (app-lokal) — alt dette tilhørte interim v2 og skal ikke opprettes i nye apper. Bruk `useStepData`, `useSaveSøknadFormValues`, `SøknadStepForm`, `SøknadStep` fra `@sif/soknad-app` direkte.
+`useSoknadStore`, `useSoknadRhfForm`, `useStepSubmit`, `useStepDefaultValues`, `AppForm`, `SoknadStep` (app-lokal) — alt dette tilhørte interim v2 og skal ikke opprettes i nye apper. Bruk `useSøknadStepForm`, `SøknadStepForm` og `SøknadStep` fra `@sif/soknad-app` direkte.
+
+Appen skal heller ikke ha egen innsendingshook, egen `InitialDataResult`-type eller egen `switch` på lastestatus. Bruk `useSendSøknad`, `getSøknadInitialDataResult` og `SøknadInitialDataLoader` fra `@sif/soknad-app`.
 
 ### `FormValues` i `types.ts`
 

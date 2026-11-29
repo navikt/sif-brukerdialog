@@ -320,13 +320,18 @@ Scope-en bestemmer prefixen i valideringsnøkkelen: `<prefix>Form.validation.<fe
 
 #### d) Legg til watch for betinget visning (hvis relevant)
 
-Skjemaet settes opp med `useForm` + `useStepData` som ellers — det finnes ingen `useSøknadRhfForm`-hook:
+Skjemaet settes opp med `useSøknadStepForm` — det finnes ingen `useSøknadRhfForm`-hook:
 
 ```ts
-const { lagretData, commit, draftFormValues } = useStepData<<Prefix>Søknadsdata, <Prefix>FormValues>(stepId);
-const methods = useForm<<Prefix>FormValues>({ defaultValues: draftFormValues ?? to<Prefix>FormValues(lagretData) });
+const { methods, onSubmit } = useSøknadStepForm<<Prefix>Søknadsdata, <Prefix>FormValues>({
+    stepId,
+    toFormValues: to<Prefix>FormValues,
+    toSøknadsdata: to<Prefix>Søknadsdata,
+});
 const triggerFelt = methods.watch('eksisterendeFelt');
 ```
+
+Skal skjulte felt fjernes fra verdiene, send `formOptions: { shouldUnregister: true }` (se `MedlemskapForm` i `aktivitetspenger-soknad`).
 
 #### d) Legg til komponent i JSX
 

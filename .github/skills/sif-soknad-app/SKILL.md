@@ -9,7 +9,7 @@ description: Arkitekturreferanse og beslutningslogg for @sif/soknad-app — ramm
 ## Bruk når
 
 - Du skal utvide eller endre **selve rammeverk-pakken** `packages/core/sif-soknad-app`.
-- Du feilsøker oppførsel i `SøknadProvider`, `SøknadStep`, `SøknadStepGuard`, `useStepData`, `useMellomlagring` e.l.
+- Du feilsøker oppførsel i `SøknadProvider`, `SøknadStep`, `SøknadStepGuard`, `useSøknadStepForm`, `useStepData`, `useSendSøknad`, `SøknadInitialDataLoader`, `useMellomlagring` e.l.
 - Du trenger å forstå arkitekturvalg og nøkkelbegreper i rammeverket.
 
 ## Avgrensning — dette er IKKE
@@ -26,12 +26,14 @@ Disse skillene handler om å _bruke_ rammeverket fra en app. Denne skillen handl
 ```
 packages/core/sif-soknad-app/src/
   components/       SøknadAppProvider, SøknadProvider, SøknadStep, SøknadStepForm,
-                    SøknadStepContext, SøknadStepGuard, SøknadVelkommenPage, StepRouteGuard
+                    SøknadStepContext, SøknadStepGuard, SøknadVelkommenPage, StepRouteGuard,
+                    SøknadInitialDataLoader, SøknadSubmitErrorAlert
   consistency/      SøknadStepFormContext, checkConsistencyForSteps, InconsistentFormValuesMessage
   context/          SøknadAppContext
-  hooks/            useStepData, useSøknadsdata, useMellomlagring, useSaveSøknadFormValues,
-                    useCheckConsistency, useStartSøknad, useSøknadSendt,
-                    useAvbryt, useStepNavigation
+  hooks/            useSøknadStepForm, useStepData, useSøknadsdata, useMellomlagring,
+                    useSaveSøknadFormValues, useCheckConsistency, useStartSøknad,
+                    useSendSøknad, useSøknadSendt, useAvbryt, useStepNavigation
+  initialData/      getSøknadInitialDataResult
   store/            createSøknadAppStore (Zustand)
   types.ts          MellomlagringBlob, SøknadProviderProps, StepDefinition, ...
   utils/            stepUtils, routeUtils
@@ -103,11 +105,33 @@ Lokale parametere som betyr "steget som vises nå" heter fortsatt `currentStepId
 
 ## Hook-API
 
+### `useSøknadStepForm<TCommitted, TFormValues>(options)` — standard for steg
+
+```tsx
+const { methods, onSubmit, defaultValues } = useSøknadStepForm<MySøknadsdata, MyFormValues>({
+    stepId,
+    toFormValues: toMyFormValues,
+    toSøknadsdata: toMySøknadsdata,
+    formOptions: { shouldUnregister: true }, // valgfri, alt i useForm unntatt defaultValues
+});
+```
+
+Samler `useStepData`, `useForm` og `useSaveSøknadFormValues`:
+
+- `defaultValues` er `draftFormValues ?? toFormValues(lagretData)`. Bruk den til `initialFiles` og lignende som trenger startverdiene.
+- `onSubmit` kaller `toSøknadsdata` og deretter `commit`. Returnerer `toSøknadsdata` `undefined`, kaster hooken en feil. Steget trenger derfor ingen egen «mangler data etter validering»-sjekk.
+- Trenger mappingen appdata (for eksempel registrerte barn), send en lambda: `toSøknadsdata: (values) => toMySøknadsdata(values, registrerteBarn)`.
+
+Bruk `useStepData` og `useForm` direkte bare når startverdiene ikke kan lages med `draftFormValues ?? toFormValues(lagretData)`, for eksempel når utkastet må flettes med data fra et annet steg (`TidspunktForAleneomsorgSteg` i `omsorgsdager-aleneomsorg-dialog-v2`).
+
 ### `useStepData<TCommitted, TDraft>(stepId)`
+
+Byggekloss under `useSøknadStepForm`.
 
 ```tsx
 const { lagretData, draftFormValues, commit } = useStepData<MySøknadsdata, MyFormValues>(stepId);
 const methods = useForm({ defaultValues: draftFormValues ?? toMyFormValues(lagretData) });
+useSaveSøknadFormValues(stepId, methods.getValues);
 ```
 
 - `lagretData` — committet domendata (`søknadsdata[stepId]`), `undefined` første gang
@@ -154,47 +178,67 @@ Kjøres **én gang**, i `SøknadStep`. Resultatet deles ned til `SøknadStepForm
 
 Fullfører innsendingen etter vellykket POST: sletter mellomlagring, logger `skjemaFullført` og setter `søknadSendt` i storen. Navigerer ikke selv — `SøknadProvider` synker URL mot `søknadSendt`.
 
-#### Mønster: `useSendSøknad` eier innsendingsflyten
+Brukes ikke direkte i apper. `useSendSøknad` kaller den.
 
-Appens `useSendSøknad` eier POST, opprydding og feillogging, og eksponerer domenenavn utad — ikke mutasjonsobjektet. Samme konvensjon som v1-appene (`sendSøknad`, `sendSøknadError`).
+### `useSendSøknad(mutationFn, { logPrefix? })`
 
-```ts
-// apps/<app>/src/app/hooks/useSendSoknad.ts
-export const useSendSøknad = () => {
-    const { logSkjemaFeilet } = useAnalyticsInstance();
-    const { onSøknadSendt } = useSøknadSendt();
-
-    const { mutate, isPending, error } = useMutation<void, ApiError, SøknadApiData>({
-        mutationFn: (data) => sendSøknad(data),
-        // Holder isPending til søknaden er markert som sendt. Se useSøknadSendt.
-        onSuccess: onSøknadSendt,
-        onError: (error) => {
-            /* logging */
-        },
-    });
-
-    return { sendSøknad: mutate, isPending, sendSøknadError: error };
-};
-```
-
-Da blir oppsummeringssteget trivielt — det sier bare «send inn»:
+Eier innsendingsflyten: mutasjon, `onSøknadSendt`, `logSkjemaFeilet` og feillogging via `appLogger`. Returnerer domenenavn, ikke mutasjonsobjektet. Appen sender inn API-funksjonen og lager ingen egen hook.
 
 ```tsx
-const { sendSøknad, isPending, sendSøknadError } = useSendSøknad();
+import { useSendSøknad } from '@sif/soknad-app';
 
-const onSubmit = () => {
-    if (dto === undefined) return;
-    sendSøknad({ ...dto, harBekreftetOpplysninger });
+import { sendSøknad } from '../../api/sendSoknad';
+
+const { sendSøknad: send, isPending, sendSøknadError } = useSendSøknad(sendSøknad);
+
+const onSubmit = (values: FormValues) => {
+    if (dto) {
+        send({ ...dto, harBekreftetOpplysninger: values.bekrefterOpplysninger });
+    }
 };
 ```
+
+- `TError` er `ApiError` som standard, slik at `sendSøknadError` kan sendes rett til `getInvalidParametersFromApiError`.
+- `logPrefix` (standard `sendSøknad`) prefikser loggmeldingene. Zod-feil logger feltstiene, Axios-feil går via `logApiError`, og feil som ikke er `ApiError`, logges som uventet feil.
 
 **Hvorfor `onSuccess` i mutasjonsoppsettet:** React Query awaiter `options.onSuccess` og kjører den _før_ status settes til `success`. `isPending` står derfor til `søknadSendt` er satt, og submit-knappen er deaktivert hele veien. Legges `onSøknadSendt` i stedet som per-kall-callback i `mutate(data, { onSuccess })`, kjører den etter at status er `success` og awaites ikke — det gir et vindu på ett nettverks-round-trip der knappen er aktiv og en dobbel innsending går gjennom.
 
-**Hvorfor `mutate` og ikke `mutateAsync`:** innsendingsfeil skal bli liggende i mutasjonens `error`-state og rendres av appens `InnsendingFeiletAlert`. `mutateAsync` uten `try/catch` re-kastes av RHF `handleSubmit`, og `SifForm` fanger ikke — altså unhandled rejection ved hver feilede innsending. `await mutateAsync()` lukker heller ikke double-submit-vinduet, siden `success` dispatches før promisen resolver og `FormLayout.FormButtons` kun leser `submitPending`/`submitDisabled`, ikke `formState.isSubmitting`.
+**Hvorfor `mutate` og ikke `mutateAsync`:** innsendingsfeil skal bli liggende i mutasjonens `error`-state og rendres av `SøknadSubmitErrorAlert` eller appens `InnsendingFeiletAlert`. `mutateAsync` uten `try/catch` re-kastes av RHF `handleSubmit`, og `SifForm` fanger ikke — altså unhandled rejection ved hver feilede innsending. `await mutateAsync()` lukker heller ikke double-submit-vinduet, siden `success` dispatches før promisen resolver og `FormLayout.FormButtons` kun leser `submitPending`/`submitDisabled`, ikke `formState.isSubmitting`.
 
 Begge fellene forsvinner fra kallstedet når hooken kun returnerer `sendSøknad` — verken `mutateAsync` eller per-kall-callbacken er tilgjengelig.
 
 **Invariant:** `onSøknadSendt()` rejecter aldri — opprydding og analytics er pakket i `try/catch` i hooken. Det er en forutsetning for mønsteret: en rejection fra `options.onSuccess` ville sendt mutasjonen til error-state og vist innsendingsfeil selv om søknaden faktisk ble sendt. Bevar den egenskapen om hooken utvides.
+
+### `SøknadSubmitErrorAlert`
+
+```tsx
+{sendSøknadError && <SøknadSubmitErrorAlert error={sendSøknadError} />}
+```
+
+Rendrer `SifAlert variant="error"` og fokuserer varselet hver gang `error` endres. Uten `children` vises `error.message`. Apper med domenespesifikke feilmeldinger lager en `InnsendingFeiletAlert` som sender innholdet som `children` (se `sif-soknad-oppsummering`).
+
+---
+
+## Initial data
+
+### `getSøknadInitialDataResult(requiredQueries, toData, optionalQueries?)`
+
+Ren funksjon som slår sammen React Query-resultater til `SøknadInitialDataResult<TData>` (`loading` | `forbidden` | `error` | `success`).
+
+- `loading` hvis en påkrevd eller valgfri query har `isLoading`. Funksjonen bruker `isLoading`, ikke `isPending`, slik at en query med `enabled: false` ikke gir evig lasting.
+- `forbidden` hvis en påkrevd query feilet med `isForbiddenApiError`, ellers `error` med alle feilene.
+- `error` med «Nødvendig data mangler» hvis en påkrevd query mangler data.
+- Feil i valgfrie queries ignoreres.
+
+### `SøknadInitialDataLoader`
+
+```tsx
+<SøknadInitialDataLoader applicationTitle={text('application.title')} result={result}>
+    {(data) => <AppContextProvider value={data}>{/* ... */}</AppContextProvider>}
+</SøknadInitialDataLoader>
+```
+
+Rendrer `LoadingPage`, `NoAccessPage` eller `InitialDataErrorPage` fra `@sif/soknad-ui`, og ellers `children(data)`. Ved `error` logges hver feil én gang via `appLogger` med prefikset `fetchInitialData`. Bruksmønsteret i appen står i `sif-initial-data-loader`.
 
 ---
 

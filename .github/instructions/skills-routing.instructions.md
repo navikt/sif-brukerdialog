@@ -42,7 +42,7 @@ Før verktøykall eller kodebase-søk: skann brukerens melding mot signalordene 
     - Migrering av hel app: `migrer til v2`, `v1 til v2`, `porter appen`, `-v2`-app, `verifiser migrering`, `før merge av migrering`.
 - `sif-soknad-add-step`:
     - Legge til steg: `nytt steg`, `legg til steg`, `ny side i søknaden`, `opprett steg`, `førstesteg`, `neste steg`, `eget steg`, `egen side`.
-    - Steg-filer: `StegUtils`, `FormFields`, `FormValues`, `SøknadStep`, `stepOrder`, `stepConfig`.
+    - Steg-filer: `StegUtils`, `FormFields`, `FormValues`, `SøknadStep`, `useSøknadStepForm`, `stepOrder`, `stepConfig`.
 - `sif-soknad-modify-step`:
     - Endre eksisterende steg: `legg til spørsmål`, `nytt felt`, `ny checkbox`, `ny radiogruppe`, `utvid steg`, `følgespørsmål`, `betinget visning`, `vis bare hvis`.
     - Komponenter: `CheckboxGroup`, `RadioGroup`, `TextField`, `Datepicker`, `Select`, `createSifFormComponents`, `getListValidator`.
@@ -52,7 +52,7 @@ Før verktøykall eller kodebase-søk: skann brukerens melding mot signalordene 
     - Migrer skjema: `formik til rhf`, `konverter skjema`, `bytt ut formik`, `migrer form`, `erstatt formik`, `sif-common-formik-ds`.
     - Formik-konsepter: `FormikWrapper`, `getTypedFormComponents`, `getIntlFormErrorHandler`, `renderForm`.
 - `sif-initial-data-loader`:
-    - Initial data-flyt: `useInitialData`, `InitialDataLoader`, `InitialData`, loading/error/success, required queries, optional queries, mellomlagringsvalidering.
+    - Initial data-flyt: `useInitialData`, `SøknadInitialDataLoader`, `getSøknadInitialDataResult`, `InitialData`, loading/error/success, required queries, optional queries, mellomlagringsvalidering.
     - Ny datakilde i initial-data: `legg til hook`, `ny datakilde`, `blokkerer loading`, `fallback-verdi`.
 - `sif-server-proxy-api-config`:
     - Feilsøking av API-path/proxy: `reverse proxy`, `proxy`, `returnerer html`, `html tilbake`, `catch-all`, `api path`.
@@ -66,7 +66,7 @@ Før verktøykall eller kodebase-søk: skann brukerens melding mot signalordene 
 - `sif-soknad-oppsummering`:
     - Oppsett av oppsummeringssteg: `oppsummering`, `OppsummeringSteg`, `sett opp oppsummering`, `ny oppsummering`, `oppsummeringsside`.
     - Innhold: `FormSummary`, `OmSøkerOppsummering`, `OmBarnetOppsummering`, `VedleggOppsummering`, bekreftelsescheckbox.
-    - Innsendingsfeil: `innsendingsfeil`, `InnsendingFeiletAlert`, `invalidParameters`, `getInvalidParametersFromApiError`, `feil ved innsending`.
+    - Innsendingsfeil: `innsendingsfeil`, `InnsendingFeiletAlert`, `SøknadSubmitErrorAlert`, `useSendSøknad`, `invalidParameters`, `getInvalidParametersFromApiError`, `feil ved innsending`.
 - `sif-soknad-vedlegg-step`:
     - Legge til filvedlegg i et steg: `vedlegg`, `last opp`, `filvedlegg`, `VedleggPanel`, `PersistedVedlegg`, `lagreVedlegg`, `slettVedlegg`, `FileUpload`.
     - Vedlegg-hjelpere: `toPersistedVedlegg`, `isUploadedVedlegg`, `toUploadedFile`, `getVedleggApiUrl`, `getVedleggFrontendUrl`, `backendUrl`.

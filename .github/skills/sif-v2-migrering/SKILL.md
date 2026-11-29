@@ -58,5 +58,5 @@ Regler for hvordan en v2-app er bygd, står i `sif-soknad-setup`, `sif-soknad-ad
 - [ ] MSW har eksplisitte handlere, uten catch-all
 - [ ] Payload-testen sammenligner hele request-body-en, ikke bare deler av DTO-en. Den dekker v1-paritet og appens bekreftelsesverdier.
 - [ ] Playwright-testen fanger og validerer innsendingens request-body minst én gang
-- [ ] Initialdatafeil er vurdert eksplisitt for logging. 401/403 håndteres som tilgangsfeil, mens klientparsefeil og nettverksfeil må vurderes separat fra feil backend allerede logger. Ikke logg persondata eller request-/response-body.
+- [ ] Appen bruker `SøknadInitialDataLoader`, `useSendSøknad` og `useSøknadStepForm` fra `@sif/soknad-app` og har ingen egen kopi av statuslogikk, innsendingshook eller feillogging. 401/403 gir tilgangsside. Ikke logg persondata eller request-/response-body.
 - [ ] Arbeidsnotatene i appen stemmer med koden, og varig lærdom er flyttet til skills

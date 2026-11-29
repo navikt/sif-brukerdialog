@@ -234,8 +234,7 @@ import { SøknadStepId } from '@app/types/SoknadStepId';
 import { <Prefix>Søknadsdata } from '@app/types/Soknadsdata';
 import { getYesOrNoValidator } from '@sif/validation';
 import { createSifFormComponents, useSifValidate } from '@sif/rhf';
-import { SøknadStep, SøknadStepForm, useSaveSøknadFormValues, useStepData } from '@sif/soknad-app';
-import { useForm } from 'react-hook-form';
+import { SøknadStep, SøknadStepForm, useSøknadStepForm } from '@sif/soknad-app';
 
 import { to<Prefix>FormValues, to<Prefix>Søknadsdata } from './<prefix>StegUtils';
 import { <Prefix>FormValues } from './types';
@@ -248,11 +247,11 @@ export const <Prefix>Form = () => {
     const { validateField } = useSifValidate('<prefix>Form');
     const { text } = useAppIntl();
 
-    const { lagretData, commit, draftFormValues } = useStepData<<Prefix>Søknadsdata, <Prefix>FormValues>(stepId);
-    const methods = useForm<<Prefix>FormValues>({ defaultValues: draftFormValues ?? to<Prefix>FormValues(lagretData) });
-    useSaveSøknadFormValues(stepId, methods.getValues);
-
-    const onSubmit = (data: <Prefix>FormValues) => commit(to<Prefix>Søknadsdata(data));
+    const { methods, onSubmit } = useSøknadStepForm<<Prefix>Søknadsdata, <Prefix>FormValues>({
+        stepId,
+        toFormValues: to<Prefix>FormValues,
+        toSøknadsdata: to<Prefix>Søknadsdata,
+    });
 
     return (
         <SøknadStep stepId={stepId}>
@@ -269,6 +268,8 @@ export const <Prefix>Form = () => {
 ```
 
 Ingen separat `<Prefix>Steg.tsx` — `SøknadStep` er nå wrapperkomponenten direkte i `<Prefix>Form.tsx`.
+
+`useSøknadStepForm` setter opp `useForm`, startverdier fra utkast eller lagret data, lagring ved unmount og `onSubmit` med `commit`. Kan `to<Prefix>Søknadsdata` returnere `undefined`, kaster hooken ved submit. Steget skal ikke ha egen `throw`. Trenger mappingen appdata, send en lambda: `toSøknadsdata: (values) => to<Prefix>Søknadsdata(values, registrerteBarn)`. Bruk `useStepData` og `useForm` direkte bare når startverdiene ikke kan lages med `toFormValues(lagretData)` (se `sif-soknad-app`).
 
 ### Steg 3 — Oppdater eksisterende filer
 

@@ -16,12 +16,13 @@ Signalord: `oppsummering`, `OppsummeringSteg`, `sett opp oppsummering`, `ny opps
 - Tekster som samsvarer med v1-versjonen av samme søknad
 - Fungerende bekreftelsescheckbox og innsending
 - i18n-nøkler i `nb.ts` som dekker alle labels
-- `useSendSøknad.ts` og `soknadsdataToSøknadDTO.ts` hvis de ikke finnes fra før
+- `soknadsdataToSøknadDTO.ts` hvis den ikke finnes fra før
 
 ## Avgrensning
 
 - Primært `OppsummeringSteg.tsx` og tilhørende `i18n/nb.ts`
-- Oppretter også `useSendSøknad.ts` og `soknadsdataToSøknadDTO.ts` hvis de ikke finnes fra før
+- Oppretter også `soknadsdataToSøknadDTO.ts` hvis den ikke finnes fra før
+- Ikke lag en app-lokal `useSendSøknad`. Hooken ligger i `@sif/soknad-app`
 - Ikke endre andre steg eller søknadsdata-typer
 - For vedlegg: bruk komponenter fra `@sif/soknad-ui`, ikke fra gamle pakker (`@navikt/sif-common-core-ds` o.l.)
 - For i18n-konvensjoner → bruk `sif-intl`.
@@ -37,7 +38,7 @@ Signalord: `oppsummering`, `OppsummeringSteg`, `sett opp oppsummering`, `ny opps
 2. `src/app/steps/oppsummering/i18n/nb.ts` — eksisterende i18n-nøkler
 3. `src/app/utils/soknadsdataToSoknadDTO.ts` — forstå DTO-strukturen (opprett om den ikke finnes)
 4. `src/app/types/SoknadApiData.ts` — DTO-typen
-5. `src/app/hooks/useSendSoknad.ts` — innsendingshook (opprett om den ikke finnes)
+5. `src/app/api/sendSoknad.ts` — API-kallet som sendes inn til `useSendSøknad`
 6. Tilsvarende oppsummeringsfiler i v1-appen — for tekster og rekkefølge på seksjoner
 
 **Les ikke** andre steg, setup-filer eller packages utover dette.
@@ -46,45 +47,11 @@ Signalord: `oppsummering`, `OppsummeringSteg`, `sett opp oppsummering`, `ny opps
 
 ## Støttefiler som må finnes
 
-Disse to filene er forutsetninger for `OppsummeringSteg`. Opprett dem om de ikke finnes fra før.
+Denne filen er en forutsetning for `OppsummeringSteg`. Opprett den om den ikke finnes fra før.
 
-### `src/app/hooks/useSendSoknad.ts`
+Innsendingen trenger ingen egen hook i appen. `useSendSøknad` fra `@sif/soknad-app` tar API-funksjonen som argument og eier mutasjonen, `onSøknadSendt`, analytics og feillogging. Se `sif-soknad-app` for hvorfor hooken er bygd slik.
 
-Hooken eier POST, opprydding og feillogging, og eksponerer domenenavn utad — ikke mutasjonsobjektet. `onSøknadSendt` fra `@sif/soknad-app` **må** ligge som `onSuccess` i mutasjonsoppsettet. Se `sif-soknad-app`-skillen for hvorfor.
-
-```ts
-import { sendSøknad } from '@app/api/sendSoknad';
-import { SøknadApiData } from '@app/types/SoknadApiData';
-import { ApiError, ApiErrorType, isApiAxiosError } from '@sif/api';
-import { appLogger } from '@sif/apm';
-import { useAnalyticsInstance, useSøknadSendt } from '@sif/soknad-app';
-import { useMutation } from '@tanstack/react-query';
-
-export const useSendSøknad = () => {
-    const { logSkjemaFeilet } = useAnalyticsInstance();
-    const { onSøknadSendt } = useSøknadSendt();
-
-    const { mutate, isPending, error } = useMutation<void, ApiError, SøknadApiData>({
-        mutationFn: (data) => sendSøknad(data),
-        // Holder isPending til søknaden er markert som sendt. Se useSøknadSendt.
-        onSuccess: onSøknadSendt,
-        onError: (e) => {
-            logSkjemaFeilet();
-            if (e.type === ApiErrorType.ZodValidationError) {
-                appLogger.logError(`sendSøknad: request-validering feilet for felt: ${e.message}`);
-            } else if (isApiAxiosError(e)) {
-                appLogger.logApiError(e.originalError, 'sendSøknad');
-            } else {
-                appLogger.logError(`sendSøknad: innsending feilet (${e.type})`);
-            }
-        },
-    });
-
-    return { sendSøknad: mutate, isPending, sendSøknadError: error };
-};
-```
-
-**Ikke** kall `slettMellomlagring()` eller `setSøknadSendt()` manuelt i oppsummeringssteget — `onSøknadSendt` gjør begge deler, og `SøknadProvider` navigerer selv til `/kvittering`. **Ikke** bruk `mutateAsync`: uten `try/catch` re-kaster RHF `handleSubmit`, og `SifForm` fanger ikke — det gir unhandled rejection ved hver feilede innsending.
+**Ikke** kall `slettMellomlagring()` eller `setSøknadSendt()` manuelt i oppsummeringssteget. `onSøknadSendt` gjør begge deler, og `SøknadProvider` navigerer selv til `/kvittering`.
 
 ### `src/app/utils/soknadsdataToSoknadDTO.ts`
 
@@ -259,22 +226,21 @@ Nøkkelprefikset for oppsummeringssteget er `oppsummeringSteg.*`. Alltid inklude
 
 ### Innsendingsfeil
 
-Feil fra `useSendSøknad` blir liggende i mutasjonens `error`-state (`sendSøknadError`) og rendres av steget. Bruk `SifAlert` for feilen, siden den oppstår etter at brukeren har sendt inn søknaden. Komponenten kan lese ut ugyldige parametre med `getInvalidParametersFromApiError` og velge domenespesifikk eller generell tekst.
-
-Mønster:
-
-1. Hent `sendSøknadError` fra `useSendSøknad()`
-2. Bruk `getInvalidParametersFromApiError(sendSøknadError)` for å ekstrahere eventuelle `InvalidParameterViolation[]`
-3. Send feilen til `InnsendingFeiletAlert`
-4. Bevar fokus på varselet etter en ny feilmelding
+Feil fra `useSendSøknad` blir liggende i mutasjonens `error`-state (`sendSøknadError`) og rendres av steget. Hooken har allerede logget feilen. Appens `InnsendingFeiletAlert` kan lese ut ugyldige parametre med `getInvalidParametersFromApiError` og velge domenespesifikk eller generell tekst.
 
 ```tsx
-const { sendSøknad, isPending, sendSøknadError } = useSendSøknad();
-const onSubmit = () => {
-    if (dto === undefined) {
-        return;
+import { SøknadStepForm, useSendSøknad } from '@sif/soknad-app';
+import { useForm } from 'react-hook-form';
+
+import { sendSøknad } from '../../api/sendSoknad';
+
+const methods = useForm<FormValues>();
+const { sendSøknad: send, isPending, sendSøknadError } = useSendSøknad(sendSøknad);
+
+const onSubmit = (values: FormValues) => {
+    if (dto && kanSendeInn) {
+        send({ ...dto, harBekreftetOpplysninger: values.bekrefterOpplysninger });
     }
-    sendSøknad({ ...dto, harBekreftetOpplysninger });
 };
 
 // I JSX:
@@ -283,7 +249,29 @@ const onSubmit = () => {
 }
 ```
 
-`InnsendingFeiletAlert` bruker `SifAlert variant="error"`. `role="alert"` følger fra komponenten, og en ref fokuseres i en effekt når feilen endres. Ikke bruk `LocalAlert` eller en generell `ErrorSummary` som standard for denne tilstanden.
+Les `harBekreftetOpplysninger` fra verdiene `onSubmit` får, ikke fra `watch`.
+
+`InnsendingFeiletAlert` bygger på `SøknadSubmitErrorAlert` fra `@sif/soknad-app`. Den rendrer `SifAlert variant="error"` og flytter fokus til varselet hver gang feilen endres. Uten `children` viser den `error.message`. Med `children` viser den domeneteksten:
+
+```tsx
+export const InnsendingFeiletAlert = ({ error }: Props) => {
+    const erZodFeil = error.type === ApiErrorType.ZodValidationError;
+    const invalidParameters = erZodFeil ? [] : getInvalidParametersFromApiError(error);
+
+    return (
+        <SøknadSubmitErrorAlert error={error}>
+            <VStack gap="space-16">
+                <Heading level="2" size="small">
+                    <AppText id="oppsummeringSteg.innsendingFeilet.tittel" />
+                </Heading>
+                {invalidParameters ? renderFeilmelding(invalidParameters[0]) : error.message}
+            </VStack>
+        </SøknadSubmitErrorAlert>
+    );
+};
+```
+
+Trenger appen ingen domenetekst, bruk `<SøknadSubmitErrorAlert error={sendSøknadError} />` direkte. Ikke lag egen `ref` og fokuseffekt rundt `SifAlert`, og ikke bruk `LocalAlert` eller en generell `ErrorSummary` for denne tilstanden.
 
 i18n-nøkler for innsendingsfeil (prefiks `oppsummeringSteg.innsendingFeilet.*`):
 
