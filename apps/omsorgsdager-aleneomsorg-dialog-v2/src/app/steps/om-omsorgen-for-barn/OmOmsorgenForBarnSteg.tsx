@@ -4,7 +4,7 @@ import type { OmOmsorgenForBarnSøknadsdata } from '@app/types/Soknadsdata';
 import { SøknadStepId } from '@app/types/SoknadStepId';
 import { Heading } from '@navikt/ds-react';
 import { YesOrNo } from '@sif/rhf';
-import { SøknadStep, SøknadStepForm, useSøknadStepForm } from '@sif/soknad-app';
+import { SøknadStep, SøknadStepForm, useMellomlagring, useSøknadStepForm } from '@sif/soknad-app';
 import type { AnnetBarn } from '@sif/soknad-forms';
 import { FormLayout, RegistrerteBarnListe, SifInfoCard } from '@sif/soknad-ui/components';
 import { useEffect } from 'react';
@@ -24,6 +24,7 @@ const stepId = SøknadStepId.OM_OMSORGEN_FOR_BARN;
 export const OmOmsorgenForBarnSteg = () => {
     const { søker, registrerteBarn } = useAppContext();
     const { text } = useAppIntl();
+    const { lagre } = useMellomlagring();
 
     const { methods, onSubmit } = useSøknadStepForm<OmOmsorgenForBarnSøknadsdata, OmOmsorgenForBarnFormValues>({
         stepId,
@@ -52,6 +53,7 @@ export const OmOmsorgenForBarnSteg = () => {
             'harAleneomsorgFor',
             fjernValgForUkjenteBarn(getValues('harAleneomsorgFor') ?? [], [...registrerteBarn, ...nyeAnnetBarn]),
         );
+        void lagre();
     };
 
     const advarselKey =
