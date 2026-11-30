@@ -47,7 +47,6 @@ export const DeltBostedForm = () => {
             stepId={stepId}
             methods={methods}
             onSubmit={onSubmit}
-            isPending={false}
             submitDisabled={hasPendingUploads}>
             <FormLayout.Content>
                 <SifGuidePanel>

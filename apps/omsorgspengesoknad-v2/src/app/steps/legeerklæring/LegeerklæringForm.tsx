@@ -50,7 +50,6 @@ export const LegeerklæringForm = () => {
             stepId={stepId}
             methods={methods}
             onSubmit={onSubmit}
-            isPending={false}
             submitDisabled={hasPendingUploads}>
             <FormLayout.Content>
                 <SifGuidePanel>

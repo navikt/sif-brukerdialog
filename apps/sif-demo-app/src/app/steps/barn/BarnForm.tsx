@@ -34,7 +34,7 @@ export const BarnForm = () => {
 
     return (
         <SøknadStep stepId={stepId}>
-            <SøknadStepForm stepId={stepId} methods={methods} onSubmit={onSubmit} isPending={false}>
+            <SøknadStepForm stepId={stepId} methods={methods} onSubmit={onSubmit}>
                 <VelgRegistrertBarnPanel<BarnFormValues>
                     name={BarnFormFields.barnetSøknadenGjelder}
                     registrerteBarn={registrerteBarn}

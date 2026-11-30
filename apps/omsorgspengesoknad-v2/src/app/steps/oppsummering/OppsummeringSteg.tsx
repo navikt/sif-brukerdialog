@@ -9,6 +9,7 @@ import {
     SøknadStep,
     SøknadStepForm,
     useSendSøknad,
+    useSøknadInnsendingPågår,
     useSøknadsdata,
     useStepNavigation,
 } from '@sif/soknad-app';
@@ -61,7 +62,8 @@ export const OppsummeringSteg = () => {
     const kanSendeInn = !!dto && !sjekkerVedlegg && manglendeVedleggIder.length === 0;
 
     const methods = useForm<FormValues>();
-    const { sendSøknad: send, isPending, sendSøknadError } = useSendSøknad(sendSøknad);
+    const { sendSøknad: send, sendSøknadError } = useSendSøknad(sendSøknad);
+    const innsendingPågår = useSøknadInnsendingPågår();
 
     const onSubmit = (values: FormValues) => {
         if (dto && kanSendeInn) {
@@ -75,7 +77,6 @@ export const OppsummeringSteg = () => {
                 stepId={stepId}
                 methods={methods}
                 onSubmit={onSubmit}
-                isPending={isPending}
                 isFinalSubmit={true}
                 submitDisabled={!kanSendeInn}>
                 <FormLayout.Content>
@@ -111,6 +112,7 @@ export const OppsummeringSteg = () => {
                     )}
                     <Checkbox
                         name={FormFields.bekrefterOpplysninger}
+                        disabled={innsendingPågår}
                         validate={validateField(FormFields.bekrefterOpplysninger, getCheckedValidator())}>
                         <AppText id="oppsummeringSteg.bekrefterOpplysninger.label" />
                     </Checkbox>

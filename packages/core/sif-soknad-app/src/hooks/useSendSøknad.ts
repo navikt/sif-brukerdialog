@@ -1,9 +1,11 @@
 import { useAnalyticsInstance } from '@sif/analytics';
-import { type ApiError, ApiErrorType, isApiAxiosError, isApiError } from '@sif/api';
+import { ApiError, ApiErrorType, isApiAxiosError, isApiError } from '@sif/api';
 import { appLogger } from '@sif/apm';
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { useSøknadSendt } from './useSøknadSendt';
+
+export const SØKNAD_INNSENDING_MUTATION_KEY = ['søknad', 'innsending'] as const;
 
 interface Options {
     logPrefix?: string;
@@ -27,7 +29,9 @@ export const useSendSøknad = <TRequest, TError = ApiError>(
 ) => {
     const { logSkjemaFeilet } = useAnalyticsInstance();
     const { onSøknadSendt } = useSøknadSendt();
-    const { mutate, isPending, error } = useMutation<unknown, TError, TRequest>({
+    const queryClient = useQueryClient();
+    const { mutate, error } = useMutation<unknown, TError, TRequest>({
+        mutationKey: SØKNAD_INNSENDING_MUTATION_KEY,
         mutationFn,
         onSuccess: onSøknadSendt,
         onError: (submitError) => {
@@ -35,6 +39,11 @@ export const useSendSøknad = <TRequest, TError = ApiError>(
             logSubmitError(submitError, options.logPrefix ?? 'sendSøknad');
         },
     });
+    const sendSøknad = (data: TRequest) => {
+        if (queryClient.isMutating({ mutationKey: SØKNAD_INNSENDING_MUTATION_KEY }) === 0) {
+            mutate(data);
+        }
+    };
 
-    return { sendSøknad: mutate, isPending, sendSøknadError: error };
+    return { sendSøknad, sendSøknadError: error };
 };

@@ -9,6 +9,7 @@ import {
     SøknadStepForm,
     SøknadSubmitErrorAlert,
     useSendSøknad,
+    useSøknadInnsendingPågår,
     useSøknadsdata,
 } from '@sif/soknad-app';
 import { PersistedVedlegg } from '@sif/soknad-forms';
@@ -48,7 +49,8 @@ export const OppsummeringSteg = () => {
     });
 
     const methods = useForm<FormValues>();
-    const { sendSøknad: send, isPending, sendSøknadError } = useSendSøknad<SøknadApiData, Error>(sendSøknad);
+    const { sendSøknad: send, sendSøknadError } = useSendSøknad<SøknadApiData, Error>(sendSøknad);
+    const innsendingPågår = useSøknadInnsendingPågår();
 
     const onSubmit = (values: FormValues) => {
         if (dto) {
@@ -62,7 +64,6 @@ export const OppsummeringSteg = () => {
                 stepId={stepId}
                 methods={methods}
                 onSubmit={onSubmit}
-                isPending={isPending}
                 isFinalSubmit={true}
                 submitDisabled={!dto}
                 submitLabel={text('oppsummeringSteg.submitLabel')}>
@@ -93,6 +94,7 @@ export const OppsummeringSteg = () => {
                 <FormLayout.Questions>
                     <Checkbox
                         name={FormFields.bekrefterOpplysninger}
+                        disabled={innsendingPågår}
                         validate={validateField(FormFields.bekrefterOpplysninger, getCheckedValidator())}>
                         <AppText id="oppsummeringSteg.bekrefterOpplysninger.label" />
                     </Checkbox>

@@ -30,7 +30,6 @@ export const VedleggForm = () => {
                 stepId={stepId}
                 methods={methods}
                 onSubmit={onSubmit}
-                isPending={false}
                 submitDisabled={hasPendingUploads}>
                 <VedleggPanel<VedleggFormValues>
                     name={VedleggFormFields.vedlegg}

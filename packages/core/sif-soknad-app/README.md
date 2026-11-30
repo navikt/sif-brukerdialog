@@ -168,6 +168,7 @@ Knappetekster («Neste steg», «Forrige steg»), avbryt- og fortsett-senere-dia
 | `useStepNavigation()`                        | `{ canGoPrevious, navigateToPreviousStep, navigateToStep }`                        |
 | `useMellomlagring()`                         | `{ lagre }` — manuell lagring midt i et steg                                       |
 | `useSøknadSendt()`                           | `{ onSøknadSendt }` — kalles etter vellykket innsending                            |
+| `useSøknadInnsendingPågår()`                 | `true` mens innsendingen pågår, også etter at oppsummeringen er unmountet          |
 | `useAvbryt()`                                | `{ avbryt }` — sletter mellomlagring og går til forsiden                           |
 | `useCheckConsistency(stepId)`                | `stepId` for første inkonsistente steg, ellers `undefined`. Kjøres av `SøknadStep` |
 | `useAnalyticsInstance()`                     | Innblikk-logging                                                                   |
@@ -294,7 +295,7 @@ Hent all committet data med `useSøknadsdata`, og marker skjemaet som siste steg
 ```tsx
 const søknadsdata = useSøknadsdata<Søknadsdata>();
 
-<SøknadStepForm stepId={stepId} methods={methods} onSubmit={onSubmit} isPending={isPending} isFinalSubmit>
+<SøknadStepForm stepId={stepId} methods={methods} onSubmit={onSubmit} isFinalSubmit>
     <FormLayout.Summary>{/* oppsummering + bekreftelsescheckbox */}</FormLayout.Summary>
 </SøknadStepForm>;
 ```

@@ -178,7 +178,6 @@ Hvis DTO ikke kan bygges (`dto === undefined`), vis `SifInfoCard`, sperr innsend
     stepId={stepId}
     methods={methods}
     onSubmit={onSubmit}
-    isPending={isPending}
     isFinalSubmit={true}
     submitDisabled={!dto}>
 ```
@@ -235,7 +234,7 @@ import { useForm } from 'react-hook-form';
 import { sendSøknad } from '../../api/sendSoknad';
 
 const methods = useForm<FormValues>();
-const { sendSøknad: send, isPending, sendSøknadError } = useSendSøknad(sendSøknad);
+const { sendSøknad: send, sendSøknadError } = useSendSøknad(sendSøknad);
 
 const onSubmit = (values: FormValues) => {
     if (dto && kanSendeInn) {
@@ -250,6 +249,14 @@ const onSubmit = (values: FormValues) => {
 ```
 
 Les `harBekreftetOpplysninger` fra verdiene `onSubmit` får, ikke fra `watch`.
+
+Deaktiver bekreftelsesboksen mens innsendingen pågår, slik at den ikke ser aktiv ut. Knappene og navigasjonen sperrer rammeverket selv:
+
+```tsx
+const innsendingPågår = useSøknadInnsendingPågår();
+
+<Checkbox name="bekrefterOpplysninger" disabled={innsendingPågår} validate={...}>
+```
 
 `InnsendingFeiletAlert` bygger på `SøknadSubmitErrorAlert` fra `@sif/soknad-app`. Den rendrer `SifAlert variant="error"` og flytter fokus til varselet hver gang feilen endres. Uten `children` viser den `error.message`. Med `children` viser den domeneteksten:
 

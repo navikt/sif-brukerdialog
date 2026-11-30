@@ -24,6 +24,7 @@ export { useCheckConsistency } from './hooks/useCheckConsistency';
 export { useMellomlagring } from './hooks/useMellomlagring';
 export { useSaveSøknadFormValues } from './hooks/useSaveSøknadFormValues';
 export { useSendSøknad } from './hooks/useSendSøknad';
+export { useSøknadInnsendingPågår } from './hooks/useSøknadInnsendingPågår';
 export { useSøknadsdata } from './hooks/useSøknadsdata';
 export { useSøknadSendt } from './hooks/useSøknadSendt';
 export { useSøknadStepForm } from './hooks/useSøknadStepForm';

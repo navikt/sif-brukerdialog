@@ -124,7 +124,6 @@ export const OmBarnetForm = () => {
             stepId={stepId}
             methods={methods}
             onSubmit={onSubmit}
-            isPending={false}
             submitDisabled={vedtakForValgtBarn?.kanSøke === false}>
             <FormLayout.Content>
                 <FormLayout.Questions>

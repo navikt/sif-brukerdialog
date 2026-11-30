@@ -3,11 +3,12 @@ import { type ApiError, ApiErrorType } from '@sif/api';
 import { appLogger } from '@sif/apm';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { useSendSøknad } from '../useSendSøknad';
+import { SØKNAD_INNSENDING_MUTATION_KEY, useSendSøknad } from '../useSendSøknad';
 import { useSøknadSendt } from '../useSøknadSendt';
 
 type Request = { value: string };
 type MutationOptions = {
+    mutationKey: readonly unknown[];
     mutationFn: (data: Request) => Promise<void>;
     onSuccess: () => void;
     onError: (error: ApiError) => void;
@@ -20,6 +21,7 @@ const mocks = vi.hoisted(() => ({
     logError: vi.fn(),
     logApiError: vi.fn(),
     mutate: vi.fn(),
+    isMutating: vi.fn(),
 }));
 
 vi.mock('@sif/api', async (importOriginal) => ({
@@ -42,12 +44,14 @@ vi.mock('@tanstack/react-query', () => ({
         mutationOptions = options;
         return { mutate: mocks.mutate, isPending: false, error: mutationError };
     }),
+    useQueryClient: () => ({ isMutating: mocks.isMutating }),
 }));
 
 describe('useSendSøknad', () => {
     beforeEach(() => {
         vi.clearAllMocks();
         mutationError = null;
+        mocks.isMutating.mockReturnValue(0);
     });
 
     it('sender data og markerer søknaden som sendt ved vellykket innsending', async () => {
@@ -58,10 +62,22 @@ describe('useSendSøknad', () => {
         await mutationOptions.mutationFn(data);
         mutationOptions.onSuccess();
 
-        expect(sendSøknad).toBe(mocks.mutate);
+        sendSøknad(data);
+
+        expect(mocks.mutate).toHaveBeenCalledWith(data);
         expect(sendSøknadError).toBeNull();
+        expect(mutationOptions.mutationKey).toBe(SØKNAD_INNSENDING_MUTATION_KEY);
         expect(mutationFn).toHaveBeenCalledWith(data);
         expect(useSøknadSendt().onSøknadSendt).toHaveBeenCalledOnce();
+    });
+
+    it('starter ikke en ny innsending mens en annen innsending pågår', () => {
+        mocks.isMutating.mockReturnValue(1);
+        const { sendSøknad } = useSendSøknad<Request>(vi.fn());
+
+        sendSøknad({ value: 'test' });
+
+        expect(mocks.mutate).not.toHaveBeenCalled();
     });
 
     it('logger teknisk feilmelding ved request-valideringsfeil', () => {

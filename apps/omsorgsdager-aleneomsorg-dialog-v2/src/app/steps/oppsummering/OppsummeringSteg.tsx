@@ -11,6 +11,7 @@ import {
     SøknadSubmitErrorAlert,
     useAvbryt,
     useSendSøknad,
+    useSøknadInnsendingPågår,
     useSøknadsdata,
 } from '@sif/soknad-app';
 import { FormLayout, SifInfoCard } from '@sif/soknad-ui/components';
@@ -37,7 +38,8 @@ export const OppsummeringSteg = () => {
         språk: locale,
     });
     const methods = useForm<OppsummeringFormValues>();
-    const { sendSøknad, isPending, sendSøknadError } = useSendSøknad(sendSoknad);
+    const { sendSøknad, sendSøknadError } = useSendSøknad(sendSoknad);
+    const innsendingPågår = useSøknadInnsendingPågår();
 
     const onSubmit = ({ bekrefterOpplysninger }: OppsummeringFormValues) => {
         if (dto) {
@@ -51,7 +53,6 @@ export const OppsummeringSteg = () => {
                 stepId={SøknadStepId.OPPSUMMERING}
                 methods={methods}
                 onSubmit={onSubmit}
-                isPending={isPending}
                 isFinalSubmit={true}
                 submitLabel={text('oppsummeringSteg.sendSøknad')}
                 submitDisabled={!dto}>
@@ -86,7 +87,7 @@ export const OppsummeringSteg = () => {
                                 <BarnOppsummering barn={dto.barn} />
                             </FormLayout.Summary>
                             <FormLayout.Questions>
-                                <BekrefterOpplysningerSpørsmål disabled={isPending} />
+                                <BekrefterOpplysningerSpørsmål disabled={innsendingPågår} />
                             </FormLayout.Questions>
                         </>
                     )}

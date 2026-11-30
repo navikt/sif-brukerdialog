@@ -189,7 +189,7 @@ import { useSendSøknad } from '@sif/soknad-app';
 
 import { sendSøknad } from '../../api/sendSoknad';
 
-const { sendSøknad: send, isPending, sendSøknadError } = useSendSøknad(sendSøknad);
+const { sendSøknad: send, sendSøknadError } = useSendSøknad(sendSøknad);
 
 const onSubmit = (values: FormValues) => {
     if (dto) {
@@ -206,6 +206,8 @@ const onSubmit = (values: FormValues) => {
 **Hvorfor `mutate` og ikke `mutateAsync`:** innsendingsfeil skal bli liggende i mutasjonens `error`-state og rendres av `SøknadSubmitErrorAlert` eller appens `InnsendingFeiletAlert`. `mutateAsync` uten `try/catch` re-kastes av RHF `handleSubmit`, og `SifForm` fanger ikke — altså unhandled rejection ved hver feilede innsending. `await mutateAsync()` lukker heller ikke double-submit-vinduet, siden `success` dispatches før promisen resolver og `FormLayout.FormButtons` kun leser `submitPending`/`submitDisabled`, ikke `formState.isSubmitting`.
 
 Begge fellene forsvinner fra kallstedet når hooken kun returnerer `sendSøknad` — verken `mutateAsync` eller per-kall-callbacken er tilgjengelig.
+
+**Sperre under innsending:** mutasjonen har `mutationKey: SØKNAD_INNSENDING_MUTATION_KEY`. `useSøknadInnsendingPågår()` leser status fra `QueryClient` med `useIsMutating`, så sperren overlever at oppsummeringen unmountes. Rammeverket bruker den til å deaktivere «Send inn», «Forrige», «Fortsett senere» og «Slett søknad», og til å ignorere navigasjon via progress-stepperen og `navigateToStep` («Endre»-lenker). `sendSøknad` starter ikke en ny mutasjon når en med samme nøkkel pågår. Appen trenger ikke sende noe til `SøknadStepForm`. Handlere guardes i stedet for å fjernes: en `undefined` handler skjuler elementet og gir layoutskift.
 
 **Invariant:** `onSøknadSendt()` rejecter aldri — opprydding og analytics er pakket i `try/catch` i hooken. Det er en forutsetning for mønsteret: en rejection fra `options.onSuccess` ville sendt mutasjonen til error-state og vist innsendingsfeil selv om søknaden faktisk ble sendt. Bevar den egenskapen om hooken utvides.
 
@@ -299,14 +301,14 @@ Typen `SøknadFrameworkIntlKeys` (`soknad.steg.*`, `soknad.avbryt.*`, `soknad.fo
 Standard wrapper for RHF-baserte steg-skjema. Eksporteres fra `@sif/soknad-app`.
 
 ```tsx
-<SøknadStepForm stepId={stepId} methods={methods} onSubmit={onSubmit} isPending={isPending}>
+<SøknadStepForm stepId={stepId} methods={methods} onSubmit={onSubmit}>
     {/* skjemafelter */}
 </SøknadStepForm>
 ```
 
 Håndterer automatisk:
 
-- Forrige-knapp via `useStepNavigation`, deaktivert mens `isPending` er satt
+- Forrige-knapp via `useStepNavigation`, deaktivert mens innsendingen pågår (`useSøknadInnsendingPågår`)
 - Deaktivering av submit-knapp ved konsistenssjekk-treff (`useCheckConsistency`)
 - Valgfri `submitDisabled`, `isFinalSubmit`, `submitLabel`
 
@@ -448,4 +450,4 @@ export const formValuesToSøknadsdata = (
 | Submit aktivt selv om `InconsistentFormValuesMessage` vises          | `submitDisabled`-prop videresendt uten konsistenssjekk                                    | Bruk `SøknadStepForm` — deaktiverer submit automatisk via `SøknadStepContext` |
 | Unhandled rejection ved feilet innsending                            | `mutateAsync` uten `try/catch` — RHF `handleSubmit` re-kaster, `SifForm` fanger ikke      | Bruk `mutate`, og render mutasjonens `error`-state                            |
 | Bruker rekker å klikke «Send inn» to ganger                          | `onSøknadSendt` lagt i per-kall-`mutate(data, { onSuccess })` — kjører etter `success`    | Legg `onSuccess: onSøknadSendt` i mutasjonsoppsettet; da holder `isPending`   |
-| Søknaden sendes to ganger etter «Forrige» under treg innsending      | Ny mutasjonsobserver på oppsummeringen arver ikke `isPending` fra første innsending       | Send `isPending` til `SøknadStepForm`; den deaktiverer da «Forrige»           |
+| Søknaden sendes to ganger etter «Forrige» under treg innsending      | Ny mutasjonsobserver på oppsummeringen arver ikke `isPending` fra første innsending       | Løst: sperren leser `SØKNAD_INNSENDING_MUTATION_KEY` fra `QueryClient`        |

@@ -7,7 +7,7 @@ import { søknadsdataToSøknadDTO } from '@app/utils/soknadsdataToSoknadDTO';
 import { BodyLong, Heading, VStack } from '@navikt/ds-react';
 import { isProd } from '@sif/env';
 import { createSifFormComponents, useSifValidate } from '@sif/rhf';
-import { SøknadStep, SøknadStepForm, useSendSøknad, useSøknadsdata } from '@sif/soknad-app';
+import { SøknadStep, SøknadStepForm, useSendSøknad, useSøknadInnsendingPågår, useSøknadsdata } from '@sif/soknad-app';
 import { FormLayout, SifInfoCard } from '@sif/soknad-ui';
 import { dateToISODate, ISODate } from '@sif/utils';
 import { getCheckedValidator } from '@sif/validation';
@@ -50,7 +50,8 @@ export const OppsummeringSteg = () => {
     );
 
     const methods = useForm<FormValues>();
-    const { sendSøknad: send, isPending, sendSøknadError } = useSendSøknad(sendSøknad);
+    const { sendSøknad: send, sendSøknadError } = useSendSøknad(sendSøknad);
+    const innsendingPågår = useSøknadInnsendingPågår();
 
     const onSubmit = ({ bekrefterOpplysninger }: FormValues) => {
         if (dto) {
@@ -64,7 +65,6 @@ export const OppsummeringSteg = () => {
                 stepId={stepId}
                 methods={methods}
                 onSubmit={onSubmit}
-                isPending={isPending}
                 isFinalSubmit={true}
                 submitDisabled={!dto}>
                 {inkluderStartdatoSpørsmål && (
@@ -103,6 +103,7 @@ export const OppsummeringSteg = () => {
                         <FormLayout.Questions>
                             <Checkbox
                                 name="bekrefterOpplysninger"
+                                disabled={innsendingPågår}
                                 validate={validateField('bekrefterOpplysninger', getCheckedValidator())}>
                                 <AppText id="oppsummeringSteg.bekrefterOpplysninger.label" />
                             </Checkbox>
