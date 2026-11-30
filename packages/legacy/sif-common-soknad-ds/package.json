@@ -27,7 +27,7 @@
         "html-react-parser": "6.1.10",
         "io-ts": "2.2.22",
         "js-cookie": "3.0.8",
-        "postcss": "^8.5.34",
+        "postcss": "^8.5.28",
         "react-day-picker": "10.0.2"
     },
     "devDependencies": {
