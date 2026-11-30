@@ -17,6 +17,10 @@ const scenarioGroups: Array<ScenarioSelectorHeaderGroup<ScenarioType>> = [
                 value: ScenarioType.ingenRegistrerteBarn,
                 label: 'Uten registrerte barn',
             },
+            {
+                value: ScenarioType.initialDataFeiler,
+                label: 'Feil under oppstarten',
+            },
         ],
     },
 ];

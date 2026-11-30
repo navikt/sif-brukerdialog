@@ -10,6 +10,9 @@ const OPPSTART_DELAY_MS = 500;
 export const handlers = [
     http.get('**/oppslag/soker', async () => {
         await delay(OPPSTART_DELAY_MS);
+        if (store.get().initialDataFeiler) {
+            return HttpResponse.json({ title: 'Kunne ikke hente søker' }, { status: 500 });
+        }
         return HttpResponse.json(store.get().søker);
     }),
     http.get('**/oppslag/barn', async () => {

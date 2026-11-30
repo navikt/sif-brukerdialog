@@ -12,9 +12,15 @@ const ingenRegistrerteBarnScenarioData: ScenarioData = {
     mellomlagring: undefined,
 };
 
+const initialDataFeilerScenarioData: ScenarioData = {
+    ...defaultScenarioData,
+    initialDataFeiler: true,
+};
+
 const scenarioData: Record<ScenarioType, ScenarioData> = {
     [ScenarioType.default]: defaultScenarioData,
     [ScenarioType.ingenRegistrerteBarn]: ingenRegistrerteBarnScenarioData,
+    [ScenarioType.initialDataFeiler]: initialDataFeilerScenarioData,
 };
 
 export const getScenarioMockData = (scenario: ScenarioType): ScenarioData => {

@@ -15,7 +15,7 @@ Punktene under finnes i appskallet. De er ikke sluttverifisert mot hele v1-flyte
 - mellomlagring gjennom `@sif/soknad-app`
 - velkomstside og kvittering med bokmål og nynorsk fra v1
 - mock-API med felles mockdata fra `@sif/api` og scenarioer for registrerte barn og ingen registrerte barn
-- scenarioheader i demo-modus
+- scenarioheader i demo-modus med scenario for feil under initial lasting
 - Playwright-oppsett med scenarioer for registrert barn, fosterbarn og aleneomsorg til ulike tidspunkter
 - a11y-sjekker i Playwright-flytene
 - generert API-type og innsending mot mock-endepunkt
