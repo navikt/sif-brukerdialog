@@ -128,6 +128,7 @@ export const AnnetBarnDialogForm = ({
                             label={sifIntl.text('@sifSoknadForms.annetBarn.form.fnr')}
                             inputMode="numeric"
                             maxLength={11}
+                            width="s"
                             validate={validateField(
                                 AnnetBarnFormFields.fnr,
                                 getFødselsnummerValidator({
