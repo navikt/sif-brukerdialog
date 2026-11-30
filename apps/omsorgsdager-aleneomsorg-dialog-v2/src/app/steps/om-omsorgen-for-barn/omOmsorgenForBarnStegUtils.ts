@@ -36,7 +36,7 @@ export const fjernValgForUkjenteBarn = (barnIder: string[], barn: Barn[]): strin
 
 export const getMinDateForAnnetBarn = (): ISODate => {
     const currentYear = Number(getDagensDatoIOslo().slice(0, 4));
-    const minYear = String(currentYear - 19).padStart(4, '0');
+    const minYear = String(currentYear - 18).padStart(4, '0');
     return `${minYear}-01-01` as ISODate;
 };
 

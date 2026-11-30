@@ -25,7 +25,7 @@ Punktene under finnes i appskallet. De er ikke sluttverifisert mot hele v1-flyte
 - Docker- og Nais-oppsett
 - appspesifikk `Dockerfile.dockerignore` som holder hemmeligheter og generert innhold utenfor byggkonteksten
 - test som låser stegrekkefølgen
-- «Om aleneomsorg for barn» med v1-tekster, validering, betingelser, v2-dialoger og mapping begge veier. Avvik fra v1: ubrukt logikk for delt bosted er fjernet, valg for slettede barn ryddes bort, og en skrivefeil i valideringsteksten på bokmål er rettet.
+- «Om aleneomsorg for barn» med v1-tekster, validering, betingelser, v2-dialoger og mapping begge veier. Avvik fra v1: ubrukt logikk for delt bosted er fjernet, valg for slettede barn ryddes bort, en skrivefeil i valideringsteksten på bokmål er rettet, og barn som fyller 19 år i inneværende år kan ikke legges til.
 - Navn på manuelt tilknyttede barn begrenses til 100 tegn i den delte `AnnetBarnDialog` i `@sif/soknad-forms`. Avvik fra v1, som ikke hadde grense. Endringen gjelder alle apper som bruker dialogen.
 - «Tidspunkt for aleneomsorg» med v1-tekster, validering per barn, betinget datofelt og mapping begge veier. Valgt «I fjor eller tidligere» beholder ikke en tidligere utfylt dato.
 - Oppsummering med v1-tekster og rekkefølge, søker- og barnopplysninger, bekreftelsescheckbox og innsending av brukerens bekreftelsesverdi.

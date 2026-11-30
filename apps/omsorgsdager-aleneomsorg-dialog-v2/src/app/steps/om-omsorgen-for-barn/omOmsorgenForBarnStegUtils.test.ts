@@ -2,10 +2,11 @@ import type { RegistrertBarn } from '@sif/api/k9-brukerdialog-prosessering';
 import { YesOrNo } from '@sif/rhf';
 import type { AnnetBarn } from '@sif/soknad-forms';
 import type { ISODate } from '@sif/utils';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import {
     fjernValgForUkjenteBarn,
+    getMinDateForAnnetBarn,
     toOmOmsorgenForBarnFormValues,
     toOmOmsorgenForBarnSøknadsdata,
 } from './omOmsorgenForBarnStegUtils';
@@ -14,6 +15,16 @@ const annetBarn = [{ fnr: '12345678901', navn: 'Testbarn', fødselsdato: '2017-0
 const registrertBarn = [{ aktørId: 'aktør-1' }] as RegistrertBarn[];
 
 describe('om aleneomsorg for barn', () => {
+    afterEach(() => {
+        vi.useRealTimers();
+    });
+
+    it('tillater ikke barn som fyller 19 år i inneværende år', () => {
+        vi.useFakeTimers().setSystemTime(new Date('2026-06-15T12:00:00Z'));
+
+        expect(getMinDateForAnnetBarn()).toBe('2008-01-01');
+    });
+
     it('gjenoppretter skjemaverdier fra lagrede søknadsdata med nei på delt bosted', () => {
         expect(toOmOmsorgenForBarnFormValues({ annetBarn, harAleneomsorgFor: ['12345678901'] })).toEqual({
             annetBarn,
