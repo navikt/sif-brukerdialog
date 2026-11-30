@@ -23,7 +23,7 @@ export type { SifRadioProp } from './SifRadioGroup';
 export { SifRadioGroup } from './SifRadioGroup';
 export { SifSelect } from './SifSelect';
 export { SifTextarea } from './SifTextarea';
-export type { TextFieldFormatter } from './SifTextField';
+export type { TextFieldFormatter, TextFieldWidths } from './SifTextField';
 export { SifTextField } from './SifTextField';
 export type { InputTime } from './SifTimeInput';
 export { SifTimeInput } from './SifTimeInput';

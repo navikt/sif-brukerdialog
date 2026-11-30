@@ -1,3 +1,5 @@
+import './SifTextField.css';
+
 import { TextField, TextFieldProps } from '@navikt/ds-react';
 import { useState } from 'react';
 import { Controller, FieldValues, Path, useFormContext } from 'react-hook-form';
@@ -7,13 +9,31 @@ export type TextFieldFormatter = {
     clearFormatting: (value: string) => string;
 };
 
-type Props<T extends FieldValues> = Omit<TextFieldProps, 'name'> & {
+export type TextFieldWidths = '100%' | 'xxl' | 'xl' | 'l' | 'm' | 's' | 'xs' | 'xxs';
+
+type Props<T extends FieldValues> = Omit<TextFieldProps, 'name' | 'width'> & {
     name: Path<T>;
     validate?: (value: string) => string | undefined;
     formatter?: TextFieldFormatter;
+    width?: TextFieldWidths;
 };
 
-export function SifTextField<T extends FieldValues>({ name, validate, formatter, ...rest }: Props<T>) {
+export const getTextFieldWidthClassName = (
+    width: TextFieldWidths | undefined,
+    className: string | undefined,
+): string | undefined => {
+    const widthClassName = width ? `sif-text-field--${width === '100%' ? 'full' : width}` : undefined;
+    return [widthClassName, className].filter(Boolean).join(' ') || undefined;
+};
+
+export function SifTextField<T extends FieldValues>({
+    name,
+    validate,
+    formatter,
+    width,
+    className,
+    ...rest
+}: Props<T>) {
     const { control } = useFormContext<T>();
     const [hasFocus, setHasFocus] = useState(false);
 
@@ -27,6 +47,7 @@ export function SifTextField<T extends FieldValues>({ name, validate, formatter,
                     {...rest}
                     {...field}
                     id={name}
+                    className={getTextFieldWidthClassName(width, className)}
                     value={formatter && !hasFocus ? formatter.applyFormatting(field.value || '') : (field.value ?? '')}
                     error={fieldState.error?.message}
                     onBlur={(e) => {
