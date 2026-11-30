@@ -51,6 +51,8 @@ export const App = () => (
 );
 ```
 
+Rammeverket viser én felles `LoadingPage` gjennom hele oppstarten: mens appstatus, initialdata og mellomlagring hentes. Appen trenger ikke konfigurere noe, men tekstene må ha nøkkelen `application.title`, som brukes i headeren mens appstatus lastes.
+
 ### 2. Steg-konfigurasjon
 
 ```ts
@@ -86,8 +88,7 @@ export const Søknad = () => (
         mellomlagringGrunnlag={{ antallBarn: barn.length }}
         applicationTitle={text('application.title')}
         formValuesToSøknadsdata={formValuesToSøknadsdata}
-        kvitteringElement={<Kvittering />}
-        loadingElement={<LoadingPage applicationTitle={text('application.title')} />}>
+        kvitteringElement={<Kvittering />}>
         <Routes>
             <Route path="/" element={<Velkommen />} />
             <Route path="/soknad" element={<SøknadStepGuard basePath="/soknad" />}>
@@ -154,7 +155,6 @@ Knappetekster («Neste steg», «Forrige steg»), avbryt- og fortsett-senere-dia
 | `validateMellomlagring`   |         | Egen validering av lagret blob. Returner `null` for å forkaste                                                 |
 | `mellomlagringGrunnlag`   |         | Ikke-sensitive grunnlagsverdier. Kun hash lagres; avvik ved oppstart forkaster og sletter mellomlagringen      |
 | `resumeLaterUrl`          |         | URL ved «fortsett senere». Default Nav Min side                                                                |
-| `loadingElement`          |         | Vises mens mellomlagring hentes                                                                                |
 | `formValuesToSøknadsdata` |         | Aktiverer konsistenssjekk. Uten denne er sjekken stille deaktivert                                             |
 
 ### Hooks

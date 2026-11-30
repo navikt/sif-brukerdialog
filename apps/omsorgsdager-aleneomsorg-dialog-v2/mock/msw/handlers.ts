@@ -1,14 +1,25 @@
-import { http, HttpResponse } from 'msw';
+import { delay, http, HttpResponse } from 'msw';
 
 import { ScenarioType } from '../scenarios/types';
 import { store } from '../state/store';
 
 store.init(ScenarioType.default);
 
+const OPPSTART_DELAY_MS = 500;
+
 export const handlers = [
-    http.get('**/oppslag/soker', () => HttpResponse.json(store.get().søker)),
-    http.get('**/oppslag/barn', () => HttpResponse.json(store.get().barn)),
-    http.get('**/mellomlagring/:ytelse', () => HttpResponse.json(store.get().mellomlagring ?? {})),
+    http.get('**/oppslag/soker', async () => {
+        await delay(OPPSTART_DELAY_MS);
+        return HttpResponse.json(store.get().søker);
+    }),
+    http.get('**/oppslag/barn', async () => {
+        await delay(OPPSTART_DELAY_MS);
+        return HttpResponse.json(store.get().barn);
+    }),
+    http.get('**/mellomlagring/:ytelse', async () => {
+        await delay(OPPSTART_DELAY_MS);
+        return HttpResponse.json(store.get().mellomlagring ?? {});
+    }),
     http.post('**/mellomlagring/:ytelse', async ({ request }) => {
         store.update({ mellomlagring: (await request.json()) as Record<string, unknown> });
         return HttpResponse.json({});

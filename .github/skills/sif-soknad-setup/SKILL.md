@@ -251,7 +251,6 @@ import { formValuesToSøknadsdata } from '@app/utils/formValuesToSøknadsdata';
 import { SøknadProvider, SøknadStepGuard } from '@sif/soknad-app';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { useAppIntl } from './i18n';
-import { LoadingPage } from '@sif/soknad-ui';
 import { Kvittering } from './content/kvittering/Kvittering';
 import { Velkommen } from './content/velkommen/Velkommen';
 import { OppsummeringSteg } from './steps';
@@ -266,8 +265,7 @@ export const Søknad = () => {
             versjon={MELLOMLAGRING_VERSJON}
             applicationTitle={text('application.title')}
             formValuesToSøknadsdata={formValuesToSøknadsdata}
-            kvitteringElement={<Kvittering />}
-            loadingElement={<LoadingPage applicationTitle={text('application.title')} />}>
+            kvitteringElement={<Kvittering />}>
             <Routes>
                 <Route path="/" element={<Velkommen />} />
                 <Route path="/soknad" element={<SøknadStepGuard basePath="/soknad" />}>

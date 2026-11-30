@@ -1,6 +1,5 @@
 import { formValuesToSøknadsdata } from '@app/utils/formValuesToSøknadsdata';
 import { SøknadProvider, SøknadStepGuard } from '@sif/soknad-app';
-import { LoadingPage } from '@sif/soknad-ui';
 import { Navigate, Route, Routes } from 'react-router-dom';
 
 import { useAppIntl } from './i18n';
@@ -25,8 +24,7 @@ export const Søknad = () => {
             applicationTitle={text('application.title')}
             resumeLaterUrl={SIF_PUBLIC_MINSIDE_URL}
             formValuesToSøknadsdata={formValuesToSøknadsdata}
-            kvitteringElement={<Kvittering />}
-            loadingElement={<LoadingPage applicationTitle={text('application.title')} />}>
+            kvitteringElement={<Kvittering />}>
             <Routes>
                 <Route path="/" element={<Velkommen />} />
                 <Route path="/soknad" element={<SøknadStepGuard basePath="/soknad" />}>

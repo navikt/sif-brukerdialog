@@ -8,15 +8,20 @@ import { store } from '../state/store';
 store.init(ScenarioType.ingenRegistrerteBarn);
 
 const vedleggStore = new Map<string, { name: string; type: string; content: ArrayBuffer }>();
+const OPPSTART_DELAY_MS = 500;
 
 const { K9_BRUKERDIALOG_PROSESSERING_FRONTEND_PATH } = getDevAppSettings();
 
 const getVedleggUrl = (vedleggId: string) => `${K9_BRUKERDIALOG_PROSESSERING_FRONTEND_PATH}/vedlegg/${vedleggId}`;
 
 export const handlers = [
-    http.get(`**/oppslag/soker`, async () => HttpResponse.json(store.get().søker)),
+    http.get(`**/oppslag/soker`, async () => {
+        await delay(OPPSTART_DELAY_MS);
+        return HttpResponse.json(store.get().søker);
+    }),
 
-    http.get(`**/oppslag/barn`, () => {
+    http.get(`**/oppslag/barn`, async () => {
+        await delay(OPPSTART_DELAY_MS);
         return HttpResponse.json(store.get().barn || { barn: [] });
     }),
 
@@ -86,7 +91,10 @@ export const handlers = [
         return HttpResponse.json({}, { status: 202 });
     }),
 
-    http.get(`**/mellomlagring/:ytelse`, () => HttpResponse.json(store.get().mellomlagring ?? {})),
+    http.get(`**/mellomlagring/:ytelse`, async () => {
+        await delay(OPPSTART_DELAY_MS);
+        return HttpResponse.json(store.get().mellomlagring ?? {});
+    }),
 
     http.post(`**/mellomlagring/:ytelse`, async ({ request }) => {
         await delay(50);
