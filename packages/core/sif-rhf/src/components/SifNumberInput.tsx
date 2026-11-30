@@ -3,17 +3,19 @@ import { FieldValues, Path } from 'react-hook-form';
 import { useIntl } from 'react-intl';
 
 import { getNumberInputFormatter } from '../utils/numberInputUtils';
-import { SifTextField } from './SifTextField';
+import { SifTextField, TextFieldWidths } from './SifTextField';
 
-type Props<T extends FieldValues> = Omit<TextFieldProps, 'name'> & {
+type Props<T extends FieldValues> = Omit<TextFieldProps, 'name' | 'width'> & {
     name: Path<T>;
     validate?: (value: string) => string | undefined;
+    width?: TextFieldWidths;
     integerValue?: boolean;
     useFormatting?: boolean;
     useIntlFormatting?: boolean;
 };
 
 export function SifNumberInput<T extends FieldValues>({
+    width = 's',
     integerValue = false,
     useFormatting = true,
     useIntlFormatting = true,
@@ -24,6 +26,7 @@ export function SifNumberInput<T extends FieldValues>({
     return (
         <SifTextField<T>
             {...rest}
+            width={width}
             type="text"
             inputMode={integerValue ? 'numeric' : 'decimal'}
             pattern={integerValue ? '[0-9]*' : undefined}

@@ -14,7 +14,7 @@ description: Legg til nye spørsmål/felter i et eksisterende steg i en søknads
 
 ## Leveranse
 
-- Oppdatert `types.ts` — nye felter i `FormValues` (og fjernet `FormFields`-enum hvis steget fortsatt har det, se under)
+- Oppdatert `types.ts` — nye felter i `FormValues`
 - Oppdatert `<Prefix>Form.tsx` — nye skjemakomponenter med validering
 - Oppdatert `<prefix>StegUtils.ts` — mapping for nye felter
 - Oppdatert `i18n/nb.ts` og `nn.ts` — labels og valideringsmeldinger
@@ -38,10 +38,11 @@ description: Legg til nye spørsmål/felter i et eksisterende steg i en søknads
 4. `src/app/steps/<steg>/i18n/nb.ts` — eksisterende tekster
 5. `src/app/types/Soknadsdata.ts` — eksisterende søknadsdatatype
 6. `src/app/steps/<steg>/i18n/nn.ts` — hvis steget allerede har separat nynorsk-fil
+7. Konverteringen som `SøknadProvider` bruker, hvis endringen påvirker mappingen
 
 Ikke les andre steg eller utforsk mappestruktur utover dette.
 
-Hvis `types.ts` har en `FormFields`-enum, skal den fjernes som del av endringen (se steg 2).
+Hvis `types.ts` har en `FormFields`-enum, behold den når endringen ellers ikke gjelder feltnavn. Bruk direkte feltnavn i ny kode.
 
 ---
 
@@ -186,14 +187,16 @@ export enum <EnumNavn> {
 }
 ```
 
-#### Fjern `FormFields`-enum hvis steget fortsatt har den
+#### Valgfri opprydding av `FormFields`-enum
 
-Hvis `types.ts` har `export enum <Prefix>FormFields`, migrer steget først (se `sif-soknad-setup` → «Feltnavn uten `FormFields`-enum»):
+Hvis oppgaven uttrykkelig inkluderer å forenkle feltnavn, og `types.ts` har `export enum <Prefix>FormFields`:
 
 1. Bytt `[<Prefix>FormFields.felt]?: …` til `felt?: …` i `FormValues`.
 2. Bytt alle `<Prefix>FormFields.felt` i steget til `'felt'` (`name="felt"` i JSX).
 3. Slett enumen og importene av den. Søk etter `<Prefix>FormFields` i hele appen, også stories, tester og `mock/`.
 4. Strengverdiene skal være uendret — i18n-nøkler og mellomlagrede verdier avhenger av dem.
+
+Ikke gjør oppryddingen som automatisk sideoppgave når brukerens mål er å endre funksjonalitet. En eksisterende enum er ikke en feil i appens ryggmarg.
 
 #### Utvid FormValues-interface
 
@@ -374,40 +377,48 @@ useEffect(() => {
 }, [feltVerdi]);
 ```
 
-### AriaLiveRegion — kun for meldinger
+### Meldinger og annonsering for skjermlesere
 
-`AriaLiveRegion` skal **kun** brukes rundt dynamiske meldinger som skjermlesere skal annonsere. Bruk **ikke** `AriaLiveRegion` rundt spørsmål/skjemafelter — bruk `&&` i stedet.
+Velg komponent ut fra hva som utløser meldingen, ikke ut fra fargen:
 
-Kombinert med `QuestionRelatedMessage` (fra `@navikt/sif-common-ui`) trekkes meldingen visuelt nærmere spørsmålet den tilhører via `Bleed` med negativ top-margin:
+| Behov | Komponent | Annonsering |
+| --- | --- | --- |
+| Statisk info, og feil som vises når siden lastes | `SifInfoCard` | Ingen |
+| Tilleggsinfo rett etter et valg i skjemaet | `SifInfoCard` med `&&`, rett etter feltet | Ingen |
+| Tilleggsinfo et annet sted enn rett etter feltet, som skal annonseres | `AriaLiveRegion politeness="polite"` rundt `SifInfoCard` | `polite` |
+| Feil eller advarsel som oppstår etter en handling | `SifAlert` | `role="alert"` |
+
+Tilleggsinfo rett etter feltet trenger ikke annonseres. Brukeren treffer den når hen leser eller tabber videre. Bruk `FormLayout.QuestionRelatedMessage` fra `@sif/soknad-ui` for å trekke meldingen visuelt nærmere spørsmålet:
 
 ```tsx
-import { AriaLiveRegion } from '@sif/soknad-ui/components';
-import { QuestionRelatedMessage } from '@navikt/sif-common-ui';
-
 <YesOrNoQuestion name={...} ... />
-<AriaLiveRegion visible={feltVerdi === YesOrNo.NO}>
-    <QuestionRelatedMessage>
+{feltVerdi === YesOrNo.NO && (
+    <FormLayout.QuestionRelatedMessage>
         <SifInfoCard>...</SifInfoCard>
-    </QuestionRelatedMessage>
-</AriaLiveRegion>
+    </FormLayout.QuestionRelatedMessage>
+)}
 ```
 
-`QuestionRelatedMessage` inne i `AriaLiveRegion` fungerer korrekt — `Bleed`'s negative top-margin trekker meldingen opp mot spørsmålet over.
+Regler:
 
-**Komponentvalg ved migrering:** Sjekk alltid hvilken status og presentasjon v1 bruker på tilsvarende melding. Bruk `SifInfoCard` for info/warning, `InlineMessage` når den gamle løsningen var inline, og `LocalAlert status="error"` for feil. Ikke gjett. Finn meldingskomponenten i v1 (gjerne under `alert/`-mappe i steget) og bevar betydningen.
+- `AriaLiveRegion` må alltid rendres og styres med `visible`. En live region som monteres samtidig med innholdet, blir ikke annonsert pålitelig.
+- `SifAlert` monteres betinget og skal ikke ligge i en `AriaLiveRegion` (gir dobbel opplesing). Endre `key` hvis samme feil skal annonseres på nytt.
+- Bruk ikke `LocalAlert`. `SifAlert` gir samme annonsering med vår layout.
+
+**Komponentvalg ved migrering:** Sjekk hvilken status og presentasjon v1 bruker på tilsvarende melding, og velg etter tabellen over. Bruk `InlineMessage` når den gamle løsningen var inline. Ikke gjett. Finn meldingskomponenten i v1 (gjerne under `alert/`-mappe i steget) og bevar betydningen.
 
 ```
 # Eksempel fra v1-mappestruktur:
 steps/om-barnet/alert/IkkeKroniskEllerFuksjonshemningAlert.tsx → SifInfoCard
 steps/om-barnet/alert/TrengerIkkeSøkeForBarnAlert.tsx         → SifInfoCard
-steps/oppsummering/alert/UgyldigSøknadAlert.tsx               → LocalAlert status="error"
+steps/oppsummering/alert/UgyldigSøknadAlert.tsx               → SifAlert variant="error"
 ```
 
 ---
 
 ## Sjekkliste
 
-- [ ] `types.ts` — evt. verdienum, nytt felt i `FormValues`, ingen `FormFields`-enum igjen
+- [ ] `types.ts` — evt. verdienum og nytt felt i `FormValues`
 - [ ] `i18n/nb.ts` — spørsmålstekst, alternativ-labels, valideringsmelding
 - [ ] `i18n/nn.ts` — opprettet eller oppdatert med nynorsk (typed mot `nb`)
 - [ ] `Soknadsdata.ts` — nytt felt i søknadsdatatype
