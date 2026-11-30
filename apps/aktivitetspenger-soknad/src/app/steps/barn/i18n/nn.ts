@@ -11,6 +11,6 @@ export const barnStegMessages_nn: Record<keyof typeof barnStegMessages_nb, strin
     'barnForm.validation.informasjonStemmer.yesOrNoIsUnanswered': 'Du må svare på om informasjonen stemmer',
     'barnSteg.opplysninger.info.tittel': 'Me hentar opplysningar frå Folkeregisteret',
     'barnSteg.opplysninger.info.text':
-        'Du må vere registrert som forelder med foreldreansvar i Folkeregisteret for å ha rett på barnetillegg. Viss du meiner opplysningane frå Folkeregisteret er feil, må du ta kontakt med <Lenke>Skatteetaten</Lenke>. Hos Skatteetaten kan du registrere foreldreansvar.',
+        'Viss du meiner opplysningane frå Folkeregisteret er feil, må du ta kontakt med <Lenke>Skatteetaten</Lenke>. Hos Skatteetaten kan du registrere foreldreansvar.',
     'barnSteg.barnInfo.ingenBarn': 'Ingen barn er registrert på deg.',
 };
