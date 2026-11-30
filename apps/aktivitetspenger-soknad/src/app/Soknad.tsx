@@ -3,7 +3,6 @@ import { søknadStepConfig, søknadStepOrder } from '@app/setup/soknadStepConfig
 import { SøknadStepId } from '@app/types/SoknadStepId';
 import { formValuesToSøknadsdata } from '@app/utils/formValuesToSøknadsdata';
 import { SøknadProvider, SøknadStepGuard } from '@sif/soknad-app';
-import { LoadingPage } from '@sif/soknad-ui';
 import { lazy, Suspense } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 
@@ -33,8 +32,7 @@ export const Søknad = () => {
             }}
             applicationTitle={text('application.title')}
             formValuesToSøknadsdata={formValuesToSøknadsdata}
-            kvitteringElement={<Kvittering />}
-            loadingElement={<LoadingPage applicationTitle={text('application.title')} />}>
+            kvitteringElement={<Kvittering />}>
             <Routes>
                 <Route path="/" element={<Velkommen />} />
                 {env.ENV !== 'production' && (

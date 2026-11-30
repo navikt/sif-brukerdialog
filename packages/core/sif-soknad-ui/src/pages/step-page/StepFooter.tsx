@@ -6,9 +6,10 @@ import { SifSoknadUiText } from '../../i18n';
 interface StepFooterProps {
     onDelete?: () => void;
     onResumeLater?: () => void;
+    disabled?: boolean;
 }
 
-export const StepFooter = ({ onDelete, onResumeLater }: StepFooterProps) => {
+export const StepFooter = ({ onDelete, onResumeLater, disabled }: StepFooterProps) => {
     if (!onDelete && !onResumeLater) {
         return null;
     }
@@ -19,18 +20,22 @@ export const StepFooter = ({ onDelete, onResumeLater }: StepFooterProps) => {
             borderWidth="1 0 0 0"
             style={{ borderStyle: 'dashed' }}>
             <HStack gap="space-16">
-                <ResumeLagerDialogAndTrigger onResumeLater={onResumeLater} />
-                <DeleteDialogAndTrigger onDelete={onDelete} />
+                <ResumeLagerDialogAndTrigger onResumeLater={onResumeLater} disabled={disabled} />
+                <DeleteDialogAndTrigger onDelete={onDelete} disabled={disabled} />
             </HStack>
         </Box>
     );
 };
 
-const ResumeLagerDialogAndTrigger = ({ onResumeLater }: Pick<StepFooterProps, 'onResumeLater'>) =>
+const ResumeLagerDialogAndTrigger = ({ onResumeLater, disabled }: Pick<StepFooterProps, 'onResumeLater' | 'disabled'>) =>
     onResumeLater ? (
         <Dialog>
             <Dialog.Trigger>
-                <Button type="button" variant="tertiary" icon={<FloppydiskIcon aria-hidden={true} />}>
+                <Button
+                    type="button"
+                    variant="tertiary"
+                    disabled={disabled}
+                    icon={<FloppydiskIcon aria-hidden={true} />}>
                     <SifSoknadUiText id="@sifSoknadUi.stepFooter.fortsettSenere.trigger.label" />
                 </Button>
             </Dialog.Trigger>
@@ -62,11 +67,15 @@ const ResumeLagerDialogAndTrigger = ({ onResumeLater }: Pick<StepFooterProps, 'o
         </Dialog>
     ) : null;
 
-const DeleteDialogAndTrigger = ({ onDelete }: Pick<StepFooterProps, 'onDelete'>) =>
+const DeleteDialogAndTrigger = ({ onDelete, disabled }: Pick<StepFooterProps, 'onDelete' | 'disabled'>) =>
     onDelete ? (
         <Dialog>
             <Dialog.Trigger>
-                <Button type="button" variant="tertiary" icon={<TrashIcon aria-hidden={true} />}>
+                <Button
+                    type="button"
+                    variant="tertiary"
+                    disabled={disabled}
+                    icon={<TrashIcon aria-hidden={true} />}>
                     <SifSoknadUiText id="@sifSoknadUi.stepFooter.slettSøknad.trigger.label" />
                 </Button>
             </Dialog.Trigger>

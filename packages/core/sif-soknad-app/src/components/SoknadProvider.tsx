@@ -4,6 +4,7 @@ import {
     oppdaterYtelseMellomlagring,
     slettYtelseMellomlagring,
 } from '@sif/api/k9-brukerdialog-prosessering';
+import { LoadingPage } from '@sif/soknad-ui';
 import { createGrunnlagHash } from '@sif/utils';
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
@@ -47,7 +48,6 @@ export const SøknadProvider = ({
     validateMellomlagring,
     mellomlagringGrunnlag,
     resumeLaterUrl = DEFAULT_RESUME_LATER_URL,
-    loadingElement,
     kvitteringElement,
     formValuesToSøknadsdata,
     children,
@@ -111,7 +111,6 @@ export const SøknadProvider = ({
         return () => {
             cancelled = true;
         };
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
     useEffect(() => {
@@ -180,7 +179,7 @@ export const SøknadProvider = ({
     // URL-en avgjør hva som vises; søknadSendt avgjør kun om kvitteringen er tilgjengelig.
     const renderContent = () => {
         if (!isInitialized) {
-            return loadingElement || null;
+            return <LoadingPage applicationTitle={applicationTitle} />;
         }
         if (location.pathname !== KVITTERING_PATH) {
             return children;

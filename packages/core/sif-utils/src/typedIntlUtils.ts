@@ -30,6 +30,7 @@ export function typedIntlHelper<Keys extends string>(intl: IntlShape) {
 
 const getLocaleFromIntl = (intl: IntlShape): Locale => {
     switch (intl.locale) {
+        case 'nn':
         case 'no-NN':
             return 'nn';
         default:

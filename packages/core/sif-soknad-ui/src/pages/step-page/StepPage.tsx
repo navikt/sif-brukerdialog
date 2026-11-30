@@ -15,6 +15,7 @@ interface Props {
     onStepSelect: (stepId: string) => void;
     onAbort?: () => void;
     onResumeLater?: () => void;
+    navigationDisabled?: boolean;
 }
 
 export function StepPage({
@@ -25,6 +26,7 @@ export function StepPage({
     onStepSelect,
     onAbort,
     onResumeLater,
+    navigationDisabled,
     children,
 }: Props) {
     const { text } = useSifSoknadUiIntl();
@@ -44,7 +46,7 @@ export function StepPage({
                         <div>{children}</div>
                     </VStack>
                 </section>
-                <StepFooter onDelete={onAbort} onResumeLater={onResumeLater} />
+                <StepFooter onDelete={onAbort} onResumeLater={onResumeLater} disabled={navigationDisabled} />
             </VStack>
         </ApplicationPage>
     );

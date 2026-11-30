@@ -14,23 +14,33 @@ if (!storedScenarioData.tilgjengeligSøknad) {
     });
 }
 
+const OPPSTART_DELAY_MS = 500;
+
 export const handlers = [
     // cdn.nav.no leverer bl.a. fonter (SourceSans3-normal.woff2) - catch-all-handlerne under
     // ville ellers matchet disse cross-origin-kallene og svart med falsk JSON i stedet for fonten.
     http.all('https://cdn.nav.no/*', () => passthrough()),
     http.all('https://*.api.sanity.io/*', () => passthrough()),
 
-    http.get(`**/oppslag/soker`, () => HttpResponse.json(store.get().søker)),
+    http.get(`**/oppslag/soker`, async () => {
+        await delay(OPPSTART_DELAY_MS);
+        return HttpResponse.json(store.get().søker);
+    }),
 
-    http.get(`**/oppslag/barn`, () => {
+    http.get(`**/oppslag/barn`, async () => {
+        await delay(OPPSTART_DELAY_MS);
         return HttpResponse.json(store.get().barn || { barn: [] });
     }),
 
-    http.get(`**/deltaker/hent-kontonummer`, () => {
+    http.get(`**/deltaker/hent-kontonummer`, async () => {
+        await delay(OPPSTART_DELAY_MS);
         return HttpResponse.json(store.get().kontonummer);
     }),
 
-    http.get('**/dato/dagens', () => HttpResponse.json({ dato: getDagensDatoIOslo() })),
+    http.get('**/dato/dagens', async () => {
+        await delay(OPPSTART_DELAY_MS);
+        return HttpResponse.json({ dato: getDagensDatoIOslo() });
+    }),
 
     http.post('**/aktivitetspenger/soknad/innsending', async () => {
         await delay(300);
@@ -84,9 +94,15 @@ export const handlers = [
         });
     }),
 
-    http.get(`**/aktivitetspenger/soknad/tilgjengelig`, () => HttpResponse.json(store.get().tilgjengeligSøknad)),
+    http.get(`**/aktivitetspenger/soknad/tilgjengelig`, async () => {
+        await delay(OPPSTART_DELAY_MS);
+        return HttpResponse.json(store.get().tilgjengeligSøknad);
+    }),
 
-    http.get(`**/mellomlagring/:ytelse`, () => HttpResponse.json(store.get().mellomlagring ?? {})),
+    http.get(`**/mellomlagring/:ytelse`, async () => {
+        await delay(OPPSTART_DELAY_MS);
+        return HttpResponse.json(store.get().mellomlagring ?? {});
+    }),
 
     http.post(`**/mellomlagring/:ytelse`, async ({ request }) => {
         await delay(50);

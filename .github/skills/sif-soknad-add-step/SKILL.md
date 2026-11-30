@@ -42,6 +42,38 @@ description: Legg til et nytt steg i en søknadsapp som bruker @sif/soknad-app o
 
 Ikke les andre steg-mapper eller gjør generell utforsking utover dette med mindre appen faktisk avviker fra standardoppsettet.
 
+### Struktur med FormLayout
+
+Bruk `FormLayout`-komponentene etter den semantiske rollen deres:
+
+- `FormLayout.Content` gir spacing mellom seksjoner og andre toppnivådeler.
+- `FormLayout.Section` gir en navngitt seksjon semantisk `<section>` og overskrift.
+- `FormLayout.Questions` gir spacing mellom flere spørsmål eller mellom et spørsmål og relatert innhold.
+- Ikke bruk `FormLayout.Sections` i ny v2-kode. `FormLayout.Content` gir samme spacing.
+
+```tsx
+<FormLayout.Content>
+    <FormLayout.Section title={text('steg.<prefix>.seksjonTittel')}>
+        <FormLayout.Questions>
+            <HarSvarSpørsmål />
+            {harSvar && <BetingetSpørsmål />}
+        </FormLayout.Questions>
+    </FormLayout.Section>
+</FormLayout.Content>
+```
+
+Når spørsmål skilles ut i egne filer, skal filen bare inneholde selve spørsmålet:
+
+- feltbinding, label, validering og feltets beskrivelse
+- ingen `FormLayout.Questions`, `FormLayout.Section` eller overskrift
+- ingen stegflyt, synlighetsregel eller melding som gjelder flere spørsmål
+
+Steget eier rekkefølge, grupper, overskrifter, synlighet og meldinger utenfor feltet.
+
+Betingete spørsmål skal også ligge i egne filer, én fil per skjemaelement. Steget (eller en gruppekomponent) eier `watch`, `clearErrors` og vilkåret for visning.
+
+Bruker steget noe fra `@sif/soknad-forms` eller `@sif/validation`, skal pakken stå direkte i appens `package.json`.
+
 ### Steg 1 — Bestem navnekonvensjoner
 
 Utled navnene fra brukerens beskrivelse. Alle navn er konsekvente:
@@ -202,8 +234,7 @@ import { SøknadStepId } from '@app/types/SoknadStepId';
 import { <Prefix>Søknadsdata } from '@app/types/Soknadsdata';
 import { getYesOrNoValidator } from '@sif/validation';
 import { createSifFormComponents, useSifValidate } from '@sif/rhf';
-import { SøknadStep, SøknadStepForm, useSaveSøknadFormValues, useStepData } from '@sif/soknad-app';
-import { useForm } from 'react-hook-form';
+import { SøknadStep, SøknadStepForm, useSøknadStepForm } from '@sif/soknad-app';
 
 import { to<Prefix>FormValues, to<Prefix>Søknadsdata } from './<prefix>StegUtils';
 import { <Prefix>FormValues } from './types';
@@ -216,11 +247,11 @@ export const <Prefix>Form = () => {
     const { validateField } = useSifValidate('<prefix>Form');
     const { text } = useAppIntl();
 
-    const { lagretData, commit, draftFormValues } = useStepData<<Prefix>Søknadsdata, <Prefix>FormValues>(stepId);
-    const methods = useForm<<Prefix>FormValues>({ defaultValues: draftFormValues ?? to<Prefix>FormValues(lagretData) });
-    useSaveSøknadFormValues(stepId, methods.getValues);
-
-    const onSubmit = (data: <Prefix>FormValues) => commit(to<Prefix>Søknadsdata(data));
+    const { methods, onSubmit } = useSøknadStepForm<<Prefix>Søknadsdata, <Prefix>FormValues>({
+        stepId,
+        toFormValues: to<Prefix>FormValues,
+        toSøknadsdata: to<Prefix>Søknadsdata,
+    });
 
     return (
         <SøknadStep stepId={stepId}>
@@ -237,6 +268,8 @@ export const <Prefix>Form = () => {
 ```
 
 Ingen separat `<Prefix>Steg.tsx` — `SøknadStep` er nå wrapperkomponenten direkte i `<Prefix>Form.tsx`.
+
+`useSøknadStepForm` setter opp `useForm`, startverdier fra utkast eller lagret data, lagring ved unmount og `onSubmit` med `commit`. Kan `to<Prefix>Søknadsdata` returnere `undefined`, kaster hooken ved submit. Steget skal ikke ha egen `throw`. Trenger mappingen appdata, send en lambda: `toSøknadsdata: (values) => to<Prefix>Søknadsdata(values, registrerteBarn)`. Bruk `useStepData` og `useForm` direkte bare når startverdiene ikke kan lages med `toFormValues(lagretData)` (se `sif-soknad-app`).
 
 ### Steg 3 — Oppdater eksisterende filer
 

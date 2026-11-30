@@ -10,6 +10,7 @@ import { useSøknadStepFormContext } from '../consistency/SøknadStepFormContext
 import { useSøknadAppContext } from '../context/SøknadAppContext';
 import { useCheckConsistency } from '../hooks/useCheckConsistency';
 import { useMellomlagring } from '../hooks/useMellomlagring';
+import { useSøknadInnsendingPågår } from '../hooks/useSøknadInnsendingPågår';
 import { SøknadStepProps } from '../types';
 import { buildStepPath } from '../utils/routeUtils';
 import { SøknadStepContext } from './SøknadStepContext';
@@ -35,6 +36,7 @@ export const SøknadStep = ({ stepId, children }: SøknadStepProps) => {
     const reset = store((s) => s.reset);
     const { clearAllFormValues } = useSøknadStepFormContext();
     const { lagre } = useMellomlagring();
+    const innsendingPågår = useSøknadInnsendingPågår();
 
     const steps: ProgressStep[] = includedSteps.map((s, index) => ({
         id: s.stepId,
@@ -52,6 +54,9 @@ export const SøknadStep = ({ stepId, children }: SøknadStepProps) => {
     const { logHendelse } = useAnalyticsInstance();
 
     const onStepSelect = (selectedStepId: string) => {
+        if (innsendingPågår) {
+            return;
+        }
         const route = config[selectedStepId]?.route;
         if (route) {
             // Navigasjon: bruker klikker på et steg i progress-stepperen.
@@ -60,6 +65,9 @@ export const SøknadStep = ({ stepId, children }: SøknadStepProps) => {
     };
 
     const onAbort = async () => {
+        if (innsendingPågår) {
+            return;
+        }
         await logHendelse(ApplikasjonHendelse.avbryt);
         await slettMellomlagring();
         reset();
@@ -69,6 +77,9 @@ export const SøknadStep = ({ stepId, children }: SøknadStepProps) => {
     };
 
     const onResumeLater = async () => {
+        if (innsendingPågår) {
+            return;
+        }
         await logHendelse(ApplikasjonHendelse.fortsettSenere);
         await lagre();
         // Navigasjon: bruker vil fortsette senere — full page redirect til Min side.
@@ -82,6 +93,7 @@ export const SøknadStep = ({ stepId, children }: SøknadStepProps) => {
                 applicationTitle={applicationTitle}
                 stepId={stepId}
                 steps={steps}
+                navigationDisabled={innsendingPågår}
                 onStepSelect={onStepSelect}
                 onAbort={onAbort}
                 onResumeLater={onResumeLater}>

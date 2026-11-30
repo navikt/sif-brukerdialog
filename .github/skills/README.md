@@ -17,9 +17,14 @@ Bruk denne indeksen for rask routing til riktig skill.
     - Triggerord: `soknadContext`, `stepConfig`, `useStepSubmit`, `useStepDefaultValues`, `VelkommenPage`, `KvitteringPage`, `Soknad.tsx`, `routing-skall`.
     - Fil: `.github/skills/sif-soknad-setup/SKILL.md`
 
+- `sif-v2-migrering`
+    - Når: migrere en hel søknadsapp fra v1 til v2, eller verifisere en migrert app før merge.
+    - Triggerord: `migrer til v2`, `v1 til v2`, `porter appen`, `-v2`-app, `verifiser migrering`.
+    - Fil: `.github/skills/sif-v2-migrering/SKILL.md`
+
 - `sif-soknad-app`
     - Når: endre eller feilsøke selve søknadsrammeverket, inkludert steg-navigering, mellomlagring og gjenopptak.
-    - Triggerord: `@sif/soknad-app`, `SøknadProvider`, `SøknadStep`, `SøknadStepGuard`, `useStepData`, `useMellomlagring`, `resumeStepId`.
+    - Triggerord: `@sif/soknad-app`, `SøknadProvider`, `SøknadStep`, `SøknadStepGuard`, `useSøknadStepForm`, `useStepData`, `useSendSøknad`, `useMellomlagring`, `resumeStepId`.
     - Fil: `.github/skills/sif-soknad-app/SKILL.md`
 
 - `aksel-spacing`
@@ -43,8 +48,8 @@ Bruk denne indeksen for rask routing til riktig skill.
     - Fil: `.github/skills/sif-formik-to-rhf/SKILL.md`
 
 - `sif-initial-data-loader`
-    - Når: sette opp eller endre initial data-henting (useInitialData + InitialDataLoader) i en søknadsapp.
-    - Triggerord: `useInitialData`, `InitialDataLoader`, `InitialData`, `loading/error/success`, `required queries`, `optional queries`, `mellomlagringsvalidering`, `legg til hook`, `ny datakilde`, `blokkerer loading`, `fallback-verdi`.
+    - Når: sette opp eller endre initial data-henting (useInitialData + SøknadInitialDataLoader) i en søknadsapp.
+    - Triggerord: `useInitialData`, `SøknadInitialDataLoader`, `getSøknadInitialDataResult`, `InitialData`, `loading/error/success`, `required queries`, `optional queries`, `mellomlagringsvalidering`, `legg til hook`, `ny datakilde`, `blokkerer loading`, `fallback-verdi`.
     - Fil: `.github/skills/sif-initial-data-loader/SKILL.md`
 
 - `sif-server-proxy-api-config`

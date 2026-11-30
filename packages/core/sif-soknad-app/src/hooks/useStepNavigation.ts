@@ -5,6 +5,7 @@ import { useSøknadStepFormContext } from '../consistency/SøknadStepFormContext
 import { useSøknadAppContext } from '../context/SøknadAppContext';
 import { buildStepPath } from '../utils/routeUtils';
 import { getPreviousNextStep } from '../utils/stepUtils';
+import { useSøknadInnsendingPågår } from './useSøknadInnsendingPågår';
 
 /**
  * Hook for å navigere mellom steg uten å committe data (back-navigasjon og edit-navigasjon).
@@ -21,6 +22,7 @@ export function useStepNavigation() {
     const { draftFormValues, getAllLiveFormValues } = useSøknadStepFormContext();
     const navigate = useNavigate();
     const includedSteps = store((s) => s.includedSteps);
+    const innsendingPågår = useSøknadInnsendingPågår();
 
     const canGoPrevious = useCallback(
         (fromStepId: string): boolean => {
@@ -32,6 +34,9 @@ export function useStepNavigation() {
 
     const navigateToPreviousStep = useCallback(
         (fromStepId: string): void => {
+            if (innsendingPågår) {
+                return;
+            }
             const { previousStepId } = getPreviousNextStep(includedSteps, fromStepId);
             if (previousStepId) {
                 const route = config[previousStepId]?.route;
@@ -69,18 +74,22 @@ export function useStepNavigation() {
             lagreMellomlagring,
             draftFormValues,
             getAllLiveFormValues,
+            innsendingPågår,
         ],
     );
 
     const navigateToStep = useCallback(
         (stepId: string): void => {
+            if (innsendingPågår) {
+                return;
+            }
             const route = config[stepId]?.route;
             if (route) {
                 // Navigasjon: hopp direkte til steg — brukes fra oppsummering (rediger).
                 navigate(buildStepPath(basePath, route));
             }
         },
-        [config, basePath, navigate],
+        [config, basePath, navigate, innsendingPågår],
     );
 
     return { canGoPrevious, navigateToPreviousStep, navigateToStep };

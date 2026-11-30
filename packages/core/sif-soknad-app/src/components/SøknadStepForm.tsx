@@ -3,6 +3,7 @@ import { FormLayout } from '@sif/soknad-ui/components';
 import type { ReactNode } from 'react';
 import type { FieldValues, SubmitHandler, UseFormReturn } from 'react-hook-form';
 
+import { useSøknadInnsendingPågår } from '../hooks/useSøknadInnsendingPågår';
 import { useStepNavigation } from '../hooks/useStepNavigation';
 import { useSøknadStepContext } from './SøknadStepContext';
 
@@ -10,7 +11,6 @@ interface Props<T extends FieldValues> {
     stepId: string;
     methods: UseFormReturn<T>;
     onSubmit: SubmitHandler<T>;
-    isPending?: boolean;
     isFinalSubmit?: boolean;
     submitLabel?: string;
     submitDisabled?: boolean;
@@ -35,13 +35,13 @@ export function SøknadStepForm<T extends FieldValues>({
     stepId,
     methods,
     onSubmit,
-    isPending,
     isFinalSubmit,
     submitDisabled,
     submitLabel,
     children,
 }: Readonly<Props<T>>) {
     const { canGoPrevious, navigateToPreviousStep } = useStepNavigation();
+    const innsendingPågår = useSøknadInnsendingPågår();
     const onPrevious = canGoPrevious(stepId) ? () => navigateToPreviousStep(stepId) : undefined;
     // Henter konsistensresultat beregnet av SøknadStep — ikke en ny sjekk.
     const { inconsistentStepId } = useSøknadStepContext();
@@ -52,7 +52,8 @@ export function SøknadStepForm<T extends FieldValues>({
             onSubmit={onSubmit}
             buttons={
                 <FormLayout.FormButtons
-                    submitPending={isPending}
+                    submitPending={innsendingPågår}
+                    previousDisabled={innsendingPågår}
                     submitDisabled={submitDisabled || !!inconsistentStepId}
                     onPrevious={onPrevious}
                     isFinalSubmit={isFinalSubmit}

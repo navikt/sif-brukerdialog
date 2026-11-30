@@ -12,6 +12,8 @@ description: Veiledning for oppsett av en ny søknadsapp med @sif/soknad-app —
 - Du kobler en eksisterende app til rammeverket og trenger setup-laget.
 - Du skal opprette routing-skallet (`Soknad.tsx`, `Velkommen`, `Kvittering`).
 
+Ved migrering av en v1-app: les også `sif-v2-migrering`.
+
 ## Referanseapper
 
 Bruk `apps/aktivitetspenger-soknad` og `apps/omsorgspengesoknad-v2` som referanser. De deler kontraktene i denne skillen, men beholder appspesifikk domene-, side- og mappestruktur. Les den aktuelle appen før du standardiserer detaljer den allerede har løst lokalt.
@@ -36,7 +38,7 @@ Bruk `apps/aktivitetspenger-soknad` og `apps/omsorgspengesoknad-v2` som referans
 ## Omfang
 
 - **Innenfor:** alt ovenfor
-- **Utenfor:** steginnhold → `sif-soknad-add-step`, API-henting → `sif-api`, initial data-logikk → `sif-initial-data-loader`
+- **Utenfor:** steginnhold → `sif-soknad-add-step`, API-henting → `sif-api`, initial data-logikk → `sif-initial-data-loader`, migrering fra v1 → `sif-v2-migrering`
 
 ## Mappestruktur
 
@@ -53,7 +55,6 @@ src/
       initApiClients.ts
       sendSoknad.ts
     context/AppContext.tsx
-    hooks/useSendSoknad.ts
     i18n/
       index.tsx
       nb.ts
@@ -250,7 +251,6 @@ import { formValuesToSøknadsdata } from '@app/utils/formValuesToSøknadsdata';
 import { SøknadProvider, SøknadStepGuard } from '@sif/soknad-app';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { useAppIntl } from './i18n';
-import { LoadingPage } from '@sif/soknad-ui';
 import { Kvittering } from './content/kvittering/Kvittering';
 import { Velkommen } from './content/velkommen/Velkommen';
 import { OppsummeringSteg } from './steps';
@@ -265,8 +265,7 @@ export const Søknad = () => {
             versjon={MELLOMLAGRING_VERSJON}
             applicationTitle={text('application.title')}
             formValuesToSøknadsdata={formValuesToSøknadsdata}
-            kvitteringElement={<Kvittering />}
-            loadingElement={<LoadingPage applicationTitle={text('application.title')} />}>
+            kvitteringElement={<Kvittering />}>
             <Routes>
                 <Route path="/" element={<Velkommen />} />
                 <Route path="/soknad" element={<SøknadStepGuard basePath="/soknad" />}>
@@ -329,8 +328,7 @@ export const Kvittering = () => {
 ```tsx
 import '@navikt/ds-css';
 import { SomAppKey } from '@sif/app-register';
-import { SøknadAppProvider } from '@sif/soknad-app';
-import { InitialDataErrorPage, LoadingPage, NoAccessPage } from '@sif/soknad-ui';
+import { SøknadAppProvider, SøknadInitialDataLoader } from '@sif/soknad-app';
 import { BrowserRouter } from 'react-router-dom';
 
 import { initApiClients } from './app/api/initApiClients';
@@ -344,20 +342,16 @@ import { useInitialData } from './useInitialData';
 const SøknadDataWrapper = () => {
     const result = useInitialData();
     const { text } = useAppIntl();
-    switch (result.status) {
-        case 'loading':
-            return <LoadingPage applicationTitle={text('application.title')} />;
-        case 'forbidden':
-            return <NoAccessPage applicationTitle={text('application.title')} />;
-        case 'error':
-            return <InitialDataErrorPage applicationTitle={text('application.title')} />;
-        case 'success':
-            return (
-                <AppContextProvider value={{ søker: result.data.søker }}>
+
+    return (
+        <SøknadInitialDataLoader applicationTitle={text('application.title')} result={result}>
+            {(data) => (
+                <AppContextProvider value={{ søker: data.søker }}>
                     <Søknad />
                 </AppContextProvider>
-            );
-    }
+            )}
+        </SøknadInitialDataLoader>
+    );
 };
 
 initApiClients();
@@ -373,7 +367,16 @@ export const App = () => {
         <SøknadAppProvider
             applicationKey={SomAppKey.key}
             useAnalytics={env.SIF_PUBLIC_USE_ANALYTICS === 'true'}
-            intlConfig={{ intlMessages: applicationIntlMessages, useLanguageSelector: true }}>
+            appStatusConfig={{
+                sanityConfig: {
+                    projectId: env.SIF_PUBLIC_APPSTATUS_PROJECT_ID,
+                    dataset: env.SIF_PUBLIC_APPSTATUS_DATASET,
+                },
+            }}
+            intlConfig={{
+                intlMessages: applicationIntlMessages,
+                useLanguageSelector: env.SIF_PUBLIC_FEATURE_NYNORSK === 'on',
+            }}>
             <BrowserRouter basename={env.PUBLIC_PATH}>
                 {__IS_DEMO__ ? <ScenarioHeader /> : null}
                 <SøknadDataWrapper />
@@ -431,6 +434,16 @@ Se `sif-initial-data-loader` for fullt mønster. Mellomlagring håndteres av `S�
 
 ## Viktige regler
 
+### Dockerfile følger v2-standarden
+
+Kopier `Dockerfile`-strukturen fra `apps/omsorgspengesoknad-v2` uten å lage et nytt oppsett. Bruk samme base images, stages, kommandoer og rekkefølge. Bare `APP` og `SCOPE` skal peke på den nye appen.
+
+Ikke introduser andre build images eller egen `USER`-håndtering. Slike avvik endrer rettighetene til bygget og kan gi nye feilsituasjoner i deploy. Avvik skal verifiseres mot referanseappen før de tas inn.
+
+### Sjekk build og runtime-navn separat
+
+`APP` og `SCOPE` i `Dockerfile` skal bruke workspace- og pakkenavnet. `app`, ingress, URL og APM-navn i Nais-miljøet kan fortsatt bruke v1-navnet når v2-appen skal erstatte v1-appen.
+
 ### Stegtitler kommer fra i18n
 
 `SøknadStep` henter stegtittel via `step.${stepId}.title` fra IntlProvider. Dette er den **eneste** nøkkelen `@sif/soknad-app` slår opp — ingen `useStepTitles`-hook. Legg bare til `'step.<id>.title': 'Min tittel'` i `nb.ts`.
@@ -439,7 +452,9 @@ Knappetekster, avbryt- og fortsett-senere-dialogene eies av `@sif/soknad-ui` und
 
 ### Ingen boilerplate-hooks i app
 
-`useSoknadStore`, `useSoknadRhfForm`, `useStepSubmit`, `useStepDefaultValues`, `AppForm`, `SoknadStep` (app-lokal) — alt dette tilhørte interim v2 og skal ikke opprettes i nye apper. Bruk `useStepData`, `useSaveSøknadFormValues`, `SøknadStepForm`, `SøknadStep` fra `@sif/soknad-app` direkte.
+`useSoknadStore`, `useSoknadRhfForm`, `useStepSubmit`, `useStepDefaultValues`, `AppForm`, `SoknadStep` (app-lokal) — alt dette tilhørte interim v2 og skal ikke opprettes i nye apper. Bruk `useSøknadStepForm`, `SøknadStepForm` og `SøknadStep` fra `@sif/soknad-app` direkte.
+
+Appen skal heller ikke ha egen innsendingshook, egen `InitialDataResult`-type eller egen `switch` på lastestatus. Bruk `useSendSøknad`, `getSøknadInitialDataResult` og `SøknadInitialDataLoader` fra `@sif/soknad-app`.
 
 ### `FormValues` i `types.ts`
 
@@ -518,4 +533,6 @@ Kaller `useStartSøknad` internt. Ingen manuell navigering eller `lagreSøknad()
 - [ ] Kvitteringsside med `SøknadKvitteringPage`
 - [ ] `app/Soknad.tsx` med `SøknadProvider` og `SøknadStepGuard`
 - [ ] `App.tsx` med `SøknadAppProvider` og `SøknadDataWrapper`
+- [ ] `appStatusConfig` og `useLanguageSelector` er koblet til env, ikke hardkodet
+- [ ] `Dockerfile` har samme images og struktur som `apps/omsorgspengesoknad-v2`; bare `APP` og `SCOPE` er appspesifikke
 - [ ] `pnpm check:types` passerer
