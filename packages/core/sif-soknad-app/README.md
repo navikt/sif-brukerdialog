@@ -159,19 +159,20 @@ Knappetekster («Neste steg», «Forrige steg»), avbryt- og fortsett-senere-dia
 
 ### Hooks
 
-| Hook                                         | Returnerer                                                                         |
-| -------------------------------------------- | ---------------------------------------------------------------------------------- |
-| `useStepData<TCommitted, TDraft>(stepId)`    | `{ lagretData, draftFormValues, commit }` — hoved-hooken i et steg                 |
-| `useSaveSøknadFormValues(stepId, getValues)` | Lagrer ulagrede verdier ved unmount (browser back/forward)                         |
-| `useSøknadsdata<T>()`                        | All committet søknadsdata — brukes i oppsummering                                  |
-| `useStartSøknad()`                           | `{ startSøknad }` — initierer søknad og går til første steg                        |
-| `useStepNavigation()`                        | `{ canGoPrevious, navigateToPreviousStep, navigateToStep }`                        |
-| `useMellomlagring()`                         | `{ lagre }` — manuell lagring midt i et steg                                       |
-| `useSøknadSendt()`                           | `{ onSøknadSendt }` — kalles etter vellykket innsending                            |
-| `useSøknadInnsendingPågår()`                 | `true` mens innsendingen pågår, også etter at oppsummeringen er unmountet          |
-| `useAvbryt()`                                | `{ avbryt }` — sletter mellomlagring og går til forsiden                           |
-| `useCheckConsistency(stepId)`                | `stepId` for første inkonsistente steg, ellers `undefined`. Kjøres av `SøknadStep` |
-| `useAnalyticsInstance()`                     | Innblikk-logging                                                                   |
+| Hook                                           | Returnerer                                                                         |
+| ---------------------------------------------- | ---------------------------------------------------------------------------------- |
+| `useStepData<TCommitted, TDraft>(stepId)`      | `{ lagretData, draftFormValues, commit }` — hoved-hooken i et steg                 |
+| `useSaveSøknadFormValues(stepId, getValues)`   | Lagrer ulagrede verdier ved unmount (browser back/forward)                         |
+| `useSøknadsdata<T>()`                          | All committet søknadsdata — brukes i oppsummering                                  |
+| `useStartSøknad()`                             | `{ startSøknad }` — initierer søknad og går til første steg                        |
+| `useStepNavigation()`                          | `{ canGoPrevious, navigateToPreviousStep, navigateToStep }`                        |
+| `useMellomlagring()`                           | `{ lagre }` — manuell lagring midt i et steg                                       |
+| `useSendSøknad(apiFunksjon)`                   | `{ sendSøknad, sendSøknadError }` — standardoppsett for innsending                |
+| `useSøknadSendt()`                             | Brukes internt av `useSendSøknad`                                                 |
+| `useSøknadInnsendingPågår()`                   | `true` mens innsendingen pågår, også etter at oppsummeringen er unmountet          |
+| `useAvbryt()`                                  | `{ avbryt }` — sletter mellomlagring og går til forsiden                           |
+| `useCheckConsistency(stepId)`                  | `stepId` for første inkonsistente steg, ellers `undefined`. Kjøres av `SøknadStep` |
+| `useAnalyticsInstance()`                       | Innblikk-logging                                                                   |
 
 ### Typer og konstanter
 
@@ -311,16 +312,27 @@ const { lagre } = useMellomlagring();
 await lagre();
 ```
 
-### Etter innsending
+### Innsending
 
 ```tsx
-const { onSøknadSendt } = useSøknadSendt();
+import { SøknadSubmitErrorAlert, useSendSøknad } from '@sif/soknad-app';
 
-// Kall etter vellykket POST:
-await onSøknadSendt();
-// → sletter mellomlagring, logger analytics, setter søknadSendt = true
-// → SøknadProvider synker URL til /kvittering og viser kvitteringElement
+import { sendSøknad } from '../../api/sendSoknad';
+
+const { sendSøknad: send, sendSøknadError } = useSendSøknad(sendSøknad);
+
+const onSubmit = (values: FormValues) => {
+    if (søknadsdata) {
+        send({ ...søknadsdata, harBekreftetOpplysninger: values.bekrefterOpplysninger });
+    }
+};
+
+{sendSøknadError && <SøknadSubmitErrorAlert error={sendSøknadError} />}
 ```
+
+`useSendSøknad(apiFunksjon)` er standardoppsettet for innsending. Hooken starter mutasjonen, logger feil og kaller `onSøknadSendt` automatisk etter vellykket POST. Appen skal ikke kalle API-funksjonen eller `onSøknadSendt` direkte.
+
+`onSøknadSendt` sletter mellomlagringen, logger analytics og setter `søknadSendt = true`. `SøknadProvider` synker deretter URL til `/kvittering` og viser `kvitteringElement`. Innsendingssperren bruker rammeverkets mutasjonsnøkkel, så submit og navigasjon forblir deaktivert gjennom hele flyten, også hvis oppsummeringen unmountes.
 
 ## Utvikling
 
