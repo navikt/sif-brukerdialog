@@ -1,0 +1,35 @@
+.sif-text-field--xxs input {
+    width: 35px;
+}
+
+.sif-text-field--xs input {
+    width: 70px;
+}
+
+.sif-text-field--s input {
+    width: 140px;
+}
+
+.sif-text-field--m input {
+    width: 100%;
+    max-width: 210px;
+}
+
+.sif-text-field--l input {
+    width: 100%;
+    max-width: 280px;
+}
+
+.sif-text-field--xl input {
+    width: 100%;
+    max-width: 350px;
+}
+
+.sif-text-field--xxl input {
+    width: 100%;
+    max-width: 420px;
+}
+
+.sif-text-field--full input {
+    width: 100%;
+}
