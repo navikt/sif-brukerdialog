@@ -25,10 +25,7 @@ export const OmOmsorgenForBarnSteg = () => {
     const { søker, registrerteBarn } = useAppContext();
     const { text } = useAppIntl();
 
-    const { methods, onSubmit } = useSøknadStepForm<
-        OmOmsorgenForBarnSøknadsdata,
-        OmOmsorgenForBarnFormValues
-    >({
+    const { methods, onSubmit } = useSøknadStepForm<OmOmsorgenForBarnSøknadsdata, OmOmsorgenForBarnFormValues>({
         stepId,
         toFormValues: toOmOmsorgenForBarnFormValues,
         toSøknadsdata: toOmOmsorgenForBarnSøknadsdata,
@@ -87,16 +84,18 @@ export const OmOmsorgenForBarnSteg = () => {
                             </Heading>
                             {text('steg.omOmsorgenForBarn.info.spm.text')}
                         </div>
-                        {annetBarn.length > 0 && (
-                            <Heading level="3" size="xsmall" spacing={true}>
-                                {text('steg.omOmsorgenForBarn.annetBarnListAndDialog.listTitle')}
-                            </Heading>
-                        )}
-                        <AndreBarnSpørsmål
-                            annetBarn={annetBarn}
-                            søkerFødselsnummer={søker.fødselsnummer}
-                            onChange={onAnnetBarnChange}
-                        />
+                        <div>
+                            {annetBarn.length > 0 && (
+                                <Heading level="3" size="xsmall" spacing={true}>
+                                    {text('steg.omOmsorgenForBarn.annetBarnListAndDialog.listTitle')}
+                                </Heading>
+                            )}
+                            <AndreBarnSpørsmål
+                                annetBarn={annetBarn}
+                                søkerFødselsnummer={søker.fødselsnummer}
+                                onChange={onAnnetBarnChange}
+                            />
+                        </div>
                     </FormLayout.Questions>
 
                     {harBarn && (

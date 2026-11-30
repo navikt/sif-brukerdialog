@@ -29,10 +29,10 @@ const renderAnnetBarnLabel = (
 ): ReactNode => {
     return (
         <VStack gap="space-2">
-            <BodyShort>
+            <BodyShort as="div">
                 {onEdit ? <ActionLink onClick={() => onEdit(barn)}>{barn.navn}</ActionLink> : barn.navn}
             </BodyShort>
-            <BodyShort textColor="subtle">
+            <BodyShort textColor="subtle" as="div">
                 <SifSoknadFormsText
                     id="@sifSoknadForms.annetBarn.list.detaljer"
                     values={{
