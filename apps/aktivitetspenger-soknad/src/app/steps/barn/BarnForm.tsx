@@ -28,7 +28,6 @@ export const BarnForm = () => {
     const { validateField } = useSifValidate('barnForm');
     const { text } = useAppIntl();
     const { registrerteBarn } = useAppContext();
-    const harBarn = registrerteBarn.length > 0;
 
     const { lagretData, commit, draftFormValues } = useStepData<BarnSøknadsdata, BarnFormValues>(stepId);
     const methods = useForm<BarnFormValues>({ defaultValues: draftFormValues ?? toBarnFormValues(lagretData) });
@@ -46,17 +45,11 @@ export const BarnForm = () => {
                         <AppText id="barnSteg.beskrivelse" />
                     </SifGuidePanel>
                     <FormLayout.Questions>
-                        {harBarn ? (
-                            <RegistrerteBarnListe
-                                headingProps={{ size: 'small' }}
-                                listetittel={text('barnSteg.registrerteBarn.tittel')}
-                                registrerteBarn={registrerteBarn}
-                            />
-                        ) : (
-                            <SifInfoCard variant="info">
-                                <AppText id="barnSteg.barnInfo.ingenBarn" />
-                            </SifInfoCard>
-                        )}
+                        <RegistrerteBarnListe
+                            headingProps={{ size: 'small' }}
+                            listetittel={text('barnSteg.registrerteBarn.tittel')}
+                            registrerteBarn={registrerteBarn}
+                        />
                         <YesOrNoQuestion
                             name="informasjonStemmer"
                             useCards={true}
