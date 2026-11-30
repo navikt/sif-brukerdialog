@@ -20,9 +20,21 @@ export const LENKEKATALOG = {
         url: FORSKRIFT_UPY_URL,
         tekstKey: '@ungInnsyn.lovlenke.forskriftUpy_11',
     },
+    folketrygdloven_25_13_tredje_ledd: {
+        url: 'https://lovdata.no/dokument/NL/lov/1997-02-28-19/KAPITTEL_9-1#%C2%A725-13',
+        tekstKey: '@ungInnsyn.lovlenke.folketrygdloven_25_13_tredje_ledd',
+    },
+    forskriftAktivitetspenger_2: {
+        url: 'https://lovdata.no/dokument/LF/forskrift/2026-09-27-1944/KAPITTEL_2#%C2%A72',
+        tekstKey: '@ungInnsyn.lovlenke.forskriftAktivitetspenger_2',
+    },
 } satisfies Record<string, Lovlenke>;
 
 const ufyFelles = [LENKEKATALOG.arbeidsmarkedsloven_13_fjerde_ledd, LENKEKATALOG.forskriftUpy_11];
+const aktivitetspengerOpphor = [
+    LENKEKATALOG.folketrygdloven_25_13_tredje_ledd,
+    LENKEKATALOG.forskriftAktivitetspenger_2,
+];
 
 /**
  * Deklarativ tabell over hvilke lovhenvisninger som gjelder per oppgavetype og ytelse.
@@ -38,10 +50,10 @@ export const OPPGAVE_LOVVERK: Record<OppgaveType, Partial<Record<OppgaveYtelsety
     },
     RAPPORTER_INNTEKT: { UNGDOMSYTELSE: ufyFelles },
     SØK_YTELSE: { UNGDOMSYTELSE: ufyFelles },
-    BEKREFT_BOSTED: {},
-    BEKREFT_ANDRE_LIVSOPPHOLDSYTELSER: {},
-    BEKREFT_AKTIVITET: {},
-    BEKREFT_BISTAND: {},
+    BEKREFT_BOSTED: { AKTIVITETSPENGER: aktivitetspengerOpphor },
+    BEKREFT_ANDRE_LIVSOPPHOLDSYTELSER: { AKTIVITETSPENGER: aktivitetspengerOpphor },
+    BEKREFT_AKTIVITET: { AKTIVITETSPENGER: aktivitetspengerOpphor },
+    BEKREFT_BISTAND: { AKTIVITETSPENGER: aktivitetspengerOpphor },
 };
 
 export const getLovLenker = (oppgave: { oppgavetype: OppgaveType; ytelsetype: OppgaveYtelsetype }): Lovlenke[] =>
@@ -59,10 +71,10 @@ export const OPPGAVE_LOVVERK_PARSED = {
     },
     RAPPORTER_INNTEKT: { UNGDOMSYTELSE: ufyFelles },
     SØK_YTELSE: { UNGDOMSYTELSE: ufyFelles },
-    BEKREFT_BOSTED: {},
-    BEKREFT_ANDRE_LIVSOPPHOLDSYTELSER: {},
-    BEKREFT_AKTIVITET: {},
-    BEKREFT_BISTAND: {},
+    BEKREFT_BOSTED: { AKTIVITETSPENGER: aktivitetspengerOpphor },
+    BEKREFT_ANDRE_LIVSOPPHOLDSYTELSER: { AKTIVITETSPENGER: aktivitetspengerOpphor },
+    BEKREFT_AKTIVITET: { AKTIVITETSPENGER: aktivitetspengerOpphor },
+    BEKREFT_BISTAND: { AKTIVITETSPENGER: aktivitetspengerOpphor },
 } satisfies Record<ParsedOppgavetype, Partial<Record<OppgaveYtelsetype, Lovlenke[]>>>;
 
 export const getLovLenkerForParsedType = (oppgave: {

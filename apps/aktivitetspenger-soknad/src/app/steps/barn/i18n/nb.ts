@@ -7,8 +7,8 @@ export const barnStegMessages_nb = {
     'barnSteg.spørsmål.ingenBarn': 'Stemmer opplysningen om at du ikke har barn?',
     'barnSteg.spørsmål.harBarn': 'Stemmer opplysningen om {antallBarn, plural, one {barnet} other {barna}}?',
     'barnForm.validation.informasjonStemmer.yesOrNoIsUnanswered': 'Du må svare på om informasjonen stemmer',
-    'barnSteg.opplysninger.info.tittel': 'Vi henter opplysninger fra folkeregisteret',
+    'barnSteg.opplysninger.info.tittel': 'Om barn',
     'barnSteg.opplysninger.info.text':
-        'Du må være registrert som forelder med foreldreansvar i Folkeregisteret for å ha rett på barnetillegg. Hvis du mener opplysningene fra Folkeregisteret er feil, må du ta kontakt med <Lenke>Skatteetaten</Lenke>. Hos Skatteetaten kan du registrere foreldreansvar.',
-    'barnSteg.barnInfo.ingenBarn': 'Du har ingen barn registrert i Folkeregisteret.',
+        'Hvis du mener opplysningene fra Folkeregisteret er feil, må du ta kontakt med <Lenke>Skatteetaten</Lenke>. Hos Skatteetaten kan du registrere foreldreansvar.',
+    'barnSteg.barnInfo.ingenBarn': 'Vi har hentet opplysninger fra Folkeregisteret om at du ikke har barn.',
 };

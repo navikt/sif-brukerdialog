@@ -64,6 +64,9 @@ export const ungInnsyn_messages_nb = {
     '@ungInnsyn.lovlenke.arbeidsmarkedsloven_13_fjerde_ledd': '§ 13 fjerde ledd i arbeidsmarkedsloven (lovdata.no)',
     '@ungInnsyn.lovlenke.forskriftUpy_11':
         '§ 11 i Forskrift om forsøk med ungdomsprogram og ungdomsprogramytelse (gjelder fra 1. august 2025) (lovdata.no)',
+    '@ungInnsyn.lovlenke.folketrygdloven_25_13_tredje_ledd': '§ 25-13 tredje ledd i folketrygdloven (lovdata.no)',
+    '@ungInnsyn.lovlenke.forskriftAktivitetspenger_2':
+        '§ 2 i forskrift om forsøk med aktivitetspenger for unge (forsøket Et enklere Nav), Trondheim kommune, Trøndelag (lovdata.no)',
 
     /** OppgaveMessages */
     '@ungInnsyn.oppgavestatus.LØST': 'Løst',
