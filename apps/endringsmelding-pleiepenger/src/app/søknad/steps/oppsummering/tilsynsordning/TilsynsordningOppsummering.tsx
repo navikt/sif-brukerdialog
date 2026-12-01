@@ -1,10 +1,9 @@
 import './tilsynsordningOppsummering.css';
 
 import TidsbrukKalender from '@app/components/tidsbruk-kalender/TidsbrukKalender';
-import { AppText } from '@app/i18n';
 import { TilsynsordningApiData } from '@app/types';
 import { DagMedEndretTilsyn } from '@app/utils';
-import { BodyShort, Heading, VStack } from '@navikt/ds-react';
+import { Heading, VStack } from '@navikt/ds-react';
 import {
     capsFirstCharacter,
     DateDurationMap,
@@ -37,13 +36,7 @@ const TilsynsordningOppsummering = ({ tilsynsordning, søknadsperioder }: Props)
             {månederMedDager.map(({ måned, dagerMedEndretTilsyn }) => (
                 <VStack gap="space-8" key={dateToISODate(måned)}>
                     <Heading level="3" size="xsmall">
-                        {capsFirstCharacter(dateFormatter.monthFullYear(måned))}{' '}
-                        <BodyShort as="span" weight="regular">
-                            <AppText
-                                id="oppsummeringStep.tilsynsordning.dagerEndret"
-                                values={{ antall: dagerMedEndretTilsyn.length }}
-                            />
-                        </BodyShort>
+                        {capsFirstCharacter(dateFormatter.monthFullYear(måned))}
                     </Heading>
                     <TidsbrukKalender
                         måned={getMonthDateRange(måned)}

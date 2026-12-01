@@ -41,8 +41,6 @@ export const oppsummeringStepMessages_nb = {
 
     'oppsummeringStep.endre.ukjentArbeidsforhold': 'Endre nytt arbeidsforhold',
 
-    'oppsummeringStep.tilsynsordning.dagerEndret': ' - {antall} {antall, plural, one {dag} other {dager}} endret',
-
     'oppsummeringStep.submit.label': 'Send melding om endring',
     'oppsummeringStep.bekreftOgSendInn.tittel': 'Bekreft og send inn',
     'oppsummeringStep.bekrefter.tekst':
