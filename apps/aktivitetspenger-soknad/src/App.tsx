@@ -1,8 +1,7 @@
 import './app.css';
 
 import { AktivitetspengerSoknadApp } from '@sif/app-register';
-import { SøknadAppProvider } from '@sif/soknad-app';
-import { InitialDataErrorPage, LoadingPage } from '@sif/soknad-ui';
+import { SøknadAppProvider, SøknadInitialDataLoader } from '@sif/soknad-app';
 import { SkyraHandler, SkyraSlug, SkyraTestPage } from '@sif/surveys';
 import { TilgjengeligSøknadType } from '@sif/ung-brukerdialog-api';
 
@@ -21,38 +20,30 @@ initApiClients();
 const SøknadDataWrapper = ({ åpnerDato }: { åpnerDato: string }) => {
     const result = useInitialData();
     const { text } = useAppIntl();
-    switch (result.status) {
-        case 'loading':
-            return <LoadingPage applicationTitle={text('application.title')} />;
-        case 'error':
-            if (import.meta.env.MODE === 'development') {
-                // eslint-disable-next-line no-console
-                console.error(
-                    result.errors.map((e) => (e as Error).message).join(', ') || 'Ukjent feil ved innlasting',
+
+    return (
+        <SøknadInitialDataLoader applicationTitle={text('application.title')} result={result}>
+            {(data) => {
+                // ISODate (YYYY-MM-DD) kan sammenlignes som streng
+                if (data.dagensDato < åpnerDato) {
+                    return <IkkeÅpenPage />;
+                }
+                if (data.tilgjengeligSøknad.type === TilgjengeligSøknadType.INGEN) {
+                    return <KanIkkeSøkePage søker={data.søker} tilgjengelig={data.tilgjengeligSøknad} />;
+                }
+                return (
+                    <AppContextProvider
+                        value={{
+                            søker: data.søker,
+                            registrerteBarn: data.barn,
+                            kontoInfo: data.kontonummer,
+                        }}>
+                        <Søknad />
+                    </AppContextProvider>
                 );
-            }
-            return <InitialDataErrorPage applicationTitle={text('application.title')} />;
-        case 'success': {
-            // ISODate (YYYY-MM-DD) kan sammenlignes som streng
-            const { dagensDato } = result.data;
-            if (!dagensDato || dagensDato < åpnerDato) {
-                return <IkkeÅpenPage />;
-            }
-            if (result.data.tilgjengeligSøknad.type === TilgjengeligSøknadType.INGEN) {
-                return <KanIkkeSøkePage søker={result.data.søker} tilgjengelig={result.data.tilgjengeligSøknad} />;
-            }
-            return (
-                <AppContextProvider
-                    value={{
-                        søker: result.data.søker,
-                        registrerteBarn: result.data.barn,
-                        kontoInfo: result.data.kontonummer,
-                    }}>
-                    <Søknad />
-                </AppContextProvider>
-            );
-        }
-    }
+            }}
+        </SøknadInitialDataLoader>
+    );
 };
 
 export const App = () => {

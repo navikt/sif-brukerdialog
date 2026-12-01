@@ -96,7 +96,7 @@ Skriv hele komponenten på nytt basert på analysen, **ikke** basert på Formik-
 
 Behold: feltnavn, filnavn, mappestruktur, layout/JSX inni felter.
 
-**`FormFields`-enum:** i v2-apper (som bruker `@sif/soknad-app`) fjernes enumen og feltnavn skrives som streng-literaler — se `sif-soknad-setup` → «Feltnavn uten `FormFields`-enum». I delte pakker (f.eks. dialoger i `sif-soknad-forms`) følges pakkens eksisterende konvensjon.
+**`FormFields`-enum:** bruk direkte, typede feltnavn i ny v2-kode. Bevar eksisterende enums i migreringssteget hvis de ellers fungerer og opprydding ikke er en del av oppgaven. I delte pakker (for eksempel dialoger i `sif-soknad-forms`) følger du pakkens konvensjon.
 
 **Fase 3 — Verifiser**
 
@@ -289,13 +289,15 @@ Sjekk tabellen:
     </>
 )}
 
-// Melding som skal annonseres til skjermlesere — bruk AriaLiveRegion
-<AriaLiveRegion visible={feltVerdi === YesOrNo.NO}>
+// Tilleggsinfo rett etter feltet — bruk && (trenger ikke annonseres)
+{feltVerdi === YesOrNo.NO && (
     <QuestionRelatedMessage>
         <SifInfoCard>...</SifInfoCard>
     </QuestionRelatedMessage>
-</AriaLiveRegion>
+)}
 ```
+
+Valg av meldingskomponent og når `AriaLiveRegion` (`polite`, alltid rendret) eller `SifAlert` (`role="alert"`) skal brukes, står i `sif-soknad-modify-step` under «Meldinger og annonsering for skjermlesere». Bruk ikke `LocalAlert`.
 
 `FormLayout.Questions` er ikke nødvendig rundt betinget innhold — gapet styres av den ytre `FormLayout.Questions`.
 
@@ -503,11 +505,12 @@ i18n-nøkler for cross-field-feilen bruker gruppens navn som felt: `scope.valida
 - [ ] Interpolasjonsverdier matcher originalen
 - [ ] Locale-avhengig presentasjon matcher originalen
 - [ ] Tekster matcher originalen i `sif-common-forms-ds` — ikke omskrevet
-- [ ] `AriaLiveRegion` brukes kun rundt dynamiske meldinger (`SifInfoCard`, `InlineMessage`, `LocalAlert`)
+- [ ] `AriaLiveRegion` brukes kun rundt meldinger som skal annonseres, med `politeness="polite"` og alltid rendret
+- [ ] Feil etter en handling bruker `SifAlert`, ikke `LocalAlert`
 - [ ] Betingede felter som skjules får `clearErrors` i `useEffect`
 - [ ] `useSifValidate` brukes når key-strukturen følger standardmønsteret, med `values` ved behov
 - [ ] i18n-nøkler bruker eksakte feilkoder fra `@sif/validation` (sjekk `enum Validate*Error`)
-- [ ] Feltnavnene (strengverdiene) er uendret, og `FormFields`-enum er fjernet i v2-apper
+- [ ] Feltnavnene (strengverdiene) er uendret; en eksisterende `FormFields`-enum er bare fjernet hvis det var en del av oppgaven
 - [ ] `@sif/rhf: workspace:*` finnes i `package.json`
 - [ ] `DateRange`-importer er oppdatert (hvis aktuelt)
 - [ ] Filen kompilerer uten feil

@@ -69,8 +69,6 @@ export interface SøknadProviderProps {
     mellomlagringGrunnlag?: Record<string, unknown>;
     /** URL det navigeres til ved "fortsett senere". Default: NAV Min side */
     resumeLaterUrl?: string;
-    /** Element som vises mens en routeren initialiseres; typisk LoadingPage komponent. */
-    loadingElement?: ReactNode;
     /** Kvitteringssiden. Vises av SøknadProvider på KVITTERING_PATH etter innsending. */
     kvitteringElement: ReactNode;
     /**

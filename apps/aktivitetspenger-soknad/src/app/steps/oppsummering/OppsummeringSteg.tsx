@@ -1,14 +1,14 @@
+import { sendSøknad } from '@app/api/sendSoknad';
 import { useAppContext } from '@app/context/AppContext';
-import { useSendSøknad } from '@app/hooks/useSendSoknad';
 import { AppText, useAppIntl } from '@app/i18n';
 import { Søknadsdata } from '@app/types/Soknadsdata';
 import { SøknadStepId } from '@app/types/SoknadStepId';
 import { søknadsdataToSøknadDTO } from '@app/utils/soknadsdataToSoknadDTO';
-import { InfoCard } from '@navikt/ds-react';
+import { BodyLong, Heading, VStack } from '@navikt/ds-react';
 import { isProd } from '@sif/env';
 import { createSifFormComponents, useSifValidate } from '@sif/rhf';
-import { SøknadStep, SøknadStepForm, useSøknadsdata } from '@sif/soknad-app';
-import { FormLayout } from '@sif/soknad-ui';
+import { SøknadStep, SøknadStepForm, useSendSøknad, useSøknadInnsendingPågår, useSøknadsdata } from '@sif/soknad-app';
+import { FormLayout, SifInfoCard } from '@sif/soknad-ui';
 import { dateToISODate, ISODate } from '@sif/utils';
 import { getCheckedValidator } from '@sif/validation';
 import { useState } from 'react';
@@ -38,10 +38,6 @@ export const OppsummeringSteg = () => {
     const { søker, kontoInfo, registrerteBarn } = useAppContext();
     const søknadsdata = useSøknadsdata<Søknadsdata>();
 
-    const methods = useForm<FormValues>({ defaultValues: {} });
-
-    const { sendSøknad, isPending, sendSøknadError } = useSendSøknad();
-
     const dto = søknadsdataToSøknadDTO(
         {
             søker,
@@ -53,13 +49,14 @@ export const OppsummeringSteg = () => {
         inkluderStartdatoSpørsmål,
     );
 
-    const harBekreftetOpplysninger = methods.watch('bekrefterOpplysninger');
+    const methods = useForm<FormValues>();
+    const { sendSøknad: send, sendSøknadError } = useSendSøknad(sendSøknad);
+    const innsendingPågår = useSøknadInnsendingPågår();
 
-    const onSubmit = () => {
-        if (dto === undefined) {
-            return;
+    const onSubmit = ({ bekrefterOpplysninger }: FormValues) => {
+        if (dto) {
+            send({ ...dto, harBekreftetOpplysninger: bekrefterOpplysninger });
         }
-        sendSøknad({ ...dto, harBekreftetOpplysninger });
     };
 
     return (
@@ -68,7 +65,6 @@ export const OppsummeringSteg = () => {
                 stepId={stepId}
                 methods={methods}
                 onSubmit={onSubmit}
-                isPending={isPending}
                 isFinalSubmit={true}
                 submitDisabled={!dto}>
                 {inkluderStartdatoSpørsmål && (
@@ -81,16 +77,16 @@ export const OppsummeringSteg = () => {
                 )}
 
                 {!dto && (
-                    <InfoCard data-color="warning">
-                        <InfoCard.Header>
-                            <InfoCard.Title>
+                    <SifInfoCard variant="warning">
+                        <VStack gap="space-8">
+                            <Heading level="2" size="small">
                                 <AppText id="oppsummeringSteg.feil.tittel" />
-                            </InfoCard.Title>
-                        </InfoCard.Header>
-                        <InfoCard.Content>
-                            <AppText id="oppsummeringSteg.feil.innhold" />
-                        </InfoCard.Content>
-                    </InfoCard>
+                            </Heading>
+                            <BodyLong>
+                                <AppText id="oppsummeringSteg.feil.innhold" />
+                            </BodyLong>
+                        </VStack>
+                    </SifInfoCard>
                 )}
 
                 {dto && (
@@ -107,6 +103,7 @@ export const OppsummeringSteg = () => {
                         <FormLayout.Questions>
                             <Checkbox
                                 name="bekrefterOpplysninger"
+                                disabled={innsendingPågår}
                                 validate={validateField('bekrefterOpplysninger', getCheckedValidator())}>
                                 <AppText id="oppsummeringSteg.bekrefterOpplysninger.label" />
                             </Checkbox>

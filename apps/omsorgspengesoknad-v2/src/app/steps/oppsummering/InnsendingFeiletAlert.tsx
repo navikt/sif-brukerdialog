@@ -1,6 +1,6 @@
-import { List, LocalAlert } from '@navikt/ds-react';
+import { Heading, List, VStack } from '@navikt/ds-react';
 import { ApiError, ApiErrorType, getInvalidParametersFromApiError, InvalidParameterViolation } from '@sif/api';
-import { useEffect, useRef } from 'react';
+import { SøknadSubmitErrorAlert } from '@sif/soknad-app';
 
 import { AppText } from '../../i18n';
 
@@ -41,24 +41,17 @@ const renderFeilmelding = (invalidParameter?: InvalidParameterViolation) => {
 };
 
 export const InnsendingFeiletAlert = ({ error }: Props) => {
-    const alertRef = useRef<HTMLDivElement>(null);
     const erZodFeil = error.type === ApiErrorType.ZodValidationError;
     const invalidParameters = erZodFeil ? [] : getInvalidParametersFromApiError(error);
 
-    useEffect(() => {
-        alertRef.current?.focus();
-    }, [error]);
-
     return (
-        <LocalAlert status="error" ref={alertRef} tabIndex={-1}>
-            <LocalAlert.Header>
-                <LocalAlert.Title>
+        <SøknadSubmitErrorAlert error={error}>
+            <VStack gap="space-16">
+                <Heading level="2" size="small">
                     <AppText id="oppsummeringSteg.innsendingFeilet.tittel" />
-                </LocalAlert.Title>
-            </LocalAlert.Header>
-            <LocalAlert.Content>
+                </Heading>
                 {invalidParameters ? renderFeilmelding(invalidParameters[0]) : error.message}
-            </LocalAlert.Content>
-        </LocalAlert>
+            </VStack>
+        </SøknadSubmitErrorAlert>
     );
 };

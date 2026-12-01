@@ -1,5 +1,5 @@
 import { ApplicationPage } from '@sif/soknad-ui/pages';
-import { type ReactNode } from 'react';
+import { ReactNode } from 'react';
 
 import { useSifSoknadUiIntl } from '../../i18n';
 
@@ -14,7 +14,8 @@ export const ErrorPage = ({ applicationTitle, children }: Props) => {
     return (
         <ApplicationPage
             documentTitle={text('@sifSoknadUi.errorPage.documentTitle')}
-            applicationTitle={applicationTitle}>
+            applicationTitle={applicationTitle}
+            headerLevel="1">
             {children}
         </ApplicationPage>
     );

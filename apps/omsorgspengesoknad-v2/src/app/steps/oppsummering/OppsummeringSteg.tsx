@@ -2,18 +2,25 @@ import { useAppContext } from '@app/context/AppContext';
 import { AppText, useAppIntl } from '@app/i18n';
 import { Søknadsdata } from '@app/types/Soknadsdata';
 import { SøknadStepId } from '@app/types/SoknadStepId';
-import { FormSummary, InlineMessage, LocalAlert } from '@navikt/ds-react';
+import { BodyLong, FormSummary, Heading, InlineMessage, VStack } from '@navikt/ds-react';
 import { Søker, useManglendeVedlegg } from '@sif/api/k9-brukerdialog-prosessering';
 import { createSifFormComponents, useSifValidate } from '@sif/rhf';
-import { SøknadStep, SøknadStepForm, useSøknadsdata } from '@sif/soknad-app';
+import {
+    SøknadStep,
+    SøknadStepForm,
+    useSendSøknad,
+    useSøknadInnsendingPågår,
+    useSøknadsdata,
+    useStepNavigation,
+} from '@sif/soknad-app';
 import { PersistedVedlegg } from '@sif/soknad-forms';
-import { FormLayout, VedleggSummaryList } from '@sif/soknad-ui/components';
+import { FormLayout, SifInfoCard, VedleggSummaryList } from '@sif/soknad-ui/components';
 import { useSkyraReloader } from '@sif/surveys';
 import { dateFormatter, formatName, ISODate } from '@sif/utils';
 import { getCheckedValidator } from '@sif/validation';
 import { useForm } from 'react-hook-form';
 
-import { useSendSøknad } from '../../hooks/useSendSoknad';
+import { sendSøknad } from '../../api/sendSoknad';
 import { BarnSammeAdresse } from '../../types/BarnSammeAdresse';
 import { SøkersRelasjonTilBarnet } from '../../types/SøkersRelasjonTilBarnet';
 import { SøknadApiData } from '../../types/SoknadApiData';
@@ -35,21 +42,15 @@ export const OppsummeringSteg = () => {
     const stepId = SøknadStepId.OPPSUMMERING;
 
     const { validateField } = useSifValidate('oppsummeringForm');
-    const methods = useForm<FormValues>({ defaultValues: {} });
-
     const { søker } = useAppContext();
     const søknadsdata = useSøknadsdata<Søknadsdata>();
 
     const { locale } = useAppIntl();
-    const { sendSøknad, isPending, sendSøknadError } = useSendSøknad();
-
     const dto = søknadsdataToSøknadDTO({
         søker,
         søknadsdata,
         språk: locale,
     });
-
-    const harBekreftetOpplysninger = methods.watch(FormFields.bekrefterOpplysninger);
 
     const legeerklæring = søknadsdata[SøknadStepId.LEGEERKLÆRING]?.vedlegg ?? [];
     const samværsavtale = søknadsdata[SøknadStepId.DELT_BOSTED]?.samværsavtale;
@@ -60,11 +61,14 @@ export const OppsummeringSteg = () => {
     );
     const kanSendeInn = !!dto && !sjekkerVedlegg && manglendeVedleggIder.length === 0;
 
-    const onSubmit = () => {
-        if (dto === undefined || !kanSendeInn) {
-            return;
+    const methods = useForm<FormValues>();
+    const { sendSøknad: send, sendSøknadError } = useSendSøknad(sendSøknad);
+    const innsendingPågår = useSøknadInnsendingPågår();
+
+    const onSubmit = (values: FormValues) => {
+        if (dto && kanSendeInn) {
+            send({ ...dto, harBekreftetOpplysninger: values[FormFields.bekrefterOpplysninger] });
         }
-        sendSøknad({ ...dto, harBekreftetOpplysninger });
     };
 
     return (
@@ -73,35 +77,42 @@ export const OppsummeringSteg = () => {
                 stepId={stepId}
                 methods={methods}
                 onSubmit={onSubmit}
-                isPending={isPending}
                 isFinalSubmit={true}
                 submitDisabled={!kanSendeInn}>
                 <FormLayout.Content>
                     {!dto && (
-                        <LocalAlert status="error">
-                            <LocalAlert.Header>
-                                <LocalAlert.Title>
+                        <SifInfoCard variant="error">
+                            <VStack gap="space-8">
+                                <Heading level="2" size="small">
                                     <AppText id="oppsummeringSteg.feil.tittel" />
-                                </LocalAlert.Title>
-                            </LocalAlert.Header>
-                            <LocalAlert.Content>
-                                <AppText id="oppsummeringSteg.feil.innhold" />
-                            </LocalAlert.Content>
-                        </LocalAlert>
+                                </Heading>
+                                <BodyLong>
+                                    <AppText id="oppsummeringSteg.feil.innhold" />
+                                </BodyLong>
+                            </VStack>
+                        </SifInfoCard>
                     )}
                     {dto && (
                         <>
-                            <OmSøkerOppsummering søker={søker} />
-                            <OmBarnetOppsummering dto={dto} />
-                            <VedleggOppsummering
-                                legeerklæring={legeerklæring}
-                                samværsavtale={samværsavtale}
-                                manglendeVedleggIder={manglendeVedleggIder}
-                            />
+                            <FormLayout.Summary>
+                                <OmSøkerOppsummering søker={søker} />
+                                <OmBarnetOppsummering dto={dto} />
+                                <LegeerklæringOppsummering
+                                    legeerklæring={legeerklæring}
+                                    manglendeVedleggIder={manglendeVedleggIder}
+                                />
+                                {samværsavtale !== undefined && (
+                                    <DeltBostedOppsummering
+                                        samværsavtale={samværsavtale}
+                                        manglendeVedleggIder={manglendeVedleggIder}
+                                    />
+                                )}
+                            </FormLayout.Summary>
                         </>
                     )}
                     <Checkbox
                         name={FormFields.bekrefterOpplysninger}
+                        disabled={innsendingPågår}
                         validate={validateField(FormFields.bekrefterOpplysninger, getCheckedValidator())}>
                         <AppText id="oppsummeringSteg.bekrefterOpplysninger.label" />
                     </Checkbox>
@@ -141,6 +152,7 @@ type DtoUtenBekreftelse = Omit<SøknadApiData, 'harBekreftetOpplysninger'>;
 
 const OmBarnetOppsummering = ({ dto }: { dto: DtoUtenBekreftelse }) => {
     const { text } = useAppIntl();
+    const { navigateToStep } = useStepNavigation();
     const {
         barn,
         relasjonTilBarnet,
@@ -250,30 +262,39 @@ const OmBarnetOppsummering = ({ dto }: { dto: DtoUtenBekreftelse }) => {
                     </>
                 ) : null}
             </FormSummary.Answers>
+            <FormSummary.Footer>
+                <FormSummary.EditLink
+                    href="#"
+                    onClick={(evt) => {
+                        evt.preventDefault();
+                        evt.stopPropagation();
+                        navigateToStep(SøknadStepId.OM_BARNET);
+                    }}
+                />
+            </FormSummary.Footer>
         </FormSummary>
     );
 };
 
-const VedleggOppsummering = ({
+const LegeerklæringOppsummering = ({
     legeerklæring,
-    samværsavtale,
     manglendeVedleggIder,
 }: {
     legeerklæring: PersistedVedlegg[];
-    samværsavtale?: PersistedVedlegg[];
     manglendeVedleggIder: string[];
 }) => {
+    const { navigateToStep } = useStepNavigation();
     return (
         <FormSummary>
             <FormSummary.Header>
                 <FormSummary.Heading level="2">
-                    <AppText id="oppsummeringSteg.vedlegg.header" />
+                    <AppText id="oppsummeringSteg.legeerklæring.header" />
                 </FormSummary.Heading>
             </FormSummary.Header>
             <FormSummary.Answers>
                 <FormSummary.Answer>
                     <FormSummary.Label>
-                        <AppText id="oppsummeringSteg.legeerklæring.header" />
+                        <AppText id="oppsummeringSteg.vedlegg.lastetOpp" values={{ antall: legeerklæring.length }} />
                     </FormSummary.Label>
                     <FormSummary.Value>
                         {legeerklæring.length === 0 ? (
@@ -285,26 +306,62 @@ const VedleggOppsummering = ({
                         )}
                     </FormSummary.Value>
                 </FormSummary.Answer>
-                {samværsavtale !== undefined ? (
-                    <FormSummary.Answer>
-                        <FormSummary.Label>
-                            <AppText id="oppsummeringSteg.samværsavtale.header" />
-                        </FormSummary.Label>
-                        <FormSummary.Value>
-                            {samværsavtale.length === 0 ? (
-                                <InlineMessage status="info">
-                                    <AppText id="oppsummeringSteg.vedlegg.ingenLastetOpp" />
-                                </InlineMessage>
-                            ) : (
-                                <VedleggSummaryList
-                                    vedlegg={samværsavtale}
-                                    manglendeVedleggIder={manglendeVedleggIder}
-                                />
-                            )}
-                        </FormSummary.Value>
-                    </FormSummary.Answer>
-                ) : null}
             </FormSummary.Answers>
+            <FormSummary.Footer>
+                <FormSummary.EditLink
+                    href="#"
+                    onClick={(evt) => {
+                        evt.preventDefault();
+                        evt.stopPropagation();
+                        navigateToStep(SøknadStepId.LEGEERKLÆRING);
+                    }}
+                />
+            </FormSummary.Footer>
+        </FormSummary>
+    );
+};
+
+const DeltBostedOppsummering = ({
+    samværsavtale,
+    manglendeVedleggIder,
+}: {
+    samværsavtale: PersistedVedlegg[];
+    manglendeVedleggIder: string[];
+}) => {
+    const { navigateToStep } = useStepNavigation();
+    return (
+        <FormSummary>
+            <FormSummary.Header>
+                <FormSummary.Heading level="2">
+                    <AppText id="oppsummeringSteg.samværsavtale.header" />
+                </FormSummary.Heading>
+            </FormSummary.Header>
+            <FormSummary.Answers>
+                <FormSummary.Answer>
+                    <FormSummary.Label>
+                        <AppText id="oppsummeringSteg.vedlegg.lastetOpp" values={{ antall: samværsavtale.length }} />
+                    </FormSummary.Label>
+                    <FormSummary.Value>
+                        {samværsavtale.length === 0 ? (
+                            <InlineMessage status="info">
+                                <AppText id="oppsummeringSteg.vedlegg.ingenLastetOpp" />
+                            </InlineMessage>
+                        ) : (
+                            <VedleggSummaryList vedlegg={samværsavtale} manglendeVedleggIder={manglendeVedleggIder} />
+                        )}
+                    </FormSummary.Value>
+                </FormSummary.Answer>
+            </FormSummary.Answers>
+            <FormSummary.Footer>
+                <FormSummary.EditLink
+                    href="#"
+                    onClick={(evt) => {
+                        evt.preventDefault();
+                        evt.stopPropagation();
+                        navigateToStep(SøknadStepId.DELT_BOSTED);
+                    }}
+                />
+            </FormSummary.Footer>
         </FormSummary>
     );
 };

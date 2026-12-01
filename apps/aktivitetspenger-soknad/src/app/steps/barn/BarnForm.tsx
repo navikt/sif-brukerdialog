@@ -5,7 +5,7 @@ import { BarnSøknadsdata } from '@app/types/Soknadsdata';
 import { SøknadStepId } from '@app/types/SoknadStepId';
 import { BodyLong, Heading } from '@navikt/ds-react';
 import { createSifFormComponents, useSifValidate, YesOrNo } from '@sif/rhf';
-import { SøknadStep, SøknadStepForm, useSaveSøknadFormValues, useStepData } from '@sif/soknad-app';
+import { SøknadStep, SøknadStepForm, useSøknadStepForm } from '@sif/soknad-app';
 import {
     AriaLiveRegion,
     ExternalLink,
@@ -15,7 +15,6 @@ import {
     SifInfoCard,
 } from '@sif/soknad-ui/components';
 import { getYesOrNoValidator } from '@sif/validation';
-import { useForm } from 'react-hook-form';
 
 import { toBarnFormValues, toBarnSøknadsdata } from './barnStegUtils';
 import { BarnFormValues } from './types';
@@ -29,11 +28,11 @@ export const BarnForm = () => {
     const { text } = useAppIntl();
     const { registrerteBarn } = useAppContext();
 
-    const { lagretData, commit, draftFormValues } = useStepData<BarnSøknadsdata, BarnFormValues>(stepId);
-    const methods = useForm<BarnFormValues>({ defaultValues: draftFormValues ?? toBarnFormValues(lagretData) });
-    useSaveSøknadFormValues(stepId, methods.getValues);
-
-    const onSubmit = (data: BarnFormValues) => commit(toBarnSøknadsdata(data));
+    const { methods, onSubmit } = useSøknadStepForm<BarnSøknadsdata, BarnFormValues>({
+        stepId,
+        toFormValues: toBarnFormValues,
+        toSøknadsdata: toBarnSøknadsdata,
+    });
 
     const infoStemmer = methods.watch('informasjonStemmer');
 

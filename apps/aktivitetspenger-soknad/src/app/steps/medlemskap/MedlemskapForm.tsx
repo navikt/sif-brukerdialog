@@ -2,12 +2,11 @@ import { AppText } from '@app/i18n';
 import { MedlemskapSøknadsdata } from '@app/types/Soknadsdata';
 import { SøknadStepId } from '@app/types/SoknadStepId';
 import { BodyLong, VStack } from '@navikt/ds-react';
-import { SøknadStep, SøknadStepForm, useSaveSøknadFormValues, useStepData } from '@sif/soknad-app';
+import { SøknadStep, SøknadStepForm, useSøknadStepForm } from '@sif/soknad-app';
 import { FormLayout, SifGuidePanel } from '@sif/soknad-ui';
 import { dateToISODate, getDateToday, yesOrNoToBoolean } from '@sif/utils';
 import dayjs from 'dayjs';
 import { useMemo } from 'react';
-import { useForm } from 'react-hook-form';
 
 import { toMedlemskapStegFormValues, toMedlemskapStegSøknadsdata } from './medlemskapStegUtils';
 import { getMedlemskapSynlighet } from './medlemskapSynlighet';
@@ -25,14 +24,12 @@ const getMinDate = () => {
 };
 
 export const MedlemskapForm = () => {
-    const { lagretData, commit, draftFormValues } = useStepData<MedlemskapSøknadsdata, MedlemskapFormValues>(stepId);
-    const methods = useForm<MedlemskapFormValues>({
-        defaultValues: draftFormValues ?? toMedlemskapStegFormValues(lagretData),
-        shouldUnregister: true,
+    const { methods, onSubmit } = useSøknadStepForm<MedlemskapSøknadsdata, MedlemskapFormValues>({
+        stepId,
+        toFormValues: toMedlemskapStegFormValues,
+        toSøknadsdata: toMedlemskapStegSøknadsdata,
+        formOptions: { shouldUnregister: true },
     });
-    useSaveSøknadFormValues(stepId, methods.getValues);
-
-    const onSubmit = (data: MedlemskapFormValues) => commit(toMedlemskapStegSøknadsdata(data));
 
     const minDate = useMemo(() => getMinDate(), []);
     const maxDate = useMemo(() => getDateToday(), []);

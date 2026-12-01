@@ -33,14 +33,16 @@ Før verktøykall eller kodebase-søk: skann brukerens melding mot signalordene 
 - `sif-soknad-app`:
     - Rammeverket selv: `@sif/soknad-app`, `sif-soknad-app`, `packages/core/sif-soknad-app`, `utvide rammeverket`, `endre rammeverket`.
     - Komponenter: `SøknadProvider`, `SøknadStep`, `SøknadStepGuard`, `StepRouteGuard`, `SøknadAppContext`, `SøknadFormValuesProvider`.
-    - Hooks: `useStepData`, `useMellomlagring`, `useSaveSøknadFormValues`, `useCheckConsistency`, `useStartSøknad`, `useSøknadSendt`.
-    - Store og typer: `createSøknadAppStore`, `commitState`, `MellomlagringBlob`, `resumeStepId`, `draftFormValues`, `SøknadStoreState`, `formValuesToSøknadsdata`.
+    - Feilsøking og intern mekanikk: `useStepData`, `useMellomlagring`, `useSaveSøknadFormValues`, `useCheckConsistency`, `checkConsistencyForSteps`, `createSøknadAppStore`, `commitState`, `resumeStepId`, `draftFormValues`.
 - `sif-soknad-setup`:
-    - Oppsett av `src/app/setup`, `soknadContext`, `soknadStepConfig`, `useStepSubmit`, `useStepDefaultValues`.
+    - Appkontrakter: `formValuesToSøknadsdata`, mapping mellom `FormValues` og `Søknadsdata`, `konsistenssjekk`, `mellomlagringGrunnlag`, `SøknadProvider` i app.
+    - Oppsett av `src/app/setup`, `soknadContext`, `soknadStepConfig`, `AppContext`, `useInitialData`.
     - Routing shell og pages: `Soknad.tsx`, `VelkommenPage`, `KvitteringPage`, `steps/index.ts`, `pages/index.ts`, `routing-skall`, `sett opp sider`, `legg til routing`.
+- `sif-v2-migrering`:
+    - Migrering av hel app: `migrer til v2`, `v1 til v2`, `porter appen`, `-v2`-app, `verifiser migrering`, `før merge av migrering`.
 - `sif-soknad-add-step`:
     - Legge til steg: `nytt steg`, `legg til steg`, `ny side i søknaden`, `opprett steg`, `førstesteg`, `neste steg`, `eget steg`, `egen side`.
-    - Steg-filer: `StegUtils`, `FormFields`, `FormValues`, `SøknadStep`, `stepOrder`, `stepConfig`.
+    - Steg-filer: `StegUtils`, `FormFields`, `FormValues`, `SøknadStep`, `useSøknadStepForm`, `stepOrder`, `stepConfig`.
 - `sif-soknad-modify-step`:
     - Endre eksisterende steg: `legg til spørsmål`, `nytt felt`, `ny checkbox`, `ny radiogruppe`, `utvid steg`, `følgespørsmål`, `betinget visning`, `vis bare hvis`.
     - Komponenter: `CheckboxGroup`, `RadioGroup`, `TextField`, `Datepicker`, `Select`, `createSifFormComponents`, `getListValidator`.
@@ -50,7 +52,7 @@ Før verktøykall eller kodebase-søk: skann brukerens melding mot signalordene 
     - Migrer skjema: `formik til rhf`, `konverter skjema`, `bytt ut formik`, `migrer form`, `erstatt formik`, `sif-common-formik-ds`.
     - Formik-konsepter: `FormikWrapper`, `getTypedFormComponents`, `getIntlFormErrorHandler`, `renderForm`.
 - `sif-initial-data-loader`:
-    - Initial data-flyt: `useInitialData`, `InitialDataLoader`, `InitialData`, loading/error/success, required queries, optional queries, mellomlagringsvalidering.
+    - Initial data-flyt: `useInitialData`, `SøknadInitialDataLoader`, `getSøknadInitialDataResult`, `InitialData`, loading/error/success, required queries, optional queries, mellomlagringsvalidering.
     - Ny datakilde i initial-data: `legg til hook`, `ny datakilde`, `blokkerer loading`, `fallback-verdi`.
 - `sif-server-proxy-api-config`:
     - Feilsøking av API-path/proxy: `reverse proxy`, `proxy`, `returnerer html`, `html tilbake`, `catch-all`, `api path`.
@@ -64,7 +66,7 @@ Før verktøykall eller kodebase-søk: skann brukerens melding mot signalordene 
 - `sif-soknad-oppsummering`:
     - Oppsett av oppsummeringssteg: `oppsummering`, `OppsummeringSteg`, `sett opp oppsummering`, `ny oppsummering`, `oppsummeringsside`.
     - Innhold: `FormSummary`, `OmSøkerOppsummering`, `OmBarnetOppsummering`, `VedleggOppsummering`, bekreftelsescheckbox.
-    - Innsendingsfeil: `innsendingsfeil`, `InnsendingFeiletAlert`, `invalidParameters`, `getInvalidParametersFromApiError`, `feil ved innsending`.
+    - Innsendingsfeil: `innsendingsfeil`, `InnsendingFeiletAlert`, `SøknadSubmitErrorAlert`, `useSendSøknad`, `invalidParameters`, `getInvalidParametersFromApiError`, `feil ved innsending`.
 - `sif-soknad-vedlegg-step`:
     - Legge til filvedlegg i et steg: `vedlegg`, `last opp`, `filvedlegg`, `VedleggPanel`, `PersistedVedlegg`, `lagreVedlegg`, `slettVedlegg`, `FileUpload`.
     - Vedlegg-hjelpere: `toPersistedVedlegg`, `isUploadedVedlegg`, `toUploadedFile`, `getVedleggApiUrl`, `getVedleggFrontendUrl`, `backendUrl`.
@@ -108,8 +110,11 @@ Før verktøykall eller kodebase-søk: skann brukerens melding mot signalordene 
 - Hvis oppgaven handler om CDN-hosting av Vite-assets eller sourcemaps, prioriter `sif-cdn`.
 - Rene domeneord alene (f.eks. `barn`, `søker`) skal ikke trigge `sif-api` uten tydelig API-hentekontekst.
 - Hvis oppgaven handler om setup-arkitektur i app, prioriter `sif-soknad-setup`.
+- Når `SøknadProvider`, `SøknadStep` eller framework-hooks brukes eller konfigureres i en app, prioriter appens oppgave-skill. Bruk `sif-soknad-app` når oppgaven handler om rammeverkets implementasjon, intern mekanikk eller feilsøking i `packages/core/sif-soknad-app`.
+- Hvis oppgaven handler om appens mapping fra `FormValues` til `Søknadsdata` eller bruker `formValuesToSøknadsdata` i en app, prioriter `sif-soknad-setup`; bruk `sif-soknad-app` i tillegg bare når selve framework-mekanikken må endres eller feilsøkes.
 - Bruk flere skills ved behov, men hold endringer scoped til aktuell workspace.
 - Hvis oppgaven handler om å legge til nye felter/spørsmål i et eksisterende steg, prioriter `sif-soknad-modify-step`. Hvis det er et helt nytt steg, prioriter `sif-soknad-add-step`.
+- Når `add-step`, `modify-step` eller `vedlegg-step` påvirker mappingen til søknadsdata, bruk også `sif-soknad-setup` for kontrakten. Action-skillen eier arbeidsflyten, setup-skillen eier mappingregelen.
 - Hvis oppgaven handler om å bytte formik med rhf i et eksisterende skjema (uten nye felter), prioriter `sif-formik-to-rhf`.
 - Hvis oppgaven handler om initial data-henting (kombinere hooks, loading/error-state før søknaden starter), prioriter `sif-initial-data-loader` over `sif-api`.
 - Hvis oppgaven handler om Playwright/e2e-oppsett eller accessibility/axe i Playwright-tester, prioriter `sif-playwright`.

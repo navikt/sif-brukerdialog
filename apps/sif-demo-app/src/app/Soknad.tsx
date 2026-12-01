@@ -4,7 +4,6 @@ import { søknadStepConfig, søknadStepOrder } from '@app/setup/soknadStepConfig
 import { SøknadStepId } from '@app/types/SoknadStepId';
 import { formValuesToSøknadsdata } from '@app/utils/formValuesToSoknadsdata';
 import { SøknadProvider, SøknadStepGuard } from '@sif/soknad-app';
-import { LoadingPage } from '@sif/soknad-ui';
 import { Navigate, Route, Routes } from 'react-router-dom';
 
 import { Kvittering } from './content/kvittering/Kvittering';
@@ -25,8 +24,7 @@ export const Søknad = () => {
             mellomlagringGrunnlag={{ antallBarn: barn.length }}
             applicationTitle={text('application.title')}
             formValuesToSøknadsdata={formValuesToSøknadsdata}
-            kvitteringElement={<Kvittering />}
-            loadingElement={<LoadingPage applicationTitle={text('application.title')} />}>
+            kvitteringElement={<Kvittering />}>
             <Routes>
                 <Route path="/" element={<Velkommen />} />
                 <Route path="/soknad" element={<SøknadStepGuard basePath="/soknad" />}>

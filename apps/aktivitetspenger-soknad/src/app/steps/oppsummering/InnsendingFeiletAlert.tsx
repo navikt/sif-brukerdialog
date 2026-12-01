@@ -1,7 +1,7 @@
 import { AppText, useAppIntl } from '@app/i18n';
-import { BodyLong, List, LocalAlert, ReadMore, VStack } from '@navikt/ds-react';
+import { BodyLong, Heading, List, ReadMore, VStack } from '@navikt/ds-react';
 import { ApiError, ApiErrorType, getInvalidParametersFromApiError } from '@sif/api';
-import { useEffect, useRef } from 'react';
+import { SøknadSubmitErrorAlert } from '@sif/soknad-app';
 
 interface Props {
     error: ApiError;
@@ -9,24 +9,17 @@ interface Props {
 
 export const InnsendingFeiletAlert = ({ error }: Props) => {
     const { text } = useAppIntl();
-    const alertRef = useRef<HTMLDivElement>(null);
     const erZodFeil = error.type === ApiErrorType.ZodValidationError;
     const invalidParameters = erZodFeil ? [] : getInvalidParametersFromApiError(error);
 
-    useEffect(() => {
-        alertRef.current?.focus();
-    }, [error]);
-
     return (
-        <LocalAlert status="error" ref={alertRef} tabIndex={-1}>
-            <LocalAlert.Header>
-                <LocalAlert.Title>
+        <SøknadSubmitErrorAlert error={error}>
+            <VStack gap="space-16">
+                <Heading level="2" size="small">
                     <AppText id="oppsummeringSteg.innsendingFeilet.tittel" />
-                </LocalAlert.Title>
-            </LocalAlert.Header>
-            <LocalAlert.Content>
+                </Heading>
                 {invalidParameters ? (
-                    <VStack gap="space-16">
+                    <>
                         <BodyLong>
                             <AppText id="oppsummeringSteg.innsendingFeilet.tekst.generell.1" />
                         </BodyLong>
@@ -47,11 +40,13 @@ export const InnsendingFeiletAlert = ({ error }: Props) => {
                                 values={{ Telefon: (value) => <span style={{ whiteSpace: 'nowrap' }}>{value}</span> }}
                             />
                         </BodyLong>
-                    </VStack>
+                    </>
                 ) : (
-                    <AppText id="oppsummeringSteg.innsendingFeilet.tekst.generell.1" />
+                    <BodyLong>
+                        <AppText id="oppsummeringSteg.innsendingFeilet.tekst.generell.1" />
+                    </BodyLong>
                 )}
-            </LocalAlert.Content>
-        </LocalAlert>
+            </VStack>
+        </SøknadSubmitErrorAlert>
     );
 };

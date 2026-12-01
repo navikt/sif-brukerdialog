@@ -1,5 +1,6 @@
 // src/app/Soknad.tsx
-// Tilpass: import steg, legg til <Route> per steg
+// Tilpass: importer steg og legg til <Route> per steg.
+// Bruk en hook som leverer formValuesToSøknadsdata hvis mappingen trenger appdata.
 import { søknadStepConfig, søknadStepOrder } from '@app/setup/soknadStepConfig';
 import { SøknadStepId } from '@app/types/SoknadStepId';
 import { APP_YTELSE, MELLOMLAGRING_VERSJON } from '@app/setup/constants';
@@ -10,7 +11,6 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import { useAppIntl } from './i18n';
 import { Kvittering } from './content/kvittering/Kvittering';
 import { Velkommen } from './content/velkommen/Velkommen';
-import { LoadingPage } from '@sif/soknad-ui';
 import { OppsummeringSteg } from './steps';
 
 export const Søknad = () => {
@@ -24,8 +24,7 @@ export const Søknad = () => {
             versjon={MELLOMLAGRING_VERSJON}
             applicationTitle={text('application.title')}
             formValuesToSøknadsdata={formValuesToSøknadsdata}
-            kvitteringElement={<Kvittering />}
-            loadingElement={<LoadingPage applicationTitle={text('application.title')} />}>
+            kvitteringElement={<Kvittering />}>
             <Routes>
                 <Route path="/" element={<Velkommen />} />
                 <Route path="/soknad" element={<SøknadStepGuard basePath="/soknad" />}>
