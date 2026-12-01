@@ -18,7 +18,6 @@ import { getCheckedValidator } from '@sif/validation';
 import { useEffect, useRef } from 'react';
 import { Link as RouterLink, useNavigate } from 'react-router-dom';
 
-import { useSøknadsdataInfo } from '../../../hooks/useSøknadsdataInfo';
 import ArbeidstidOppsummering from './arbeidstid/ArbeidstidOppsummering';
 import EndringerTekstoppsummering from './components/EndringerTekstoppsummering';
 import FlereEndringer from './components/FlereEndringer';
@@ -46,7 +45,6 @@ const getInitialValues = (søknadsdata: Søknadsdata): OppsummeringFormValues =>
 });
 
 const brukConfirmationCheckbox = true;
-const visFjernetFerieMelding = false;
 
 const OppsummeringStep = () => {
     useSkyraReloader();
@@ -75,7 +73,6 @@ const OppsummeringStep = () => {
         }
     }, [previousSøknadError, sendSøknadError]);
 
-    const { harFjernetFerie } = useSøknadsdataInfo();
     const apiData = getApiDataFromSøknadsdata(
         søker.fødselsnummer,
         søknadsdata,
@@ -144,12 +141,6 @@ const OppsummeringStep = () => {
                         onEndre={() => (isSubmitting ? null : endre(StepId.LOVBESTEMT_FERIE))}>
                         {lovbestemtFerie && <LovbestemtFerieOppsummering lovbestemtFerie={lovbestemtFerie} />}
                     </OppsummeringSeksjon>
-
-                    {visFjernetFerieMelding && harFjernetFerie && (
-                        <Alert variant="warning">
-                            <AppText id="arbeidstidStep.fjernetFerie.melding" />
-                        </Alert>
-                    )}
 
                     <OppsummeringSeksjon
                         tittel={text('oppsummeringStep.seksjon.arbeidstid.tittel')}
