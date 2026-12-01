@@ -29,17 +29,14 @@ describe('tidspunkt for aleneomsorg', () => {
 
     it('fjerner dato når aleneomsorgen startet før de siste to årene', () => {
         expect(
-            toTidspunktForAleneomsorgSøknadsdata(
-                {
-                    aleneomsorgTidspunkt: {
-                        [prefixBarnId('123')]: {
-                            tidspunktForAleneomsorg: TidspunktForAleneomsorg.TIDLIGERE,
-                            dato,
-                        },
+            toTidspunktForAleneomsorgSøknadsdata({
+                aleneomsorgTidspunkt: {
+                    [prefixBarnId('123')]: {
+                        tidspunktForAleneomsorg: TidspunktForAleneomsorg.TIDLIGERE,
+                        dato,
                     },
                 },
-                barn,
-            ),
+            }),
         ).toEqual({
             aleneomsorgTidspunkt: {
                 [prefixBarnId('123')]: { tidspunktForAleneomsorg: TidspunktForAleneomsorg.TIDLIGERE },
@@ -49,16 +46,13 @@ describe('tidspunkt for aleneomsorg', () => {
 
     it('krever dato de siste to årene', () => {
         expect(
-            toTidspunktForAleneomsorgSøknadsdata(
-                {
-                    aleneomsorgTidspunkt: {
-                        [prefixBarnId('123')]: {
-                            tidspunktForAleneomsorg: TidspunktForAleneomsorg.SISTE_2_ÅRENE,
-                        },
+            toTidspunktForAleneomsorgSøknadsdata({
+                aleneomsorgTidspunkt: {
+                    [prefixBarnId('123')]: {
+                        tidspunktForAleneomsorg: TidspunktForAleneomsorg.SISTE_2_ÅRENE,
                     },
                 },
-                barn,
-            ),
+            }),
         ).toBeUndefined();
     });
 });

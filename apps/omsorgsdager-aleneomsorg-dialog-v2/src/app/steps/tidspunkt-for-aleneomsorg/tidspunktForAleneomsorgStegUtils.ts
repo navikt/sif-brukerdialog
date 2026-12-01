@@ -41,23 +41,18 @@ export const toTidspunktForAleneomsorgFormValues = (
     ),
 });
 
+/** Skjemaverdiene inneholder bare valgte barn, fordi toTidspunktForAleneomsorgFormValues filtrerer dem. */
 export const toTidspunktForAleneomsorgSøknadsdata = (
     values: TidspunktForAleneomsorgFormValues,
-    barnMedAleneomsorg?: BarnMedAleneomsorg[],
 ): TidspunktForAleneomsorgSøknadsdata | undefined => {
-    const keys = barnMedAleneomsorg
-        ? barnMedAleneomsorg.map(({ id }) => prefixBarnId(id))
-        : Object.keys(values.aleneomsorgTidspunkt);
+    const keys = Object.keys(values.aleneomsorgTidspunkt);
     const aleneomsorgTidspunkt: Record<string, AleneomsorgTidspunkt> = {};
     for (const key of keys) {
         const tidspunkt = values.aleneomsorgTidspunkt[key];
         if (!tidspunkt?.tidspunktForAleneomsorg) {
             return undefined;
         }
-        if (
-            tidspunkt.tidspunktForAleneomsorg === TidspunktForAleneomsorg.SISTE_2_ÅRENE &&
-            !tidspunkt.dato
-        ) {
+        if (tidspunkt.tidspunktForAleneomsorg === TidspunktForAleneomsorg.SISTE_2_ÅRENE && !tidspunkt.dato) {
             return undefined;
         }
         aleneomsorgTidspunkt[key] =
