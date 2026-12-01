@@ -23,15 +23,22 @@ export interface MellomlagringBlob {
 
 /**
  * Definisjon av ett steg i søknadsflyten.
+ * `TSøknadsdata` er appens søknadsdata-type, slik at `isCompleted` og `isIncluded` slipper cast.
  */
-export interface StepDefinition {
+export interface StepDefinition<TSøknadsdata = Record<string, unknown>> {
     /** URL-segment, uten ledende/trailende slash, f.eks. 'startdato' */
     route: string;
     /** Returnerer true hvis steget er ferdig utfylt */
-    isCompleted?: (søknadsdata: Record<string, unknown>) => boolean;
+    isCompleted?: (søknadsdata: TSøknadsdata) => boolean;
     /** Returnerer true hvis steget skal vises. Default: alltid synlig */
-    isIncluded?: (søknadsdata: Record<string, unknown>) => boolean;
+    isIncluded?: (søknadsdata: TSøknadsdata) => boolean;
 }
+
+/**
+ * Konverterer RHF-skjemaverdier for et steg til stegets søknadsdata.
+ * Skjemaverdiene er utypet fordi de kommer fra utkast og mellomlagring.
+ */
+export type FormValuesToSøknadsdata = (stepId: string, formValues: Record<string, unknown>) => object | undefined;
 
 /**
  * Info om ett inkludert steg i søknadsflyten.
@@ -45,9 +52,9 @@ export interface IncludedStep {
 /**
  * Props til SøknadProvider — hoved-inngangskomponenten for søknadsrammeverket.
  */
-export interface SøknadProviderProps {
+export interface SøknadProviderProps<TSøknadsdata = Record<string, unknown>> {
     /** Steg-konfigurasjon: route, isCompleted, isIncluded per steg-ID */
-    config: Record<string, StepDefinition>;
+    config: Record<string, StepDefinition<TSøknadsdata>>;
     /** Rekkefølge av steg-ID-er */
     stepOrder: string[];
     /** Ytelse-identifikator, brukt for mellomlagring */
@@ -76,10 +83,7 @@ export interface SøknadProviderProps {
      * Nødvendig for å aktivere konsistenssjekk (browser back/forward-advarsel).
      * Uten denne prop-en er konsistenssjekken deaktivert.
      */
-    formValuesToSøknadsdata?: (
-        stepId: string,
-        formValues: Record<string, unknown>,
-    ) => Record<string, unknown> | undefined;
+    formValuesToSøknadsdata?: FormValuesToSøknadsdata;
     children: ReactNode;
 }
 

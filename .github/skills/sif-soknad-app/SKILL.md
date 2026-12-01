@@ -35,7 +35,7 @@ packages/core/sif-soknad-app/src/
                     useSendSøknad, useSøknadSendt, useAvbryt, useStepNavigation
   initialData/      getSøknadInitialDataResult
   store/            createSøknadAppStore (Zustand)
-  types.ts          MellomlagringBlob, SøknadProviderProps, StepDefinition, ...
+  types.ts          FormValuesToSøknadsdata, MellomlagringBlob, SøknadProviderProps, StepDefinition, ...
   utils/            stepUtils, routeUtils
 ```
 
@@ -118,11 +118,16 @@ const { methods, onSubmit, defaultValues } = useSøknadStepForm<MySøknadsdata, 
 
 Samler `useStepData`, `useForm` og `useSaveSøknadFormValues`:
 
-- `defaultValues` er `draftFormValues ?? toFormValues(lagretData)`. Bruk den til `initialFiles` og lignende som trenger startverdiene.
+- `defaultValues` er utkastet hvis det finnes, ellers `toFormValues(lagretData)`. Bruk den til `initialFiles` og lignende som trenger startverdiene.
 - `onSubmit` kaller `toSøknadsdata` og deretter `commit`. Returnerer `toSøknadsdata` `undefined`, kaster hooken en feil. Steget trenger derfor ingen egen «mangler data etter validering»-sjekk.
 - Trenger mappingen appdata (for eksempel registrerte barn), send en lambda: `toSøknadsdata: (values) => toMySøknadsdata(values, registrerteBarn)`.
+- `fromDraft` (valgfri) tilpasser utkastet før det blir startverdier. Bruk den når utkastet kan være utdatert etter endringer i et tidligere steg. `TidspunktForAleneomsorgSteg` i `omsorgsdager-aleneomsorg-dialog-v2` filtrerer bort barn som ikke lenger er valgt:
 
-Bruk `useStepData` og `useForm` direkte bare når startverdiene ikke kan lages med `draftFormValues ?? toFormValues(lagretData)`, for eksempel når utkastet må flettes med data fra et annet steg (`TidspunktForAleneomsorgSteg` i `omsorgsdager-aleneomsorg-dialog-v2`).
+```tsx
+fromDraft: (draft) => toTidspunktForAleneomsorgFormValues(undefined, barnMedAleneomsorg, draft),
+```
+
+Bruk `useStepData` og `useForm` direkte bare hvis steget ikke passer inn i dette mønsteret. Skriv da en kort kommentar i steget om hvorfor.
 
 ### `useStepData<TCommitted, TDraft>(stepId)`
 
@@ -381,8 +386,11 @@ Ved oppstart forkastes blob-en også hvis `versjon` er ulik, `resumeStepId` ikke
 // dette elementet i stedet for children når søknaden er sendt.
 kvitteringElement: ReactNode;
 
+// Steg-konfig: Record<string, StepDefinition<TSøknadsdata>>. TSøknadsdata utledes fra config.
+config: Record<string, StepDefinition<Søknadsdata>>;
+
 // Aktiverer konsistenssjekk (browser back/forward-advarsel)
-formValuesToSøknadsdata?: (stepId: string, formValues: Record<string, unknown>) => Record<string, unknown> | undefined;
+formValuesToSøknadsdata?: FormValuesToSøknadsdata; // (stepId, formValues) => object | undefined
 
 // Basepath for steg-ruter (default: '/soknad')
 basePath?: string;
@@ -404,13 +412,10 @@ mellomlagringGrunnlag?: Record<string, unknown>;
 
 ```ts
 // src/app/utils/formValuesToSøknadsdata.ts
-export const formValuesToSøknadsdata = (
-    stepId: string,
-    formValues: Record<string, unknown>,
-): Record<string, unknown> | undefined => {
+export const formValuesToSøknadsdata: FormValuesToSøknadsdata = (stepId, formValues) => {
     switch (stepId) {
         case SøknadStepId.OM_BARNET:
-            return toOmBarnetSøknadsdata(formValues as OmBarnetFormValues) as Record<string, unknown>;
+            return toOmBarnetSøknadsdata(formValues as unknown as OmBarnetFormValues);
         // ...
         default:
             return undefined;

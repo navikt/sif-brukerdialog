@@ -12,7 +12,7 @@ import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { SøknadStepFormProvider } from '../consistency/SøknadStepFormContext';
 import { SøknadAppContext, SøknadAppContextValue } from '../context/SøknadAppContext';
 import { createSøknadAppStore } from '../store/createSøknadAppStore';
-import { MellomlagringBlob, SøknadProviderProps } from '../types';
+import { MellomlagringBlob, SøknadProviderProps, StepDefinition } from '../types';
 import { buildStepPath, KVITTERING_PATH } from '../utils/routeUtils';
 const isMellomlagringBlob = (value: unknown): value is MellomlagringBlob => {
     if (typeof value !== 'object' || value === null) return false;
@@ -38,8 +38,8 @@ const DEFAULT_RESUME_LATER_URL = 'https://www.nav.no/minside';
  *
  * Se README for navigasjonsansvar og oppsett i app.
  */
-export const SøknadProvider = ({
-    config,
+export const SøknadProvider = <TSøknadsdata,>({
+    config: appConfig,
     stepOrder,
     ytelse,
     versjon,
@@ -51,7 +51,9 @@ export const SøknadProvider = ({
     kvitteringElement,
     formValuesToSøknadsdata,
     children,
-}: SøknadProviderProps) => {
+}: SøknadProviderProps<TSøknadsdata>) => {
+    // Rammeverket håndterer søknadsdata generisk. Appen typer config med sin egen Søknadsdata.
+    const config = appConfig as Record<string, StepDefinition>;
     // Én stabil store-instans per SøknadProvider-mount
     const storeRef = useRef<ReturnType<typeof createSøknadAppStore>>(null);
     if (!storeRef.current) {

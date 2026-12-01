@@ -4,8 +4,8 @@ import { sifSoknadUiMessages } from '@sif/soknad-ui/i18n';
 import { typedIntlHelper } from '@sif/utils';
 import { FormattedMessage, useIntl } from 'react-intl';
 
-import { appMessages_nb } from './app-messages/nb';
-import { appMessages_nn } from './app-messages/nn';
+import { appMessages_nb } from './nb';
+import { appMessages_nn } from './nn';
 
 const libMessages = {
     nb: {

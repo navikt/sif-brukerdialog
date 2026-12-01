@@ -18,7 +18,7 @@ const { YesOrNoQuestion } = createSifFormComponents<KontonummerFormValues>();
 
 const stepId = SøknadStepId.KONTONUMMER;
 
-export const KontonummerForm = () => {
+export const KontonummerSteg = () => {
     const { text } = useAppIntl();
     const { validateField } = useSifValidate('kontonummerForm');
     const { kontoInfo: kontonummerInfo } = useAppContext();

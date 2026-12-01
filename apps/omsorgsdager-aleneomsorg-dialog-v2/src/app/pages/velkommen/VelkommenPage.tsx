@@ -5,7 +5,7 @@ import { SøknadVelkommenPage } from '@sif/soknad-app';
 import { OmSøknaden } from './OmSøknaden';
 import { VelkommenGuideContent } from './VelkommenGuideContent';
 
-export const Velkommen = () => {
+export const VelkommenPage = () => {
     const { søker } = useAppContext();
     const { text } = useAppIntl();
 

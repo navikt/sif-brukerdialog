@@ -1,5 +1,5 @@
-export { BarnForm } from './barn/BarnForm';
-export { BostedForm } from './bosted/BostedForm';
-export { KontonummerForm } from './kontonummer/KontonummerForm';
-export { MedlemskapForm } from './medlemskap/MedlemskapForm';
+export { BarnSteg } from './barn/BarnSteg';
+export { BostedSteg } from './bosted/BostedSteg';
+export { KontonummerSteg } from './kontonummer/KontonummerSteg';
+export { MedlemskapSteg } from './medlemskap/MedlemskapSteg';
 export { OppsummeringSteg } from './oppsummering/OppsummeringSteg';

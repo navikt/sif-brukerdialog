@@ -2,12 +2,12 @@ import { Søker } from '@sif/api/k9-brukerdialog-prosessering';
 import { ISODate } from '@sif/utils';
 import { describe, expect, it } from 'vitest';
 
-import { BarnSammeAdresse } from '../types/BarnSammeAdresse';
-import { SøkersRelasjonTilBarnet } from '../types/SøkersRelasjonTilBarnet';
-import { OmBarnetSøknadsdata, Søknadsdata } from '../types/Soknadsdata';
-import { SøknadStepId } from '../types/SoknadStepId';
-import { søknadsdataToSøknadDTO } from '../utils/soknadsdataToSoknadDTO';
-import { søknadStepConfig } from './soknadStepConfig';
+import { BarnSammeAdresse } from '../../types/BarnSammeAdresse';
+import { SøkersRelasjonTilBarnet } from '../../types/SøkersRelasjonTilBarnet';
+import { OmBarnetSøknadsdata, Søknadsdata } from '../../types/Soknadsdata';
+import { SøknadStepId } from '../../types/SoknadStepId';
+import { søknadsdataToSøknadDTO } from '../../utils/soknadsdataToSoknadDTO';
+import { søknadStepConfig } from '../soknadStepConfig';
 
 const samværsavtale = {
     id: 'vedlegg-1',

@@ -1,9 +1,5 @@
-import { StepFormValuesMap, StepFormValuesRecord } from './SøknadStepFormContext';
-
-type FormValuesToSøknadsdataFn = (
-    stepId: string,
-    formValues: StepFormValuesRecord,
-) => Record<string, unknown> | undefined;
+import { FormValuesToSøknadsdata } from '../types';
+import { StepFormValuesMap } from './SøknadStepFormContext';
 
 type GetSøknadsdataForStepFn = (stepId: string) => Record<string, unknown> | undefined;
 
@@ -12,7 +8,7 @@ interface CheckConsistencyParams {
     stepOrder: string[];
     formValues: StepFormValuesMap;
     getSøknadsdataForStep: GetSøknadsdataForStepFn;
-    formValuesToSøknadsdata: FormValuesToSøknadsdataFn;
+    formValuesToSøknadsdata: FormValuesToSøknadsdata;
 }
 
 const normalizeForComparison = (value: unknown): unknown => {
