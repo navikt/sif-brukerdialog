@@ -3,10 +3,9 @@ import { AppText } from '@app/i18n';
 import type { Søknadsdata, TidspunktForAleneomsorgSøknadsdata } from '@app/types/Soknadsdata';
 import { SøknadStepId } from '@app/types/SoknadStepId';
 import { VStack } from '@navikt/ds-react';
-import { SøknadStepForm, useSaveSøknadFormValues, useSøknadsdata, useStepData } from '@sif/soknad-app';
+import { SøknadStepForm, useSøknadsdata, useSøknadStepForm } from '@sif/soknad-app';
 import { FormLayout } from '@sif/soknad-ui/components';
 import { formatName } from '@sif/utils';
-import { useForm } from 'react-hook-form';
 
 import {
     toTidspunktForAleneomsorgFormValues,
@@ -20,10 +19,6 @@ const stepId = SøknadStepId.TIDSPUNKT_FOR_ALENEOMSORG;
 export const TidspunktForAleneomsorgForm = () => {
     const { registrerteBarn } = useAppContext();
     const søknadsdata = useSøknadsdata<Søknadsdata>();
-    const { lagretData, draftFormValues, commit } = useStepData<
-        TidspunktForAleneomsorgSøknadsdata,
-        TidspunktForAleneomsorgFormValues
-    >(stepId);
     const omOmsorgenForBarn = søknadsdata[SøknadStepId.OM_OMSORGEN_FOR_BARN];
     const valgteBarn = omOmsorgenForBarn?.harAleneomsorgFor ?? [];
     const barnMedAleneomsorg: BarnMedAleneomsorg[] = [
@@ -34,18 +29,16 @@ export const TidspunktForAleneomsorgForm = () => {
             .filter((barn) => valgteBarn.includes(barn.fnr))
             .map((barn) => ({ id: barn.fnr, navn: barn.navn })),
     ];
-    const methods = useForm<TidspunktForAleneomsorgFormValues>({
-        defaultValues: toTidspunktForAleneomsorgFormValues(lagretData, barnMedAleneomsorg, draftFormValues),
+    // Utkastet kan inneholde barn som er valgt bort i forrige steg, så det filtreres mot barnMedAleneomsorg.
+    const { methods, onSubmit } = useSøknadStepForm<
+        TidspunktForAleneomsorgSøknadsdata,
+        TidspunktForAleneomsorgFormValues
+    >({
+        stepId,
+        toFormValues: (data) => toTidspunktForAleneomsorgFormValues(data, barnMedAleneomsorg),
+        fromDraft: (draft) => toTidspunktForAleneomsorgFormValues(undefined, barnMedAleneomsorg, draft),
+        toSøknadsdata: (values) => toTidspunktForAleneomsorgSøknadsdata(values, barnMedAleneomsorg),
     });
-    useSaveSøknadFormValues(stepId, methods.getValues);
-
-    const onSubmit = async (values: TidspunktForAleneomsorgFormValues) => {
-        const data = toTidspunktForAleneomsorgSøknadsdata(values, barnMedAleneomsorg);
-        if (!data) {
-            throw new Error('TidspunktForAleneomsorgSteg: mangler nødvendig data etter validering');
-        }
-        await commit(data);
-    };
 
     return (
         <SøknadStepForm stepId={stepId} methods={methods} onSubmit={onSubmit}>

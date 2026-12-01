@@ -112,9 +112,10 @@ export enum SøknadStepId {
 
 ```ts
 import { StepDefinition } from '@sif/soknad-app';
+import { Søknadsdata } from '@app/types/Soknadsdata';
 import { SøknadStepId } from '@app/types/SoknadStepId';
 
-export const søknadStepConfig: Record<SøknadStepId, StepDefinition> = {
+export const søknadStepConfig: Record<SøknadStepId, StepDefinition<Søknadsdata>> = {
     [SøknadStepId.MITT_STEG]: {
         route: 'mitt-steg',
         isCompleted: (s) => s[SøknadStepId.MITT_STEG] !== undefined,
@@ -127,7 +128,7 @@ export const søknadStepConfig: Record<SøknadStepId, StepDefinition> = {
 export const søknadStepOrder: SøknadStepId[] = [SøknadStepId.MITT_STEG, SøknadStepId.OPPSUMMERING];
 ```
 
-Legg merke til: stegtitler settes **ikke** her. De hentes automatisk fra i18n via `step.<stepId>.title`.
+Legg merke til: stegtitler settes **ikke** her. De hentes automatisk fra i18n via `step.<stepId>.title`. `StepDefinition<Søknadsdata>` gir typet søknadsdata i `isCompleted` og `isIncluded`, så de trenger ingen cast.
 
 ### 3. `src/app/setup/constants.ts`
 
@@ -161,17 +162,17 @@ Ingen `BaseSøknadsdata`-extend — det er en interim-v2-type.
 Gi `SøknadProvider` en deterministisk `formValuesToSøknadsdata`-funksjon. En statisk funksjon er enklest når all nødvendig data kommer fra skjemaverdiene. Hvis mappingen trenger appdata, kan appen lage en stabil funksjon med en hook, som omsorgspengesøknaden gjør for registrerte barn.
 
 ```ts
+import type { FormValuesToSøknadsdata } from '@sif/soknad-app';
+
 import { SøknadStepId } from '../types/SoknadStepId';
 import { toMittStegSøknadsdata } from '../steps/mitt-steg/mittStegUtils';
 import { MittStegFormValues } from '../steps/mitt-steg/types';
 
-export const formValuesToSøknadsdata = (
-    stepId: string,
-    formValues: Record<string, unknown>,
-): Record<string, unknown> | undefined => {
+// Skjemaverdiene er utypet fordi de kommer fra utkast. Castet på input er derfor nødvendig.
+export const formValuesToSøknadsdata: FormValuesToSøknadsdata = (stepId, formValues) => {
     switch (stepId) {
         case SøknadStepId.MITT_STEG:
-            return toMittStegSøknadsdata(formValues as MittStegFormValues) as Record<string, unknown>;
+            return toMittStegSøknadsdata(formValues as unknown as MittStegFormValues);
         default:
             return undefined;
     }

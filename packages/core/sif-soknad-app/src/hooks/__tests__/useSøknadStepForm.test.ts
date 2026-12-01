@@ -39,6 +39,21 @@ describe('useSøknadStepForm', () => {
         expect(useSaveSøknadFormValues).toHaveBeenCalledWith('steg', result.current.methods.getValues);
     });
 
+    it('tilpasser utkastet med fromDraft', () => {
+        mockStepData(undefined, { navn: 'utkast' });
+
+        const { result } = renderHook(() =>
+            useSøknadStepForm<Søknadsdata, FormValues>({
+                stepId: 'steg',
+                toFormValues: () => ({ navn: '' }),
+                toSøknadsdata: (values) => values,
+                fromDraft: (draft) => ({ navn: `${draft.navn}-tilpasset` }),
+            }),
+        );
+
+        expect(result.current.defaultValues).toEqual({ navn: 'utkast-tilpasset' });
+    });
+
     it('mapper verdiene og committer ved submit', async () => {
         mockStepData();
 

@@ -343,7 +343,7 @@ Finn konverteringen via propen på `SøknadProvider`. Legg til full mapping for 
 
 ```ts
 case SøknadStepId.<STEP_ID>:
-    return to<Prefix>Søknadsdata(formValues as <Prefix>FormValues);
+    return to<Prefix>Søknadsdata(formValues as unknown as <Prefix>FormValues);
 ```
 
 #### 5. `src/app/i18n/nb.ts`
