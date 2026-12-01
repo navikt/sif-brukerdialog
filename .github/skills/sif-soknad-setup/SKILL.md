@@ -157,6 +157,8 @@ export type Søknadsdata = {
 
 Ingen `BaseSøknadsdata`-extend — det er en interim-v2-type.
 
+Typer som brukes i søknadsdata (enumer og verdityper), skal ligge i `types/`. Stegets `types.ts` skal bare ha skjematyper (`*FormValues`) og hjelpetyper for UI. Da importerer `steps/` fra `types/`, men aldri omvendt.
+
 ### 5. Konvertering fra skjemaverdier til søknadsdata
 
 Gi `SøknadProvider` en deterministisk `formValuesToSøknadsdata`-funksjon. En statisk funksjon er enklest når all nødvendig data kommer fra skjemaverdiene. Hvis mappingen trenger appdata, kan appen lage en stabil funksjon med en hook, som omsorgspengesøknaden gjør for registrerte barn.

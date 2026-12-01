@@ -1,14 +1,4 @@
-import type { ISODate } from '@sif/utils';
-
-export enum TidspunktForAleneomsorg {
-    SISTE_2_ÅRENE = 'SISTE_2_ÅRENE',
-    TIDLIGERE = 'TIDLIGERE',
-}
-
-export interface AleneomsorgTidspunkt {
-    tidspunktForAleneomsorg?: TidspunktForAleneomsorg;
-    dato?: ISODate;
-}
+import type { AleneomsorgTidspunkt } from '@app/types/Soknadsdata';
 
 export interface TidspunktForAleneomsorgFormValues {
     aleneomsorgTidspunkt: Record<string, AleneomsorgTidspunkt>;

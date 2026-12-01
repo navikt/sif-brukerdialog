@@ -2,9 +2,8 @@ import { RegistrertBarn, Søker } from '@sif/api/k9-brukerdialog-prosessering';
 import { formatName } from '@sif/utils';
 
 import { prefixBarnId } from '../steps/tidspunkt-for-aleneomsorg/tidspunktForAleneomsorgStegUtils';
-import { TidspunktForAleneomsorg } from '../steps/tidspunkt-for-aleneomsorg/types';
 import { SøknadApiData } from '../types/SoknadApiData';
-import { Søknadsdata } from '../types/Soknadsdata';
+import { Søknadsdata, TidspunktForAleneomsorg } from '../types/Soknadsdata';
 import { SøknadStepId } from '../types/SoknadStepId';
 
 interface SoknadsdataToSoknadDTOParams {

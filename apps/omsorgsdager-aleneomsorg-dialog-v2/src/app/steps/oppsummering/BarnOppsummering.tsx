@@ -1,6 +1,6 @@
 import { AppText, useAppIntl } from '@app/i18n';
-import { TidspunktForAleneomsorg } from '@app/steps/tidspunkt-for-aleneomsorg/types';
 import type { SøknadApiData } from '@app/types/SoknadApiData';
+import { TidspunktForAleneomsorg } from '@app/types/Soknadsdata';
 import { FormSummary, List } from '@navikt/ds-react';
 import { dateFormatter, type ISODate } from '@sif/utils';
 

@@ -1,9 +1,10 @@
 import { useAppIntl } from '@app/i18n';
+import { TidspunktForAleneomsorg } from '@app/types/Soknadsdata';
 import { createSifFormComponents, useSifValidate } from '@sif/rhf';
 import { getRequiredFieldValidator } from '@sif/validation';
 
 import { getÅr } from '../tidspunktForAleneomsorgStegUtils';
-import { TidspunktForAleneomsorg, type TidspunktForAleneomsorgFormValues } from '../types';
+import type { TidspunktForAleneomsorgFormValues } from '../types';
 
 const { RadioGroup } = createSifFormComponents<TidspunktForAleneomsorgFormValues>();
 

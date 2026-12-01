@@ -1,3 +1,4 @@
+import { TidspunktForAleneomsorg } from '@app/types/Soknadsdata';
 import type { ISODate } from '@sif/utils';
 import { describe, expect, it } from 'vitest';
 
@@ -6,7 +7,7 @@ import {
     toTidspunktForAleneomsorgFormValues,
     toTidspunktForAleneomsorgSøknadsdata,
 } from '../tidspunktForAleneomsorgStegUtils';
-import { TidspunktForAleneomsorg, type TidspunktForAleneomsorgFormValues } from '../types';
+import type { TidspunktForAleneomsorgFormValues } from '../types';
 
 const barn = [{ id: '123', navn: 'Test Barn' }];
 const dato = '2026-05-12' as ISODate;

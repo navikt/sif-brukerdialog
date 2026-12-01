@@ -1,12 +1,11 @@
-import type { TidspunktForAleneomsorgSøknadsdata } from '@app/types/Soknadsdata';
-import { getDagensDatoIOslo, type ISODate } from '@sif/utils';
-
 import {
     type AleneomsorgTidspunkt,
-    type BarnMedAleneomsorg,
     TidspunktForAleneomsorg,
-    type TidspunktForAleneomsorgFormValues,
-} from './types';
+    type TidspunktForAleneomsorgSøknadsdata,
+} from '@app/types/Soknadsdata';
+import { getDagensDatoIOslo, type ISODate } from '@sif/utils';
+
+import type { BarnMedAleneomsorg, TidspunktForAleneomsorgFormValues } from './types';
 
 export const prefixBarnId = (id: string): string => `idFnr_${id}`;
 

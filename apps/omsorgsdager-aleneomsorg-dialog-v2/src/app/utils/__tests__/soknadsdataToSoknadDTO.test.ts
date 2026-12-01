@@ -4,8 +4,7 @@ import type { ISODate } from '@sif/utils';
 import { describe, expect, it } from 'vitest';
 
 import { prefixBarnId } from '../../steps/tidspunkt-for-aleneomsorg/tidspunktForAleneomsorgStegUtils';
-import { TidspunktForAleneomsorg } from '../../steps/tidspunkt-for-aleneomsorg/types';
-import type { Søknadsdata } from '../../types/Soknadsdata';
+import { type Søknadsdata, TidspunktForAleneomsorg } from '../../types/Soknadsdata';
 import { SøknadStepId } from '../../types/SoknadStepId';
 import { soknadsdataToSoknadDTO } from '../soknadsdataToSoknadDTO';
 
