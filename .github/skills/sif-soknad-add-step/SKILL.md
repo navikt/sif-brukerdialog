@@ -14,8 +14,10 @@ description: Legg til et nytt steg i en søknadsapp som bruker @sif/soknad-app o
 ## Leveranse
 
 - `src/app/steps/<steg>/types.ts` — `FormValues` (uten `FormFields`-enum, se `sif-soknad-setup` → «Feltnavn uten `FormFields`-enum»)
+- `src/app/steps/<steg>/<Prefix>Steg.tsx` — tynn wrapper med `SøknadStep`
 - `src/app/steps/<steg>/<Prefix>Form.tsx` — skjemakomponent
 - `src/app/steps/<steg>/<prefix>StegUtils.ts` — mapping mellom FormValues og søknadsdata
+- `src/app/steps/<steg>/__tests__/<prefix>StegUtils.test.ts` — tester av mappingen når den har logikk
 - `src/app/steps/<steg>/i18n/nb.ts` og `nn.ts` — tekster og valideringsmeldinger
 - Oppdatert `SoknadStepId`, `soknadStepConfig`, `Soknadsdata`, appens konvertering av skjemaverdier, `steps/index.ts` og i18n-aggregering
 
@@ -234,7 +236,7 @@ import { SøknadStepId } from '@app/types/SoknadStepId';
 import { <Prefix>Søknadsdata } from '@app/types/Soknadsdata';
 import { getYesOrNoValidator } from '@sif/validation';
 import { createSifFormComponents, useSifValidate } from '@sif/rhf';
-import { SøknadStep, SøknadStepForm, useSøknadStepForm } from '@sif/soknad-app';
+import { SøknadStepForm, useSøknadStepForm } from '@sif/soknad-app';
 
 import { to<Prefix>FormValues, to<Prefix>Søknadsdata } from './<prefix>StegUtils';
 import { <Prefix>FormValues } from './types';
@@ -254,20 +256,33 @@ export const <Prefix>Form = () => {
     });
 
     return (
-        <SøknadStep stepId={stepId}>
-            <SøknadStepForm stepId={stepId} methods={methods} onSubmit={onSubmit}>
-                <YesOrNoQuestion
-                    name="<felt>"
-                    legend={text('<prefix>Steg.spørsmål.<felt>')}
-                    validate={validateField('<felt>', getYesOrNoValidator())}
-                />
-            </SøknadStepForm>
-        </SøknadStep>
+        <SøknadStepForm stepId={stepId} methods={methods} onSubmit={onSubmit}>
+            <YesOrNoQuestion
+                name="<felt>"
+                legend={text('<prefix>Steg.spørsmål.<felt>')}
+                validate={validateField('<felt>', getYesOrNoValidator())}
+            />
+        </SøknadStepForm>
     );
 };
 ```
 
-Ingen separat `<Prefix>Steg.tsx` — `SøknadStep` er nå wrapperkomponenten direkte i `<Prefix>Form.tsx`.
+#### `<Prefix>Steg.tsx`
+
+```tsx
+import { SøknadStepId } from '@app/types/SoknadStepId';
+import { SøknadStep } from '@sif/soknad-app';
+
+import { <Prefix>Form } from './<Prefix>Form';
+
+export const <Prefix>Steg = () => (
+    <SøknadStep stepId={SøknadStepId.<STEP_ID>}>
+        <<Prefix>Form />
+    </SøknadStep>
+);
+```
+
+`<Prefix>Steg.tsx` kobler steget til rammeverket. `<Prefix>Form.tsx` inneholder bare skjemaet, slik at det kan vises i Storybook eller testes uten `SøknadStep`. Oppsummeringssteget har ingen Form-splitt.
 
 `useSøknadStepForm` setter opp `useForm`, startverdier fra utkast eller lagret data, lagring ved unmount og `onSubmit` med `commit`. Kan `to<Prefix>Søknadsdata` returnere `undefined`, kaster hooken ved submit. Steget skal ikke ha egen `throw`. Trenger mappingen appdata, send en lambda: `toSøknadsdata: (values) => to<Prefix>Søknadsdata(values, registrerteBarn)`. Bruk `useStepData` og `useForm` direkte bare når startverdiene ikke kan lages med `toFormValues(lagretData)` (se `sif-soknad-app`).
 
@@ -342,16 +357,16 @@ case SøknadStepId.<STEP_ID>:
 Legg til eksport:
 
 ```ts
-export { <Prefix>Form } from './<mappename>/<Prefix>Form';
+export { <Prefix>Steg } from './<mappename>/<Prefix>Steg';
 ```
 
 #### 7. `src/app/Soknad.tsx`
 
-- Importer `<Prefix>Form` fra `'./steps'`
+- Importer `<Prefix>Steg` fra `'./steps'`
 - Legg til Route inne i `/soknad`-gruppen:
 
 ```tsx
-<Route path={søknadStepConfig[SøknadStepId.<STEP_ID>].route} element={<<Prefix>Form />} />
+<Route path={søknadStepConfig[SøknadStepId.<STEP_ID>].route} element={<<Prefix>Steg />} />
 ```
 
 ### Steg 4 — Verifiser
@@ -360,7 +375,8 @@ Kjør `pnpm --filter <app> lint:tsc` (eller `check:types` der det finnes). Ingen
 
 ## Sjekkliste
 
-- [ ] 5 nye filer opprettet (`types.ts`, `*StegUtils.ts`, `i18n/nb.ts`, `i18n/nn.ts`, `*Form.tsx`)
+- [ ] 6 nye filer opprettet (`types.ts`, `*StegUtils.ts`, `i18n/nb.ts`, `i18n/nn.ts`, `*Form.tsx`, `*Steg.tsx`)
+- [ ] Mapping med logikk har tester i `__tests__/`
 - [ ] `SoknadStepId.ts` — ny enum-verdi
 - [ ] `soknadStepConfig.ts` — config + stepOrder
 - [ ] `Soknadsdata.ts` — type + interface-felt

@@ -3,11 +3,11 @@ import { type AnnetBarn, BarnType } from '@sif/soknad-forms';
 import type { ISODate } from '@sif/utils';
 import { describe, expect, it } from 'vitest';
 
-import { prefixBarnId } from '../steps/tidspunkt-for-aleneomsorg/tidspunktForAleneomsorgStegUtils';
-import { TidspunktForAleneomsorg } from '../steps/tidspunkt-for-aleneomsorg/types';
-import type { Søknadsdata } from '../types/Soknadsdata';
-import { SøknadStepId } from '../types/SoknadStepId';
-import { soknadsdataToSoknadDTO } from './soknadsdataToSoknadDTO';
+import { prefixBarnId } from '../../steps/tidspunkt-for-aleneomsorg/tidspunktForAleneomsorgStegUtils';
+import { TidspunktForAleneomsorg } from '../../steps/tidspunkt-for-aleneomsorg/types';
+import type { Søknadsdata } from '../../types/Soknadsdata';
+import { SøknadStepId } from '../../types/SoknadStepId';
+import { soknadsdataToSoknadDTO } from '../soknadsdataToSoknadDTO';
 
 const søker = { fødselsnummer: '12345678901' } as Søker;
 const registrerteBarn = [

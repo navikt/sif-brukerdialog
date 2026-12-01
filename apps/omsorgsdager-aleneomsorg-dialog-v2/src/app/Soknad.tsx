@@ -3,8 +3,7 @@ import { SøknadProvider, SøknadStepGuard } from '@sif/soknad-app';
 import { Navigate, Route, Routes } from 'react-router-dom';
 
 import { useAppIntl } from './i18n';
-import { Kvittering } from './pages/kvittering/Kvittering';
-import { Velkommen } from './pages/velkommen/Velkommen';
+import { KvitteringPage, VelkommenPage } from './pages';
 import { getAppEnv } from './setup/appEnv';
 import { APP_YTELSE, MELLOMLAGRING_VERSJON } from './setup/constants';
 import { søknadStepConfig, søknadStepOrder } from './setup/soknadStepConfig';
@@ -24,9 +23,9 @@ export const Søknad = () => {
             applicationTitle={text('application.title')}
             resumeLaterUrl={SIF_PUBLIC_MINSIDE_URL}
             formValuesToSøknadsdata={formValuesToSøknadsdata}
-            kvitteringElement={<Kvittering />}>
+            kvitteringElement={<KvitteringPage />}>
             <Routes>
-                <Route path="/" element={<Velkommen />} />
+                <Route path="/" element={<VelkommenPage />} />
                 <Route path="/soknad" element={<SøknadStepGuard basePath="/soknad" />}>
                     <Route
                         path={søknadStepConfig[SøknadStepId.OM_OMSORGEN_FOR_BARN].route}

@@ -9,7 +9,7 @@ import {
     getMinDateForAnnetBarn,
     toOmOmsorgenForBarnFormValues,
     toOmOmsorgenForBarnSøknadsdata,
-} from './omOmsorgenForBarnStegUtils';
+} from '../omOmsorgenForBarnStegUtils';
 
 const annetBarn = [{ fnr: '12345678901', navn: 'Testbarn', fødselsdato: '2017-05-23' as ISODate }] as AnnetBarn[];
 const registrertBarn = [{ aktørId: 'aktør-1' }] as RegistrertBarn[];
@@ -57,8 +57,8 @@ describe('om aleneomsorg for barn', () => {
     });
 
     it('fjerner valg for barn som ikke lenger finnes', () => {
-        expect(fjernValgForUkjenteBarn(['aktør-1', '12345678901', 'slettet'], [...registrertBarn, ...annetBarn])).toEqual(
-            ['aktør-1', '12345678901'],
-        );
+        expect(
+            fjernValgForUkjenteBarn(['aktør-1', '12345678901', 'slettet'], [...registrertBarn, ...annetBarn]),
+        ).toEqual(['aktør-1', '12345678901']);
     });
 });
