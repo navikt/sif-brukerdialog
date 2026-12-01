@@ -25,8 +25,7 @@ const forskriftAktivitetspenger2: Lovlenke = {
 };
 
 const upy = [arbeidsmarkedsloven13, forskriftUpy11];
-const aktInntekt = [arbeidsmarkedsloven13, forskriftAktivitetspenger2];
-const aktOpphor = [folketrygdloven25_13, forskriftAktivitetspenger2];
+const akt = [folketrygdloven25_13, forskriftAktivitetspenger2];
 
 /** Record-typen gir kompileringsfeil når backend får en ny OppgaveType. */
 export const OPPGAVE_LOVVERK: Record<OppgaveType, Partial<Record<OppgaveYtelsetype, Lovlenke[]>>> = {
@@ -34,13 +33,13 @@ export const OPPGAVE_LOVVERK: Record<OppgaveType, Partial<Record<OppgaveYtelsety
     BEKREFT_ENDRET_SLUTTDATO: { UNGDOMSYTELSE: upy },
     BEKREFT_ENDRET_PERIODE: { UNGDOMSYTELSE: upy },
     BEKREFT_OPPHOR_VED_MAKSDATO: { UNGDOMSYTELSE: upy },
-    BEKREFT_AVVIK_REGISTERINNTEKT: { UNGDOMSYTELSE: upy, AKTIVITETSPENGER: aktInntekt },
-    RAPPORTER_INNTEKT: { UNGDOMSYTELSE: upy, AKTIVITETSPENGER: aktInntekt },
+    BEKREFT_AVVIK_REGISTERINNTEKT: { UNGDOMSYTELSE: upy, AKTIVITETSPENGER: akt },
+    RAPPORTER_INNTEKT: { UNGDOMSYTELSE: upy, AKTIVITETSPENGER: akt },
     SØK_YTELSE: { UNGDOMSYTELSE: upy },
-    BEKREFT_BOSTED: { AKTIVITETSPENGER: aktOpphor },
-    BEKREFT_ANDRE_LIVSOPPHOLDSYTELSER: { AKTIVITETSPENGER: aktOpphor },
-    BEKREFT_AKTIVITET: { AKTIVITETSPENGER: aktOpphor },
-    BEKREFT_BISTAND: { AKTIVITETSPENGER: aktOpphor },
+    BEKREFT_BOSTED: { AKTIVITETSPENGER: akt },
+    BEKREFT_ANDRE_LIVSOPPHOLDSYTELSER: { AKTIVITETSPENGER: akt },
+    BEKREFT_AKTIVITET: { AKTIVITETSPENGER: akt },
+    BEKREFT_BISTAND: { AKTIVITETSPENGER: akt },
 };
 
 export const getLovLenker = (oppgave: { oppgavetype: OppgaveType; ytelsetype: OppgaveYtelsetype }): Lovlenke[] =>
