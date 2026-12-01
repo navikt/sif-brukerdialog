@@ -1,7 +1,7 @@
 import { decoratorLocaleUtils } from '@sif/soknad-ui';
 import { getSifLenker, SifLenker } from '@sif/soknad-ui/lenker';
 
-import { getAppEnv } from './setup/env/appEnv';
+import { getAppEnv } from './setup/appEnv';
 
 const getEnvironment = () => (getAppEnv().ENV === 'dev' ? 'dev' : 'prod');
 

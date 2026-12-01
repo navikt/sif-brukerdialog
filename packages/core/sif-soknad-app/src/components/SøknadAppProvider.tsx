@@ -1,8 +1,9 @@
 import { AnalyticsProvider } from '@sif/analytics';
 import { AppStatusWrapper, NoticeRenderers, SanityConfig } from '@sif/appstatus-react-ds';
-import { ApplicationPage, ApplicationUnavailableContent, DevBranchInfo } from '@sif/soknad-ui';
+import { ApplicationPage, ApplicationUnavailableContent, DevBranchInfo, LoadingPage } from '@sif/soknad-ui';
 import { UxSignalsLoaderProvider } from '@sif/surveys';
 import { PropsWithChildren } from 'react';
+import { useIntl } from 'react-intl';
 
 import { AppErrorBoundary } from './AppErrorBoundary';
 import { AppIntlConfig, AppIntlProvider } from './AppIntlProvider';
@@ -15,6 +16,12 @@ interface AppStatusConfig {
     /** Overstyrer standardtekster for forhåndsdefinerte meldinger */
     noticeRenderers?: NoticeRenderers;
 }
+
+/** Samme lasteside som resten av oppstarten, med appens `application.title` */
+const AppStatusLoadingPage = () => {
+    const intl = useIntl();
+    return <LoadingPage applicationTitle={intl.formatMessage({ id: 'application.title' })} />;
+};
 
 /**
  * Provider-komponent som setter opp standard kontekster for søknadsapplikasjonen med:
@@ -55,6 +62,7 @@ export const SøknadAppProvider = ({
                                 <AppStatusWrapper
                                     applicationKey={applicationKey}
                                     sanityConfig={appStatusConfig.sanityConfig}
+                                    loadingElement={<AppStatusLoadingPage />}
                                     noticeRenderers={appStatusConfig.noticeRenderers}
                                     contentRenderer={() => children}
                                     unavailableContentRenderer={() => (

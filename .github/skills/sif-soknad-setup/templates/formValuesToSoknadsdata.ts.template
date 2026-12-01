@@ -1,18 +1,17 @@
 // src/app/utils/formValuesToSøknadsdata.ts
 // Bruk denne malen når mappingen bare trenger skjemaverdier.
 // Legg til case per steg etter hvert.
-import { SøknadStepId } from '@app/types/SoknadStepId';
+import type { FormValuesToSøknadsdata } from '@sif/soknad-app';
 
+import { SøknadStepId } from '@app/types/SoknadStepId';
 import { toMittStegSøknadsdata } from '../steps/mitt-steg/mittStegUtils';
 import { MittStegFormValues } from '../steps/mitt-steg/types';
 
-export const formValuesToSøknadsdata = (
-    stepId: string,
-    formValues: Record<string, unknown>,
-): Record<string, unknown> | undefined => {
+// Skjemaverdiene er utypet fordi de kommer fra utkast. Castet på input er derfor nødvendig.
+export const formValuesToSøknadsdata: FormValuesToSøknadsdata = (stepId, formValues) => {
     switch (stepId) {
         case SøknadStepId.MITT_STEG:
-            return toMittStegSøknadsdata(formValues as MittStegFormValues) as Record<string, unknown>;
+            return toMittStegSøknadsdata(formValues as unknown as MittStegFormValues);
         default:
             return undefined;
     }

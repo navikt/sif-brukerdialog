@@ -1,10 +1,10 @@
-// src/app/content/kvittering/Kvittering.tsx
+// src/app/pages/kvittering/KvitteringPage.tsx
 // Tilpass: i18n-nøkler
 import { useAppIntl } from '@app/i18n';
 import { getAppEnv } from '@app/setup/appEnv';
 import { SøknadKvitteringPage } from '@sif/soknad-ui';
 
-export const Kvittering = () => {
+export const KvitteringPage = () => {
     const { text } = useAppIntl();
     return (
         <SøknadKvitteringPage

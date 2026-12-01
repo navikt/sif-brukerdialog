@@ -1,5 +1,5 @@
 import { BodyShort, VStack } from '@navikt/ds-react';
-import { ActionLink, ItemListDarkside, useUiIntl } from '@navikt/sif-common-ui';
+import { ActionLink, ItemListDarkside } from '@sif/soknad-ui/components';
 import { dateFormatter } from '@sif/utils';
 import { ReactNode } from 'react';
 
@@ -29,10 +29,10 @@ const renderAnnetBarnLabel = (
 ): ReactNode => {
     return (
         <VStack gap="space-2">
-            <BodyShort>
+            <BodyShort as="div">
                 {onEdit ? <ActionLink onClick={() => onEdit(barn)}>{barn.navn}</ActionLink> : barn.navn}
             </BodyShort>
-            <BodyShort textColor="subtle">
+            <BodyShort textColor="subtle" as="div">
                 <SifSoknadFormsText
                     id="@sifSoknadForms.annetBarn.list.detaljer"
                     values={{
@@ -47,8 +47,7 @@ const renderAnnetBarnLabel = (
 };
 
 export const AnnetBarnList = ({ annetBarn, onEdit, onDelete }: Props) => {
-    const { locale } = useUiIntl();
-    const { text } = useSifSoknadFormsIntl();
+    const { text, locale } = useSifSoknadFormsIntl();
 
     return (
         <ItemListDarkside<AnnetBarn>

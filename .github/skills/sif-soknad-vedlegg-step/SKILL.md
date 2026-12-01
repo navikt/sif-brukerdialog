@@ -26,7 +26,7 @@ description: Implementer et vedleggssteg i en v2-app — VedleggPanel, Persisted
 
 - `src/app/steps/<steg>/types.ts`
 - `src/app/steps/<steg>/<prefix>StegUtils.ts`
-- `src/app/steps/<steg>/<Prefix>Form.tsx`
+- `src/app/steps/<steg>/<Prefix>Steg.tsx`
 - `src/app/types/Soknadsdata.ts`
 - Konverteringen som `SøknadProvider` bruker
 - `src/app/utils/soknadsdataToSoknadDTO.ts`
@@ -93,29 +93,27 @@ import { getLenker } from '@app/lenker';
 import { SøknadStepId } from '@app/types/SoknadStepId';
 import { <Prefix>Søknadsdata } from '@app/types/Soknadsdata';
 import { UploadedFile } from '@sif/rhf';
-import { SøknadStep, SøknadStepForm, useMellomlagring, useSaveSøknadFormValues, useStepData } from '@sif/soknad-app';
+import { SøknadStep, SøknadStepForm, useMellomlagring, useSøknadStepForm } from '@sif/soknad-app';
 import { VedleggPanel } from '@sif/soknad-forms';
-import { useForm } from 'react-hook-form';
 
 import { to<Prefix>FormValues, to<Prefix>Søknadsdata } from './<prefix>StegUtils';
 import { <Prefix>FormValues } from './types';
 
 const stepId = SøknadStepId.<STEP_ID>;
 
-export const <Prefix>Form = () => {
+export const <Prefix>Steg = () => {
     const { text } = useAppIntl();
     const lenker = getLenker();
 
-    const { lagretData, commit, draftFormValues } = useStepData<<Prefix>Søknadsdata, <Prefix>FormValues>(stepId);
-    const initialVedlegg = (draftFormValues ?? to<Prefix>FormValues(lagretData)).vedlegg;
-    const methods = useForm<<Prefix>FormValues>({ defaultValues: draftFormValues ?? to<Prefix>FormValues(lagretData) });
-    useSaveSøknadFormValues(stepId, methods.getValues);
+    const { methods, onSubmit, defaultValues } = useSøknadStepForm<<Prefix>Søknadsdata, <Prefix>FormValues>({
+        stepId,
+        toFormValues: to<Prefix>FormValues,
+        toSøknadsdata: to<Prefix>Søknadsdata,
+    });
 
     const { lagre } = useMellomlagring();
     const vedlegg: UploadedFile[] = methods.watch('vedlegg') ?? [];
     const hasPendingUploads = vedlegg.some((file) => file.pending);
-
-    const onSubmit = (data: <Prefix>FormValues) => commit(to<Prefix>Søknadsdata(data));
 
     return (
         <SøknadStep stepId={stepId}>
@@ -126,7 +124,7 @@ export const <Prefix>Form = () => {
                 submitDisabled={hasPendingUploads}>
                 <VedleggPanel<<Prefix>FormValues>
                     name="vedlegg"
-                    initialFiles={initialVedlegg}
+                    initialFiles={defaultValues.vedlegg}
                     onVedleggEndret={() => lagre()}
                     label={text('<prefix>Steg.vedlegg.label')}
                     uploadLaterURL={lenker.omsorgspengerEttersending}
@@ -139,7 +137,7 @@ export const <Prefix>Form = () => {
 ```
 
 - Bruk `lagre()` fra `useMellomlagring()` i `onVedleggEndret` — lagrer alle live formverdier inkl. vedlegg.
-- `initialFiles` skal være den initielle listen, ikke `watch(...)`-verdien.
+- `initialFiles` skal være den initielle listen (`defaultValues` fra `useSøknadStepForm`), ikke `watch(...)`-verdien.
 - `uploadLaterURL` hentes fra delt lenkekilde via `getLenker()`.
 
 ### Viktig ved sletting (gjelder v1 og v2)

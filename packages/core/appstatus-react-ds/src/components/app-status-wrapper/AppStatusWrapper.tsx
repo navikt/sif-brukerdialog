@@ -10,6 +10,7 @@ interface Props {
     applicationKey: string;
     sanityConfig: SanityConfig;
     contentRenderer: () => React.ReactNode;
+    loadingElement?: React.ReactNode;
     unavailableContentRenderer?: () => React.ReactNode;
     noticeRenderers?: NoticeRenderers;
 }
@@ -18,6 +19,7 @@ export const AppStatusWrapper = ({
     applicationKey,
     contentRenderer,
     sanityConfig,
+    loadingElement,
     unavailableContentRenderer,
     noticeRenderers,
 }: Props) => {
@@ -35,16 +37,18 @@ export const AppStatusWrapper = ({
     }
 
     return isLoading ? (
-        <div
-            style={{
-                display: 'flex',
-                flexDirection: 'column',
-                justifyContent: 'center',
-                minHeight: '15rem',
-                alignItems: 'center',
-            }}>
-            <Loader size="3xlarge" />
-        </div>
+        loadingElement ?? (
+            <div
+                style={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    justifyContent: 'center',
+                    minHeight: '15rem',
+                    alignItems: 'center',
+                }}>
+                <Loader size="3xlarge" />
+            </div>
+        )
     ) : (
         <>
             {notice !== undefined && (

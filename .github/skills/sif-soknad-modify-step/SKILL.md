@@ -15,7 +15,7 @@ description: Legg til nye spørsmål/felter i et eksisterende steg i en søknads
 ## Leveranse
 
 - Oppdatert `types.ts` — nye felter i `FormValues`
-- Oppdatert `<Prefix>Form.tsx` — nye skjemakomponenter med validering
+- Oppdatert `<Prefix>Steg.tsx` — nye skjemakomponenter med validering
 - Oppdatert `<prefix>StegUtils.ts` — mapping for nye felter
 - Oppdatert `i18n/nb.ts` og `nn.ts` — labels og valideringsmeldinger
 - Oppdatert `Soknadsdata` og `formValuesToSoknadsdata` ved behov
@@ -33,7 +33,7 @@ description: Legg til nye spørsmål/felter i et eksisterende steg i en søknads
 **Agenten trenger KUN å lese steget som skal endres.** Les disse filene:
 
 1. `src/app/steps/<steg>/types.ts` — eksisterende felter og typer
-2. `src/app/steps/<steg>/<Prefix>Form.tsx` — eksisterende skjema-komponent
+2. `src/app/steps/<steg>/<Prefix>Steg.tsx` — eksisterende steg med skjema
 3. `src/app/steps/<steg>/<prefix>StegUtils.ts` — eksisterende mapping
 4. `src/app/steps/<steg>/i18n/nb.ts` — eksisterende tekster
 5. `src/app/types/Soknadsdata.ts` — eksisterende søknadsdatatype
@@ -43,6 +43,28 @@ description: Legg til nye spørsmål/felter i et eksisterende steg i en søknads
 Ikke les andre steg eller utforsk mappestruktur utover dette.
 
 Hvis `types.ts` har en `FormFields`-enum, behold den når endringen ellers ikke gjelder feltnavn. Bruk direkte feltnavn i ny kode.
+
+## Struktur med FormLayout
+
+Bruk `FormLayout`-komponentene etter den semantiske rollen deres:
+
+- `FormLayout.Content` gir spacing mellom seksjoner og andre toppnivådeler.
+- `FormLayout.Section` gir en navngitt seksjon semantisk `<section>` og overskrift.
+- `FormLayout.Questions` gir spacing mellom flere spørsmål eller mellom et spørsmål og relatert innhold.
+- Ikke bruk `FormLayout.Sections` i ny v2-kode. `FormLayout.Content` gir samme spacing.
+
+```tsx
+<FormLayout.Content>
+    <FormLayout.Section title={text('steg.<prefix>.seksjonTittel')}>
+        <FormLayout.Questions>
+            <EksisterendeSpørsmål />
+            {visNyttSpørsmål && <NyttSpørsmål />}
+        </FormLayout.Questions>
+    </FormLayout.Section>
+</FormLayout.Content>
+```
+
+En spørsmålsfil skal bare inneholde selve spørsmålet: feltbinding, label, validering og feltets beskrivelse. Den skal ikke inneholde overskrift, `FormLayout.Questions`, `FormLayout.Section`, stegflyt eller meldinger som hører til gruppen. Steget eier dette. Et nytt betinget spørsmål skal ligge i en egen fil, og steget eier `watch`, `clearErrors` og vilkåret for visning.
 
 ---
 
@@ -274,7 +296,7 @@ return {
 };
 ```
 
-### 7. Oppdater `<Prefix>Form.tsx`
+### 7. Oppdater `<Prefix>Steg.tsx`
 
 #### a) Utvid destructuring fra `createSifFormComponents`
 
@@ -298,13 +320,18 @@ Scope-en bestemmer prefixen i valideringsnøkkelen: `<prefix>Form.validation.<fe
 
 #### d) Legg til watch for betinget visning (hvis relevant)
 
-Skjemaet settes opp med `useForm` + `useStepData` som ellers — det finnes ingen `useSøknadRhfForm`-hook:
+Skjemaet settes opp med `useSøknadStepForm` — det finnes ingen `useSøknadRhfForm`-hook:
 
 ```ts
-const { lagretData, commit, draftFormValues } = useStepData<<Prefix>Søknadsdata, <Prefix>FormValues>(stepId);
-const methods = useForm<<Prefix>FormValues>({ defaultValues: draftFormValues ?? to<Prefix>FormValues(lagretData) });
+const { methods, onSubmit } = useSøknadStepForm<<Prefix>Søknadsdata, <Prefix>FormValues>({
+    stepId,
+    toFormValues: to<Prefix>FormValues,
+    toSøknadsdata: to<Prefix>Søknadsdata,
+});
 const triggerFelt = methods.watch('eksisterendeFelt');
 ```
+
+Skal skjulte felt fjernes fra verdiene, send `formOptions: { shouldUnregister: true }` (se `MedlemskapSteg` i `aktivitetspenger-soknad`).
 
 #### d) Legg til komponent i JSX
 
@@ -423,5 +450,5 @@ steps/oppsummering/alert/UgyldigSøknadAlert.tsx               → SifAlert vari
 - [ ] `i18n/nn.ts` — opprettet eller oppdatert med nynorsk (typed mot `nb`)
 - [ ] `Soknadsdata.ts` — nytt felt i søknadsdatatype
 - [ ] `*StegUtils.ts` — mapping begge veier, med opprydding av betingede felter
-- [ ] `*Form.tsx` — ny komponent, evt. betinget visning, riktig validator
+- [ ] `*Steg.tsx` — ny komponent, evt. betinget visning, riktig validator
 - [ ] `lint:tsc` passerer

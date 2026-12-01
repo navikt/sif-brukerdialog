@@ -1,7 +1,7 @@
 ---
 name: sif-initial-data-loader
 type: referanse
-description: Mønster for å kombinere flere API-hooks til én asynkron laster (useInitialData + InitialDataLoader) i sif-soknad-apper.
+description: Mønster for å kombinere flere API-hooks til én asynkron laster (useInitialData + SøknadInitialDataLoader) i sif-soknad-apper.
 ---
 
 # sif-initial-data-loader
@@ -14,17 +14,19 @@ description: Mønster for å kombinere flere API-hooks til én asynkron laster (
 
 ## Leveranse
 
-- `src/useInitialData.ts` — samler bootstrap-queries med loading/forbidden/error/success-kontrakt
-- Kobling til `App.tsx` via `SøknadDataWrapper`-mønsteret
+- `src/useInitialData.ts`, som samler bootstrap-queries med `getSøknadInitialDataResult`
+- Kobling til `App.tsx` via `SøknadDataWrapper` og `SøknadInitialDataLoader`
 
 ## Kildereferanser
 
-- `apps/aktivitetspenger-soknad/src/useInitialData.ts`
+- `packages/core/sif-soknad-app/src/initialData/getSøknadInitialDataResult.ts`
+- `packages/core/sif-soknad-app/src/components/SøknadInitialDataLoader.tsx`
+- `apps/aktivitetspenger-soknad/src/useInitialData.ts` (med valgfri query)
 - `apps/omsorgspengesoknad-v2/src/useInitialData.ts`
 
 ## Anbefalt plassering
 
-`useInitialData.ts` legges i `src/` (rot for appen), ikke i `src/app/`. Dette er et entrypoint-nivå-concern — det kjøres før `AppContext` og `Soknad` initialiseres.
+`useInitialData.ts` legges i `src/` (rot for appen), ikke i `src/app/`. Den kjøres før `AppContext` og `Soknad` initialiseres.
 
 > **Merk:** Mellomlagring håndteres av `SøknadProvider` fra `@sif/soknad-app`. Ikke hent den i `useInitialData`. Skal mellomlagringen forkastes når oppstartsdata endres, send ikke-sensitive verdier fra initial data inn som `mellomlagringGrunnlag` (se `sif-soknad-setup` → «Mellomlagring»).
 
@@ -35,108 +37,100 @@ description: Mønster for å kombinere flere API-hooks til én asynkron laster (
 ```
 src/
     App.tsx                    ← SøknadAppProvider + SøknadDataWrapper
-    useInitialData.ts          ← bootstrap-queries
+    useInitialData.ts          ← bootstrap-queries → getSøknadInitialDataResult
     app/
         context/AppContext.tsx ← app-spesifikk datakontekst
         Soknad.tsx             ← SøknadProvider (håndterer mellomlagring selv)
 ```
 
-`SøknadDataWrapper` i `App.tsx` kaller `useInitialData()` og switcher på status:
-- `loading` → `<LoadingPage />`
-- `forbidden` → `<NoAccessPage />`
-- `error` → `<InitialDataErrorPage />`
-- `success` → `<AppContextProvider value={data}><Søknad /></AppContextProvider>`
+Rammeverket eier statuslogikken, sidene og loggingen. Appen eier bare hvilke queries som trengs og hvordan dataene formes.
 
-`Søknad` mottar ikke props; data leveres via `AppContext`.
+| Status      | Kilde                                                       | Rendres av `SøknadInitialDataLoader` |
+| ----------- | ----------------------------------------------------------- | ------------------------------------ |
+| `loading`   | En påkrevd eller valgfri query har `isLoading`              | `LoadingPage`                        |
+| `forbidden` | En påkrevd query feilet med 401/403 (`isForbiddenApiError`) | `NoAccessPage`                       |
+| `error`     | En påkrevd query feilet, eller data mangler                 | `InitialDataErrorPage` + logging     |
+| `success`   | Alle påkrevde queries har data                              | `children(data)`                     |
+
+`Søknad` mottar ikke props. Data leveres via `AppContext`.
 
 ---
 
 ## Del 1: `useInitialData`
 
-### Ansvar
-
-- Kaller alle nødvendige `@sif/api`-hooks.
-- Kombinerer loading/error-tilstander til én `InitialDataResult`.
-- Returnerer typet `data`-objekt ved suksess.
-
-**Ikke** hent mellomlagring her; det håndteres av `SøknadProvider`.
-
-### Returtype-mønster
-
 ```typescript
-interface InitialData {
-    søker: Søker;
-    barn: RegistrertBarn[];
-    // legg til ytelse-spesifikke felt her
-}
+import { useRegistrerteBarn, useSøker } from '@sif/api/k9-brukerdialog-prosessering';
+import { kontonummerFallback, useKontonummer } from '@sif/api/ung-deltakelse-opplyser-deltaker';
+import { getSøknadInitialDataResult } from '@sif/soknad-app';
 
-type InitialDataResult =
-    | { status: 'loading' }
-    | { status: 'forbidden' }
-    | { status: 'error'; errors: unknown[] }
-    | { status: 'success'; data: InitialData };
-```
-
-### Loading-logikk
-
-- **Required queries** (f.eks. `søker`, `registrerteBarn`): Appen er i loading-tilstand til alle er ferdig.
-- **Optional queries** (f.eks. `kontonummer`): Venter på `isLoading`, men returnerer `fallback`-verdi ved manglende data.
-
-```typescript
-import { isForbiddenApiError } from '@sif/api';
-
-export const useInitialData = (): InitialDataResult => {
+export const useInitialData = () => {
     const søker = useSøker();
     const registrerteBarn = useRegistrerteBarn();
-    const kontonummer = useKontonummer(); // optional
+    const kontonummer = useKontonummer(); // valgfri
 
-    const requiredQueries = [søker, registrerteBarn];
-
-    if (requiredQueries.some((q) => q.isLoading) || kontonummer.isLoading) {
-        return { status: 'loading' };
-    }
-
-    const errors = requiredQueries.filter((q) => q.isError).map((q) => q.error);
-    if (errors.length > 0) {
-        if (errors.some(isForbiddenApiError)) {
-            return { status: 'forbidden' };
-        }
-        return { status: 'error', errors };
-    }
-
-    if (!søker.data || !registrerteBarn.data) {
-        return { status: 'error', errors: [new Error('Nødvendig data mangler')] };
-    }
-
-    return {
-        status: 'success',
-        data: {
-            søker: søker.data,
-            barn: registrerteBarn.data,
+    return getSøknadInitialDataResult(
+        [søker, registrerteBarn] as const,
+        ([søkerData, barn]) => ({
+            søker: søkerData,
+            barn,
             kontonummer: kontonummer.data ?? kontonummerFallback,
-        },
-    };
+        }),
+        [kontonummer],
+    );
 };
 ```
+
+- **Påkrevde queries** (første argument): blokkerer loading, feil gir `forbidden` eller `error`, og `toData` får verdiene uten `undefined`. Bruk `as const` slik at tuppelen beholder typen per posisjon.
+- **Valgfrie queries** (tredje argument): blokkerer loading, men feil ignoreres. Les `query.data` direkte i `toData` og bruk en fallback-verdi.
+- Returtypen (`SøknadInitialDataResult<TData>`) utledes fra `toData`. Ikke definer egne `InitialData`- eller `InitialDataResult`-typer.
+
+`getSøknadInitialDataResult` bruker `isLoading`, ikke `isPending`, slik at en query med `enabled: false` ikke gir evig lasting.
+
+---
+
+## Del 2: `SøknadDataWrapper` i `App.tsx`
+
+```tsx
+import { SøknadInitialDataLoader } from '@sif/soknad-app';
+
+const SøknadDataWrapper = () => {
+    const result = useInitialData();
+    const { text } = useAppIntl();
+
+    return (
+        <SøknadInitialDataLoader applicationTitle={text('application.title')} result={result}>
+            {(data) => (
+                <AppContextProvider value={{ søker: data.søker, barn: data.barn }}>
+                    <Søknad />
+                </AppContextProvider>
+            )}
+        </SøknadInitialDataLoader>
+    );
+};
+```
+
+Appspesifikke sider som avhenger av data (for eksempel «ikke åpen ennå» eller «kan ikke søke»), avgjøres inne i render-funksjonen. Se `apps/aktivitetspenger-soknad/src/App.tsx`.
+
+Ved `error` logger `SøknadInitialDataLoader` hver feil én gang via `appLogger`: Zod-feil, Axios-feil og øvrige feil skilles. Appen skal ikke logge initialdatafeil selv, og heller ikke skrive dem til `console`.
 
 ---
 
 ## Sjekkliste: legg til ny datakilde
 
-1. Finn riktig hook i `@sif/api` — se [sif-api](../sif-api/SKILL.md) for full hook-tabell og klient-init.
-2. Legg hooken til i `useInitialData`.
-3. Avgjør: er datakilden **required** (blokkerer loading) eller **optional** (har fallback)?
-    - Required: legg til i `requiredQueries`-arrayen.
-    - Optional: sjekk `isLoading` separat, bruk fallback-verdi i `data`-objektet.
-4. Legg til feltet i `InitialData`-interfacet.
-5. Eksponer feltet gjennom `AppContext`.
+1. Finn riktig hook i `@sif/api`. Se [sif-api](../sif-api/SKILL.md) for hook-tabell og klient-init.
+2. Kall hooken i `useInitialData`.
+3. Avgjør om datakilden er påkrevd eller valgfri:
+    - Påkrevd: legg den til i tuppelen og destrukturer verdien i `toData`.
+    - Valgfri: legg den til i tredje argument og bruk `query.data ?? fallback` i `toData`.
+4. Eksponer feltet gjennom `AppContext`.
 
 ---
 
 ## Vanlige feil
 
-| Feil                              | Diagnose                                                                                                              |
-| --------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| Appen er stuck i loading          | En hook er aldri ferdig (`isFetched` forblir false). Sjekk at API-klient er initialisert og env-variabler er satt.    |
-| Feilside vises selv om API svarer | En query i `requiredQueries` har `isError: true`. Logg `errors` i dev-mode for å finne hvilken.                       |
-| Tilgangsfeil vises som generell feilside | `403` er ikke skilt ut. Sjekk feilene med `isForbiddenApiError` og bruk `NoAccessPage`. |
+| Feil                                | Diagnose                                                                                                    |
+| ----------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| Appen er stuck i loading            | En query blir aldri ferdig. Sjekk at API-klienten er initialisert og at env-variabler er satt.              |
+| Feilside vises selv om API svarer   | En påkrevd query har `isError: true` eller `data: undefined`. Se `fetchInitialData`-loggen fra `appLogger`. |
+| `toData` får feil type per posisjon | Tuppelen mangler `as const`.                                                                                |
+| Valgfri datakilde gir feilside      | Queryen ligger i påkrevd-tuppelen. Flytt den til tredje argument.                                           |

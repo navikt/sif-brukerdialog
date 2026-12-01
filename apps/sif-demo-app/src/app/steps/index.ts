@@ -1,4 +1,4 @@
-export { BarnForm } from './barn/BarnForm';
-export { BostedForm } from './bosted/BostedForm';
+export { BarnSteg } from './barn/BarnSteg';
+export { BostedSteg } from './bosted/BostedSteg';
 export { OppsummeringSteg } from './oppsummering/OppsummeringSteg';
-export { VedleggForm } from './vedlegg/VedleggForm';
+export { VedleggSteg } from './vedlegg/VedleggSteg';

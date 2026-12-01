@@ -1,0 +1,124 @@
+import { useAppContext } from '@app/context/AppContext';
+import { AppText, useAppIntl } from '@app/i18n';
+import getLenker from '@app/lenker';
+import { KontonummerSøknadsdata } from '@app/types/Soknadsdata';
+import { SøknadStepId } from '@app/types/SoknadStepId';
+import { BodyLong, BodyShort, Heading } from '@navikt/ds-react';
+import { HarKontonummerEnum } from '@sif/api/ung-deltakelse-opplyser-deltaker';
+import { createSifFormComponents, useSifValidate, YesOrNo } from '@sif/rhf';
+import { SøknadStep, SøknadStepForm, useSøknadStepForm } from '@sif/soknad-app';
+import { FormLayout } from '@sif/soknad-ui';
+import { AriaLiveRegion, ExternalLink, SifGuidePanel, SifInfoCard } from '@sif/soknad-ui/components';
+import { getYesOrNoValidator } from '@sif/validation';
+
+import { toKontonummerFormValues, toKontonummerSøknadsdata } from './kontonummerStegUtils';
+import { KontonummerFormValues } from './types';
+
+const { YesOrNoQuestion } = createSifFormComponents<KontonummerFormValues>();
+
+const stepId = SøknadStepId.KONTONUMMER;
+
+export const KontonummerSteg = () => {
+    const { text } = useAppIntl();
+    const { validateField } = useSifValidate('kontonummerForm');
+    const { kontoInfo: kontonummerInfo } = useAppContext();
+
+    const { methods, onSubmit } = useSøknadStepForm<KontonummerSøknadsdata, KontonummerFormValues>({
+        stepId,
+        toFormValues: toKontonummerFormValues,
+        toSøknadsdata: toKontonummerSøknadsdata,
+    });
+
+    const kontonummerErRiktig = methods.watch('kontonummerErRiktig');
+
+    return (
+        <SøknadStep stepId={stepId}>
+            <SøknadStepForm stepId={stepId} methods={methods} onSubmit={onSubmit}>
+                <FormLayout.Content>
+                    <SifGuidePanel>
+                        <AppText id="kontonummerSteg.veileder.tekst" />
+                    </SifGuidePanel>
+                    <FormLayout.Questions>
+                        {kontonummerInfo.harKontonummer === HarKontonummerEnum.JA && (
+                            <>
+                                <YesOrNoQuestion
+                                    name="kontonummerErRiktig"
+                                    useCards={true}
+                                    legend={text('kontonummerSteg.spørsmål.kontonummerErRiktig', {
+                                        kontonummer: kontonummerInfo.formatertKontonummer,
+                                    })}
+                                    validate={validateField('kontonummerErRiktig', getYesOrNoValidator())}
+                                />
+                                <AriaLiveRegion visible={kontonummerErRiktig === YesOrNo.NO}>
+                                    <FormLayout.QuestionRelatedMessage>
+                                        <SifInfoCard>
+                                            <BodyShort spacing>
+                                                <AppText
+                                                    id="kontonummerSteg.kontonummer.stemmerIkke.info"
+                                                    values={{
+                                                        Lenke: (children) => (
+                                                            <ExternalLink href={getLenker().navPersonopplysninger}>
+                                                                {children}
+                                                            </ExternalLink>
+                                                        ),
+                                                    }}
+                                                />
+                                            </BodyShort>
+                                            <BodyShort>
+                                                <AppText id="kontonummerSteg.kontonummer.stemmerIkke.info.2" />
+                                            </BodyShort>
+                                        </SifInfoCard>
+                                    </FormLayout.QuestionRelatedMessage>
+                                </AriaLiveRegion>
+                            </>
+                        )}
+                        {kontonummerInfo.harKontonummer === HarKontonummerEnum.NEI && (
+                            <SifInfoCard variant="info">
+                                <Heading level="2" size="small" spacing>
+                                    <AppText id="kontonummerSteg.harIkkeKontonummer.tittel" />
+                                </Heading>
+                                <BodyLong spacing>
+                                    <AppText
+                                        id="kontonummerSteg.harIkkeKontonummer.info.1"
+                                        values={{
+                                            Lenke: (children) => (
+                                                <ExternalLink href={getLenker().navEndreKontonummer}>
+                                                    {children}
+                                                </ExternalLink>
+                                            ),
+                                        }}
+                                    />
+                                </BodyLong>
+                                <BodyLong spacing>
+                                    <AppText id="kontonummerSteg.harIkkeKontonummer.info.2" />
+                                </BodyLong>
+                            </SifInfoCard>
+                        )}
+                        {kontonummerInfo.harKontonummer === HarKontonummerEnum.UVISST && (
+                            <SifInfoCard variant="warning">
+                                <Heading level="2" size="small" spacing>
+                                    <AppText id="kontonummerSteg.kontonummerInfoMangler.info.1" />
+                                </Heading>
+                                <BodyLong spacing>
+                                    <AppText
+                                        id="kontonummerSteg.kontonummerInfoMangler.info.2"
+                                        values={{
+                                            Lenke: (children) => (
+                                                <ExternalLink href={getLenker().navEndreKontonummer}>
+                                                    {children}
+                                                </ExternalLink>
+                                            ),
+                                        }}
+                                    />
+                                </BodyLong>
+                                <BodyLong>
+                                    <AppText id="kontonummerSteg.kontonummerInfoMangler.info.3" />
+                                </BodyLong>
+                            </SifInfoCard>
+                        )}
+                    </FormLayout.Questions>
+                </FormLayout.Content>
+            </SøknadStepForm>
+        </SøknadStep>
+    );
+};
