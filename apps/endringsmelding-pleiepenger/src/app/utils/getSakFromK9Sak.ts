@@ -26,7 +26,6 @@ import {
     dateRangeToISODateRange,
     dateRangeUtils,
     dateToISODate,
-    durationUtils,
     getDateRangesFromISODateRangeMap,
     getDatesInDateRange,
     getISODatesInISODateRange,
@@ -38,7 +37,6 @@ import {
     ISODateToDate,
     joinAdjacentDateRanges,
     MaybeDateRange,
-    numberDurationAsDuration,
     sortDates,
 } from '@navikt/sif-common-utils';
 import dayjs from 'dayjs';
@@ -47,6 +45,7 @@ import isSameOrBefore from 'dayjs/plugin/isSameOrBefore';
 import { FeriedagMap } from '../søknad/steps/lovbestemt-ferie/LovbestemtFerieStep';
 import { getDagerFraEnkeltdagMap } from './arbeidsukeUtils';
 import { beregnSnittTimerPerDag } from './beregnUtils';
+import { summerDurations } from './durationMedSekunderUtils';
 import { getFeriedagerMapFromPerioder } from './ferieUtils';
 import { finnesArbeidsgiverIK9Sak } from './k9SakUtils';
 import { maskString } from './maskString';
@@ -344,7 +343,7 @@ export const getArbeidsukeFromEnkeltdagerIUken = (
     const antallDagerMedArbeidstid = dagerSøktFor.length;
     const faktiskEnkeltdager = dagerSøktFor.map((key) => arbeidstidEnkeltdagerIUken[key].faktisk);
     const normalt = dagerSøktFor.map((key) => arbeidstidEnkeltdagerIUken[key].normalt);
-    const normaltSummertHeleUken = numberDurationAsDuration(durationUtils.summarizeDurations(normalt));
+    const normaltSummertHeleUken = summerDurations(normalt);
 
     /**
      * Faktisk arbeidstid skal være undefined dersom ingen dager har faktisk arbeidstid.
@@ -352,7 +351,7 @@ export const getArbeidsukeFromEnkeltdagerIUken = (
      */
     const harFaktiskArbeidstid = faktiskEnkeltdager.some((f) => f !== undefined);
     const faktiskSummertHeleUken = harFaktiskArbeidstid
-        ? numberDurationAsDuration(durationUtils.summarizeDurations(faktiskEnkeltdager))
+        ? summerDurations(faktiskEnkeltdager)
         : undefined;
 
     const arbeidsuke: Arbeidsuke = {

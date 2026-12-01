@@ -19,6 +19,8 @@ import {
 import { durationUtils, ISODateRangeToDateRange, ISODateToDate, ISODurationToDuration } from '@navikt/sif-common-utils';
 import dayjs from 'dayjs';
 
+import { ISODurationToDurationMedSekunder } from './durationMedSekunderUtils';
+
 /**
  * Henter ut informasjon om barn fra k9sak
  * @param barn K9FormatBarn
@@ -40,8 +42,8 @@ export const parseK9FormatArbeidstidInfo = (arbeidstid: K9FormatArbeidstidInfo):
     Object.keys(perioder).forEach((key) => {
         const periode = perioder[key];
         periodeMap[key] = {
-            faktiskArbeidTimerPerDag: ISODurationToDuration(periode.faktiskArbeidTimerPerDag),
-            jobberNormaltTimerPerDag: ISODurationToDuration(periode.jobberNormaltTimerPerDag),
+            faktiskArbeidTimerPerDag: ISODurationToDurationMedSekunder(periode.faktiskArbeidTimerPerDag),
+            jobberNormaltTimerPerDag: ISODurationToDurationMedSekunder(periode.jobberNormaltTimerPerDag),
         };
     });
 

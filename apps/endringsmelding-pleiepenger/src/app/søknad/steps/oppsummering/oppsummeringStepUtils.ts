@@ -16,13 +16,17 @@ import {
     getTilsynsordningOppsummeringInfo,
     getTimerPerUkeFraTimerPerDag,
 } from '@app/utils';
+import { ISODurationToDurationMedSekunder, summerDurations } from '@app/utils/durationMedSekunderUtils';
 import {
     dateFormatter,
+    DateRange,
+    dateRangeToISODateRange,
     getDatesInDateRange,
+    getIsoWeekDateRangeForDate,
     ISODateRange,
     ISODateRangeToDateRange,
+    ISODuration,
     ISODurationToDecimalDuration,
-    ISODurationToDuration,
 } from '@navikt/sif-common-utils';
 
 const harEndringerIArbeidstid = (arbeidstid?: ArbeidstidApiData): boolean => {
@@ -51,55 +55,61 @@ const harEndringerITilsynsordningApiData = (tilsynsordning?: TilsynsordningApiDa
     return Object.keys(tilsynsordning.perioder).length > 0;
 };
 
-const getArbeidsukeListItemFromArbeidstidPeriodeApiData = (
-    {
-        faktiskArbeidTimerPerDag,
-        _opprinneligFaktiskPerDag,
-        _opprinneligNormaltPerDag,
-    }: ArbeidstidPeriodeApiData,
-    isoDateRange: ISODateRange,
-): ArbeidstidUkerItem => {
-    const periode = ISODateRangeToDateRange(isoDateRange);
-    const antallDagerMedArbeidstid = getDatesInDateRange(periode).length;
+type ArbeidstidPeriodeIUke = {
+    periode: DateRange;
+    antallDager: number;
+    data: ArbeidstidPeriodeApiData;
+};
 
-    const arbeidsuke: ArbeidstidUkerItem = {
+const getTimerIPeriode = (isoDuration: ISODuration, antallDager: number) =>
+    getTimerPerUkeFraTimerPerDag(ISODurationToDurationMedSekunder(isoDuration), antallDager);
+
+/** Innsendingen deler uka der normaltiden skifter, men oppsummeringen skal vise én rad per uke */
+const getArbeidsukeListItemFromPerioderIUke = (perioder: ArbeidstidPeriodeIUke[]): ArbeidstidUkerItem => {
+    const periode: DateRange = {
+        from: perioder[0].periode.from,
+        to: perioder[perioder.length - 1].periode.to,
+    };
+    const isoDateRange = dateRangeToISODateRange(periode);
+    const opprinneligFaktisk = perioder.flatMap((p) =>
+        p.data._opprinneligFaktiskPerDag ? [getTimerIPeriode(p.data._opprinneligFaktiskPerDag, p.antallDager)] : [],
+    );
+
+    return {
         id: isoDateRange,
         kanEndres: false,
         kanVelges: false,
         isoDateRange,
         periode,
-        antallDagerMedArbeidstid,
+        antallDagerMedArbeidstid: perioder.reduce((sum, p) => sum + p.antallDager, 0),
         erKortUke: erKortArbeidsuke(periode),
         opprinnelig: {
-            normalt: getTimerPerUkeFraTimerPerDag(
-                ISODurationToDuration(_opprinneligNormaltPerDag),
-                antallDagerMedArbeidstid,
+            normalt: summerDurations(
+                perioder.map((p) => getTimerIPeriode(p.data._opprinneligNormaltPerDag, p.antallDager)),
             ),
-            faktisk: _opprinneligFaktiskPerDag
-                ? getTimerPerUkeFraTimerPerDag(
-                      ISODurationToDuration(_opprinneligFaktiskPerDag),
-                      antallDagerMedArbeidstid,
-                  )
-                : undefined,
+            faktisk: opprinneligFaktisk.length > 0 ? summerDurations(opprinneligFaktisk) : undefined,
         },
         endret: {
-            faktisk: getTimerPerUkeFraTimerPerDag(
-                ISODurationToDuration(faktiskArbeidTimerPerDag),
-                antallDagerMedArbeidstid,
+            faktisk: summerDurations(
+                perioder.map((p) => getTimerIPeriode(p.data.faktiskArbeidTimerPerDag, p.antallDager)),
             ),
         },
     };
-    return arbeidsuke;
 };
 
 const getArbeidstidUkerItems = (perioder: ArbeidstidPeriodeApiDataMap): ArbeidstidUkerItem[] => {
-    const arbeidsuker: ArbeidstidUkerItem[] = [];
+    const perioderPerUke = new Map<ISODateRange, ArbeidstidPeriodeIUke[]>();
     Object.keys(perioder)
         .sort()
         .forEach((isoDateRange) => {
-            arbeidsuker.push(getArbeidsukeListItemFromArbeidstidPeriodeApiData(perioder[isoDateRange], isoDateRange));
+            const periode = ISODateRangeToDateRange(isoDateRange);
+            const uke = dateRangeToISODateRange(getIsoWeekDateRangeForDate(periode.from));
+            perioderPerUke.set(uke, [
+                ...(perioderPerUke.get(uke) ?? []),
+                { periode, antallDager: getDatesInDateRange(periode).length, data: perioder[isoDateRange] },
+            ]);
         });
-    return arbeidsuker;
+    return Array.from(perioderPerUke.values()).map(getArbeidsukeListItemFromPerioderIUke);
 };
 
 const erArbeidstidInfoGyldig = (perioderMap: ArbeidstidPeriodeApiDataMap): boolean => {

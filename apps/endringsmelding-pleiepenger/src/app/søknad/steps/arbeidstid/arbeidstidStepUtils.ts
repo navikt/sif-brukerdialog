@@ -10,9 +10,9 @@ import {
     ArbeidsukeMap,
     Søknadsdata,
 } from '@app/types';
-import { beregnEndretArbeidstidForUke } from '@app/utils';
+import { erArbeidsukeEndret } from '@app/utils';
 import { IntlErrorObject } from '@navikt/sif-common-formik-ds';
-import { durationsAreEqual, ISODateRange } from '@navikt/sif-common-utils';
+import { ISODateRange } from '@navikt/sif-common-utils';
 
 import { ArbeidstidFormValues } from './ArbeidstidForm';
 
@@ -68,13 +68,16 @@ export const cleanupArbeidsaktivitetEndringer = (
     endringer: ArbeidstidEndringMap,
     arbeidsaktivitet: Arbeidsaktivitet,
 ): ArbeidstidEndringMap => {
+    /** Ukjente arbeidsforhold har ingen opprinnelig arbeidstid i saken, og alle uker må besvares */
+    if (arbeidsaktivitet.type === ArbeidsaktivitetType.arbeidstaker && arbeidsaktivitet.erUkjentArbeidsforhold) {
+        return endringer;
+    }
     const arbeidsuker = getArbeidsukerIArbeidsaktivitet(arbeidsaktivitet);
     const cleanedEndringer: ArbeidstidEndringMap = {};
     Object.keys(endringer).forEach((key) => {
         const endring = endringer[key];
         const opprinnelig = arbeidsuker[key];
-        const endretArbeidstid = beregnEndretArbeidstidForUke(endring, opprinnelig.antallDagerMedArbeidstid);
-        if (!durationsAreEqual(endretArbeidstid, opprinnelig.faktisk?.uke)) {
+        if (erArbeidsukeEndret(opprinnelig, endring)) {
             cleanedEndringer[key] = endring;
         }
     });

@@ -1,7 +1,13 @@
 import { vi } from 'vitest';
 
-import { ArbeiderIPeriodenSvar } from '../../../../types';
-import { getArbeidstidSøknadsdataFromFormValues } from '../arbeidstidStepUtils';
+import {
+    ArbeiderIPeriodenSvar,
+    Arbeidsaktivitet,
+    ArbeidsaktivitetType,
+    Arbeidsuke,
+    DurationMedSekunder,
+} from '../../../../types';
+import { cleanupArbeidsaktivitetEndringer, getArbeidstidSøknadsdataFromFormValues } from '../arbeidstidStepUtils';
 
 vi.mock('@sif/env', () => {
     return {
@@ -94,6 +100,59 @@ describe('arbeidstidStepUtils', () => {
                 expect(arbg.endringer[isoDateRange]).toBeDefined();
                 expect(arbg.arbeiderIPerioden).toEqual(ArbeiderIPeriodenSvar.redusert);
             });
+        });
+    });
+
+    describe('cleanupArbeidsaktivitetEndringer', () => {
+        const uke = '2024-01-01/2024-01-05';
+        const lagAktivitet = (faktiskUke: DurationMedSekunder, antallDagerMedArbeidstid: number) =>
+            ({
+                perioderMedArbeidstid: [
+                    {
+                        arbeidsuker: {
+                            [uke]: {
+                                faktisk: { uke: faktiskUke },
+                                normalt: { dag: faktiskUke, uke: faktiskUke },
+                                antallDagerMedArbeidstid,
+                            } as Arbeidsuke,
+                        },
+                    },
+                ],
+            }) as unknown as Arbeidsaktivitet;
+
+        it('fjerner endring når det synlige minutt-tallet er likt', () => {
+            const aktivitet = lagAktivitet({ hours: '22', minutes: '22', seconds: '48' }, 3);
+            expect(cleanupArbeidsaktivitetEndringer({ [uke]: { timer: 22 + 22 / 60 } }, aktivitet)).toEqual({});
+        });
+
+        it('beholder endring når det synlige minutt-tallet er ulikt', () => {
+            const aktivitet = lagAktivitet({ hours: '22', minutes: '22', seconds: '48' }, 3);
+            const endringer = { [uke]: { timer: 22 + 23 / 60 } };
+            expect(cleanupArbeidsaktivitetEndringer(endringer, aktivitet)).toEqual(endringer);
+        });
+
+        it('fjerner endring som er lik opprinnelig tid', () => {
+            const aktivitet = lagAktivitet({ hours: '37', minutes: '30' }, 5);
+            expect(cleanupArbeidsaktivitetEndringer({ [uke]: { timer: 37.5 } }, aktivitet)).toEqual({});
+        });
+
+        it('beholder endring lik normaltid for ukjent arbeidsforhold', () => {
+            const aktivitet = {
+                type: ArbeidsaktivitetType.arbeidstaker,
+                erUkjentArbeidsforhold: true,
+                perioderMedArbeidstid: [
+                    {
+                        arbeidsuker: {
+                            [uke]: {
+                                normalt: { dag: { hours: '7', minutes: '30' }, uke: { hours: '37', minutes: '30' } },
+                                antallDagerMedArbeidstid: 5,
+                            } as Arbeidsuke,
+                        },
+                    },
+                ],
+            } as unknown as Arbeidsaktivitet;
+            const endringer = { [uke]: { timer: 37.5 } };
+            expect(cleanupArbeidsaktivitetEndringer(endringer, aktivitet)).toEqual(endringer);
         });
     });
 });

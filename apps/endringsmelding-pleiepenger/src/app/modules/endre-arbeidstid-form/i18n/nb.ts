@@ -1,12 +1,14 @@
 export const endreArbeidstidFormMessages_nb = {
-    'endreArbeidstidForm.timerAvNormalt.spm': 'Hvor mange timer jobber du {periode}?',
+    'endreArbeidstidForm.timerAvNormalt.spm': 'Hvor mange timer og minutter jobber du {periode}?',
     'endreArbeidstidForm.timerAvNormalt.flereUker.spm': 'I de ukene du har valgt, hvor mange timer jobber du per uke?',
 
-    'endreArbeidstidForm.antallTimer.numberHasNoValue': 'Du må oppgi hvor mange timer du jobber',
-    'endreArbeidstidForm.antallTimer.numberIsTooSmall': 'Du kan ikke oppgi mindre enn 0 timer',
-    'endreArbeidstidForm.antallTimer.numberIsTooLarge': 'Du kan ikke oppgi mer enn {maksTimer} timer',
-    'endreArbeidstidForm.antallTimer.numberHasInvalidFormat':
-        'Oppgitt timer er ikke et gyldig tall. Et gyldig tall inneholder kun siffer og komma som desimaltegn.',
+    'endreArbeidstidForm.antallTimer.timeHasNoValue': 'Du må oppgi hvor mange timer du jobber',
+    'endreArbeidstidForm.antallTimer.hoursAreInvalid': 'Antall timer er ikke et gyldig tall.',
+    'endreArbeidstidForm.antallTimer.hoursAreNegative': 'Antall timer kan ikke være et negativt tall.',
+    'endreArbeidstidForm.antallTimer.minutesAreInvalid': 'Antall minutter er ikke et gyldig tall.',
+    'endreArbeidstidForm.antallTimer.minutesAreNegative': 'Antall minutter kan ikke være et negativt tall.',
+    'endreArbeidstidForm.antallTimer.tooManyMinutes': 'Antall minutter må være mellom 0 og 59.',
+    'endreArbeidstidForm.antallTimer.durationIsTooLong': 'Du kan ikke oppgi mer enn {maksTimer} timer.',
 
     'endreArbeidstidForm.heading.endreForEnUke': 'Endre jobb for uke {ukenummer}',
     'endreArbeidstidForm.heading.endreForFlereUker': 'Endre jobb for flere uker',
