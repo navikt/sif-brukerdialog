@@ -9,7 +9,7 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import { Kvittering } from './content/kvittering/Kvittering';
 import { Velkommen } from './content/velkommen/Velkommen';
 import { useAppIntl } from './i18n';
-import { BarnForm, BostedForm, OppsummeringSteg, VedleggForm } from './steps';
+import { BarnSteg, BostedSteg, OppsummeringSteg, VedleggSteg } from './steps';
 
 export const Søknad = () => {
     const { text } = useAppIntl();
@@ -28,9 +28,9 @@ export const Søknad = () => {
             <Routes>
                 <Route path="/" element={<Velkommen />} />
                 <Route path="/soknad" element={<SøknadStepGuard basePath="/soknad" />}>
-                    <Route path={søknadStepConfig[SøknadStepId.BARN].route} element={<BarnForm />} />
-                    <Route path={søknadStepConfig[SøknadStepId.BOSTED].route} element={<BostedForm />} />
-                    <Route path={søknadStepConfig[SøknadStepId.VEDLEGG].route} element={<VedleggForm />} />
+                    <Route path={søknadStepConfig[SøknadStepId.BARN].route} element={<BarnSteg />} />
+                    <Route path={søknadStepConfig[SøknadStepId.BOSTED].route} element={<BostedSteg />} />
+                    <Route path={søknadStepConfig[SøknadStepId.VEDLEGG].route} element={<VedleggSteg />} />
                     <Route path={søknadStepConfig[SøknadStepId.OPPSUMMERING].route} element={<OppsummeringSteg />} />
                     <Route path="*" element={<Navigate to="/" replace />} />
                 </Route>

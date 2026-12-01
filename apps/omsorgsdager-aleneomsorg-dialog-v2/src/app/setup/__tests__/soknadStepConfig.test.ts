@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { SøknadStepId } from '../types/SoknadStepId';
-import { normalizePublicPath } from './appEnv';
-import { søknadStepOrder } from './soknadStepConfig';
+import { SøknadStepId } from '../../types/SoknadStepId';
+import { normalizePublicPath } from '../appEnv';
+import { søknadStepOrder } from '../soknadStepConfig';
 
 describe('søknadsflyt', () => {
     it('har samme stegrekkefølge som brukerflyten', () => {

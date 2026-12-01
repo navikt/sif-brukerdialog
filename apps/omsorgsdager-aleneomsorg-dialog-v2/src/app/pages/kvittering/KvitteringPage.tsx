@@ -5,7 +5,7 @@ import { InfoList, SøknadKvitteringPage } from '@sif/soknad-ui';
 import { getSifLenker } from '@sif/soknad-ui/lenker';
 import { ReactNode } from 'react';
 
-export const Kvittering = () => {
+export const KvitteringPage = () => {
     const { locale, text } = useAppIntl();
     return (
         <SøknadKvitteringPage

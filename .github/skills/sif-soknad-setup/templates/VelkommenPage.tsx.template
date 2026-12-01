@@ -1,10 +1,10 @@
-// src/app/content/velkommen/Velkommen.tsx
+// src/app/pages/velkommen/VelkommenPage.tsx
 // Tilpass: guide.content, ekstra children
 import { useAppContext } from '@app/context/AppContext';
 import { useAppIntl } from '@app/i18n';
 import { SøknadVelkommenPage } from '@sif/soknad-app';
 
-export const Velkommen = () => {
+export const VelkommenPage = () => {
     const { text } = useAppIntl();
     const { søker } = useAppContext();
 

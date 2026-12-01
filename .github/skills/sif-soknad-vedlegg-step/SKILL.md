@@ -26,7 +26,7 @@ description: Implementer et vedleggssteg i en v2-app — VedleggPanel, Persisted
 
 - `src/app/steps/<steg>/types.ts`
 - `src/app/steps/<steg>/<prefix>StegUtils.ts`
-- `src/app/steps/<steg>/<Prefix>Form.tsx`
+- `src/app/steps/<steg>/<Prefix>Steg.tsx`
 - `src/app/types/Soknadsdata.ts`
 - Konverteringen som `SøknadProvider` bruker
 - `src/app/utils/soknadsdataToSoknadDTO.ts`
@@ -101,7 +101,7 @@ import { <Prefix>FormValues } from './types';
 
 const stepId = SøknadStepId.<STEP_ID>;
 
-export const <Prefix>Form = () => {
+export const <Prefix>Steg = () => {
     const { text } = useAppIntl();
     const lenker = getLenker();
 

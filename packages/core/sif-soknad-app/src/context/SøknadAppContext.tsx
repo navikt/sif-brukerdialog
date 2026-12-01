@@ -2,7 +2,7 @@ import { createContext, useContext } from 'react';
 import { StoreApi, UseBoundStore } from 'zustand';
 
 import { SøknadStore } from '../store/createSøknadAppStore';
-import { MellomlagringBlob, StepDefinition } from '../types';
+import { FormValuesToSøknadsdata, MellomlagringBlob, StepDefinition } from '../types';
 
 export interface SøknadAppContextValue {
     store: UseBoundStore<StoreApi<SøknadStore>>;
@@ -16,10 +16,7 @@ export interface SøknadAppContextValue {
     lagreMellomlagring: (blob: MellomlagringBlob) => Promise<void>;
     slettMellomlagring: () => Promise<void>;
     /** Konverterer RHF-verdier til søknadsdata — brukes av konsistenssjekken */
-    formValuesToSøknadsdata?: (
-        stepId: string,
-        formValues: Record<string, unknown>,
-    ) => Record<string, unknown> | undefined;
+    formValuesToSøknadsdata?: FormValuesToSøknadsdata;
 }
 
 export const SøknadAppContext = createContext<SøknadAppContextValue | null>(null);

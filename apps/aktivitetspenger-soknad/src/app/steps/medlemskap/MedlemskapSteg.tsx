@@ -23,7 +23,7 @@ const getMinDate = () => {
     return dateToISODate(dayjs(getDateToday()).subtract(5, 'year'));
 };
 
-export const MedlemskapForm = () => {
+export const MedlemskapSteg = () => {
     const { methods, onSubmit } = useSøknadStepForm<MedlemskapSøknadsdata, MedlemskapFormValues>({
         stepId,
         toFormValues: toMedlemskapStegFormValues,

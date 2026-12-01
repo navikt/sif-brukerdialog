@@ -10,13 +10,13 @@ description: Veiledning for oppsett av en ny søknadsapp med @sif/soknad-app —
 
 - Du oppretter en ny søknadsapp som skal bruke `@sif/soknad-app`.
 - Du kobler en eksisterende app til rammeverket og trenger setup-laget.
-- Du skal opprette routing-skallet (`Soknad.tsx`, `Velkommen`, `Kvittering`).
+- Du skal opprette routing-skallet (`Soknad.tsx`, `VelkommenPage`, `KvitteringPage`).
 
 Ved migrering av en v1-app: les også `sif-v2-migrering`.
 
 ## Referanseapper
 
-Bruk `apps/aktivitetspenger-soknad` og `apps/omsorgspengesoknad-v2` som referanser. De deler kontraktene i denne skillen, men beholder appspesifikk domene-, side- og mappestruktur. Les den aktuelle appen før du standardiserer detaljer den allerede har løst lokalt.
+Bruk `apps/omsorgspengesoknad-v2` og `apps/omsorgsdager-aleneomsorg-dialog-v2` som referanser for filstruktur. `apps/aktivitetspenger-soknad` deler kontraktene i denne skillen, men har eldre struktur (`content/` og steg uten `Steg`-wrapper) og skal ikke kopieres for mappe- og filnavn. Les den aktuelle appen før du standardiserer detaljer den allerede har løst lokalt.
 
 ## Leveranse
 
@@ -31,8 +31,9 @@ Bruk `apps/aktivitetspenger-soknad` og `apps/omsorgspengesoknad-v2` som referans
 - `src/app/types/Soknadsdata.ts` — per-steg domentyper
 - Konvertering fra skjemaverdier til søknadsdata, som funksjon eller hook
 - `src/app/i18n/index.tsx` + `src/app/i18n/nb.ts` — i18n-aggregering
-- Velkomstside under `content/` eller `pages/` — `SøknadVelkommenPage`
-- Kvitteringsside under `content/` eller `pages/` — `SøknadKvitteringPage`
+- `src/app/pages/velkommen/VelkommenPage.tsx` — `SøknadVelkommenPage`
+- `src/app/pages/kvittering/KvitteringPage.tsx` — `SøknadKvitteringPage`
+- `src/app/pages/index.ts` — barrel-eksport av sidene
 - `src/app/steps/index.ts` — barrel-eksport
 
 ## Omfang
@@ -72,19 +73,28 @@ src/
     utils/
       <konvertering>               # alternativ for ren mapping
       soknadsdataToSoknadDTO.ts
-    content/ eller pages/
+      __tests__/soknadsdataToSoknadDTO.test.ts
+    pages/
+      index.ts
       velkommen/
-        Velkommen.tsx
+        VelkommenPage.tsx
         i18n/nb.ts, nn.ts
-      kvittering/Kvittering.tsx
+      kvittering/
+        KvitteringPage.tsx
+        i18n/nb.ts, nn.ts
     steps/
       index.ts
       <steg>/
-        <Prefix>Form.tsx
+        <Prefix>Steg.tsx           # SøknadStep + skjemaet
         <prefix>StegUtils.ts
         types.ts
         i18n/nb.ts, nn.ts
+        __tests__/<prefix>StegUtils.test.ts
+      oppsummering/
+        OppsummeringSteg.tsx
 ```
+
+Tester ligger i `__tests__/` ved siden av koden de tester. `setup/` har ingen undermapper, og app-meldinger ligger direkte i `i18n/nb.ts` og `i18n/nn.ts`.
 
 ## Arbeidsrekkefølge
 
@@ -101,9 +111,10 @@ export enum SøknadStepId {
 
 ```ts
 import { StepDefinition } from '@sif/soknad-app';
+import { Søknadsdata } from '@app/types/Soknadsdata';
 import { SøknadStepId } from '@app/types/SoknadStepId';
 
-export const søknadStepConfig: Record<SøknadStepId, StepDefinition> = {
+export const søknadStepConfig: Record<SøknadStepId, StepDefinition<Søknadsdata>> = {
     [SøknadStepId.MITT_STEG]: {
         route: 'mitt-steg',
         isCompleted: (s) => s[SøknadStepId.MITT_STEG] !== undefined,
@@ -116,7 +127,7 @@ export const søknadStepConfig: Record<SøknadStepId, StepDefinition> = {
 export const søknadStepOrder: SøknadStepId[] = [SøknadStepId.MITT_STEG, SøknadStepId.OPPSUMMERING];
 ```
 
-Legg merke til: stegtitler settes **ikke** her. De hentes automatisk fra i18n via `step.<stepId>.title`.
+Legg merke til: stegtitler settes **ikke** her. De hentes automatisk fra i18n via `step.<stepId>.title`. `StepDefinition<Søknadsdata>` gir typet søknadsdata i `isCompleted` og `isIncluded`, så de trenger ingen cast.
 
 ### 3. `src/app/setup/constants.ts`
 
@@ -145,22 +156,24 @@ export type Søknadsdata = {
 
 Ingen `BaseSøknadsdata`-extend — det er en interim-v2-type.
 
+Typer som brukes i søknadsdata (enumer og verdityper), skal ligge i `types/`. Stegets `types.ts` skal bare ha skjematyper (`*FormValues`) og hjelpetyper for UI. Da importerer `steps/` fra `types/`, men aldri omvendt.
+
 ### 5. Konvertering fra skjemaverdier til søknadsdata
 
 Gi `SøknadProvider` en deterministisk `formValuesToSøknadsdata`-funksjon. En statisk funksjon er enklest når all nødvendig data kommer fra skjemaverdiene. Hvis mappingen trenger appdata, kan appen lage en stabil funksjon med en hook, som omsorgspengesøknaden gjør for registrerte barn.
 
 ```ts
+import type { FormValuesToSøknadsdata } from '@sif/soknad-app';
+
 import { SøknadStepId } from '../types/SoknadStepId';
 import { toMittStegSøknadsdata } from '../steps/mitt-steg/mittStegUtils';
 import { MittStegFormValues } from '../steps/mitt-steg/types';
 
-export const formValuesToSøknadsdata = (
-    stepId: string,
-    formValues: Record<string, unknown>,
-): Record<string, unknown> | undefined => {
+// Skjemaverdiene er utypet fordi de kommer fra utkast. Castet på input er derfor nødvendig.
+export const formValuesToSøknadsdata: FormValuesToSøknadsdata = (stepId, formValues) => {
     switch (stepId) {
         case SøknadStepId.MITT_STEG:
-            return toMittStegSøknadsdata(formValues as MittStegFormValues) as Record<string, unknown>;
+            return toMittStegSøknadsdata(formValues as unknown as MittStegFormValues);
         default:
             return undefined;
     }
@@ -251,8 +264,7 @@ import { formValuesToSøknadsdata } from '@app/utils/formValuesToSøknadsdata';
 import { SøknadProvider, SøknadStepGuard } from '@sif/soknad-app';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { useAppIntl } from './i18n';
-import { Kvittering } from './content/kvittering/Kvittering';
-import { Velkommen } from './content/velkommen/Velkommen';
+import { KvitteringPage, VelkommenPage } from './pages';
 import { OppsummeringSteg } from './steps';
 
 export const Søknad = () => {
@@ -265,9 +277,9 @@ export const Søknad = () => {
             versjon={MELLOMLAGRING_VERSJON}
             applicationTitle={text('application.title')}
             formValuesToSøknadsdata={formValuesToSøknadsdata}
-            kvitteringElement={<Kvittering />}>
+            kvitteringElement={<KvitteringPage />}>
             <Routes>
-                <Route path="/" element={<Velkommen />} />
+                <Route path="/" element={<VelkommenPage />} />
                 <Route path="/soknad" element={<SøknadStepGuard basePath="/soknad" />}>
                     <Route path={søknadStepConfig[SøknadStepId.OPPSUMMERING].route} element={<OppsummeringSteg />} />
                     <Route path="*" element={<Navigate to="/" replace />} />
@@ -279,14 +291,14 @@ export const Søknad = () => {
 };
 ```
 
-### 10. `src/app/content/velkommen/Velkommen.tsx`
+### 10. `src/app/pages/velkommen/VelkommenPage.tsx`
 
 ```tsx
 import { useAppContext } from '@app/context/AppContext';
 import { useAppIntl } from '@app/i18n';
 import { SøknadVelkommenPage } from '@sif/soknad-app';
 
-export const Velkommen = () => {
+export const VelkommenPage = () => {
     const { text } = useAppIntl();
     const { søker } = useAppContext();
 
@@ -302,14 +314,14 @@ export const Velkommen = () => {
 
 `SøknadVelkommenPage` håndterer `startSøknad` internt via `useStartSøknad`. Ingen manuell `handleStart`.
 
-### 11. `src/app/content/kvittering/Kvittering.tsx`
+### 11. `src/app/pages/kvittering/KvitteringPage.tsx`
 
 ```tsx
 import { useAppIntl } from '@app/i18n';
 import { getAppEnv } from '@app/setup/appEnv';
 import { SøknadKvitteringPage } from '@sif/soknad-ui';
 
-export const Kvittering = () => {
+export const KvitteringPage = () => {
     const { text } = useAppIntl();
     return (
         <SøknadKvitteringPage
@@ -529,8 +541,9 @@ Kaller `useStartSøknad` internt. Ingen manuell navigering eller `lagreSøknad()
 - [ ] `context/AppContext.tsx` med app-spesifikke felt
 - [ ] `i18n/nb.ts` med `application.title` og `step.<id>.title` per steg
 - [ ] `i18n/index.tsx` med `applicationIntlMessages`
-- [ ] Velkomstside med `SøknadVelkommenPage`
-- [ ] Kvitteringsside med `SøknadKvitteringPage`
+- [ ] `pages/velkommen/VelkommenPage.tsx` med `SøknadVelkommenPage`
+- [ ] `pages/kvittering/KvitteringPage.tsx` med `SøknadKvitteringPage`
+- [ ] `pages/index.ts` og `steps/index.ts` som barrel-eksport
 - [ ] `app/Soknad.tsx` med `SøknadProvider` og `SøknadStepGuard`
 - [ ] `App.tsx` med `SøknadAppProvider` og `SøknadDataWrapper`
 - [ ] `appStatusConfig` og `useLanguageSelector` er koblet til env, ikke hardkodet

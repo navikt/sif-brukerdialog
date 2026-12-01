@@ -1,3 +1,4 @@
+import { TidspunktForAleneomsorg } from '@app/types/Soknadsdata';
 import type { ISODate } from '@sif/utils';
 import { describe, expect, it } from 'vitest';
 
@@ -5,8 +6,8 @@ import {
     prefixBarnId,
     toTidspunktForAleneomsorgFormValues,
     toTidspunktForAleneomsorgSøknadsdata,
-} from './tidspunktForAleneomsorgStegUtils';
-import { TidspunktForAleneomsorg, type TidspunktForAleneomsorgFormValues } from './types';
+} from '../tidspunktForAleneomsorgStegUtils';
+import type { TidspunktForAleneomsorgFormValues } from '../types';
 
 const barn = [{ id: '123', navn: 'Test Barn' }];
 const dato = '2026-05-12' as ISODate;
@@ -29,17 +30,14 @@ describe('tidspunkt for aleneomsorg', () => {
 
     it('fjerner dato når aleneomsorgen startet før de siste to årene', () => {
         expect(
-            toTidspunktForAleneomsorgSøknadsdata(
-                {
-                    aleneomsorgTidspunkt: {
-                        [prefixBarnId('123')]: {
-                            tidspunktForAleneomsorg: TidspunktForAleneomsorg.TIDLIGERE,
-                            dato,
-                        },
+            toTidspunktForAleneomsorgSøknadsdata({
+                aleneomsorgTidspunkt: {
+                    [prefixBarnId('123')]: {
+                        tidspunktForAleneomsorg: TidspunktForAleneomsorg.TIDLIGERE,
+                        dato,
                     },
                 },
-                barn,
-            ),
+            }),
         ).toEqual({
             aleneomsorgTidspunkt: {
                 [prefixBarnId('123')]: { tidspunktForAleneomsorg: TidspunktForAleneomsorg.TIDLIGERE },
@@ -49,16 +47,13 @@ describe('tidspunkt for aleneomsorg', () => {
 
     it('krever dato de siste to årene', () => {
         expect(
-            toTidspunktForAleneomsorgSøknadsdata(
-                {
-                    aleneomsorgTidspunkt: {
-                        [prefixBarnId('123')]: {
-                            tidspunktForAleneomsorg: TidspunktForAleneomsorg.SISTE_2_ÅRENE,
-                        },
+            toTidspunktForAleneomsorgSøknadsdata({
+                aleneomsorgTidspunkt: {
+                    [prefixBarnId('123')]: {
+                        tidspunktForAleneomsorg: TidspunktForAleneomsorg.SISTE_2_ÅRENE,
                     },
                 },
-                barn,
-            ),
+            }),
         ).toBeUndefined();
     });
 });

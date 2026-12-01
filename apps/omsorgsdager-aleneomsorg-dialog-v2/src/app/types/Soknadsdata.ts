@@ -1,7 +1,17 @@
 import type { AnnetBarn } from '@sif/soknad-forms';
+import type { ISODate } from '@sif/utils';
 
-import type { AleneomsorgTidspunkt } from '../steps/tidspunkt-for-aleneomsorg/types';
 import { SøknadStepId } from './SoknadStepId';
+
+export enum TidspunktForAleneomsorg {
+    SISTE_2_ÅRENE = 'SISTE_2_ÅRENE',
+    TIDLIGERE = 'TIDLIGERE',
+}
+
+export interface AleneomsorgTidspunkt {
+    tidspunktForAleneomsorg?: TidspunktForAleneomsorg;
+    dato?: ISODate;
+}
 
 /** Steget kan bare fullføres når søker ikke har avtale om delt fast bosted. */
 export interface OmOmsorgenForBarnSøknadsdata {

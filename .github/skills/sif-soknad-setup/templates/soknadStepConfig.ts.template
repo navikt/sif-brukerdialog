@@ -1,9 +1,10 @@
 // src/app/setup/soknadStepConfig.ts
 // Tilpass: legg til SøknadStepId-verdier, routes, isCompleted, stepOrder
 import { StepDefinition } from '@sif/soknad-app';
+import { Søknadsdata } from '@app/types/Soknadsdata';
 import { SøknadStepId } from '@app/types/SoknadStepId';
 
-export const søknadStepConfig: Record<SøknadStepId, StepDefinition> = {
+export const søknadStepConfig: Record<SøknadStepId, StepDefinition<Søknadsdata>> = {
     [SøknadStepId.MITT_STEG]: {
         route: 'mitt-steg',
         isCompleted: (s) => s[SøknadStepId.MITT_STEG] !== undefined,

@@ -1,23 +1,18 @@
+import type { FormValuesToSøknadsdata } from '@sif/soknad-app';
+
 import { toOmOmsorgenForBarnSøknadsdata } from '../steps/om-omsorgen-for-barn/omOmsorgenForBarnStegUtils';
 import type { OmOmsorgenForBarnFormValues } from '../steps/om-omsorgen-for-barn/types';
 import { toTidspunktForAleneomsorgSøknadsdata } from '../steps/tidspunkt-for-aleneomsorg/tidspunktForAleneomsorgStegUtils';
 import type { TidspunktForAleneomsorgFormValues } from '../steps/tidspunkt-for-aleneomsorg/types';
 import { SøknadStepId } from '../types/SoknadStepId';
 
-export const formValuesToSøknadsdata = (
-    stepId: string,
-    formValues: Record<string, unknown>,
-): Record<string, unknown> | undefined => {
-    if (stepId === SøknadStepId.OM_OMSORGEN_FOR_BARN) {
-        const søknadsdata = toOmOmsorgenForBarnSøknadsdata(formValues as unknown as OmOmsorgenForBarnFormValues);
-        return søknadsdata ? { ...søknadsdata } : undefined;
+export const formValuesToSøknadsdata: FormValuesToSøknadsdata = (stepId, formValues) => {
+    switch (stepId) {
+        case SøknadStepId.OM_OMSORGEN_FOR_BARN:
+            return toOmOmsorgenForBarnSøknadsdata(formValues as unknown as OmOmsorgenForBarnFormValues);
+        case SøknadStepId.TIDSPUNKT_FOR_ALENEOMSORG:
+            return toTidspunktForAleneomsorgSøknadsdata(formValues as unknown as TidspunktForAleneomsorgFormValues);
+        default:
+            return undefined;
     }
-
-    if (stepId === SøknadStepId.TIDSPUNKT_FOR_ALENEOMSORG) {
-        const values = formValues as unknown as TidspunktForAleneomsorgFormValues;
-        const søknadsdata = toTidspunktForAleneomsorgSøknadsdata(values);
-        return søknadsdata ? { ...søknadsdata } : undefined;
-    }
-
-    return undefined;
 };

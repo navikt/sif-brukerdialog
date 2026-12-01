@@ -47,6 +47,7 @@ export {
     type SøknadInitialDataResult,
 } from './initialData/getSøknadInitialDataResult';
 export type {
+    FormValuesToSøknadsdata,
     IncludedStep,
     MellomlagringBlob,
     SøknadProviderProps,

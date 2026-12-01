@@ -9,8 +9,7 @@ import { SøknadProvider, SøknadStepGuard } from '@sif/soknad-app';
 import { Navigate, Route, Routes } from 'react-router-dom';
 
 import { useAppIntl } from './i18n';
-import { Kvittering } from './content/kvittering/Kvittering';
-import { Velkommen } from './content/velkommen/Velkommen';
+import { KvitteringPage, VelkommenPage } from './pages';
 import { OppsummeringSteg } from './steps';
 
 export const Søknad = () => {
@@ -24,9 +23,9 @@ export const Søknad = () => {
             versjon={MELLOMLAGRING_VERSJON}
             applicationTitle={text('application.title')}
             formValuesToSøknadsdata={formValuesToSøknadsdata}
-            kvitteringElement={<Kvittering />}>
+            kvitteringElement={<KvitteringPage />}>
             <Routes>
-                <Route path="/" element={<Velkommen />} />
+                <Route path="/" element={<VelkommenPage />} />
                 <Route path="/soknad" element={<SøknadStepGuard basePath="/soknad" />}>
                     {/* Legg til en Route per steg her */}
                     <Route path={søknadStepConfig[SøknadStepId.OPPSUMMERING].route} element={<OppsummeringSteg />} />

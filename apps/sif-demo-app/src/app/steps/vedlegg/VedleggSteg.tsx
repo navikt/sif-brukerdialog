@@ -10,7 +10,7 @@ import { toVedleggFormValues, toVedleggSøknadsdata } from './vedleggStegUtils';
 
 const stepId = SøknadStepId.VEDLEGG;
 
-export const VedleggForm = () => {
+export const VedleggSteg = () => {
     const { text } = useAppIntl();
 
     const { methods, onSubmit, defaultValues } = useSøknadStepForm<VedleggSøknadsdata, VedleggFormValues>({

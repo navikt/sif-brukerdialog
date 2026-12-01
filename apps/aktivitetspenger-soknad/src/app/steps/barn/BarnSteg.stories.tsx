@@ -1,14 +1,13 @@
 import { mockRegistrerteBarn } from '@sif/api/mock-data';
-import { HarKontonummerEnum } from '@sif/api/ung-deltakelse-opplyser-deltaker';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
 import { withIntl } from '../../../../storybook/decorators/withIntl';
 import { withRouter } from '../../../../storybook/decorators/withRouter';
 import { withSøknadAppContext } from '../../../../storybook/decorators/withSøknadAppContext';
-import { KontonummerForm } from './KontonummerForm';
+import { BarnSteg } from './BarnSteg';
 
 const meta: Meta = {
-    title: 'Søknad/Steg/Kontonummer',
+    title: 'Søknad/Steg/Barn',
     decorators: [withIntl, withRouter],
 };
 
@@ -16,18 +15,27 @@ export default meta;
 
 type Story = StoryObj;
 
-export const MedKontonummer: Story = {
-    render: () => <KontonummerForm />,
+export const MedBarn: Story = {
+    render: () => <BarnSteg />,
     decorators: [(Story) => withSøknadAppContext(Story)],
 };
 
-export const UtenKontonummer: Story = {
-    render: () => <KontonummerForm />,
+export const IngenBarn: Story = {
+    render: () => <BarnSteg />,
     decorators: [
         (Story) =>
             withSøknadAppContext(Story, {
-                registrerteBarn: mockRegistrerteBarn,
-                kontoInfo: { harKontonummer: HarKontonummerEnum.NEI },
+                registrerteBarn: [],
+            }),
+    ],
+};
+
+export const FlereBarn: Story = {
+    render: () => <BarnSteg />,
+    decorators: [
+        (Story) =>
+            withSøknadAppContext(Story, {
+                registrerteBarn: [...mockRegistrerteBarn, ...mockRegistrerteBarn],
             }),
     ],
 };
