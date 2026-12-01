@@ -29,8 +29,32 @@ test('Sende endring om tid omsorgstilbud', async ({ page }) => {
     await page.getByText('Alle dager i mars 2023', { exact: true }).click();
     await page.getByRole('button', { name: 'Lagre' }).click();
     await page.getByRole('main').getByTestId('typedFormikForm-submitButton').click();
-    await expect(page.getByRole('heading', { name: 'Februar 2023 - 9 dager endret' })).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Mars 2023 - 23 dager endret' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Februar 2023' })).toBeVisible();
+    await expect(
+        page
+            .getByTestId('calendar-grid-date-2023-02-06')
+            .locator('div')
+            .filter({ hasText: /^1 t\. 0 m\.$/ }),
+    ).toBeVisible();
+    await expect(
+        page
+            .getByTestId('calendar-grid-date-2023-02-08')
+            .locator('div')
+            .filter({ hasText: /^5 t\. 0 m\.$/ }),
+    ).toBeVisible();
+    await expect(
+        page
+            .getByTestId('calendar-grid-date-2023-02-10')
+            .locator('div')
+            .filter({ hasText: /^3 t\. 0 m\.$/ }),
+    ).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Mars 2023' })).toBeVisible();
+    await expect(
+        page
+            .getByTestId('calendar-grid-date-2023-03-06')
+            .locator('div')
+            .filter({ hasText: /^0 t\. 0 m\.$/ }),
+    ).toBeVisible();
     await page.getByText('Jeg bekrefter at').click();
     await page.getByRole('main').getByTestId('typedFormikForm-submitButton').click();
     await expect(page.getByRole('heading', { name: 'Melding om endring er lagt' })).toBeVisible();

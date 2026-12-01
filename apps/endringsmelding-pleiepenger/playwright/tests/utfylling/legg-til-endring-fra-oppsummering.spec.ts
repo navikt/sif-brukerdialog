@@ -41,7 +41,25 @@ test('Legge til endring i omsorgstilbud fra oppsummeringen', async ({ page }) =>
 
     /** Oppsummering - endringen i omsorgstilbud vises, og ferie er fortsatt med */
     await expect(page.getByText('Omsorgstilbud').nth(2)).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Februar 2023 - 3 dager endret' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Februar 2023' })).toBeVisible();
+    await expect(
+        page
+            .getByTestId('calendar-grid-date-2023-02-06')
+            .locator('div')
+            .filter({ hasText: /^1 t\. 0 m\.$/ }),
+    ).toBeVisible();
+    await expect(
+        page
+            .getByTestId('calendar-grid-date-2023-02-13')
+            .locator('div')
+            .filter({ hasText: /^1 t\. 0 m\.$/ }),
+    ).toBeVisible();
+    await expect(
+        page
+            .getByTestId('calendar-grid-date-2023-02-20')
+            .locator('div')
+            .filter({ hasText: /^1 t\. 0 m\.$/ }),
+    ).toBeVisible();
     await expect(page.getByText('Endre ferie')).toBeVisible();
 
     await page.getByText('Jeg bekrefter at').click();
