@@ -1,4 +1,4 @@
-import { delay, http, HttpResponse } from 'msw';
+import { delay, http, HttpResponse, passthrough } from 'msw';
 import { v4 } from 'uuid';
 
 import { getDevAppSettings } from '../devAppSettings';
@@ -15,6 +15,9 @@ const { K9_BRUKERDIALOG_PROSESSERING_FRONTEND_PATH } = getDevAppSettings();
 const getVedleggUrl = (vedleggId: string) => `${K9_BRUKERDIALOG_PROSESSERING_FRONTEND_PATH}/vedlegg/${vedleggId}`;
 
 export const handlers = [
+    http.all('https://cdn.nav.no/*', () => passthrough()),
+    http.all('https://*.api.sanity.io/*', () => passthrough()),
+
     http.get(`**/oppslag/soker`, async () => {
         await delay(OPPSTART_DELAY_MS);
         return HttpResponse.json(store.get().søker);
