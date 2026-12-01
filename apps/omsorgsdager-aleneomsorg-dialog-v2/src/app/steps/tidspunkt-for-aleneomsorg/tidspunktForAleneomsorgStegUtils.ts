@@ -1,9 +1,9 @@
 import {
-    type AleneomsorgTidspunkt,
+    AleneomsorgTidspunkt,
     TidspunktForAleneomsorg,
-    type TidspunktForAleneomsorgSøknadsdata,
+    TidspunktForAleneomsorgSøknadsdata,
 } from '@app/types/Soknadsdata';
-import { getDagensDatoIOslo, type ISODate } from '@sif/utils';
+import { getDagensDatoIOslo, ISODate } from '@sif/utils';
 
 import type { BarnMedAleneomsorg, TidspunktForAleneomsorgFormValues } from './types';
 
