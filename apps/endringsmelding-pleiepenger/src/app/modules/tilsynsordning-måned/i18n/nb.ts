@@ -77,7 +77,7 @@ export const tilsynsordningMånedMessages_nb = {
     'tidEnkeltdagForm.intro':
         'Du skal kun fylle inn endringer som er faste og regelmessige. Skal du fjerne omsorgstilbud, svarer du nei.',
     'tidEnkeltdagForm.opprinneligTid': 'Opprinnelig tid: ',
-    'tidEnkeltdagForm.submitButtonLabel': 'Lagre',
+    'tidEnkeltdagForm.submitButtonLabel': 'Ok',
     'tidEnkeltdagForm.cancelButtonLabel': 'Avbryt',
     'tidEnkeltdagForm.ingenOpprinneligTid': 'Opprinnelig tid: ingen tid registrert',
     'tidEnkeltdagForm.endretFra': 'Endret fra',

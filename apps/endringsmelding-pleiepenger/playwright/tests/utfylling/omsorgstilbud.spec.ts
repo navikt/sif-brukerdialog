@@ -27,7 +27,7 @@ test('Sende endring om tid omsorgstilbud', async ({ page }) => {
     await page.getByRole('radio', { name: 'Nei' }).check();
     await page.getByText('Gjenta denne tiden for flere').click();
     await page.getByText('Alle dager i mars 2023', { exact: true }).click();
-    await page.getByRole('button', { name: 'Lagre' }).click();
+    await page.getByRole('button', { name: 'Ok' }).click();
     await page.getByRole('main').getByTestId('typedFormikForm-submitButton').click();
     await expect(page.getByRole('heading', { name: 'Februar 2023' })).toBeVisible();
     await expect(
