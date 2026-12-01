@@ -36,7 +36,7 @@ export const TidspunktForAleneomsorgForm = () => {
     >({
         stepId,
         toFormValues: (data) => toTidspunktForAleneomsorgFormValues(data, barnMedAleneomsorg),
-        fromDraft: (draft) => toTidspunktForAleneomsorgFormValues(undefined, barnMedAleneomsorg, draft),
+        fromDraft: (draft) => toTidspunktForAleneomsorgFormValues(søknadsdata[stepId], barnMedAleneomsorg, draft),
         toSøknadsdata: toTidspunktForAleneomsorgSøknadsdata,
     });
 
