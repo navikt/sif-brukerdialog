@@ -14,8 +14,7 @@ description: Legg til et nytt steg i en søknadsapp som bruker @sif/soknad-app o
 ## Leveranse
 
 - `src/app/steps/<steg>/types.ts` — `FormValues` (uten `FormFields`-enum, se `sif-soknad-setup` → «Feltnavn uten `FormFields`-enum»)
-- `src/app/steps/<steg>/<Prefix>Steg.tsx` — tynn wrapper med `SøknadStep`
-- `src/app/steps/<steg>/<Prefix>Form.tsx` — skjemakomponent
+- `src/app/steps/<steg>/<Prefix>Steg.tsx` — steget med `SøknadStep` og skjemaet
 - `src/app/steps/<steg>/<prefix>StegUtils.ts` — mapping mellom FormValues og søknadsdata
 - `src/app/steps/<steg>/__tests__/<prefix>StegUtils.test.ts` — tester av mappingen når den har logikk
 - `src/app/steps/<steg>/i18n/nb.ts` og `nn.ts` — tekster og valideringsmeldinger
@@ -141,7 +140,7 @@ Sjekk spesielt inversjonsfeil — det er den vanligste feilen ved portering:
 | `kronisk === YES`   | `kronisk === NO`   | `kronisk === YES`   |
 | `harBarn === false` | `harBarn === true` | `harBarn === false` |
 
-Skriv ned kartleggingen som kommentarer øverst i `<Prefix>Form.tsx` eller som lokale variabler med selvforklarende navn, og verifiser mot v1 før du leverer.
+Skriv ned kartleggingen som kommentarer øverst i `<Prefix>Steg.tsx` eller som lokale variabler med selvforklarende navn, og verifiser mot v1 før du leverer.
 
 ### Steg 1c — API-typer fra k9-brukerdialog-prosessering-api
 
@@ -228,7 +227,7 @@ export const <prefix>StegMessages_nn: Record<keyof typeof <prefix>StegMessages_n
 
 > For nøkkelstruktur-konvensjoner, ICU-parametre og `<AppText>` vs. `text()`-hook → se `sif-intl`.
 
-#### `<Prefix>Form.tsx`
+#### `<Prefix>Steg.tsx`
 
 ```tsx
 import { useAppIntl } from '@app/i18n';
@@ -236,7 +235,7 @@ import { SøknadStepId } from '@app/types/SoknadStepId';
 import { <Prefix>Søknadsdata } from '@app/types/Soknadsdata';
 import { getYesOrNoValidator } from '@sif/validation';
 import { createSifFormComponents, useSifValidate } from '@sif/rhf';
-import { SøknadStepForm, useSøknadStepForm } from '@sif/soknad-app';
+import { SøknadStep, SøknadStepForm, useSøknadStepForm } from '@sif/soknad-app';
 
 import { to<Prefix>FormValues, to<Prefix>Søknadsdata } from './<prefix>StegUtils';
 import { <Prefix>FormValues } from './types';
@@ -245,7 +244,7 @@ const { YesOrNoQuestion } = createSifFormComponents<<Prefix>FormValues>();
 
 const stepId = SøknadStepId.<STEP_ID>;
 
-export const <Prefix>Form = () => {
+export const <Prefix>Steg = () => {
     const { validateField } = useSifValidate('<prefix>Form');
     const { text } = useAppIntl();
 
@@ -256,33 +255,20 @@ export const <Prefix>Form = () => {
     });
 
     return (
-        <SøknadStepForm stepId={stepId} methods={methods} onSubmit={onSubmit}>
-            <YesOrNoQuestion
-                name="<felt>"
-                legend={text('<prefix>Steg.spørsmål.<felt>')}
-                validate={validateField('<felt>', getYesOrNoValidator())}
-            />
-        </SøknadStepForm>
+        <SøknadStep stepId={stepId}>
+            <SøknadStepForm stepId={stepId} methods={methods} onSubmit={onSubmit}>
+                <YesOrNoQuestion
+                    name="<felt>"
+                    legend={text('<prefix>Steg.spørsmål.<felt>')}
+                    validate={validateField('<felt>', getYesOrNoValidator())}
+                />
+            </SøknadStepForm>
+        </SøknadStep>
     );
 };
 ```
 
-#### `<Prefix>Steg.tsx`
-
-```tsx
-import { SøknadStepId } from '@app/types/SoknadStepId';
-import { SøknadStep } from '@sif/soknad-app';
-
-import { <Prefix>Form } from './<Prefix>Form';
-
-export const <Prefix>Steg = () => (
-    <SøknadStep stepId={SøknadStepId.<STEP_ID>}>
-        <<Prefix>Form />
-    </SøknadStep>
-);
-```
-
-`<Prefix>Steg.tsx` kobler steget til rammeverket. `<Prefix>Form.tsx` inneholder bare skjemaet, slik at det kan vises i Storybook eller testes uten `SøknadStep`. Oppsummeringssteget har ingen Form-splitt.
+Steget og skjemaet ligger i samme fil. Ikke lag en egen `<Prefix>Form.tsx` med en tynn `Steg`-wrapper rundt: `SøknadStepForm` krever stegkonteksten fra `SøknadStep`, og skjemaet trenger i tillegg appkontekst, store, utkastkontekst, router og i18n. Et utskilt skjema kan derfor ikke vises i Storybook eller testes uten at hele rammeverket er satt opp. Tidlige returer, for eksempel en laster, skal også pakkes inn i `SøknadStep`.
 
 `useSøknadStepForm` setter opp `useForm`, startverdier fra utkast eller lagret data, lagring ved unmount og `onSubmit` med `commit`. Kan `to<Prefix>Søknadsdata` returnere `undefined`, kaster hooken ved submit. Steget skal ikke ha egen `throw`. Trenger mappingen appdata, send en lambda: `toSøknadsdata: (values) => to<Prefix>Søknadsdata(values, registrerteBarn)`. Bruk `useStepData` og `useForm` direkte bare når startverdiene ikke kan lages med `toFormValues(lagretData)` (se `sif-soknad-app`).
 
@@ -375,7 +361,7 @@ Kjør `pnpm --filter <app> lint:tsc` (eller `check:types` der det finnes). Ingen
 
 ## Sjekkliste
 
-- [ ] 6 nye filer opprettet (`types.ts`, `*StegUtils.ts`, `i18n/nb.ts`, `i18n/nn.ts`, `*Form.tsx`, `*Steg.tsx`)
+- [ ] 5 nye filer opprettet (`types.ts`, `*StegUtils.ts`, `i18n/nb.ts`, `i18n/nn.ts`, `*Steg.tsx`)
 - [ ] Mapping med logikk har tester i `__tests__/`
 - [ ] `SoknadStepId.ts` — ny enum-verdi
 - [ ] `soknadStepConfig.ts` — config + stepOrder

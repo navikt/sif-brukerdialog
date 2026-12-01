@@ -121,7 +121,7 @@ Samler `useStepData`, `useForm` og `useSaveSøknadFormValues`:
 - `defaultValues` er utkastet hvis det finnes, ellers `toFormValues(lagretData)`. Bruk den til `initialFiles` og lignende som trenger startverdiene.
 - `onSubmit` kaller `toSøknadsdata` og deretter `commit`. Returnerer `toSøknadsdata` `undefined`, kaster hooken en feil. Steget trenger derfor ingen egen «mangler data etter validering»-sjekk.
 - Trenger mappingen appdata (for eksempel registrerte barn), send en lambda: `toSøknadsdata: (values) => toMySøknadsdata(values, registrerteBarn)`.
-- `fromDraft` (valgfri) tilpasser utkastet før det blir startverdier. Bruk den når utkastet kan være utdatert etter endringer i et tidligere steg. `TidspunktForAleneomsorgForm` i `omsorgsdager-aleneomsorg-dialog-v2` filtrerer bort barn som ikke lenger er valgt:
+- `fromDraft` (valgfri) tilpasser utkastet før det blir startverdier. Bruk den når utkastet kan være utdatert etter endringer i et tidligere steg. `TidspunktForAleneomsorgSteg` i `omsorgsdager-aleneomsorg-dialog-v2` filtrerer bort barn som ikke lenger er valgt:
 
 ```tsx
 fromDraft: (draft) => toTidspunktForAleneomsorgFormValues(undefined, barnMedAleneomsorg, draft),

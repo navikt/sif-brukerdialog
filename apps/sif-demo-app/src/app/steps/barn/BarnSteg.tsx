@@ -12,7 +12,7 @@ import { BarnFormFields, BarnFormValues } from './types';
 
 const stepId = SøknadStepId.BARN;
 
-export const BarnForm = () => {
+export const BarnSteg = () => {
     const { validateField } = useSifValidate('barnForm');
     const { text } = useAppIntl();
     const { barn: registrerteBarn } = useAppContext();

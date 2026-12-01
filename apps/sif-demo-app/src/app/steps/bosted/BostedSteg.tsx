@@ -13,7 +13,7 @@ const { YesOrNoQuestion } = createSifFormComponents<BostedFormValues>();
 
 const stepId = SøknadStepId.BOSTED;
 
-export const BostedForm = () => {
+export const BostedSteg = () => {
     const { validateField } = useSifValidate('bostedForm');
     const { text } = useAppIntl();
 

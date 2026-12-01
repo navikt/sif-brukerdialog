@@ -85,14 +85,13 @@ src/
     steps/
       index.ts
       <steg>/
-        <Prefix>Steg.tsx           # tynn wrapper med SøknadStep
-        <Prefix>Form.tsx           # skjemaet
+        <Prefix>Steg.tsx           # SøknadStep + skjemaet
         <prefix>StegUtils.ts
         types.ts
         i18n/nb.ts, nn.ts
         __tests__/<prefix>StegUtils.test.ts
       oppsummering/
-        OppsummeringSteg.tsx       # ingen Form-splitt
+        OppsummeringSteg.tsx
 ```
 
 Tester ligger i `__tests__/` ved siden av koden de tester. `setup/` har ingen undermapper, og app-meldinger ligger direkte i `i18n/nb.ts` og `i18n/nn.ts`.

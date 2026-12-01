@@ -11,7 +11,7 @@ import { Velkommen } from './content/velkommen/Velkommen';
 import { useAppContext } from './context/AppContext';
 import { useAppIntl } from './i18n';
 import { getAppEnv } from './setup/appEnv';
-import { BarnForm, BostedForm, KontonummerForm, MedlemskapForm, OppsummeringSteg } from './steps';
+import { BarnSteg, BostedSteg, KontonummerSteg, MedlemskapSteg, OppsummeringSteg } from './steps';
 
 const ApmTestPage = lazy(() => import('./content/apm-test/ApmTestPage'));
 
@@ -46,10 +46,10 @@ export const Søknad = () => {
                     />
                 )}
                 <Route path="/soknad" element={<SøknadStepGuard basePath="/soknad" />}>
-                    <Route path={søknadStepConfig[SøknadStepId.KONTONUMMER].route} element={<KontonummerForm />} />
-                    <Route path={søknadStepConfig[SøknadStepId.BOSTED].route} element={<BostedForm />} />
-                    <Route path={søknadStepConfig[SøknadStepId.MEDLEMSKAP].route} element={<MedlemskapForm />} />
-                    <Route path={søknadStepConfig[SøknadStepId.BARN].route} element={<BarnForm />} />
+                    <Route path={søknadStepConfig[SøknadStepId.KONTONUMMER].route} element={<KontonummerSteg />} />
+                    <Route path={søknadStepConfig[SøknadStepId.BOSTED].route} element={<BostedSteg />} />
+                    <Route path={søknadStepConfig[SøknadStepId.MEDLEMSKAP].route} element={<MedlemskapSteg />} />
+                    <Route path={søknadStepConfig[SøknadStepId.BARN].route} element={<BarnSteg />} />
                     <Route path={søknadStepConfig[SøknadStepId.OPPSUMMERING].route} element={<OppsummeringSteg />} />
                     <Route path="*" element={<Navigate to="/" replace />} />
                 </Route>

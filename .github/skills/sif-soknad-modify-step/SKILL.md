@@ -15,7 +15,7 @@ description: Legg til nye spørsmål/felter i et eksisterende steg i en søknads
 ## Leveranse
 
 - Oppdatert `types.ts` — nye felter i `FormValues`
-- Oppdatert `<Prefix>Form.tsx` — nye skjemakomponenter med validering
+- Oppdatert `<Prefix>Steg.tsx` — nye skjemakomponenter med validering
 - Oppdatert `<prefix>StegUtils.ts` — mapping for nye felter
 - Oppdatert `i18n/nb.ts` og `nn.ts` — labels og valideringsmeldinger
 - Oppdatert `Soknadsdata` og `formValuesToSoknadsdata` ved behov
@@ -33,7 +33,7 @@ description: Legg til nye spørsmål/felter i et eksisterende steg i en søknads
 **Agenten trenger KUN å lese steget som skal endres.** Les disse filene:
 
 1. `src/app/steps/<steg>/types.ts` — eksisterende felter og typer
-2. `src/app/steps/<steg>/<Prefix>Form.tsx` — eksisterende skjema-komponent
+2. `src/app/steps/<steg>/<Prefix>Steg.tsx` — eksisterende steg med skjema
 3. `src/app/steps/<steg>/<prefix>StegUtils.ts` — eksisterende mapping
 4. `src/app/steps/<steg>/i18n/nb.ts` — eksisterende tekster
 5. `src/app/types/Soknadsdata.ts` — eksisterende søknadsdatatype
@@ -296,7 +296,7 @@ return {
 };
 ```
 
-### 7. Oppdater `<Prefix>Form.tsx`
+### 7. Oppdater `<Prefix>Steg.tsx`
 
 #### a) Utvid destructuring fra `createSifFormComponents`
 
@@ -331,7 +331,7 @@ const { methods, onSubmit } = useSøknadStepForm<<Prefix>Søknadsdata, <Prefix>F
 const triggerFelt = methods.watch('eksisterendeFelt');
 ```
 
-Skal skjulte felt fjernes fra verdiene, send `formOptions: { shouldUnregister: true }` (se `MedlemskapForm` i `aktivitetspenger-soknad`).
+Skal skjulte felt fjernes fra verdiene, send `formOptions: { shouldUnregister: true }` (se `MedlemskapSteg` i `aktivitetspenger-soknad`).
 
 #### d) Legg til komponent i JSX
 
@@ -450,5 +450,5 @@ steps/oppsummering/alert/UgyldigSøknadAlert.tsx               → SifAlert vari
 - [ ] `i18n/nn.ts` — opprettet eller oppdatert med nynorsk (typed mot `nb`)
 - [ ] `Soknadsdata.ts` — nytt felt i søknadsdatatype
 - [ ] `*StegUtils.ts` — mapping begge veier, med opprydding av betingede felter
-- [ ] `*Form.tsx` — ny komponent, evt. betinget visning, riktig validator
+- [ ] `*Steg.tsx` — ny komponent, evt. betinget visning, riktig validator
 - [ ] `lint:tsc` passerer

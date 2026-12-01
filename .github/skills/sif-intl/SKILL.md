@@ -417,7 +417,7 @@ Hvis oppgaven gjelder uttrekk fra hardkodede tekster i komponenter, skal `nb.ts`
 
 Les alle aktuelle komponentfiler i én parallell `read_file`-batch. Formålet er å lage en komplett liste over inline tekster FØR du oppretter noen filer.
 
-For hvert steg som skal ekstraheres, les hovedkomponenten (f.eks. `BostedForm.tsx`, `OppsummeringSteg.tsx`).
+For hvert steg som skal ekstraheres, les hovedkomponenten (f.eks. `BostedSteg.tsx`, `OppsummeringSteg.tsx`).
 
 Fra hver fil, noter alle hardkodede tekster:
 
