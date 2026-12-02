@@ -11,7 +11,7 @@ export const oppgavebekreftelse_nb = {
     '@ungInnsyn.oppgavebekreftelse.felles.harUttalelseLabel': 'Ja',
     '@ungInnsyn.oppgavebekreftelse.felles.tilbakemeldingFritekstLabel': 'Tilbakemelding',
     '@ungInnsyn.oppgavebekreftelse.felles.kvitteringTekst':
-        'Du vil om kort tid motta en melding om vedtak (vedtaksbrev).',
+        'Du får en melding om vedtaket når saken din er ferdig behandlet.',
 
     '@ungInnsyn.oppgavebekreftelse.oppgavetekst.ariaLabel': 'Oppgaveinformasjon',
     '@ungInnsyn.oppgavebekreftelse.uttalelseform.ariaLabel': 'Svarskjema',
