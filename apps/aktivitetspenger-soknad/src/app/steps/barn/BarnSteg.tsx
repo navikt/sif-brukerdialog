@@ -3,7 +3,7 @@ import { AppText, useAppIntl } from '@app/i18n';
 import getLenker from '@app/lenker';
 import { BarnSøknadsdata } from '@app/types/Soknadsdata';
 import { SøknadStepId } from '@app/types/SoknadStepId';
-import { BodyLong, Heading } from '@navikt/ds-react';
+import { BodyLong, Box, Heading } from '@navikt/ds-react';
 import { createSifFormComponents, useSifValidate, YesOrNo } from '@sif/rhf';
 import { SøknadStep, SøknadStepForm, useSøknadStepForm } from '@sif/soknad-app';
 import {
@@ -44,24 +44,17 @@ export const BarnSteg = () => {
                         <AppText id="barnSteg.beskrivelse" />
                     </SifGuidePanel>
                     <FormLayout.Questions>
-                        {registrerteBarn.length > 0 && (
+                        <Box marginBlock="space-0 space-8">
                             <RegistrerteBarnListe
                                 headingProps={{ size: 'small' }}
                                 listetittel={text('barnSteg.registrerteBarn.tittel')}
                                 registrerteBarn={registrerteBarn}
                             />
-                        )}
+                        </Box>
                         <YesOrNoQuestion
                             name="informasjonStemmer"
                             useCards={true}
-                            legend={text(
-                                registrerteBarn.length === 0
-                                    ? 'barnSteg.spørsmål.ingenBarn'
-                                    : 'barnSteg.spørsmål.harBarn',
-                                {
-                                    antallBarn: registrerteBarn.length,
-                                },
-                            )}
+                            legend={text('barnSteg.barnStemmer.spørsmål')}
                             validate={validateField('informasjonStemmer', getYesOrNoValidator())}
                         />
                         <AriaLiveRegion visible={infoStemmer === YesOrNo.NO}>

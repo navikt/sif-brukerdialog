@@ -92,8 +92,8 @@ Før verktøykall eller kodebase-søk: skann brukerens melding mot signalordene 
     - Kontekst: dato/tid fra backend, API, DTO eller respons, dato fra API-svar.
 - `ung-innsyn-oppgaver`:
     - Ny oppgavetype: `ny oppgavetype`, `OppgaveType`, `ParsedOppgavetype`, `parseOppgaver`, `legg til oppgave`.
-    - Lovhenvisninger: `oppgaveLovverk`, `getLovLenker`, `OPPGAVE_LOVVERK`, `LENKEKATALOG`, `RegelverkOgInnsynReadMore`, `lovverk for oppgave`.
-    - Storybook/preview: `oppgavepanel story`, `.preview.tsx`, `OppgavetypeMappingUPY`, `OppgavetypeMappingAKT`, `panelpreview`, `renderXxxAlleStater`.
+    - Lovhenvisninger: `oppgaveLovverk`, `getLovLenker`, `OPPGAVE_LOVVERK`, `RegelverkOgInnsynReadMore`, `lovverk for oppgave`.
+    - Storybook/preview: `oppgavepanel story`, `.preview.tsx`, `OppgaveLovverkUPY`, `OppgaveLovverkAKT`, `panelpreview`, `renderXxxAlleStater`.
     - Panelkomponenter: `OppgavePanel`, `Oppgavebekreftelse`, `oppgavepaneler`, `ung-innsyn oppgave`.
 - `code-review`:
     - Forenkling/reduksjon i kode: `forenkle kode`, `reduser kompleksitet`, `rydde kode`, `opprydding`, `fjerne redundans`, `unødvendig abstraksjon`, `kan dette gjøres enklere`, `review for simplification`.

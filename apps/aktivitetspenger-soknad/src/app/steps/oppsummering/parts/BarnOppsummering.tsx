@@ -23,7 +23,11 @@ export const BarnOppsummering = ({ barnErRiktig, barn }: Props) => {
             <FormSummary.Answers>
                 <FormSummary.Answer>
                     <FormSummary.Label>
-                        <AppText id="barnSteg.registrerteBarn.tittel" />
+                        {barn.length === 0 ? (
+                            <AppText id="oppsummeringSteg.barn.ingenBarn.label" />
+                        ) : (
+                            <AppText id="barnSteg.registrerteBarn.tittel" />
+                        )}
                     </FormSummary.Label>
                     <FormSummary.Value>
                         {barn.length > 0 ? (
@@ -41,12 +45,7 @@ export const BarnOppsummering = ({ barnErRiktig, barn }: Props) => {
                 </FormSummary.Answer>
                 <FormSummary.Answer>
                     <FormSummary.Label>
-                        <AppText
-                            id={barn.length === 0 ? 'barnSteg.spørsmål.ingenBarn' : 'barnSteg.spørsmål.harBarn'}
-                            values={{
-                                antallBarn: barn.length,
-                            }}
-                        />
+                        <AppText id="barnSteg.barnStemmer.spørsmål" />
                     </FormSummary.Label>
                     <FormSummary.Value>
                         <JaNeiSvar harSvartJa={barnErRiktig} />

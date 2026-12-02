@@ -1,4 +1,4 @@
-import { delay, http, HttpResponse } from 'msw';
+import { delay, http, HttpResponse, passthrough } from 'msw';
 
 import { ScenarioType } from '../scenarios/types';
 import { store } from '../state/store';
@@ -8,6 +8,9 @@ store.init(ScenarioType.default);
 const OPPSTART_DELAY_MS = 500;
 
 export const handlers = [
+    http.all('https://cdn.nav.no/*', () => passthrough()),
+    http.all('https://*.api.sanity.io/*', () => passthrough()),
+
     http.get('**/oppslag/soker', async () => {
         await delay(OPPSTART_DELAY_MS);
         if (store.get().initialDataFeiler) {

@@ -30,7 +30,7 @@ const startSøknadTilMedlemskap = async (page: Page) => {
 const gåTilOppsummering = async (page: Page) => {
     await page.getByRole('button', { name: 'Neste steg' }).click();
     await expect(page).toHaveURL(/\/soknad\/barn/);
-    await svar(page, /Stemmer opplysningen om barna?/, 'Ja');
+    await svar(page, /Stemmer opplysningene fra Folkeregisteret?/, 'Ja');
     await page.getByRole('button', { name: 'Neste steg' }).click();
     await expect(page).toHaveURL(/\/soknad\/oppsummering/);
 };

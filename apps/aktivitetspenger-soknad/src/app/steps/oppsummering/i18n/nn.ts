@@ -24,6 +24,7 @@ export const oppsummeringStegMessages_nn: Record<keyof typeof oppsummeringStegMe
     'oppsummeringSteg.kontonummer.kontonummerInfoMangler.tekst':
         'Me klarer ikkje å sjå om du har registrert kontonummer hos oss.',
     'oppsummeringSteg.barn.tittel': 'Barn',
+    'oppsummeringSteg.barn.ingenBarn.label': 'Registrerte barn i Folkeregisteret',
     'oppsummeringSteg.startdato.testing': 'Berre for testing i Q',
     'oppsummeringSteg.startdato.velgStartdato': 'Startdato',
     'oppsummeringSteg.startdato.tekst':

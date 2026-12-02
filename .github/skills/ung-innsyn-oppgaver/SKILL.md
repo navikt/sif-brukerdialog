@@ -33,15 +33,15 @@ sif-api (ung-brukerdialog-api)
 
 | Fil                                                                          | Formål                                                                                  |
 | ---------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| `@sif/ung-brukerdialog-api` (npm)                                         | Kilde til `OppgaveType`, `OppgaveYtelsetype`, `OppgaveStatus`                           |
+| `@sif/ung-brukerdialog-api` (npm)                                            | Kilde til `OppgaveType`, `OppgaveYtelsetype`, `OppgaveStatus`                           |
 | `packages/core/sif-api/src/ung-brukerdialog/oppgaver/parse/parseOppgaver.ts` | Registry som kobler backendens `OppgaveType` til riktig parser                          |
 | `packages/core/sif-api/src/ung-brukerdialog/oppgaver/parse/oppgaver/`        | Én parser per oppgavetype, pluss felles base-, respons- og vilkårshjelpere              |
 | `packages/core/sif-api/src/ung-brukerdialog/oppgaver/Oppgave.ts`             | `ParsedOppgavetype`-enum og alle oppgave-interfaces                                     |
-| `src/modules/oppgavepaneler/oppgaveLovverk.ts`                               | Tabeller over lovverk per `OppgaveType` og `ParsedOppgavetype`                          |
+| `src/modules/oppgavepaneler/oppgaveLovverk.ts`                               | Tabell over lovverk per `OppgaveType` og ytelse                                         |
 | `src/modules/oppgavepaneler/<type>/<Panel>.mockData.ts`                      | Mock-objekter (uløst + besvart) per ytelsetype                                          |
 | `src/modules/oppgavepaneler/<type>/<Panel>.stories.tsx`                      | Individuelle Storybook-stories under `/Aktivitetspenger` eller `/Ungdomsprogramytelsen` |
-| `src/modules/oppgavepaneler/storybook/OppgavetypeMappingUPY.stories.tsx`     | Oversiktstabell for UPY med ekspandert panelpreview                                     |
-| `src/modules/oppgavepaneler/storybook/OppgavetypeMappingAKT.stories.tsx`     | Oversiktstabell for AKT med ekspandert panelpreview                                     |
+| `src/modules/oppgavepaneler/storybook/OppgaveLovverkUPY.stories.tsx`         | Oppgaver og regelverk for UPY                                                           |
+| `src/modules/oppgavepaneler/storybook/OppgaveLovverkAKT.stories.tsx`         | Oppgaver og regelverk for AKT                                                           |
 | `src/storybook/storyUtils.tsx`                                               | `StoryBox`, `StateLabel`, `PanelPreviewWrapper`, `renderOppgaveStandardStater`          |
 | `apps/<ytelse>-innsyn/mock/data/oppgaver.ts`                                 | DTO-mocker for demoappens oppgavescenarioer                                             |
 | `apps/<ytelse>-innsyn/mock/data/varseltekster.ts`                            | Varseltekster brukt av DTO-mockene                                                      |
@@ -52,27 +52,24 @@ sif-api (ung-brukerdialog-api)
 
 ## oppgaveLovverk.ts — lovverk-konfig
 
-Lovhenvisninger er sentralisert i én fil med **to tabeller**:
+Lovhenvisninger er sentralisert i én tabell per backend-`OppgaveType`. Lovverket avhenger kun av oppgavetype og ytelse, ikke av `ParsedOppgavetype`.
 
 ```ts
-// Per backend-OppgaveType (brukt i oversiktsstories og getLovLenker)
-export const OPPGAVE_LOVVERK = {
-    BEKREFT_ENDRET_STARTDATO: { UNGDOMSYTELSE: ufyFelles },
-    BEKREFT_AVVIK_REGISTERINNTEKT: { UNGDOMSYTELSE: ufyFelles, AKTIVITETSPENGER: [forskriftAktivitetspenger] },
-    // ...
-} satisfies Record<OppgaveType, Partial<Record<OppgaveYtelsetype, Lovlenke[]>>>;
+const upy = [arbeidsmarkedsloven13, forskriftUpy11];
+const aktInntekt = [folketrygdloven25_13, forskriftAktivitetspenger2];
+const aktOpphor = [folketrygdloven25_13, forskriftAktivitetspenger2];
 
-// Per ParsedOppgavetype (brukt i panelkomponenter via getLovLenkerForParsedType)
-export const OPPGAVE_LOVVERK_PARSED = {
-    BEKREFT_ENDRET_STARTDATO: { UNGDOMSYTELSE: ufyFelles },
-    BEKREFT_BOSTED: { AKTIVITETSPENGER: [forskriftAktivitetspenger] },
+export const OPPGAVE_LOVVERK: Record<OppgaveType, Partial<Record<OppgaveYtelsetype, Lovlenke[]>>> = {
+    BEKREFT_ENDRET_STARTDATO: { UNGDOMSYTELSE: upy },
+    BEKREFT_AVVIK_REGISTERINNTEKT: { UNGDOMSYTELSE: upy, AKTIVITETSPENGER: aktInntekt },
+    BEKREFT_BOSTED: { AKTIVITETSPENGER: aktOpphor },
     // ...
-} satisfies Record<ParsedOppgavetype, Partial<Record<OppgaveYtelsetype, Lovlenke[]>>>;
+};
 ```
 
-- `satisfies Record<OppgaveType, ...>` og `satisfies Record<ParsedOppgavetype, ...>` gir **kompileringsfeil** ved ny type uten oppdatering.
-- `getLovLenker(oppgave)` — slår opp i `OPPGAVE_LOVVERK` på `oppgavetype` (backend) + `ytelsetype`.
-- `getLovLenkerForParsedType(oppgave)` — slår opp i `OPPGAVE_LOVVERK_PARSED` på `parsedOppgavetype` + `ytelsetype`.
+- `Record<OppgaveType, ...>` gir **kompileringsfeil** når en ny backend-type mangler i tabellen.
+- Hver lenke er en navngitt `Lovlenke`-konstant med `url` og `tekstKey` (tekst i `nb.ts` under `@ungInnsyn.lovlenke.*`).
+- `getLovLenker(oppgave)` slår opp på `oppgavetype` (backend) + `ytelsetype`.
 - `RegelverkOgInnsynReadMore` viser lenkene — brukes inne i `Oppgavebekreftelse` (automatisk) og manuelt i `RapporterInntektUbesvart.tsx` og `SokYtelseOppgavetekst.tsx`.
 
 **Vanlig feil:** Lovverk vises ikke → sjekk at mock-objektet har riktig `ytelsetype`. UPY-paneler krever `OppgaveYtelsetype.UNGDOMSYTELSE`, AKT-paneler krever `OppgaveYtelsetype.AKTIVITETSPENGER`.
@@ -165,12 +162,12 @@ Varianten er derfor kun synlig som ulik `varseltekst`, og dekkes i Storybook via
 
 ## Legge til en ny oppgavetype — sjekkliste
 
-1. **`oppgaveLovverk.ts`** — legg til ny `OppgaveType` i `OPPGAVE_LOVVERK` og ny `ParsedOppgavetype` i `OPPGAVE_LOVVERK_PARSED` (TypeScript krever dette pga. `satisfies`).
+1. **`oppgaveLovverk.ts`** — legg til ny `OppgaveType` i `OPPGAVE_LOVVERK` (TypeScript krever dette pga. `Record<OppgaveType, ...>`).
 2. **`parseOppgaver.ts`** — opprett en parser i `parse-utils/oppgaver/` og registrer den i `oppgaveParsers`. Registeret er `satisfies Record<OppgaveType, OppgaveParser>`, så en ny backend-type gir kompileringsfeil til den er registrert. Definer ny `ParsedOppgavetype` i `Oppgave.ts` ved behov.
 3. **Panelkomponent** — opprett `<Type>OppgavePanel.tsx` i ny mappe under `oppgavepaneler/`.
 4. **`.mockData.ts`** — opprett `<Type>OppgavePanel.mockData.ts` med mock-objekter (uløst + besvart) per ytelsetype. Hvis oppgavetypen har et årsak-/kilde-enum: eksporter `*_SCENARIO_OPTIONS`-arrayer som dekker **alle** verdier i det enumet (ikke bare et utvalg) — sjekk backend-enumet i `@sif/ung-brukerdialog-api` (`types.gen.ts`) og tell antall verdier. Manglende verdier oppdages ikke av TypeScript siden `SCENARIO_OPTIONS`-arrayer ikke er `satisfies`-sjekket mot enumet, så de må verifiseres manuelt (f.eks. `grep -c "EnumNavn\." fil.ts` mot antall enum-medlemmer).
 5. **`.stories.tsx`** — opprett `<Type>OppgavePanel.stories.tsx` under riktig title (`Aktivitetspenger/` eller `Ungdomsprogramytelsen/`).
-6. **Oversiktsstories** — importer mock-objektene og legg til rad med `renderOppgaveStandardStater` i `OppgavetypeMappingUPY` og/eller `OppgavetypeMappingAKT`.
+6. **Regelverkstory** — oppdater `OPPGAVE_LOVVERK`; tabellen i regelverkstoryen utledes automatisk fra denne konfigurasjonen.
 7. **Typecheck** — kjør `pnpm --filter @sif/ung-innsyn exec tsc --noEmit`.
 8. **Verifiser enum-dekning** — for hvert årsak-/kilde-enum brukt i den nye typen: tell verdier i `types.gen.ts` og sammenlign med antall i tilhørende `*_SCENARIO_OPTIONS`-array og tekstoppslaget (f.eks. `bostedVilkårPeriodeOppgaveTekster`). Dette er lett å glemme siden kompilatoren ikke fanger det opp.
 9. **Demo-scenario i aktuell innsynsapp** — legg til DTO-mocker, `ScenarioType`, scenario-registrering og valg i `ScenarioHeader`. Bruk ett scenario per diskriminert variant.
@@ -183,16 +180,15 @@ Varianten er derfor kun synlig som ulik `varseltekst`, og dekkes i Storybook via
 
 ```
 Oppgaver/
-  1. Oversikt/
-    Ungdomsytelse          ← OppgavetypeMappingUPY.stories.tsx
-    Aktivitetspenger       ← OppgavetypeMappingAKT.stories.tsx
   Ungdomsprogramytelsen/
+    Regelverk              ← OppgaveLovverkUPY.stories.tsx
     <PanelNavn>            ← individuelle stories (UPY)
   Aktivitetspenger/
+    Regelverk              ← OppgaveLovverkAKT.stories.tsx
     <PanelNavn>            ← individuelle stories (AKT)
 ```
 
-Oversiktsstoriene bruker `Table.ExpandableRow` fra Aksel — lovlenker og full panelpreview vises i ekspandert rad.
+Regelverkstoriene viser hvilke lovlenker som gjelder for hver `OppgaveType`.
 
 ---
 
@@ -201,8 +197,9 @@ Oversiktsstoriene bruker `Table.ExpandableRow` fra Aksel — lovlenker og full p
 ```
 packages/core/ung-innsyn/src/modules/oppgavepaneler/
   oppgaveLovverk.ts
-  storybook/OppgavetypeMappingUPY.stories.tsx
-  storybook/OppgavetypeMappingAKT.stories.tsx
+  storybook/OppgaveLovverkTable.tsx
+  storybook/OppgaveLovverkUPY.stories.tsx
+  storybook/OppgaveLovverkAKT.stories.tsx
   <type>/<Panel>.mockData.ts
   <type>/<Panel>.stories.tsx
 
