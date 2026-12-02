@@ -1,4 +1,5 @@
 import { expect, Page, test } from '@playwright/test';
+
 import { ScenarioType } from '../../mock/scenarios/types';
 import { getMellomlagringTilMedlemskap } from '../mock-data/mellomlagring';
 import { setScenario, setScenarioWithMellomlagring } from '../utils/scenario';
@@ -29,7 +30,7 @@ const startSøknadTilMedlemskap = async (page: Page) => {
 const gåTilOppsummering = async (page: Page) => {
     await page.getByRole('button', { name: 'Neste steg' }).click();
     await expect(page).toHaveURL(/\/soknad\/barn/);
-    await svar(page, /Stemmer opplysningene fra Folkeregisteret om barn?/, 'Ja');
+    await svar(page, /Stemmer opplysningene vi har om registrerte barn?/, 'Ja');
     await page.getByRole('button', { name: 'Neste steg' }).click();
     await expect(page).toHaveURL(/\/soknad\/oppsummering/);
 };
