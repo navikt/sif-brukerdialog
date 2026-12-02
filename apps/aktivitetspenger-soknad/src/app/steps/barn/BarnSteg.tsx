@@ -63,7 +63,7 @@ export const BarnSteg = () => {
                                     <Heading level="2" size="small" spacing>
                                         <AppText id="barnSteg.opplysninger.info.tittel" />
                                     </Heading>
-                                    <BodyLong spacing>
+                                    <BodyLong>
                                         <AppText
                                             id="barnSteg.opplysninger.info.text"
                                             values={{
