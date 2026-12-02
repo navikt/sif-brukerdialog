@@ -1,16 +1,27 @@
-import { ArbeidstidEnkeltdagMap, Arbeidsuke } from '@app/types';
-import {
-    dateFormatter,
-    DateRange,
-    durationToISODuration,
-    getDatesInDateRange,
-    ISODate,
-} from '@navikt/sif-common-utils';
+import { ArbeidstidEndring, ArbeidstidEnkeltdagMap, Arbeidsuke, DurationMedSekunder } from '@app/types';
+import { dateFormatter, DateRange, getDatesInDateRange, ISODate } from '@navikt/sif-common-utils';
 import dayjs from 'dayjs';
+
+import { beregnEndretArbeidstidForUke } from './beregnUtils';
+import { durationToSeconds } from './durationMedSekunderUtils';
 
 export const sorterArbeidsuker = (a1: Arbeidsuke, a2: Arbeidsuke): number => {
     return dayjs(a1.periode.from).isBefore(a2.periode.from) ? -1 : 1;
 };
+
+/** Sammenligner hele minutter slik bruker ser dem; DurationText viser 22:22:48 som 22:22. */
+export const erFaktiskArbeidstidEndret = (
+    opprinnelig: { faktisk?: DurationMedSekunder; normalt: DurationMedSekunder },
+    endretFaktisk: DurationMedSekunder,
+): boolean =>
+    Math.floor(durationToSeconds(opprinnelig.faktisk ?? opprinnelig.normalt) / 60) !==
+    Math.floor(durationToSeconds(endretFaktisk) / 60);
+
+export const erArbeidsukeEndret = (arbeidsuke: Arbeidsuke, endring: ArbeidstidEndring): boolean =>
+    erFaktiskArbeidstidEndret(
+        { faktisk: arbeidsuke.faktisk?.uke, normalt: arbeidsuke.normalt.uke },
+        beregnEndretArbeidstidForUke(endring, arbeidsuke.antallDagerMedArbeidstid),
+    );
 
 export const erKortArbeidsuke = (periode: DateRange): boolean => {
     return getDatesInDateRange(periode, true).length < 5;
@@ -35,11 +46,10 @@ export const arbeidsukerHarLikNormaltidPerDag = (arbeidsuker: Arbeidsuke[]): boo
     if (arbeidsuker.length === 0) {
         return true;
     }
-    const normaltidPerDagFørsteUke = durationToISODuration(arbeidsuker[0].normalt.dag);
-    const harUlikNormalarbeidstid = arbeidsuker.some((arbeidsuke) => {
-        const normaltid = durationToISODuration(arbeidsuke.normalt.dag);
-        return normaltidPerDagFørsteUke !== normaltid;
-    });
+    const normaltidPerDagFørsteUke = durationToSeconds(arbeidsuker[0].normalt.dag);
+    const harUlikNormalarbeidstid = arbeidsuker.some(
+        (arbeidsuke) => durationToSeconds(arbeidsuke.normalt.dag) !== normaltidPerDagFørsteUke,
+    );
 
     return harUlikNormalarbeidstid === false;
 };

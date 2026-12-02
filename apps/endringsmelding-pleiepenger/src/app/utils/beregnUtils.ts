@@ -1,31 +1,37 @@
-import { ArbeidstidEndring } from '@app/types';
+import { ArbeidstidEndring, DurationMedSekunder } from '@app/types';
 import { decimalDurationToDuration, Duration, durationToDecimalDuration } from '@navikt/sif-common-utils';
 
-export const beregnEndretArbeidstidForUke = (endring: ArbeidstidEndring, antallDagerMedArbeidstid: number): Duration => {
+import { durationToSeconds, secondsToDuration } from './durationMedSekunderUtils';
+
+export const beregnEndretArbeidstidForUke = (
+    endring: ArbeidstidEndring,
+    antallDagerMedArbeidstid: number,
+): DurationMedSekunder => {
     return getTimerPerUkeFraTimerPerDag(
         beregnEndretFaktiskArbeidstidPerDag(endring, antallDagerMedArbeidstid),
         antallDagerMedArbeidstid,
     );
 };
 
-export const beregnEndretFaktiskArbeidstidPerDag = (endring: ArbeidstidEndring, antallDager: number): Duration => {
+export const beregnEndretFaktiskArbeidstidPerDag = (
+    endring: ArbeidstidEndring,
+    antallDager: number,
+): DurationMedSekunder => {
     return beregnSnittTimerPerDag(decimalDurationToDuration(endring.timer), antallDager);
 };
 
-export const beregnSnittTimerPerDag = (timerIPeriode: Duration, antallDager: number): Duration => {
-    const desimaltidPerDag = avrundDesimaltid(durationToDecimalDuration(timerIPeriode) / antallDager);
-    return decimalDurationToDuration(desimaltidPerDag);
+export const beregnSnittTimerPerDag = (timerIPeriode: DurationMedSekunder, antallDager: number): DurationMedSekunder => {
+    return secondsToDuration(durationToSeconds(timerIPeriode) / antallDager);
 };
 
-export const avrundDesimaltid = (num: number) => {
-    return Math.round((num + Number.EPSILON) * 100) / 100;
+export const summerTimerPerDag = (timerPerDag: DurationMedSekunder, antallDager: number): DurationMedSekunder => {
+    return secondsToDuration(durationToSeconds(timerPerDag) * antallDager);
 };
 
-export const summerTimerPerDag = (timerPerDag: Duration, antallDager: number): Duration => {
-    return decimalDurationToDuration(durationToDecimalDuration(timerPerDag) * antallDager);
-};
-
-export const getTimerPerUkeFraTimerPerDag = (tidPerDag: Duration, antallDagerMedArbeidstid: number): Duration => {
+export const getTimerPerUkeFraTimerPerDag = (
+    tidPerDag: DurationMedSekunder,
+    antallDagerMedArbeidstid: number,
+): DurationMedSekunder => {
     return summerTimerPerDag(tidPerDag, antallDagerMedArbeidstid);
 };
 

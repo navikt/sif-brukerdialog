@@ -26,7 +26,7 @@ export const oppsummeringStepMessages_nb = {
     'oppsummeringStep.arbeidsgiver.erAnsatt':
         'Stemmer det at du er ansatt hos {arbeidsgivernavn} i perioden du har søkt pleiepenger?',
     'oppsummeringStep.arbeidsgiver.normalarbeidstid':
-        'Hvor mange timer jobber du normalt per uke hos {arbeidsgivernavn}?',
+        'Hvor mange timer og minutter jobber du normalt per uke hos {arbeidsgivernavn}?',
 
     'oppsummeringStep.nyttArbeidsforhold.tittel': 'Nytt arbeidsforhold',
 

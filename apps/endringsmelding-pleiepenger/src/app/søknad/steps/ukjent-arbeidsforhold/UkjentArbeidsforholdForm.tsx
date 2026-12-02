@@ -16,7 +16,7 @@ import {
 import { lagreSøknadState } from '@app/utils/lagreSøknadState';
 import { VStack } from '@navikt/ds-react';
 import {
-    FormikNumberInput,
+    FormikTimeInput,
     FormikYesOrNoQuestion,
     getIntlFormErrorHandler,
     getTypedFormComponents,
@@ -39,7 +39,12 @@ export enum UkjentArbeidsgiverFormField {
 
 export interface UkjentArbeidsforholdArbeidsgiverFormValues {
     [UkjentArbeidsgiverFormField.erAnsatt]?: YesOrNo;
-    [UkjentArbeidsgiverFormField.timerPerUke]?: string;
+    [UkjentArbeidsgiverFormField.timerPerUke]?:
+        | Partial<{
+              hours: string;
+              minutes: string;
+          }>
+        | string;
 }
 
 export interface UkjentArbeidsforholdArbeidsgiverMap {
@@ -134,7 +139,9 @@ const UkjentArbeidsforholdForm = ({
                                                     <FormikYesOrNoQuestion
                                                         name={`${arbeidsgiverFieldName}.${UkjentArbeidsgiverFormField.erAnsatt}`}
                                                         validate={getErAnsattValidator(arbeidsgiver.navn)}
-                                                        legend={text('ukjentArbeidsforholdForm.erAnsatt.legend', { navn: arbeidsgiver.navn })}
+                                                        legend={text('ukjentArbeidsforholdForm.erAnsatt.legend', {
+                                                            navn: arbeidsgiver.navn,
+                                                        })}
                                                     />
                                                     {arbeidsgiverValues.erAnsatt === YesOrNo.NO && (
                                                         <FormLayout.QuestionRelatedMessage>
@@ -142,14 +149,14 @@ const UkjentArbeidsforholdForm = ({
                                                         </FormLayout.QuestionRelatedMessage>
                                                     )}
                                                     {arbeidsgiverValues.erAnsatt === YesOrNo.YES && (
-                                                        <FormikNumberInput
+                                                        <FormikTimeInput
                                                             name={`${arbeidsgiverFieldName}.${UkjentArbeidsgiverFormField.timerPerUke}`}
-                                                            label={text('ukjentArbeidsforholdForm.timerPerUke.label', { navn: arbeidsgiver.navn })}
+                                                            label={text('ukjentArbeidsforholdForm.timerPerUke.label', {
+                                                                navn: arbeidsgiver.navn,
+                                                            })}
                                                             description={<InfoNormalarbeidstid />}
-                                                            min={0}
-                                                            max={100}
-                                                            width="xs"
-                                                            maxLength={5}
+                                                            maxHours={100}
+                                                            compact={false}
                                                             validate={getTimerPerUkeValidator(arbeidsgiver.navn)}
                                                         />
                                                     )}

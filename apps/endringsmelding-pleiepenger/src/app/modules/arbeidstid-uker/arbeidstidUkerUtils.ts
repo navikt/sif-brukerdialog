@@ -1,13 +1,6 @@
-import { durationToDecimalDuration } from '@navikt/sif-common-utils';
+import { erFaktiskArbeidstidEndret } from '@app/utils/arbeidsukeUtils';
 
 import { ArbeidstidUkerItem } from './types/ArbeidstidUkerItem';
 
-export const erArbeidstidUkeItemEndret = (uke: ArbeidstidUkerItem): boolean => {
-    if (!uke.endret) {
-        return false;
-    }
-    return (
-        durationToDecimalDuration(uke.opprinnelig.faktisk || uke.opprinnelig.normalt) !==
-        durationToDecimalDuration(uke.endret.faktisk)
-    );
-};
+export const erArbeidstidUkeItemEndret = (uke: ArbeidstidUkerItem): boolean =>
+    uke.endret !== undefined && erFaktiskArbeidstidEndret(uke.opprinnelig, uke.endret.faktisk);

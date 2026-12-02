@@ -27,6 +27,7 @@ const OppsummeringSeksjon = ({ tittel, endreLabel, onEndre, harEndring, children
             </FormSummary.Header>
             <FormSummary.Answers>
                 <FormSummary.Answer>
+                    <FormSummary.Label className="sr-only">{tittel}</FormSummary.Label>
                     <FormSummary.Value>{children}</FormSummary.Value>
                 </FormSummary.Answer>
             </FormSummary.Answers>

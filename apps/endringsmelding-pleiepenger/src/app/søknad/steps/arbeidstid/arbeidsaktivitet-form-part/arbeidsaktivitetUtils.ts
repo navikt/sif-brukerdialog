@@ -5,9 +5,11 @@ import {
     Arbeidsuke,
     ArbeidsukeMap,
     LovbestemtFerieSøknadsdata,
+    PeriodeMedArbeidstid,
 } from '@app/types';
 import {
     beregnEndretArbeidstidForUke,
+    erArbeidsukeEndret,
     erKortArbeidsuke,
     getLovbestemtFerieSøknadsdataForPeriode,
 } from '@app/utils';
@@ -91,6 +93,20 @@ export const getEndringerForArbeidsukeForm = (
     );
     return endringer.length === 1 ? endringer[0] : undefined;
 };
+
+export const harEndretArbeidstidIPeriode = (
+    periode: PeriodeMedArbeidstid,
+    endringer: ArbeidstidEndringMap = {},
+    erUkjentArbeidsforhold = false,
+): boolean =>
+    Object.keys(endringer).some((key) => {
+        const arbeidsuke = periode.arbeidsuker[key];
+        if (!arbeidsuke) {
+            return false;
+        }
+        /** Ukjente arbeidsforhold har ingen opprinnelig arbeidstid i saken, så alle uker sendes inn */
+        return erUkjentArbeidsforhold || erArbeidsukeEndret(arbeidsuke, endringer[key]);
+    });
 
 export const arbeidsaktivitetUtils = {
     getArbeidstidUkerItemFromArbeidsuker,

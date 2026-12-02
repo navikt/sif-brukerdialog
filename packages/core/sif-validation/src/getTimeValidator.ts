@@ -77,7 +77,7 @@ export const getTimeValidator =
             return ValidateTimeError.timeHasNoValue;
         }
         if (hours !== undefined) {
-            if (hours > 24) {
+            if (max === undefined && hours > 24) {
                 return ValidateTimeError.tooManyHours;
             }
             if (hours < 0) {

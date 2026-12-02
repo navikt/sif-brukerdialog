@@ -12,25 +12,54 @@ import {
     ArbeidstidPeriodeApiDataMap,
     Arbeidsuke,
     ArbeidsukeMap,
+    DurationMedSekunder,
     PeriodeMedArbeidstid,
     UkjentArbeidsforholdSøknadsdata,
 } from '@app/types';
 import {
     DateRange,
     dateRangeToISODateRange,
-    Duration,
-    durationToISODuration,
     getDateRangesFromDates,
+    ISODate,
     ISODateToDate,
     sortDateRange,
 } from '@navikt/sif-common-utils';
 
 import { getArbeidsukerIArbeidsaktivitet } from '../../søknad/steps/arbeidstid/arbeidstidStepUtils';
-import { getDagerFraEnkeltdagMap } from '../arbeidsukeUtils';
+import { erArbeidsukeEndret, getDagerFraEnkeltdagMap } from '../arbeidsukeUtils';
 import { beregnEndretFaktiskArbeidstidPerDag, beregnSnittTimerPerDag } from '../beregnUtils';
+import { durationToISODurationMedSekunder } from '../durationMedSekunderUtils';
 import { getArbeidsaktivitetForUkjentArbeidsforhold } from '../ukjentArbeidsforholdUtils';
 
 type ArbeidstidInfo = { perioder: ArbeidstidPeriodeApiDataMap };
+
+type ArbeidstidPeriode = {
+    periode: DateRange;
+    normalt: DurationMedSekunder;
+    faktisk?: DurationMedSekunder;
+};
+
+const getArbeidstidPerioder = (arbeidsuke: Arbeidsuke): ArbeidstidPeriode[] => {
+    const dagerMedLikArbeidstid = new Map<string, ISODate[]>();
+    getDagerFraEnkeltdagMap(arbeidsuke.arbeidstidEnkeltdager).forEach((isoDate) => {
+        const arbeidstid = arbeidsuke.arbeidstidEnkeltdager[isoDate];
+        const key = `${durationToISODurationMedSekunder(arbeidstid.normalt)}/${
+            arbeidstid.faktisk ? durationToISODurationMedSekunder(arbeidstid.faktisk) : ''
+        }`;
+        dagerMedLikArbeidstid.set(key, [...(dagerMedLikArbeidstid.get(key) ?? []), isoDate]);
+    });
+
+    return Array.from(dagerMedLikArbeidstid.values()).flatMap((dager) =>
+        getDateRangesFromDates(dager.map(ISODateToDate)).map((periode) => {
+            const arbeidstid = arbeidsuke.arbeidstidEnkeltdager[dager[0]];
+            return {
+                periode,
+                normalt: arbeidstid.normalt,
+                faktisk: arbeidstid.faktisk,
+            };
+        }),
+    );
+};
 
 const getAlleArbeidsukerIPerioder = (perioder: PeriodeMedArbeidstid[]): ArbeidsukeMap => {
     const arbeidsukerMap: ArbeidsukeMap = {};
@@ -54,24 +83,27 @@ const getEndretArbeidstid = (
         const endring = endringUkeMap[isoDateRange];
         const arbeidsuker = getAlleArbeidsukerIPerioder(arbeidsaktivitet.perioderMedArbeidstid);
         const arbeidsuke = arbeidsuker[isoDateRange];
-        const dagerSøktFor = getDagerFraEnkeltdagMap(arbeidsuke.arbeidstidEnkeltdager);
         const { antallDagerMedArbeidstid } = arbeidsuke;
 
-        const jobberNormaltTimerPerDag = beregnSnittTimerPerDag(arbeidsuke.normalt.uke, antallDagerMedArbeidstid);
+        if (!erArbeidsukeEndret(arbeidsuke, endring)) {
+            return;
+        }
+
         const faktiskArbeidTimerPerDag = beregnEndretFaktiskArbeidstidPerDag(endring, antallDagerMedArbeidstid);
 
-        /** Splitt opp hvis det er enkeltdager i uken */
-        const perioder = getDateRangesFromDates(dagerSøktFor.map(ISODateToDate));
-        perioder.sort(sortDateRange).forEach((periode) => {
-            perioderMedEndretArbeidstid[dateRangeToISODateRange(periode)] = {
-                jobberNormaltTimerPerDag: durationToISODuration(jobberNormaltTimerPerDag),
-                faktiskArbeidTimerPerDag: durationToISODuration(faktiskArbeidTimerPerDag),
-                _opprinneligNormaltPerDag: durationToISODuration(arbeidsuke.normalt.dag),
-                _opprinneligFaktiskPerDag: arbeidsuke.faktisk
-                    ? durationToISODuration(arbeidsuke.faktisk.dag)
-                    : undefined,
-            };
-        });
+        const perioder = getArbeidstidPerioder(arbeidsuke);
+        perioder
+            .sort((a, b) => sortDateRange(a.periode, b.periode))
+            .forEach((periode) => {
+                perioderMedEndretArbeidstid[dateRangeToISODateRange(periode.periode)] = {
+                    jobberNormaltTimerPerDag: durationToISODurationMedSekunder(periode.normalt),
+                    faktiskArbeidTimerPerDag: durationToISODurationMedSekunder(faktiskArbeidTimerPerDag),
+                    _opprinneligNormaltPerDag: durationToISODurationMedSekunder(periode.normalt),
+                    _opprinneligFaktiskPerDag: periode.faktisk
+                        ? durationToISODurationMedSekunder(periode.faktisk)
+                        : undefined,
+                };
+            });
     });
 
     return perioderMedEndretArbeidstid;
@@ -81,12 +113,11 @@ const getArbeidsaktivitetArbeidstidInfo = (
     aktivitet: Arbeidsaktivitet,
     aktivitetEndring?: ArbeidstidEndringMap,
 ): ArbeidstidInfo | undefined => {
-    if (aktivitetEndring && aktivitet && Object.keys(aktivitetEndring).length > 0) {
-        return {
-            perioder: getEndretArbeidstid(aktivitetEndring, aktivitet),
-        };
+    if (!aktivitetEndring || !aktivitet) {
+        return undefined;
     }
-    return undefined;
+    const perioder = getEndretArbeidstid(aktivitetEndring, aktivitet);
+    return Object.keys(perioder).length > 0 ? { perioder } : undefined;
 };
 
 export const getArbeidstidApiDataFromSøknadsdata = (
@@ -167,19 +198,19 @@ export const getArbeidstidApiDataFromSøknadsdata = (
                     arbeidsuke.antallDagerMedArbeidstid,
                 );
 
-                /** Splitt opp hvis det er enkeltdager i uken */
-                const dagerSøktFor = getDagerFraEnkeltdagMap(arbeidsuke.arbeidstidEnkeltdager);
-                const perioder = getDateRangesFromDates(dagerSøktFor.map(ISODateToDate));
-                perioder.sort(sortDateRange).forEach((periode) => {
-                    arbeidstidInfo.perioder[dateRangeToISODateRange(periode)] = {
-                        jobberNormaltTimerPerDag: durationToISODuration(jobberNormaltTimerPerDag),
-                        faktiskArbeidTimerPerDag: durationToISODuration(faktiskArbeidTimerPerDag),
-                        _opprinneligNormaltPerDag: durationToISODuration(arbeidsuke.normalt.dag),
-                        _opprinneligFaktiskPerDag: arbeidsuke.faktisk
-                            ? durationToISODuration(arbeidsuke.faktisk.dag)
-                            : undefined,
-                    };
-                });
+                const perioder = getArbeidstidPerioder(arbeidsuke);
+                perioder
+                    .sort((a, b) => sortDateRange(a.periode, b.periode))
+                    .forEach((periode) => {
+                        arbeidstidInfo.perioder[dateRangeToISODateRange(periode.periode)] = {
+                            jobberNormaltTimerPerDag: durationToISODurationMedSekunder(jobberNormaltTimerPerDag),
+                            faktiskArbeidTimerPerDag: durationToISODurationMedSekunder(faktiskArbeidTimerPerDag),
+                            _opprinneligNormaltPerDag: durationToISODurationMedSekunder(periode.normalt),
+                            _opprinneligFaktiskPerDag: periode.faktisk
+                                ? durationToISODurationMedSekunder(periode.faktisk)
+                                : undefined,
+                        };
+                    });
             });
 
             arbeidstakerList.push({
@@ -210,7 +241,7 @@ export const getFaktiskArbeidTimerPerDagForUkjentArbeidsforhold = (
     arbeiderIPerioden: ArbeiderIPeriodenSvar,
     arbeidsuke: Pick<Arbeidsuke, 'normalt' | 'antallDagerMedArbeidstid'>,
     endring?: ArbeidstidEndring,
-): Duration => {
+): DurationMedSekunder => {
     if (!endring && arbeiderIPerioden === ArbeiderIPeriodenSvar.redusert) {
         throw 'Faktisk arbeidstid mangler for redusert arbeidsforhold';
     }

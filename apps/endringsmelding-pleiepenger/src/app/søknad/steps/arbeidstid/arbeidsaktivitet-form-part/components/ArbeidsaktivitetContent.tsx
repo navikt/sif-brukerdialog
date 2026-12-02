@@ -22,13 +22,7 @@ import { harFjernetFerieIPeriode } from '@app/utils';
 import { Alert, BodyShort, Heading, VStack } from '@navikt/ds-react';
 import { YesOrNo } from '@navikt/sif-common-core-ds/src/types';
 import { FormikInputGroup, FormikYesOrNoQuestion } from '@navikt/sif-common-formik-ds';
-import {
-    dateFormatter,
-    DateRange,
-    dateRangeToISODateRange,
-    isDateInDateRange,
-    ISODateRangeToDateRange,
-} from '@navikt/sif-common-utils';
+import { dateFormatter, DateRange, dateRangeToISODateRange } from '@navikt/sif-common-utils';
 import { useState } from 'react';
 
 import { ArbeidsaktivitetFormValues } from '../../ArbeidstidForm';
@@ -36,7 +30,11 @@ import {
     cleanupArbeidsaktivitetEndringer,
     getUkjentArbeidsaktivitetArbeidstidValidator,
 } from '../../arbeidstidStepUtils';
-import { arbeidsaktivitetUtils, getEndringerForArbeidsukeForm } from '../arbeidsaktivitetUtils';
+import {
+    arbeidsaktivitetUtils,
+    getEndringerForArbeidsukeForm,
+    harEndretArbeidstidIPeriode,
+} from '../arbeidsaktivitetUtils';
 import ArbeiderIPeriodenSpørsmål from './ArbeiderIPeriodenSpørsmål';
 import ArbeidsaktivitetUtenforPeriodeInfo from './ArbeidsaktivitetUtenforPeriodeInfo';
 
@@ -93,11 +91,7 @@ const ArbeidsaktivitetContent = ({
     };
 
     const renderAccordionHeader = (periode: PeriodeMedArbeidstid) => {
-        const harEndringer =
-            endringer !== undefined &&
-            Object.keys(endringer)
-                .map(ISODateRangeToDateRange)
-                .some((dr) => isDateInDateRange(dr.from, periode));
+        const harEndringer = harEndretArbeidstidIPeriode(periode, endringer, erNyArbeidsgiver);
 
         const harFjernetFerie =
             lovbestemtFerie !== undefined ? harFjernetFerieIPeriode(lovbestemtFerie, periode) : false;
