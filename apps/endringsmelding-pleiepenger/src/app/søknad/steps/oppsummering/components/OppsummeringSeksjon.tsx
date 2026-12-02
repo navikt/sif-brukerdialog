@@ -7,7 +7,7 @@ interface Props {
     tittel: string;
     endreLabel: string;
     onEndre: () => void;
-    /** Styrer «Endret»-taggen, og om «Ingen endring registrert» vises i stedet for children */
+    /** Seksjonen vises bare når det er en endring */
     harEndring: boolean;
     children: ReactNode;
 }

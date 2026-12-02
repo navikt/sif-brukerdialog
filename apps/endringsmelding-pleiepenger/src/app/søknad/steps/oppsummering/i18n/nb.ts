@@ -1,14 +1,11 @@
 export const oppsummeringStepMessages_nb = {
     'endringerTekstoppsummering.endret': 'Du har {endringer}.',
-    'endringerTekstoppsummering.endret.arbeidstid':
-        '{antallTotalt, plural, one {endret arbeidstid} other {endret arbeidstid i {antallEndret} av {antallTotalt} arbeidsforhold}}',
+    'endringerTekstoppsummering.endret.arbeidstid': 'endret arbeidstid',
     'endringerTekstoppsummering.endret.ferie':
         '{type, select, lagtTil {lagt til feriedager} fjernet {fjernet feriedager} other {lagt til og fjernet feriedager}}',
     'endringerTekstoppsummering.endret.tilsynsordning': 'endret tid i omsorgstilbud',
     'endringerTekstoppsummering.uendret': '{uendret} er uendret.',
     'endringerTekstoppsummering.uendret.arbeidstid': 'arbeidstiden',
-    'endringerTekstoppsummering.uendret.andreArbeidsforhold':
-        '{antall, plural, one {det andre arbeidsforholdet} =2 {de to andre arbeidsforholdene} other {de {antall} andre arbeidsforholdene}}',
     'endringerTekstoppsummering.uendret.ferie': 'ferie',
     'endringerTekstoppsummering.uendret.tilsynsordning': 'tid i omsorgstilbud',
 
@@ -42,7 +39,6 @@ export const oppsummeringStepMessages_nb = {
     'oppsummeringStep.endre.ukjentArbeidsforhold': 'Endre nytt arbeidsforhold',
 
     'oppsummeringStep.submit.label': 'Send melding om endring',
-    'oppsummeringStep.bekreftOgSendInn.tittel': 'Bekreft og send inn',
     'oppsummeringStep.bekrefter.tekst':
         'Jeg bekrefter at opplysningene jeg har gitt er riktige, og at jeg ikke har holdt tilbake opplysninger som har betydning for min rett til pleiepenger.',
 

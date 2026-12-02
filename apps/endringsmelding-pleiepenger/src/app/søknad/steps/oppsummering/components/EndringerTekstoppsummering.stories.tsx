@@ -15,24 +15,36 @@ type Story = StoryObj<typeof EndringerTekstoppsummering>;
 
 export const EttAvTreArbeidsforholdOgFerie: Story = {
     args: {
-        arbeidsforhold: { antallEndret: 1, antallTotalt: 3 },
-        ferie: { harLagtTil: true, harFjernet: false },
-        tilsynsordningErEndret: false,
+        endringer: {
+            arbeidstid: { erEndret: true },
+            ferie: { erEndret: true, harLagtTil: true, harFjernet: false },
+            tilsynsordning: { erEndret: false },
+            harIngenEndringer: false,
+            harEndretAlt: false,
+        },
     },
 };
 
 export const KunOmsorgstilbud: Story = {
     args: {
-        arbeidsforhold: { antallEndret: 0, antallTotalt: 1 },
-        ferie: { harLagtTil: false, harFjernet: false },
-        tilsynsordningErEndret: true,
+        endringer: {
+            arbeidstid: { erEndret: false },
+            ferie: { erEndret: false, harLagtTil: false, harFjernet: false },
+            tilsynsordning: { erEndret: true },
+            harIngenEndringer: false,
+            harEndretAlt: false,
+        },
     },
 };
 
 export const AltEndret: Story = {
     args: {
-        arbeidsforhold: { antallEndret: 2, antallTotalt: 2 },
-        ferie: { harLagtTil: true, harFjernet: true },
-        tilsynsordningErEndret: true,
+        endringer: {
+            arbeidstid: { erEndret: true },
+            ferie: { erEndret: true, harLagtTil: true, harFjernet: true },
+            tilsynsordning: { erEndret: true },
+            harIngenEndringer: false,
+            harEndretAlt: true,
+        },
     },
 };
