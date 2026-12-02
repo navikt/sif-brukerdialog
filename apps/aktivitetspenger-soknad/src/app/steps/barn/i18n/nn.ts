@@ -6,7 +6,7 @@ export const barnStegMessages_nn: Record<keyof typeof barnStegMessages_nb, strin
     'barnSteg.registrerteBarn.tittel': 'Barn registrert på deg i Folkeregisteret:',
     'barnSteg.barnStemmer.ja.label': 'Ja',
     'barnSteg.barnStemmer.nei.label': 'Nei',
-    'barnSteg.barnStemmer.spørsmål': 'Stemmer opplysninga me har om registrerte barn?',
+    'barnSteg.barnStemmer.spørsmål': 'Stemmer opplysningane frå Folkeregisteret',
     'barnForm.validation.informasjonStemmer.yesOrNoIsUnanswered': 'Du må svare på om opplysninga stemmer',
     'barnSteg.opplysninger.info.tittel': 'Opplysningar om barn',
     'barnSteg.opplysninger.info.text':

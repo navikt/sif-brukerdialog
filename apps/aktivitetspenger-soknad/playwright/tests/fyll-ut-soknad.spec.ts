@@ -81,7 +81,7 @@ miljøer.forEach(({ miljø, appVersion, startdatoErSynlig }) => {
         await svarNei(page, jobbetUtenforNorgeSpørsmål);
         await gåTilNesteSteg(page, 'barn');
 
-        const barnSpørsmål = /Stemmer opplysningene vi har om registrerte barn?/;
+        const barnSpørsmål = /Stemmer opplysningene fra Folkeregisteret?/;
         await expect(page.getByRole('radiogroup', { name: barnSpørsmål })).toBeVisible();
         await testAccessibility(page);
         await svarJa(page, barnSpørsmål);
