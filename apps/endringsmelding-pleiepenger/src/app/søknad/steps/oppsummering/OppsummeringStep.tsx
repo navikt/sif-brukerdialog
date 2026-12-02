@@ -3,16 +3,16 @@ import { useEndreFraOppsummering } from '@app/hooks/useEndreFraOppsummering';
 import { useStepConfig } from '@app/hooks/useStepConfig';
 import { AppText, useAppIntl } from '@app/i18n';
 import { getSøknadStepRoute } from '@app/søknad/config/SøknadRoutes';
-import { StepId } from '@app/søknad/config/StepId';
+import { EndringStepId, StepId } from '@app/søknad/config/StepId';
 import actionsCreator from '@app/søknad/context/action/actionCreator';
 import SøknadStep from '@app/søknad/SøknadStep';
 import { Søknadsdata } from '@app/types';
 import { getApiDataFromSøknadsdata, harUkjentArbeidsforholdMenHarIkkeBesvartArbeidstid } from '@app/utils';
-import { Alert, BodyLong, ErrorSummary, Heading, Link, VStack } from '@navikt/ds-react';
+import { BodyLong, ErrorSummary, Link, VStack } from '@navikt/ds-react';
 import { ErrorSummaryItem } from '@navikt/ds-react/ErrorSummary';
 import { getIntlFormErrorHandler, getTypedFormComponents } from '@navikt/sif-common-formik-ds';
 import { usePrevious } from '@sif/hooks';
-import { SifInfoCard } from '@sif/soknad-ui/components';
+import { SifAlert, SifInfoCard } from '@sif/soknad-ui/components';
 import { useSkyraReloader } from '@sif/surveys';
 import { getCheckedValidator } from '@sif/validation';
 import { useEffect, useRef } from 'react';
@@ -35,7 +35,7 @@ export interface OppsummeringFormValues {
     [OppsummeringFormFields.harBekreftetOpplysninger]: boolean;
 }
 
-const { FormikWrapper, Form, ConfirmationCheckbox, Checkbox } = getTypedFormComponents<
+const { FormikWrapper, Form, ConfirmationCheckbox } = getTypedFormComponents<
     OppsummeringFormFields,
     OppsummeringFormValues
 >();
@@ -43,8 +43,6 @@ const { FormikWrapper, Form, ConfirmationCheckbox, Checkbox } = getTypedFormComp
 const getInitialValues = (søknadsdata: Søknadsdata): OppsummeringFormValues => ({
     harBekreftetOpplysninger: søknadsdata.oppsummering?.harBekreftetOpplysninger || false,
 });
-
-const brukConfirmationCheckbox = true;
 
 const OppsummeringStep = () => {
     useSkyraReloader();
@@ -84,7 +82,7 @@ const OppsummeringStep = () => {
     );
 
     if (!apiData) {
-        return <Alert variant="error">ApiData er undefined</Alert>;
+        return <SifAlert variant="error">ApiData er undefined</SifAlert>;
     }
 
     const {
@@ -94,14 +92,20 @@ const OppsummeringStep = () => {
         dataBruktTilUtledning: { ukjenteArbeidsforhold },
     } = apiData.ytelse;
 
-    const endringer = oppsummeringStepUtils.getEndringer(apiData.ytelse);
-    const harIngenEndringer = !endringer.ferie && !endringer.arbeidstid && !endringer.tilsynsordning;
+    const endringer = oppsummeringStepUtils.getOppsummeringEndringer(apiData.ytelse);
+    const { harIngenEndringer } = endringer;
     const harGyldigArbeidstid = oppsummeringStepUtils.erArbeidstidEndringerGyldig(arbeidstid);
     const harFeilPgaManglendeArbeidstidInfo = harUkjentArbeidsforholdMenHarIkkeBesvartArbeidstid(sak, apiData);
     const nyeArbeidsforhold = oppsummeringStepUtils.getNyeArbeidsforhold(
         sak.arbeidsgivereIkkeISak,
         ukjenteArbeidsforhold,
     );
+
+    const onEndre = (endringStepId: EndringStepId) => {
+        if (!isSubmitting) {
+            endre(endringStepId);
+        }
+    };
 
     return (
         <SøknadStep stepId={stepId} stepConfig={stepConfig} includeBackLink={includeBackLink}>
@@ -112,14 +116,7 @@ const OppsummeringStep = () => {
                     </SifInfoCard>
                 )}
 
-                <EndringerTekstoppsummering
-                    arbeidsforhold={{
-                        antallEndret: oppsummeringStepUtils.getAntallArbeidsforholdMedEndretArbeidstid(arbeidstid),
-                        antallTotalt: oppsummeringStepUtils.getAntallArbeidsforholdTotalt(sak, arbeidstid),
-                    }}
-                    ferie={oppsummeringStepUtils.getFerieEndringer(lovbestemtFerie)}
-                    tilsynsordningErEndret={endringer.tilsynsordning}
-                />
+                <EndringerTekstoppsummering endringer={endringer} />
 
                 <VStack gap="space-16">
                     {nyeArbeidsforhold.length > 0 && (
@@ -136,17 +133,17 @@ const OppsummeringStep = () => {
 
                     <OppsummeringSeksjon
                         tittel={text('oppsummeringStep.seksjon.ferie.tittel')}
-                        harEndring={endringer.ferie}
+                        harEndring={endringer.ferie.erEndret}
                         endreLabel={text('oppsummeringStep.seksjon.ferie.endre')}
-                        onEndre={() => (isSubmitting ? null : endre(StepId.LOVBESTEMT_FERIE))}>
+                        onEndre={() => onEndre(StepId.LOVBESTEMT_FERIE)}>
                         {lovbestemtFerie && <LovbestemtFerieOppsummering lovbestemtFerie={lovbestemtFerie} />}
                     </OppsummeringSeksjon>
 
                     <OppsummeringSeksjon
                         tittel={text('oppsummeringStep.seksjon.arbeidstid.tittel')}
-                        harEndring={endringer.arbeidstid}
+                        harEndring={endringer.arbeidstid.erEndret}
                         endreLabel={text('oppsummeringStep.seksjon.arbeidstid.endre')}
-                        onEndre={() => (isSubmitting ? null : endre(StepId.ARBEIDSTID))}>
+                        onEndre={() => onEndre(StepId.ARBEIDSTID)}>
                         {arbeidstid && (
                             <ArbeidstidOppsummering
                                 arbeidstid={arbeidstid}
@@ -158,9 +155,9 @@ const OppsummeringStep = () => {
 
                     <OppsummeringSeksjon
                         tittel={text('oppsummeringStep.seksjon.tilsynsordning.tittel')}
-                        harEndring={endringer.tilsynsordning}
+                        harEndring={endringer.tilsynsordning.erEndret}
                         endreLabel={text('oppsummeringStep.seksjon.tilsynsordning.endre')}
-                        onEndre={() => (isSubmitting ? null : endre(StepId.TILSYNSORDNING))}>
+                        onEndre={() => onEndre(StepId.TILSYNSORDNING)}>
                         {tilsynsordning && (
                             <TilsynsordningOppsummering
                                 tilsynsordning={tilsynsordning}
@@ -169,11 +166,7 @@ const OppsummeringStep = () => {
                         )}
                     </OppsummeringSeksjon>
 
-                    <FlereEndringer
-                        endringer={endringer}
-                        harIngenEndringer={harIngenEndringer}
-                        onEndre={(id) => (isSubmitting ? null : endre(id))}
-                    />
+                    <FlereEndringer endringer={endringer} onEndre={onEndre} />
                 </VStack>
 
                 {harFeilPgaManglendeArbeidstidInfo && (
@@ -214,25 +207,12 @@ const OppsummeringStep = () => {
                                     isFinalSubmit={true}
                                     submitPending={isSubmitting}
                                     backButtonDisabled={isSubmitting}>
-                                    {brukConfirmationCheckbox ? (
-                                        <ConfirmationCheckbox
-                                            disabled={isSubmitting || !harGyldigArbeidstid}
-                                            label={text('oppsummeringStep.bekrefter.tekst')}
-                                            validate={getCheckedValidator()}
-                                            name={OppsummeringFormFields.harBekreftetOpplysninger}
-                                        />
-                                    ) : (
-                                        <VStack gap="space-8">
-                                            <Heading level="2" size="small">
-                                                <AppText id="oppsummeringStep.bekreftOgSendInn.tittel" />
-                                            </Heading>
-                                            <Checkbox
-                                                name={OppsummeringFormFields.harBekreftetOpplysninger}
-                                                validate={getCheckedValidator()}
-                                                label={<AppText id="oppsummeringStep.bekrefter.tekst" />}
-                                            />
-                                        </VStack>
-                                    )}
+                                    <ConfirmationCheckbox
+                                        disabled={isSubmitting || !harGyldigArbeidstid}
+                                        label={text('oppsummeringStep.bekrefter.tekst')}
+                                        validate={getCheckedValidator()}
+                                        name={OppsummeringFormFields.harBekreftetOpplysninger}
+                                    />
                                 </Form>
 
                                 {sendSøknadError && (
