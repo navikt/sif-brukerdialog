@@ -33,15 +33,15 @@ sif-api (ung-brukerdialog-api)
 
 | Fil                                                                          | Formål                                                                                  |
 | ---------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| `@sif/ung-brukerdialog-api` (npm)                                         | Kilde til `OppgaveType`, `OppgaveYtelsetype`, `OppgaveStatus`                           |
+| `@sif/ung-brukerdialog-api` (npm)                                            | Kilde til `OppgaveType`, `OppgaveYtelsetype`, `OppgaveStatus`                           |
 | `packages/core/sif-api/src/ung-brukerdialog/oppgaver/parse/parseOppgaver.ts` | Registry som kobler backendens `OppgaveType` til riktig parser                          |
 | `packages/core/sif-api/src/ung-brukerdialog/oppgaver/parse/oppgaver/`        | Én parser per oppgavetype, pluss felles base-, respons- og vilkårshjelpere              |
 | `packages/core/sif-api/src/ung-brukerdialog/oppgaver/Oppgave.ts`             | `ParsedOppgavetype`-enum og alle oppgave-interfaces                                     |
 | `src/modules/oppgavepaneler/oppgaveLovverk.ts`                               | Tabell over lovverk per `OppgaveType` og ytelse                                         |
 | `src/modules/oppgavepaneler/<type>/<Panel>.mockData.ts`                      | Mock-objekter (uløst + besvart) per ytelsetype                                          |
 | `src/modules/oppgavepaneler/<type>/<Panel>.stories.tsx`                      | Individuelle Storybook-stories under `/Aktivitetspenger` eller `/Ungdomsprogramytelsen` |
-| `src/modules/oppgavepaneler/storybook/OppgaveLovverkUPY.stories.tsx`        | Oppgaver og regelverk for UPY                                                          |
-| `src/modules/oppgavepaneler/storybook/OppgaveLovverkAKT.stories.tsx`        | Oppgaver og regelverk for AKT                                                          |
+| `src/modules/oppgavepaneler/storybook/OppgaveLovverkUPY.stories.tsx`         | Oppgaver og regelverk for UPY                                                           |
+| `src/modules/oppgavepaneler/storybook/OppgaveLovverkAKT.stories.tsx`         | Oppgaver og regelverk for AKT                                                           |
 | `src/storybook/storyUtils.tsx`                                               | `StoryBox`, `StateLabel`, `PanelPreviewWrapper`, `renderOppgaveStandardStater`          |
 | `apps/<ytelse>-innsyn/mock/data/oppgaver.ts`                                 | DTO-mocker for demoappens oppgavescenarioer                                             |
 | `apps/<ytelse>-innsyn/mock/data/varseltekster.ts`                            | Varseltekster brukt av DTO-mockene                                                      |
@@ -56,7 +56,7 @@ Lovhenvisninger er sentralisert i én tabell per backend-`OppgaveType`. Lovverke
 
 ```ts
 const upy = [arbeidsmarkedsloven13, forskriftUpy11];
-const aktInntekt = [arbeidsmarkedsloven13, forskriftAktivitetspenger2];
+const aktInntekt = [folketrygdloven25_13, forskriftAktivitetspenger2];
 const aktOpphor = [folketrygdloven25_13, forskriftAktivitetspenger2];
 
 export const OPPGAVE_LOVVERK: Record<OppgaveType, Partial<Record<OppgaveYtelsetype, Lovlenke[]>>> = {
