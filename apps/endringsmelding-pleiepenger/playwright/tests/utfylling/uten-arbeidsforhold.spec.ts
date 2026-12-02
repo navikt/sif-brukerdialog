@@ -10,16 +10,15 @@ test('arbeidstid-steget fungerer normalt når bruker ikke har arbeidsforhold', a
     await page.getByTestId('bekreft-label').click();
     await page.getByRole('main').getByTestId('typedFormikForm-submitButton').click();
 
-    await expect(page).toHaveTitle('Arbeidstid - Endringsmelding for pleiepenger sykt barn');
-    await expect(page.getByText('Ingen arbeidsforhold med registrert arbeidstid er tilgjengelig for endring.')).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Forrige steg' })).toBeVisible();
+    await expect(page).toHaveTitle('Jobb i pleiepengeperioden - Endringsmelding for pleiepenger sykt barn');
+    await expect(
+        page.getByText('Ingen arbeidsforhold med registrert arbeidstid er tilgjengelig for endring.'),
+    ).toBeVisible();
     await expect(page.getByRole('main').getByTestId('typedFormikForm-submitButton')).toBeVisible();
 
     await page.getByRole('main').getByTestId('typedFormikForm-submitButton').click();
     await expect(page).toHaveTitle('Oppsummering - Endringsmelding for pleiepenger sykt barn');
-    await expect(page.getByRole('link', { name: 'Endre arbeidstid' })).toBeVisible();
-
-    await page.getByRole('link', { name: 'Endre arbeidstid' }).click();
-    await expect(page).toHaveTitle('Arbeidstid - Endringsmelding for pleiepenger sykt barn');
+    await page.getByRole('link', { name: 'Endre jobb' }).click();
+    await expect(page).toHaveTitle('Jobb i pleiepengeperioden - Endringsmelding for pleiepenger sykt barn');
     await expect(page.getByRole('button', { name: 'Ok, gå til oppsummering' })).toBeVisible();
 });
