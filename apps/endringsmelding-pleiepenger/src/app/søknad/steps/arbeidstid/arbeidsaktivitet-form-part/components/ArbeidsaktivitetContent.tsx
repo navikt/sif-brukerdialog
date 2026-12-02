@@ -4,7 +4,7 @@ import DateRangeExpansionCards from '@app/components/date-range-expansion-cards/
 import EndretTag from '@app/components/tags/EndretTag';
 import FerieTag from '@app/components/tags/FerieTag';
 import TagsContainer from '@app/components/tags/tags-container/TagsContainer';
-import { AppText } from '@app/i18n';
+import { AppText, useAppIntl } from '@app/i18n';
 import ArbeidstidUker from '@app/modules/arbeidstid-uker/ArbeidstidUker';
 import { ArbeidstidUkerItem } from '@app/modules/arbeidstid-uker/types/ArbeidstidUkerItem';
 import EndreArbeidstidForm from '@app/modules/endre-arbeidstid-form/EndreArbeidstidForm';
@@ -22,13 +22,7 @@ import { harFjernetFerieIPeriode } from '@app/utils';
 import { Alert, BodyShort, Heading, VStack } from '@navikt/ds-react';
 import { YesOrNo } from '@navikt/sif-common-core-ds/src/types';
 import { FormikInputGroup, FormikYesOrNoQuestion } from '@navikt/sif-common-formik-ds';
-import {
-    dateFormatter,
-    DateRange,
-    dateRangeToISODateRange,
-    isDateInDateRange,
-    ISODateRangeToDateRange,
-} from '@navikt/sif-common-utils';
+import { dateFormatter, DateRange, dateRangeToISODateRange } from '@navikt/sif-common-utils';
 import { useState } from 'react';
 
 import { ArbeidsaktivitetFormValues } from '../../ArbeidstidForm';
@@ -36,7 +30,11 @@ import {
     cleanupArbeidsaktivitetEndringer,
     getUkjentArbeidsaktivitetArbeidstidValidator,
 } from '../../arbeidstidStepUtils';
-import { arbeidsaktivitetUtils, getEndringerForArbeidsukeForm } from '../arbeidsaktivitetUtils';
+import {
+    arbeidsaktivitetUtils,
+    getEndringerForArbeidsukeForm,
+    harEndretArbeidstidIPeriode,
+} from '../arbeidsaktivitetUtils';
 import ArbeiderIPeriodenSpørsmål from './ArbeiderIPeriodenSpørsmål';
 import ArbeidsaktivitetUtenforPeriodeInfo from './ArbeidsaktivitetUtenforPeriodeInfo';
 
@@ -61,7 +59,9 @@ const ArbeidsaktivitetContent = ({
     tillattEndringsperiode,
     onArbeidstidAktivitetChange,
 }: Props) => {
+    const { text } = useAppIntl();
     const [arbeidsukerForEndring, setArbeidsukerForEndring] = useState<Arbeidsuke[] | undefined>();
+    const [dialogErÅpen, setDialogErÅpen] = useState(false);
     const [resetUkerTabellCounter, setResetUkerTabellCounter] = useState(0);
 
     const erNyArbeidsgiver =
@@ -81,19 +81,17 @@ const ArbeidsaktivitetContent = ({
                 )}
                 visEndringSomOpprinnelig={erNyArbeidsgiver}
                 triggerResetValgCounter={resetUkerTabellCounter}
+                arbeidstidKolonneTittel={text('arbeidstidUkeTabell.header.arbeidstid.title')}
                 onEndreUker={(uker: ArbeidstidUkerItem[]) => {
                     setArbeidsukerForEndring(uker.map((uke) => periode.arbeidsuker[uke.isoDateRange]));
+                    setDialogErÅpen(true);
                 }}
             />
         );
     };
 
     const renderAccordionHeader = (periode: PeriodeMedArbeidstid) => {
-        const harEndringer =
-            endringer !== undefined &&
-            Object.keys(endringer)
-                .map(ISODateRangeToDateRange)
-                .some((dr) => isDateInDateRange(dr.from, periode));
+        const harEndringer = harEndretArbeidstidIPeriode(periode, endringer, erNyArbeidsgiver);
 
         const harFjernetFerie =
             lovbestemtFerie !== undefined ? harFjernetFerieIPeriode(lovbestemtFerie, periode) : false;
@@ -132,7 +130,7 @@ const ArbeidsaktivitetContent = ({
                         <VStack gap="space-8">
                             <FormikYesOrNoQuestion
                                 name={`${parentFieldName}.mottarOmsorgsstønad`}
-                                legend="Mottar du omsorgsstønad i perioden du skal endre?"
+                                legend={text('arbeidsaktivitetContent.omsorgsstønad.legend')}
                             />
                             {mottarOmsorgsstønad === YesOrNo.YES && (
                                 <Alert variant="info">
@@ -200,35 +198,36 @@ const ArbeidsaktivitetContent = ({
             )}
             <EndreArbeidstidModal
                 title={arbeidsaktivitet.navn}
-                isVisible={arbeidsukerForEndring !== undefined}
-                onClose={() => setArbeidsukerForEndring(undefined)}>
-                <EndreArbeidstidForm
-                    arbeidsuker={arbeidsukerForEndring || []}
-                    lovbestemtFerie={lovbestemtFerie}
-                    endring={
-                        arbeidsukerForEndring && endringer
-                            ? getEndringerForArbeidsukeForm(arbeidsukerForEndring, endringer)
-                            : undefined
-                    }
-                    onCancel={() => setArbeidsukerForEndring(undefined)}
-                    onSubmit={(data) => {
-                        setArbeidsukerForEndring(undefined);
-                        const nyeEndringer: ArbeidstidEndringMap = {};
-                        data.perioder.forEach((periode) => {
-                            nyeEndringer[dateRangeToISODateRange(periode)] = data.endring;
-                        });
-                        onArbeidstidAktivitetChange(
-                            cleanupArbeidsaktivitetEndringer(
-                                {
-                                    ...endringer,
-                                    ...nyeEndringer,
-                                },
-                                arbeidsaktivitet,
-                            ),
-                        );
-                        setResetUkerTabellCounter(resetUkerTabellCounter + 1);
-                    }}
-                />
+                open={dialogErÅpen}
+                onClose={() => setDialogErÅpen(false)}
+                onClosed={() => setArbeidsukerForEndring(undefined)}>
+                {arbeidsukerForEndring && (
+                    <EndreArbeidstidForm
+                        arbeidsuker={arbeidsukerForEndring}
+                        lovbestemtFerie={lovbestemtFerie}
+                        endring={
+                            endringer ? getEndringerForArbeidsukeForm(arbeidsukerForEndring, endringer) : undefined
+                        }
+                        onCancel={() => setDialogErÅpen(false)}
+                        onSubmit={(data) => {
+                            setDialogErÅpen(false);
+                            const nyeEndringer: ArbeidstidEndringMap = {};
+                            data.perioder.forEach((periode) => {
+                                nyeEndringer[dateRangeToISODateRange(periode)] = data.endring;
+                            });
+                            onArbeidstidAktivitetChange(
+                                cleanupArbeidsaktivitetEndringer(
+                                    {
+                                        ...endringer,
+                                        ...nyeEndringer,
+                                    },
+                                    arbeidsaktivitet,
+                                ),
+                            );
+                            setResetUkerTabellCounter(resetUkerTabellCounter + 1);
+                        }}
+                    />
+                )}
             </EndreArbeidstidModal>
         </VStack>
     );

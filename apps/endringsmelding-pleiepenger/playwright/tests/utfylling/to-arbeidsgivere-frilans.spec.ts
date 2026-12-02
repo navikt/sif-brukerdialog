@@ -9,28 +9,30 @@ test('test', async ({ page }) => {
     await page.getByTestId('endreLovbestemtFerie').check();
     await page.getByTestId('endreArbeidstid').check();
     await page.getByLabel('Jeg bekrefter at jeg har').check();
-    await page.getByTestId('typedFormikForm-submitButton').click();
+    await page.getByRole('main').getByTestId('typedFormikForm-submitButton').click();
 
     /** Ferie (ingen endringer) */
-    await page.getByTestId('typedFormikForm-submitButton').click();
+    await page.getByRole('main').getByTestId('typedFormikForm-submitButton').click();
 
     /** Arbeidstid */
     await page.getByTestId('aktivitet_a_947064649').getByRole('button', { name: 'Vis mer' }).click();
     await testAccessibility(page);
     await page.getByTestId('aktivitet_a_947064649').getByTestId('uke_44').getByTestId('endre-button').click();
-    await page.getByTestId('timer-verdi').click();
-    await page.getByTestId('timer-verdi').fill('8,75');
+    await page.getByTestId('timer-verdi_hours').click();
+    await page.getByTestId('timer-verdi_hours').fill('8');
+    await page.getByTestId('timer-verdi_minutes').fill('45');
     await testAccessibility(page);
     await page.getByRole('button', { name: 'Ok' }).click();
     await page.getByTestId('aktivitet_a_947064640').getByRole('button', { name: 'Vis mer' }).click();
     await page.getByTestId('dateRangeAccordion_1_header').click();
     await page.getByRole('button', { name: 'Endre uke 4 (23.01.2023 - 29.' }).click();
-    await page.getByTestId('timer-verdi').click();
-    await page.getByTestId('timer-verdi').fill('1,5');
+    await page.getByTestId('timer-verdi_hours').click();
+    await page.getByTestId('timer-verdi_hours').fill('1');
+    await page.getByTestId('timer-verdi_minutes').fill('30');
     await page.getByRole('button', { name: 'Ok', exact: true }).click();
     await page.getByTestId('uke_5').getByTestId('endre-button').click();
-    await page.getByTestId('timer-verdi').click();
-    await page.getByTestId('timer-verdi').fill('2');
+    await page.getByTestId('timer-verdi_hours').click();
+    await page.getByTestId('timer-verdi_hours').fill('2');
     await testAccessibility(page);
     await page.getByRole('button', { name: 'Ok', exact: true }).click();
     await page.getByTestId('aktivitet_frilanser').getByRole('button', { name: 'Vis mer' }).click();
@@ -38,11 +40,11 @@ test('test', async ({ page }) => {
     await page.getByTestId('aktivitet_frilanser').getByText('- 04.12.2022').click();
     await page.getByTestId('aktivitet_frilanser').getByRole('button', { name: 'Vis alle uker' }).click();
     await page.getByTestId('aktivitet_frilanser').getByTestId('uke_7').getByTestId('endre-button').click();
-    await page.getByTestId('timer-verdi').click();
-    await page.getByTestId('timer-verdi').fill('2');
+    await page.getByTestId('timer-verdi_hours').click();
+    await page.getByTestId('timer-verdi_hours').fill('2');
     await page.getByRole('button', { name: 'Ok', exact: true }).click();
     await testAccessibility(page);
-    await page.getByTestId('typedFormikForm-submitButton').click();
+    await page.getByRole('main').getByTestId('typedFormikForm-submitButton').click();
 
     await expect(page.getByTestId('uke_44').getByTestId('arbeidstid-faktisk')).toContainText(
         '8 t. 45 m.Endret fra 7 t. 30 m.',
@@ -57,10 +59,10 @@ test('test', async ({ page }) => {
         '2 t. 0 m.Endret fra 15 t. 0 m.',
     );
     await testAccessibility(page);
-    await expect(page.getByText('Det er ikke registrert noen endringer i ferie')).toBeVisible();
-    await expect(page.getByText('Det er ikke registrert noen endringer i omsorgstilbud')).toBeVisible();
+    await expect(page.getByText('Endre ferie')).toBeVisible();
+    await expect(page.getByText('Endre omsorgstilbud')).toBeVisible();
     await page.getByText('Jeg bekrefter at').click();
-    await page.getByTestId('typedFormikForm-submitButton').click();
+    await page.getByRole('main').getByTestId('typedFormikForm-submitButton').click();
     await expect(page.getByRole('heading', { name: 'Melding om endring er lagt til saken din' })).toBeVisible();
     await testAccessibility(page);
 });

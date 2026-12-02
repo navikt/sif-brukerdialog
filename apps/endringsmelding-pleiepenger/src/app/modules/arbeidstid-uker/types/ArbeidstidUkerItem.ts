@@ -1,4 +1,5 @@
-import { DateRange, Duration, ISODateRange } from '@navikt/sif-common-utils';
+import { DurationMedSekunder } from '@app/types';
+import { DateRange, ISODateRange } from '@navikt/sif-common-utils';
 
 export interface ArbeidstidUkerItem {
     id: string;
@@ -15,10 +16,10 @@ export interface ArbeidstidUkerItem {
         dagerMedFjernetFerie: Date[];
     };
     opprinnelig: {
-        faktisk?: Duration;
-        normalt: Duration;
+        faktisk?: DurationMedSekunder;
+        normalt: DurationMedSekunder;
     };
     endret?: {
-        faktisk: Duration;
+        faktisk: DurationMedSekunder;
     };
 }

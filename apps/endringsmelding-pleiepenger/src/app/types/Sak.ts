@@ -2,6 +2,7 @@ import { DateDurationMap, DateRange, Duration, ISODate, ISODateRangeMap } from '
 
 import { FeriedagMap } from '../søknad/steps/lovbestemt-ferie/LovbestemtFerieStep';
 import { ArbeidsgiverMedAnsettelseperioder } from './ArbeidsgiverMedAnsettelseperioder';
+import { DurationMedSekunder } from './DurationMedSekunder';
 import { K9SakBarn } from './K9Sak';
 
 export interface Sak {
@@ -45,8 +46,8 @@ export type FaktiskOgNormalArbeidstid = {
 };
 
 export type ArbeidstidPerDag = {
-    faktisk?: Duration;
-    normalt: Duration;
+    faktisk?: DurationMedSekunder;
+    normalt: DurationMedSekunder;
 };
 
 export type ArbeidstidEnkeltdagMap = {
@@ -54,8 +55,8 @@ export type ArbeidstidEnkeltdagMap = {
 };
 
 export interface ArbeidsukeTimer {
-    dag: Duration;
-    uke: Duration;
+    dag: DurationMedSekunder;
+    uke: DurationMedSekunder;
 }
 
 export interface Arbeidsuke {

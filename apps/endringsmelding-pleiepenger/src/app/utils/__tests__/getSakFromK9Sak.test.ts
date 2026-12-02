@@ -16,6 +16,7 @@ import {
     ISODurationToDuration,
 } from '@navikt/sif-common-utils';
 
+import { durationToISODurationMedSekunder } from '../durationMedSekunderUtils';
 import { _getSakFromK9Sak } from '../getSakFromK9Sak';
 
 const {
@@ -375,6 +376,24 @@ describe('getSakFromK9Sak', () => {
             expect(durationToISODuration(uke.faktisk!.uke)).toEqual('PT10H0M');
             expect(durationToISODuration(uke.normalt.dag)).toEqual(durationToISODuration(arbeidstid.normalt));
             expect(durationToISODuration(uke.normalt.uke)).toEqual('PT37H30M');
+        });
+
+        it('bevarer sekunder når arbeidstid summeres for uken', () => {
+            const arbeidstidMedSekunder: ArbeidstidEnkeltdagMap = Object.fromEntries(
+                Object.keys(helUke).map((isoDate) => [
+                    isoDate,
+                    {
+                        faktisk: { hours: '7', minutes: '27', seconds: '36' },
+                        normalt: { hours: '7', minutes: '27', seconds: '36' },
+                    },
+                ]),
+            );
+            const uke = getArbeidsukeFromEnkeltdagerIUken(periodeHelUke, arbeidstidMedSekunder);
+
+            expect(durationToISODurationMedSekunder(uke.faktisk!.dag)).toEqual('PT7H27M36S');
+            expect(durationToISODurationMedSekunder(uke.faktisk!.uke)).toEqual('PT37H18M0S');
+            expect(durationToISODurationMedSekunder(uke.normalt.dag)).toEqual('PT7H27M36S');
+            expect(durationToISODurationMedSekunder(uke.normalt.uke)).toEqual('PT37H18M0S');
         });
     });
     describe('erArbeidsgiverInnenforSøknadsperioder', () => {

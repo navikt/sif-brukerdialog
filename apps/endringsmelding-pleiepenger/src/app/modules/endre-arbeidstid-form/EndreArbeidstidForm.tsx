@@ -12,13 +12,13 @@ import { Alert, BodyShort, Heading, VStack } from '@navikt/ds-react';
 import ExpandableInfo from '@navikt/sif-common-core-ds/src/components/expandable-info/ExpandableInfo';
 import {
     getIntlFormErrorHandler,
-    getNumberFromNumberInputValue,
     getTypedFormComponents,
+    InputTime,
     ValidationError,
 } from '@navikt/sif-common-formik-ds';
 import { FormLayout, getDurationString } from '@navikt/sif-common-ui';
-import { DateRange } from '@navikt/sif-common-utils';
-import { getNumberValidator } from '@sif/validation';
+import { DateRange, decimalDurationToDuration, durationToDecimalDuration } from '@navikt/sif-common-utils';
+import { getTimeValidator } from '@sif/validation';
 import dayjs from 'dayjs';
 
 import UkeTags from '../arbeidstid-uker/components/UkeTags';
@@ -34,6 +34,7 @@ export interface EndreArbeidstidFormProps {
     arbeidsuker: Arbeidsuke[];
     lovbestemtFerie?: LovbestemtFerieSøknadsdata;
     endring?: ArbeidstidEndring;
+    visNormalarbeidstid?: boolean;
     onSubmit: (data: EndreArbeidstidData) => void;
     onCancel: () => void;
 }
@@ -43,10 +44,10 @@ export enum EndreArbeidstidFormField {
 }
 
 export interface EndreArbeidstidFormValues {
-    [EndreArbeidstidFormField.antallTimer]?: string;
+    [EndreArbeidstidFormField.antallTimer]?: Partial<InputTime>;
 }
 
-const { FormikWrapper, Form, NumberInput } = getTypedFormComponents<
+const { FormikWrapper, Form, TimeInput } = getTypedFormComponents<
     EndreArbeidstidFormField,
     EndreArbeidstidFormValues,
     ValidationError
@@ -56,6 +57,7 @@ const EndreArbeidstidForm = ({
     arbeidsuker,
     lovbestemtFerie,
     endring,
+    visNormalarbeidstid,
     onCancel,
     onSubmit,
 }: EndreArbeidstidFormProps) => {
@@ -63,13 +65,10 @@ const EndreArbeidstidForm = ({
     const { text, intl } = appIntl;
 
     const onFormSubmit = (values: EndreArbeidstidFormValues) => {
-        const antallTimer = getNumberFromNumberInputValue(values.antallTimer);
-        if (antallTimer !== undefined) {
-            onSubmit({
-                perioder: arbeidsuker.map((uke) => uke.periode),
-                endring: { timer: antallTimer },
-            });
-        }
+        onSubmit({
+            perioder: arbeidsuker.map((uke) => uke.periode),
+            endring: { timer: durationToDecimalDuration(values.antallTimer ?? {}) },
+        });
     };
 
     if (arbeidsuker.length === 0) {
@@ -89,7 +88,7 @@ const EndreArbeidstidForm = ({
 
     return (
         <FormikWrapper
-            initialValues={{ antallTimer: endring ? `${endring.timer}` : undefined }}
+            initialValues={{ antallTimer: endring ? decimalDurationToDuration(endring.timer) : undefined }}
             onSubmit={onFormSubmit}
             renderForm={() => {
                 return (
@@ -117,8 +116,8 @@ const EndreArbeidstidForm = ({
                         <Form
                             formErrorHandler={getIntlFormErrorHandler(intl, 'endreArbeidstidForm')}
                             includeValidationSummary={true}
-                            submitButtonLabel="Ok"
-                            cancelButtonLabel="Avbryt"
+                            submitButtonLabel={appIntl.text('endreArbeidstidForm.submitButtonLabel')}
+                            cancelButtonLabel={appIntl.text('endreArbeidstidForm.cancelButtonLabel')}
                             onCancel={onCancel}
                             showButtonArrows={false}>
                             <FormLayout.Questions>
@@ -131,7 +130,7 @@ const EndreArbeidstidForm = ({
                                     </Alert>
                                 )}
 
-                                <NumberInput
+                                <TimeInput
                                     name={EndreArbeidstidFormField.antallTimer}
                                     label={
                                         arbeidsuker.length === 1
@@ -142,17 +141,26 @@ const EndreArbeidstidForm = ({
                                             : text('endreArbeidstidForm.timerAvNormalt.flereUker.spm')
                                     }
                                     data-testid="timer-verdi"
-                                    width="xs"
-                                    description={getNormalarbeidstidDescription(appIntl, arbeidsuker)}
-                                    maxLength={5}
+                                    maxHours={getMaksTimer()}
+                                    description={
+                                        visNormalarbeidstid
+                                            ? getNormalarbeidstidDescription(appIntl, arbeidsuker)
+                                            : undefined
+                                    }
+                                    compact={false}
                                     validate={(value) => {
                                         const max = getMaksTimer();
-                                        const error = getNumberValidator({
+                                        const error = getTimeValidator({
                                             required: true,
-                                            min: 0,
-                                            max,
+                                            max: { hours: max, minutes: 0 },
                                         })(value);
-                                        return error ? { key: error, values: { maksTimer: max } } : undefined;
+                                        return error
+                                            ? {
+                                                  key: `endreArbeidstidForm.antallTimer.${error}`,
+                                                  keepKeyUnaltered: true,
+                                                  values: { maksTimer: max },
+                                              }
+                                            : undefined;
                                     }}
                                 />
                             </FormLayout.Questions>
