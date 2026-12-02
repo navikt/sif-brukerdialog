@@ -1,5 +1,4 @@
 import { expect, Page, test } from '@playwright/test';
-
 import { ScenarioType } from '../../mock/scenarios/types';
 import { setScenario } from '../utils/scenario';
 import { testAccessibility } from '../utils/testAccessibility';
@@ -81,7 +80,7 @@ miljøer.forEach(({ miljø, appVersion, startdatoErSynlig }) => {
         await svarNei(page, jobbetUtenforNorgeSpørsmål);
         await gåTilNesteSteg(page, 'barn');
 
-        const barnSpørsmål = /Stemmer opplysningen vi har fra Folkeregistreret?/;
+        const barnSpørsmål = /Stemmer opplysningene fra Folkeregisteret om barn?/;
         await expect(page.getByRole('radiogroup', { name: barnSpørsmål })).toBeVisible();
         await testAccessibility(page);
         await svarJa(page, barnSpørsmål);
