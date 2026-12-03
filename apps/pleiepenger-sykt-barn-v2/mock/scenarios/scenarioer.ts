@@ -1,10 +1,10 @@
-import { ingenBarnProfil, standardProfil } from '@sif/api/mock-data';
+import { ingenBarnProfil, standardProfilMedArbeidsgiver } from '@sif/api/mock-data';
 
 import { ScenarioData, ScenarioType } from './types';
 
 const scenarioData: Record<ScenarioType, ScenarioData> = {
     [ScenarioType.default]: {
-        ...standardProfil,
+        ...standardProfilMedArbeidsgiver,
         mellomlagring: undefined,
     },
     [ScenarioType.ingenRegistrerteBarn]: {

@@ -2,7 +2,7 @@
 
 ## Status
 
-Fase 1 til 4 er implementert. Fase 4 er kodegjennomgått og teknisk verifisert. Brukeren må fortsatt kjøre Playwright for fase 4. Neste implementeringsoppgave er fase 5: arbeidssituasjon.
+Fase 1 til 5 er implementert. Fase 5 er teknisk verifisert. Brukeren må fortsatt kjøre Playwright for fase 4 og 5. Neste implementeringsoppgave er fase 6: arbeidstid.
 
 | Fase | Område                         | Status         |
 | ---- | ------------------------------ | -------------- |
@@ -10,8 +10,8 @@ Fase 1 til 4 er implementert. Fase 4 er kodegjennomgått og teknisk verifisert. 
 | 2    | Kartlegging av data og payload | Ferdig         |
 | 3    | Opplysninger om barnet         | Ferdig         |
 | 4    | Tidsrom                        | Ferdig teknisk |
-| 5    | Arbeidssituasjon               | Neste          |
-| 6    | Arbeidstid                     | Ikke startet   |
+| 5    | Arbeidssituasjon               | Ferdig teknisk |
+| 6    | Arbeidstid                     | Neste          |
 | 7    | Omsorgstilbud                  | Ikke startet   |
 | 8    | Nattevåk og beredskap          | Ikke startet   |
 | 9    | Medlemskap                     | Ikke startet   |
@@ -43,23 +43,13 @@ Implementasjon, review-funn og verifisering er dokumentert i [migreringsloggen](
 
 Gjenstår: brukeren kjører `pnpm --dir apps/pleiepenger-sykt-barn-v2 pw:run`. Konsistens ved endring av søknadsperioden må også verifiseres etter hvert som etterfølgende steg implementeres.
 
-## Neste oppgave: fase 5, arbeidssituasjon
+## Fase 5: Arbeidssituasjon
 
-Dette er den største leveransen etter tidsrom. Her kan det være rom for å refakturere for å forbedre struktur, lesbarhet og testing. Spesielt rundt frilanser.
+Implementasjon og verifisering er dokumentert i [migreringsloggen](pleiepenger-sykt-barn-v2-migrering-logg.md#fase-5-arbeidssituasjon).
 
-Porter:
+Gjenstår: brukeren kjører `pnpm --dir apps/pleiepenger-sykt-barn-v2 pw:run`.
 
-- arbeidsgiveroppslag for valgt periode og synlig feilhåndtering
-- ansatt, frilans, honorar, selvstendig næringsdrivende og utenlandsk næring
-- omsorgsstønad, fosterhjemsgodtgjørelse og opptjening i utlandet
-- verneplikt
-- normalarbeidstid
-- feature toggles for slutt i perioden og normalarbeidstid
-- mapping til arbeidssituasjonsfeltene i generert DTO
-
-Vær særlig oppmerksom på synkronisering av arbeidsgivere, overgang mellom varianter og cleanup av skjulte verdier. Bevar ulike domeneformer i stedet for å presse alle arbeidsformer inn i én komponent.
-
-## Fase 6: Arbeidstid
+## Neste oppgave: fase 6, arbeidstid
 
 Bruk data fra arbeidssituasjon som inngang. Implementer arbeidstid for ansatt, frilans og selvstendig, inkludert:
 

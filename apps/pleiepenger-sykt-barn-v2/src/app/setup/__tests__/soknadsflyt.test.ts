@@ -27,7 +27,18 @@ describe('Klikkbar søknadsflyt', () => {
         const routes: Array<string | undefined> = [];
         for (const stepId of søknadStepOrder.slice(0, -1)) {
             const values =
-                stepId === SøknadStepId.TIDSROM
+                stepId === SøknadStepId.ARBEIDSSITUASJON
+                    ? {
+                          ansatt_arbeidsforhold: [],
+                          frilans: { harHattInntektSomFrilanser: YesOrNo.NO },
+                          selvstendig: { harHattInntektSomSN: YesOrNo.NO },
+                          omsorgsstønad: { mottarOmsorgsstønad: YesOrNo.NO },
+                          fosterhjemsgodtgjørelse: { mottarFosterhjemsgodtgjørelse: YesOrNo.NO },
+                          harOpptjeningUtland: YesOrNo.NO,
+                          harUtenlandskNæring: YesOrNo.NO,
+                          harVærtEllerErVernepliktig: YesOrNo.NO,
+                      }
+                    : stepId === SøknadStepId.TIDSROM
                     ? {
                           periodeFra: '2026-06-01',
                           periodeTil: '2026-06-10',

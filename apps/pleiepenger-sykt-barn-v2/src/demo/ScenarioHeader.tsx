@@ -9,7 +9,7 @@ const groups: Array<ScenarioSelectorHeaderGroup<ScenarioType>> = [
     {
         label: 'Søkersituasjon',
         options: [
-            { value: ScenarioType.default, label: 'Har registrert barn' },
+            { value: ScenarioType.default, label: 'Har registrert barn og arbeidsgiver' },
             { value: ScenarioType.ingenRegistrerteBarn, label: 'Ingen registrerte barn' },
         ],
     },

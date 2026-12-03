@@ -22,8 +22,33 @@ test('velger barn og går gjennom øvrige steg uten å tillate innsending', asyn
         .check();
     await page.locator('button[type="submit"]').click();
 
+    await expect(page.getByRole('heading', { name: 'Arbeidssituasjonen din', exact: true })).toBeVisible();
+    await page
+        .getByRole('radiogroup', {
+            name: 'Stemmer det at du er ansatt hos SNILL TORPEDO i perioden du søker for?',
+            exact: true,
+        })
+        .getByRole('radio', { name: 'Ja', exact: true })
+        .check();
+    await page
+        .getByLabel('Hvor mange timer jobber du normalt per uke hos SNILL TORPEDO?', { exact: true })
+        .fill('37,5');
+    for (const question of [
+        'Mottar du omsorgsstønad fra kommunen?',
+        'Mottar du fosterhjemsgodtgjørelse fra kommunen?',
+        'Jobber du som frilanser eller mottar du honorar?',
+        'Er du selvstendig næringsdrivende i perioden du søker for?',
+        'Har du jobbet som arbeidstaker eller frilanser i et annet EØS-land i løpet av de 3 siste månedene før perioden du søker om?',
+        'Har du jobbet som selvstendig næringsdrivende i et annet EØS-land i løpet av de 3 siste årene før perioden du søker om?',
+    ]) {
+        await page
+            .getByRole('radiogroup', { name: question, exact: true })
+            .getByRole('radio', { name: 'Nei', exact: true })
+            .check();
+    }
+    await page.locator('button[type="submit"]').click();
+
     for (const title of [
-        'Arbeidssituasjonen din',
         'Jobb i søknadsperioden',
         'Omsorgstilbud i søknadsperioden',
         'Nattevåk og beredskap',

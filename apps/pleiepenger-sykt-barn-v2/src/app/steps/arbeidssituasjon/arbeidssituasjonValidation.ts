@@ -1,0 +1,68 @@
+import { datePickerUtils, YesOrNo } from '@sif/rhf';
+import { Virksomhet } from '@sif/soknad-forms';
+import { ISODate } from '@sif/utils';
+import {
+    getISODateValidator,
+    getNumberValidator,
+    getRequiredFieldValidator,
+    ValidateNumberError,
+    validationUtils,
+} from '@sif/validation';
+
+import { getStartdatoForNySomFrilanser } from './arbeidssituasjonStegUtils';
+
+const { parseDatePickerValueToISODate } = datePickerUtils;
+
+export const validateNormalarbeidstid = (value: string | undefined, timerOmsorgsstønad?: string) => {
+    const error = getNumberValidator({ required: true, min: 0, max: 100 })(value);
+    if (error) return error;
+    const timer = validationUtils.getNumberFromNumberInputValue(value);
+    const omsorgstimer = validationUtils.getNumberFromNumberInputValue(timerOmsorgsstønad);
+    if (timer !== undefined && omsorgstimer !== undefined && timer + omsorgstimer > 100) {
+        return `frilansOgOmsorgsstønad.${ValidateNumberError.numberIsTooLarge}`;
+    }
+    return undefined;
+};
+
+export const getFrilansStartdatoValidator = (fraOgMed: ISODate, tilOgMed: ISODate) =>
+    getISODateValidator({ required: true, min: getStartdatoForNySomFrilanser(fraOgMed), max: tilOgMed });
+
+export const getFrilansSluttdatoValidator =
+    (fraOgMed: ISODate, søknadsdato: ISODate, startdato?: string) => (value: string | undefined) => {
+        const error = getISODateValidator({
+            required: true,
+            min: parseDatePickerValueToISODate(startdato),
+            max: søknadsdato,
+        })(value);
+        if (error) return error;
+        const dato = parseDatePickerValueToISODate(value);
+        return dato && dato < fraOgMed ? 'sluttetFørSøknadsperiode' : undefined;
+    };
+
+export const getStønadsdatoValidator =
+    (fraOgMed: ISODate, tilOgMed: ISODate, felt: 'startdato' | 'sluttdato', annenDato?: string) =>
+    (value: string | undefined) => {
+        const error = getISODateValidator({ required: true, min: fraOgMed, max: tilOgMed })(value);
+        if (error) return error;
+        const dato = parseDatePickerValueToISODate(value);
+        const sammenligningsdato = parseDatePickerValueToISODate(annenDato);
+        if (dato && sammenligningsdato) {
+            if (felt === 'startdato' && dato > sammenligningsdato) return 'startetEtterSluttDato';
+            if (felt === 'sluttdato' && dato < sammenligningsdato) return 'sluttetFørStartDato';
+        }
+        return undefined;
+    };
+
+export const validateSlutterUnderveis = (value: YesOrNo | undefined, starterUnderveis?: YesOrNo) =>
+    value === YesOrNo.NO && starterUnderveis === YesOrNo.NO
+        ? 'starter_slutter_undeveis_nei'
+        : getRequiredFieldValidator()(value);
+
+export const getVirksomhetIPeriodeValidator =
+    (fraOgMed: ISODate, tilOgMed: ISODate) => (virksomhet: Virksomhet | undefined) => {
+        const error = getRequiredFieldValidator()(virksomhet);
+        if (error) return error;
+        if (virksomhet?.tom && virksomhet.tom < fraOgMed) return 'sluttetFørSøknadsperiode';
+        if (virksomhet && virksomhet.fom > tilOgMed) return 'startetEtterSøknadsperiode';
+        return undefined;
+    };

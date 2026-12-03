@@ -135,6 +135,34 @@ Kjørt i `packages/core/sif-soknad-forms`:
 
 Playwright-scenariet er oppdatert, men ikke kjørt i denne fasen. Brukeren kjører `pnpm --dir apps/pleiepenger-sykt-barn-v2 pw:run`. Konsistens mot etterfølgende steg må verifiseres når disse implementeres.
 
+## Fase 5: Arbeidssituasjon
+
+Status: implementert og teknisk verifisert 3. desember 2026. Playwright gjenstår.
+
+Resultat:
+
+- Arbeidsgivere for søknadsperioden hentes med `useArbeidsgivere` og synkroniseres uten å miste svar.
+- Feil fra arbeidsgiveroppslaget vises, samtidig som brukeren kan fullføre steget.
+- Ansatt, frilans, honorar, selvstendig næringsdrivende, omsorgsstønad og fosterhjemsgodtgjørelse har egne domenevarianter.
+- Opptjening i utlandet, utenlandsk næring og verneplikt er portert.
+- Skjulte verdier ryddes når svaret endres.
+- Feature toggles styrer spørsmål om å slutte i søknadsperioden og normalarbeidstid for registrerte frilansoppdrag.
+- Mappingen dekker søknadsdata og arbeidssituasjonsfeltene i generert DTO.
+- Playwright-scenariet fyller ut arbeidssituasjonen før det går videre.
+
+### Verifisering
+
+Kjørt i `apps/pleiepenger-sykt-barn-v2`:
+
+| Kommando | Resultat |
+| -------- | -------- |
+| `pnpm test` | 33 tester bestått |
+| `pnpm check:types` | Bestått |
+| `pnpm lint:eslint` | Bestått |
+| `pnpm build` | Bestått, med advarsel om store chunks |
+
+Brukeren kjører `pnpm --dir apps/pleiepenger-sykt-barn-v2 pw:run`.
+
 ## Kartlagte v1-kilder
 
 Stier nedenfor er relative til `apps/pleiepenger-sykt-barn/src/app/søknad/`.

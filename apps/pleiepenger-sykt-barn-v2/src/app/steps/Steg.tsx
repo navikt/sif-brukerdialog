@@ -2,7 +2,6 @@ import { SøknadStepId } from '@app/types/SoknadStepId';
 
 import { PlaceholderSteg } from './PlaceholderSteg';
 
-export const ArbeidssituasjonSteg = () => <PlaceholderSteg stepId={SøknadStepId.ARBEIDSSITUASJON} />;
 export const ArbeidstidSteg = () => <PlaceholderSteg stepId={SøknadStepId.ARBEIDSTID} />;
 export const OmsorgstilbudSteg = () => <PlaceholderSteg stepId={SøknadStepId.OMSORGSTILBUD} />;
 export const NattevåkOgBeredskapSteg = () => <PlaceholderSteg stepId={SøknadStepId.NATTEVÅK_OG_BEREDSKAP} />;

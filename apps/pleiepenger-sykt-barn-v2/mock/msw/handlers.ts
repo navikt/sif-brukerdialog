@@ -21,9 +21,15 @@ export const handlers = [
         await delay(100);
         return HttpResponse.json(store.get().barn);
     }),
-    http.get('**/oppslag/arbeidsgiver', () =>
-        HttpResponse.json({ organisasjoner: [], frilansoppdrag: [], privatarbeidsgiver: [] }),
-    ),
+    http.get('**/oppslag/arbeidsgiver', () => {
+        return HttpResponse.json(
+            store.get().arbeidsgivere ?? {
+                organisasjoner: [],
+                frilansoppdrag: [],
+                privateArbeidsgivere: [],
+            },
+        );
+    }),
     http.post('**/pleiepenger-sykt-barn/innsending', () => HttpResponse.json({}, { status: 202 })),
     http.post('**/vedlegg', async ({ request }) => {
         const formData = await request.formData();

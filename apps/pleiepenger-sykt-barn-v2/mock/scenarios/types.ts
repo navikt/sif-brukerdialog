@@ -1,4 +1,4 @@
-import { zBarnOppslag, zSøker } from '@sif/k9-brukerdialog-prosessering-api';
+import { ArbeidsgivereDto, zBarnOppslag, zSøker } from '@sif/k9-brukerdialog-prosessering-api';
 import { z } from 'zod';
 
 export enum ScenarioType {
@@ -9,5 +9,6 @@ export enum ScenarioType {
 export interface ScenarioData {
     søker: z.infer<typeof zSøker>;
     barn: { barn: Array<z.infer<typeof zBarnOppslag>> };
+    arbeidsgivere?: ArbeidsgivereDto;
     mellomlagring?: Record<string, unknown>;
 }

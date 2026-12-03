@@ -8,21 +8,21 @@ type OrganisasjonEntitet = Omit<OrganisasjonDto, 'ansattFom' | 'ansattTom'> & {
 
 export const norskBedriftAS: OrganisasjonEntitet = {
     organisasjonsnummer: '947064649',
-    navn: 'Norsk bedrift AS',
+    navn: 'NORSKE TANKER AS',
     ansattFom: '2003-01-16' as ISODate,
     ansattTom: undefined,
 };
 
 export const arbeidsgivansenAS: OrganisasjonEntitet = {
     organisasjonsnummer: '123456789',
-    navn: 'Arbeidsgivansen AS',
+    navn: 'SNILL TORPEDO',
     ansattFom: '2020-01-01' as ISODate,
     ansattTom: undefined,
 };
 
 export const vingeFlyfly: OrganisasjonEntitet = {
     organisasjonsnummer: '947064640',
-    navn: 'Vinge flyfly',
+    navn: 'VINGE FLYAWAY',
     ansattFom: '2008-10-01' as ISODate,
     ansattTom: undefined,
 };
