@@ -2,9 +2,9 @@
 
 ## Mål
 
-Bygg `apps/pleiepenger-sykt-barn` på nytt med `@sif/soknad-app` og dagens v2-rammeverk. Strukturen, riggen og de tekniske mønstrene skal komme fra `apps/omsorgspengesoknad-v2`. Den eksisterende PSB-appen er fasit for tekst, stegflyt, spørsmål, betinget visning, validering, datautledning og innsending.
+Bygg `apps/pleiepenger-sykt-barn` på nytt med `@sif/soknad-app` og dagens v2-rammeverk. Strukturen, riggen og de tekniske mønstrene skal komme fra `apps/omsorgspengesoknad-v2`. Den eksisterende PSB-appen er kilde for tekst, spørsmål og brukerflyt. Genererte API-typer er fasit for dataene som sendes inn, også når de avviker fra v1.
 
-Migreringen skal skje stegvis. Hvert funksjonelle steg blir ferdigstilt og verifisert før arbeidet går videre til neste steg. Bevisste forbedringer og forenklinger kan gjøres underveis, men de skal ikke endre funksjonell oppførsel eller payload uten en eksplisitt beslutning.
+Migreringen skal skje stegvis. Hvert funksjonelle steg blir ferdigstilt og verifisert før arbeidet går videre til neste steg. Feil og unødvendig kompleksitet i v1 skal ikke videreføres for å oppnå identisk implementasjon eller payload. Endringer i spørsmål, regler og brukerflyt avklares og dokumenteres.
 
 ## Kartlagt nåsituasjon
 
@@ -48,8 +48,8 @@ Dette er en full gjenoppbygging, ikke en lokal Formik-til-RHF-portering.
 ## Prinsipper
 
 - V1 er fasit for nb/nn-tekst, med unntak av samtykket på velkomstsiden, som kommer fra v2-rammeverket.
-- V1 er fasit for spørsmål, betinget visning, validering, stegregler og cleanup.
-- Generert DTO er fasit for payload.
+- V1 er utgangspunkt for spørsmål, betinget visning, validering, stegregler og cleanup. Vurder reglene, ikke kopier implementasjonen ukritisk.
+- Genererte API-typer trumfer v1 sin payload og lokale API-typer. Tester skal bekrefte riktige data, ikke låse feil i v1.
 - V2-referanseappen er fasit for appskall, routing, oppstart, miljøvariabler, API-klient, MSW, Docker, i18n-oppsett og sending.
 - Ikke kopier v1-struktur eller legacy-avhengigheter inn i v2-appen.
 - Vurder v2-komponenter i `@sif/soknad-forms` før det bygges noe nytt for lister, dialoger, vedlegg og gjentatte skjemadeler.
@@ -77,24 +77,24 @@ Godkjent resultat: appen starter lokalt, bruker v2-rammeverket, kan gå gjennom 
 
 ### Status etter kodegjennomgang 3. desember 2026
 
-Fase 1 er implementert og kodegjennomgått uten konkrete feil innenfor faseavgrensningen. Nettleserflyten er ikke verifisert med Playwright.
+Fase 1 er implementert og kodegjennomgått uten konkrete feil innenfor faseavgrensningen. Nettleserflyten er verifisert med Playwright.
 
 Følgende kontroller er kjørt i `apps/pleiepenger-sykt-barn-v2`:
 
-| Kommando | Resultat |
-| --- | --- |
-| `pnpm check:types` | Bestått |
-| `pnpm lint:eslint` | Bestått |
-| `pnpm test` | Bestått, 3 tester |
-| `pnpm build` | Bestått |
-| `pnpm build-storybook` | Bestått |
+| Kommando               | Resultat          |
+| ---------------------- | ----------------- |
+| `pnpm check:types`     | Bestått           |
+| `pnpm lint:eslint`     | Bestått           |
+| `pnpm test`            | Bestått, 3 tester |
+| `pnpm build`           | Bestått           |
+| `pnpm build-storybook` | Bestått           |
 
 Gjenstår å følge opp:
 
-- Brukeren kjører `pnpm pw:run` i appmappen for å verifisere navigasjon gjennom alle steg og gjenopptak etter reload.
+- Brukeren har kjørt `pnpm pw:run` i appmappen og verifisert navigasjon gjennom alle steg og gjenopptak etter reload.
 - Vurder å skille ut endringene i transitive avhengigheter i `pnpm-lock.yaml`, blant annet Faro/OpenTelemetry. Disse påvirker eksisterende workspaces og er ikke dekket av kontrollene i PSB-v2.
 
-Neste implementasjonsfase er fase 2, paritetsgrunnlaget. Tester av placeholder-flyten dokumenterer ikke paritet med v1 sine betingede steg eller payload.
+Det forenklede grunnlaget fra fase 2 er beskrevet nedenfor. Neste funksjonelle fase er opplysninger om barnet. Tester av placeholder-flyten dokumenterer ikke at spørsmål, betingede steg eller innsending er ferdig implementert.
 
 ### Valg i fase 1
 
@@ -102,27 +102,92 @@ Appen ligger parallelt med v1 i `apps/pleiepenger-sykt-barn-v2`. Ingen deploy-wo
 
 Arbeidstid og nattevåk/beredskap er foreløpig alltid inkludert. Tomme steg lagrer bare tomme objekter for å støtte navigasjon og gjenopptak. Innsending er deaktivert.
 
-| Miljøvariabler fra v1 | Håndtering i v2 |
-| --- | --- |
-| `SIF_PUBLIC_APPSTATUS_PROJECT_ID`, `SIF_PUBLIC_APPSTATUS_DATASET`, `SIF_PUBLIC_USE_ANALYTICS`, `SIF_PUBLIC_FEATURE_NYNORSK` | Koblet til `SøknadAppProvider`. |
-| `SIF_PUBLIC_LOGIN_URL`, `K9_BRUKERDIALOG_PROSESSERING_*` | Beholdt for klient-init og eksisterende serverproxy. |
-| `SIF_PUBLIC_DEKORATOR_URL`, `SIF_PUBLIC_MINSIDE_URL` | Beholdt i felles miljøoppsett for appskallet. |
-| `SIF_PUBLIC_INNSYN_URL` | Beholdt i miljøschemaet for senere kvitteringsinnhold. |
-| `SIF_PUBLIC_FEATURE_VIS_SPM_SLUTTET_I_PERIODE`, `SIF_PUBLIC_FEATURE_NORMALARBEIDST_IKKE_FRILANSER` | Beholdt i miljøschemaet. Kobles til spørsmålene i fase 5 og 6. |
-| `MOCK_DATE`, `USE_MOCK_DATE` | Beholdt i mock-oppsettet, men brukes ikke av de tomme stegene. |
+| Miljøvariabler fra v1                                                                                                       | Håndtering i v2                                                |
+| --------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| `SIF_PUBLIC_APPSTATUS_PROJECT_ID`, `SIF_PUBLIC_APPSTATUS_DATASET`, `SIF_PUBLIC_USE_ANALYTICS`, `SIF_PUBLIC_FEATURE_NYNORSK` | Koblet til `SøknadAppProvider`.                                |
+| `SIF_PUBLIC_LOGIN_URL`, `K9_BRUKERDIALOG_PROSESSERING_*`                                                                    | Beholdt for klient-init og eksisterende serverproxy.           |
+| `SIF_PUBLIC_DEKORATOR_URL`, `SIF_PUBLIC_MINSIDE_URL`                                                                        | Beholdt i felles miljøoppsett for appskallet.                  |
+| `SIF_PUBLIC_INNSYN_URL`                                                                                                     | Beholdt i miljøschemaet for senere kvitteringsinnhold.         |
+| `SIF_PUBLIC_FEATURE_VIS_SPM_SLUTTET_I_PERIODE`, `SIF_PUBLIC_FEATURE_NORMALARBEIDST_IKKE_FRILANSER`                          | Beholdt i miljøschemaet. Kobles til spørsmålene i fase 5 og 6. |
+| `MOCK_DATE`, `USE_MOCK_DATE`                                                                                                | Beholdt i mock-oppsettet, men brukes ikke av de tomme stegene. |
 
-## Fase 2: Opprett paritetsgrunnlaget
+## Fase 2: Kartlegg data og forventet payload
 
-Før stegimplementasjonen bygger vi et lite, målbart grunnlag for sammenligning.
+Før stegimplementasjonen kartlegger vi spørsmålene og hvilke data de skal gi. Målet er korrekt innsending fra den nye appen, ikke en testkopi av v1.
 
-1. Lag en stegmatrise med v1-fil, spørsmål, betingelser, valideringer, cleanup, tekster, domeneverdier og payloadfelt.
-2. Flytt eller kopier eksisterende representative v1-testdata til v2 sitt format.
-3. Opprett test for v2-DTO-mapping som sammenligner hele request body for minst ett komplett scenario.
-4. Opprett eksplisitte tester for stegrekkefølge og `isIncluded`.
-5. Definer en mekanisme for å følge bevisste v2-avvik, særlig der tekst eller UI-komponent endres.
-6. Opprett payload-sammenligning mot v1 sine sentrale mappingfunksjoner før lokal type slettes.
+1. Lag en kort stegmatrise med v1-kilder, spørsmål, betingelser, validering/cleanup og relevante DTO-felt.
+2. Lag ett representativt eksempel på hele forventede request body, typesjekket mot generert DTO.
+3. Dokumenter kjente kontraktsproblemer og beslutninger i avviksloggen.
+4. Legg mappingtester til når stegene implementeres. Test relevante data og betingelser i v2, uten å importere eller gjenskape hele v1 i testoppsettet.
+5. Når komplett v2-mapping finnes, sammenlign hele request body med forventede DTO-er for noen få representative scenarioer.
 
-Godkjent resultat: et tydelig kontraktslag skiller skjemaverdier, domeneverdier og generert DTO.
+Godkjent resultat: stegmatrise, et typesjekket payload-eksempel og oversikt over uavklarte kontrakter. Produksjonsmapping og tester av betingede steg følger implementasjonen, ikke denne forberedelsesfasen.
+
+### Avklart testnivå 3. desember 2026
+
+V1 brukes som kilde for scenarioer og spørsmål, ikke som payload-fasit. Det er ikke et krav å kjøre v1-mapping i v2-testene eller sammenligne payloadene felt for felt. Kjente feil i v1 skal ikke låses med snapshots.
+
+`apps/pleiepenger-sykt-barn-v2/src/app/utils/__tests__/fixtures/enkelSoknadDTO.ts` inneholder forventet payload for registrert barn og én ansatt med fullt fravær. Perioden, arbeidsgiveren og 30-timersuken kommer fra v1 sine testdata. Eksempelet bruker genererte feltnavn og stønadstyper, og `satisfies PleiepengerSyktBarnSøknad` kontrollerer typen. Det er referansedata for kommende mappingtester, ikke dokumentasjon på fungerende innsending.
+
+Ingen produksjonsmapping, API/codegen eller skjemasteg er endret i fase 2. Eksisterende navigasjonstester beholdes. Tester av den genererte Zod-feilen legges ikke inn som krav om å bevare feilen.
+
+Verifisert i v2-appen: `pnpm check:types`, `pnpm lint:eslint`, `pnpm test` (3 tester) og `pnpm build` bestått. DTO-eksempelet består Prettier-sjekken. Playwright er ikke kjørt.
+
+### Stegmatrise
+
+Alle v1-stier i matrisene er relative til `apps/pleiepenger-sykt-barn/src/app/`. Hver stegmappe har ordrett copygrunnlag i `i18n/nb.ts` og `i18n/nn.ts`. Appens felles tekster ligger i `i18n/`.
+
+| Steg | V1-fil under `søknad/` | Spørsmål og betingelser |
+| ---- | --------------------- | ---------------------- |
+| Opplysninger om barnet | `opplysninger-om-barnet-step/OpplysningerOmBarnetStep.tsx`, `AnnetBarnPart.tsx`, `RegistrertBarnPart.tsx`, `FødselsattestPart.tsx` i samme mappe | Velg registrert eller annet barn. Uten registrerte barn vises annet barn direkte. Annet barn har navn, fødselsnummer eller årsak til manglende nummer og fødselsdato, samt relasjon. Annen relasjon krever beskrivelse. Fødselsattest vises bare uten fødselsnummer når barnet bor i utlandet. Tvetydige registrerte barn filtreres av `utils/registrerteBarnUtils.ts`. |
+| Tidsrom | `tidsrom-step/TidsromStep.tsx` | Fra-/tildato, utenlandsopphold og ferie. Ja-svar åpner lister. Utvidet utenlandsopphold skiller EØS og land utenfor EØS, samvær med barnet, innleggelse og årsak. Bare helgedager skjuler videreknappen og de øvrige spørsmålene. |
+| Arbeidssituasjon | `arbeidssituasjon-step/ArbeidssituasjonStep.tsx`, `components/` | Ansettelse og normalarbeidstid per arbeidsgiver, frilans/honorar, omsorgsstønad, fosterhjemsgodtgjørelse, selvstendig virksomhet, opptjening og næring i utlandet. Verneplikt styres av `utils/visVernepliktSpørsmål.ts` i stegmappen. Oppslag gjøres for valgt periode. Feilet oppslag synkroniserer en tom arbeidsgiverliste og viser egen informasjon. Spørsmål om slutt i perioden og normalarbeidstid for ikke-frilanser har hver sin feature toggle. |
+| Arbeidstid | `arbeidstid-step/ArbeidstidStep.tsx`, `components/` | Inkluderes via `utils/stepUtils.ts` når søker er ansatt, frilanser eller selvstendig i perioden. Ansatt inkluderer også nei til fortsatt ansatt kombinert med nei til slutt før perioden. Kun honorar uten tap inkluderer ikke steget alene. Spørsmål om fullt fravær, vanlig eller redusert arbeid, lik tid per uke eller ulike uker. Frilansdelen krever inntektstap og normalarbeidstid. |
+| Omsorgstilbud | `omsorgstilbud-step/OmsorgstilbudStep.tsx`, `OmsorgstilbudSpørsmål.tsx` i samme mappe | Egne svar for fortid og fremtid. Fremtid tillater usikker. Fast ukeplan tilbys når differansen mellom slutt- og startdato er minst seks dager. Ellers registreres enkeltdager. Fortid/fremtid og svarene avgrenser perioden for registrert tid. |
+| Nattevåk og beredskap | `nattevåk-og-beredskap-step/NattevåkOgBeredskapStep.tsx` | Inkluderes bare ved ja til omsorgstilbud i fortid eller fremtid. Usikker fremtid alene er ikke nok. Hvert ja-svar åpner en egen beskrivelse. |
+| Medlemskap | `medlemskap-step/MedlemskapStep.tsx` | Bosted i utlandet siste og neste 12 måneder. Hvert ja-svar åpner en liste med land og perioder. |
+| Legeerklæring | `legeerklæring-step/LegeerklæringStep.tsx` | Last opp, slett eller ettersend legeerklæring. Opplasting sees sammen med fødselsattester for filgrenser. Eksisterende vedlegg sjekkes når steget åpnes. Steget tillater videregang uten legeerklæring. |
+| Oppsummering | `oppsummering-step/OppsummeringStep.tsx`, undermappene med `*-summary` | Viser søker, barn, tidsrom, alle arbeidsvarianter, omsorgstilbud, nattevåk/beredskap, medlemskap og vedlegg. Krever bekreftelse før sending. Manglende vedlegg og API-valideringsfeil sperrer sending. Innsendingsfeil og tilgangsfeil håndteres separat. |
+
+| Steg | Valideringskilder og regler | Cleanup og avhengigheter |
+| ---- | -------------------------- | ------------------------ |
+| Opplysninger om barnet | `AnnetBarnPart.tsx` i stegmappen og `validation/fieldValidations.ts`: fødselsnummer ulikt søkers, navn på maks 50 tegn, dato ikke etter i dag, påkrevd årsak/relasjon og annen relasjon på maks 2000 tegn. `FødselsattestPart.tsx` bruker felles vedleggsvalidator. | Checkboxen for manglende fødselsnummer nullstiller nummer eller årsak/fødselsdato. `utils/formValuesToSøknadsdata/extractBarnSøknadsdata.ts` velger barnetype, utelater irrelevant relasjonsbeskrivelse og tar bare med relevant fødselsattest. Ingen egen cleanup-gren for barn i `utils/cleanupAndSetFormikValues.ts`. |
+| Tidsrom | `validation/fieldValidations.ts`: start tidligst tre år tilbake eller barnets fødselsdato, slutt senest ett år etter start og høyst ett år frem. Listene må være utfylt ved ja, uten overlapp og innenfor perioden. Utenlandsopphold har også egen kontroll av felles start-/sluttdager. | `tidsrom-step/cleanupTidsromStep.ts` fjerner irrelevant fortids- eller fremtidssvar om omsorgstilbud. Uttrekket velger bort utenlandsopphold/ferie ved nei. Cleanup-funksjonen beskjærer ikke disse listene. Endret periode påvirker arbeidsgivere, arbeidstid og omsorgstilbud. |
+| Arbeidssituasjon | `arbeidssituasjon-step/validation/`, validatorer i `components/` og felles virksomhets-/utenlandsskjemaer. Kontroller normalarbeidstid, start/slutt og virksomhetens periode. | `arbeidssituasjon-step/utils/cleanupArbeidssituasjonStep.ts`, `cleanupOmsorgsstønad.ts`, `cleanupFosterhjemsgodtgjørelse.ts`: rydder avsluttede forhold, irrelevante frilans-/virksomhetsfelt, stønadssvar, utlandslister ved nei og skjult verneplikt. `arbeidsgivereUtils.ts` synkroniserer oppslaget. |
+| Arbeidstid | `arbeidstid-step/validationArbeidIPeriodeSpørsmål.ts` og komponentvalidatorene: timer begrenses av normalarbeidstid og tilgjengelige dager. `confirmation-dialogs/ingenFraværConfirmation.tsx` er kilde for bekreftelsen ved arbeid uten fravær. | `arbeidstid-step/utils/cleanupArbeidstidStep.ts` bruker utledet arbeidssituasjon, fjerner irrelevant arbeidstid og uker utenfor arbeidsperioden. For redusert arbeid beholdes enten gjennomsnitt eller ukeverdier. |
+| Omsorgstilbud | `validation/validateOmsorgstilbudFields.ts`, `validation/fieldValidations.ts` og lokale validatorer under `local-sif-common-pleiepenger/`: fast uke må ha mer enn null og høyst 37,5 timer; enkeltdager må ha registrert tid i riktig periode. | `omsorgstilbud-step/omsorgstilbudStepUtils.ts`: velger fast plan/enkeltdager, fjerner irrelevant tid, avgrenser enkeltdager og nullstiller nattevåk/beredskap når steget faller ut. |
+| Nattevåk og beredskap | Validatorene i stegfilen krever ja/nei og beskrivelse ved ja, maks 1000 tegn, uten ugyldige backend-tegn. | `cleanupNattevåkOgBeredskapStep` i stegfilen fjerner beskrivelser ved nei. Omsorgstilbudets cleanup fjerner også selve svarene når steget ikke lenger inngår. |
+| Medlemskap | `medlemskap-step/medlemskapFieldValidations.ts`: ved ja kreves minst ett opphold, uten overlapp og innenfor siste/neste 12 måneder. `utils/medlemsskapUtils.ts` gir datogrensene til UI. | `utils/formValuesToSøknadsdata/extractMedlemskapSøknadsdata.ts` velger én av fire ja/nei-kombinasjoner og utelater irrelevante lister. Ingen egen cleanup-gren for medlemskap. |
+| Legeerklæring | Felles vedleggsvalidator, ventende opplasting og `useManglendeVedlegg`. `skipValidation` er satt på dette steget, så en tom liste må ikke gjøres påkrevd ved migrering uten beslutning. | `legeerklæring-step/cleanupLegeerklæringStep.ts` beholder opplastede, gyldige filer. Oppsummeringen sjekker at vedleggene fortsatt finnes før innsending. |
+| Oppsummering | `validation/apiValuesValidation.ts`: sammenligner vedleggs-URL-er, stopper bare helgedager, validerer omsorgstid, beskrivelseslengder og næringsinntekt. Bekreftelsesfeltet bruker `getCheckedValidator`. | Leser `extractSøknadsdataFromFormValues`, `getDataBruktTilUtledning` og `getApiDataFromSøknadsdata`. `api/api.ts` sender resultatet direkte som JSON i v1. V2 skal bruke generert DTO og rammeverkets innsendingsflyt. |
+
+Domeneuttrekkene ligger i `utils/formValuesToSøknadsdata/`, og payload-mappingen ligger i `utils/søknadsdataToApiData/`.
+
+| Steg | Tekstgrunnlag og sentrale domeneverdier i v1 | Data som må mappes til generert DTO |
+| ---- | ----------------------------------------- | ------------------------------ |
+| Opplysninger om barnet | Stegmappens nb/nn, `steg.omBarnet.*` og felles `barnRelasjon.*`. `registrerteBarn`, `annetBarn`, `annetBarnUtenFnr`. | `barn`, `barnRelasjon`, `barnRelasjonBeskrivelse`, `fødselsattestVedleggUrls`. V1 har også UI-hjelpefeltet `_barnetHarIkkeFnr`. |
+| Tidsrom | Stegmappens nb/nn, `steg.tidsrom.*`, `step.tidsrom.*`, samt felles dialogtekster. `skalOppholdeSegIUtlandet`/`skalIkkeOppholdeSegIUtlandet`, ferievariantene. | `fraOgMed`, `tilOgMed`, `utenlandsoppholdIPerioden`, `ferieuttakIPerioden`. |
+| Arbeidssituasjon | Stegmappens nb/nn, `steg.arbeidssituasjon.*`, samt felles virksomhets-/dialogtekster. `pågående`, `sluttetISøknadsperiode`, `sluttetFørSøknadsperiode`, `ikkeAnsattUkjentSluttdato`; frilans/honorar, stønad og virksomhet har egne varianter. | `arbeidsgivere`, `frilans`, `selvstendigNæringsdrivende`, `omsorgsstønad`, v1-feltet `fosterhjemsgodtgjørelse`, `opptjeningIUtlandet`, `utenlandskNæring`, `harVærtEllerErVernepliktig`, utledningsdata. |
+| Arbeidstid | Stegmappens nb/nn, `arbeidIPeriode.*` og lokale felleskomponenter. `ARBEIDER_IKKE`, `ARBEIDER_VANLIG`, `ARBEIDER_REDUSERT`, `IKKE_BESVART`; redusert arbeid har gjennomsnitts- eller ukevariant. | `arbeidsforhold.normalarbeidstid` og `arbeidsforhold.arbeidIPeriode` under hver arbeidsform. Tall blir ISO-varigheter. |
+| Omsorgstilbud | Stegmappens nb/nn og lokale omsorgskomponenter. `erIOmsorgstilbudFasteDager`, `erIOmsorgstilbudEnkeltDager`, `erIOmsorgstilbudFremtidUsikker`, eller fravær av domeneverdi ved nei. | `omsorgstilbud` med `svarFortid`, `svarFremtid`, `erLiktHverUke`, `ukedager` eller `enkeltdager`. Ved nei i grunnscenarioet utelater v1 hele feltet. |
+| Nattevåk og beredskap | Stegmappens nb/nn, `steg.nattevåkOgBeredskap.*`. Egne har/har-ikke-varianter for hvert spørsmål. | `nattevåk`, `beredskap`, med eventuell `tilleggsinformasjon`. |
+| Medlemskap | Stegmappens nb/nn, `steg.medlemsskap.*`, `step.medlemskap.*`, samt bostedsdialogen. `harIkkeBoddSkalIkkeBo`, `harBodd`, `skalBo`, `harBoddSkalBo`. | `medlemskap`, inkludert begge boolske svar, landnavn og oppholdslister. |
+| Legeerklæring | Stegmappens nb/nn, `steg.legeerklaering.*`, `steg.lege.*`, samt felles filopplastingstekster. Opplastede vedlegg med id. | `vedlegg` med backend-URL-er. Fødselsattester sendes separat fra dette feltet. |
+| Oppsummering | Stegmappens nb/nn, summary-komponentene og felles oppsummeringstekster. | Hele request body, også `språk`, `apiDataVersjon`, `søkerNorskIdent`, begge bekreftelsene og utledningsdata. |
+
+### Avvikslogg og sperrer
+
+Nye beslutninger og feil som ikke skal videreføres, føres her med begrunnelse og oppfølging. Tekst- og UI-avvik skal også nevnes i PR-beskrivelsen.
+
+| ID | Status | Avvik eller sperre | Kontroll og videre arbeid |
+| -- | ------ | ----------------- | ------------------------- |
+| AV-01 | Besluttet | Samtykket på velkomstsiden bruker v2-rammeverkets tekst, ikke v1-teksten. | Behold eksisterende unntak i migreringsprinsippene. Andre nb/nn-tekster kopieres ordrett per steg. |
+| AV-02 | Midlertidig | V2 inkluderer alltid arbeidstid og nattevåk/beredskap, også uten domenegrunnlag. | Implementer og test betingelsene i fase 6 og 8 når de avhengige dataene finnes. |
+| API-01 | Besluttet | V1 bruker andre feltnavn og stønadstyper enn generert DTO. | Bruk genererte felter, blant annet `fosterhjemgodtgjørelse` og `dataBruktTilUtledningAnnetData`, og genererte discriminator-verdier. V1 sine navn skal ikke styre v2-mappingen. |
+| API-02 | Uavklart | Genererte TypeScript-typer krever klassenavn som `FosterhjemsgodtgjørelseMottarIkke` og `OmsorgsstønadMottarIkke`. Zod-schemaene krever samtidig en annen enum-verdi på samme `type`-felt gjennom basistypen. | Dette sperrer bruk av det genererte Zod-schemaet for hele payloaden, ikke videre arbeid med skjemastegene. Avklar API/codegen separat før schemaet brukes. Ikke endre genererte filer manuelt eller utelat stønadssvar for å omgå feilen. |
+| OBS-01 | Ikke portert | V1 sitt `getDataBruktTilUtledning` tar med pågående arbeidsforhold i `arbeidsforholdAvsluttetFørSøknadsperiode`, fordi filteret bruker `!== 'sluttetFørSøknadsperiode'`. | Ikke kopier denne utledningen ukritisk. Vurder behovet og riktig innhold når utledningsdata implementeres. |
+
+Kontraktskildene er `types.gen.ts` og `zod.gen.ts` under `packages/api/k9-brukerdialog-prosessering-api/src/generated/pleiepenger-sykt-barn-soknad/`. V1 sine lokale API-typer beholdes så lenge v1-appen bruker dem. De skal ikke importeres i v2.
 
 ## Fase 3: Implementer opplysninger om barnet
 
@@ -207,11 +272,11 @@ Dette er en egen hovedleveranse på grunn av bredden i domenet.
 7. Portér feilvisning og 401/403-/generell feilflyt etter v2-rammeverket.
 8. Oppdater Playwright-scenariene slik at minst ett fanger og validerer hele innsendingen.
 
-## Fase 12: Verifiser paritet og forenkling
+## Fase 12: Verifiser payload og brukerflyt
 
 1. Sammenlign flyt og betingede steg mot v1.
 2. Sammenlign nb- og nn-tekster ordrett. Unntak skal stå i PR-beskrivelsen.
-3. Sammenlign alle formavhengige payload-varianter mot v1 og generert schema.
+3. Verifiser representative payload-varianter mot genererte API-typer og forventede data. Bruk generert schema når konflikten i API-02 er løst. Ikke krev identisk payload med v1.
 4. Kontroller at v1 sine feature toggles har v2-motpart eller er bevisst utelatt.
 5. Kontroller APM, analytics, appstatus, Skyra, lenker, kvittering og tilgangssider.
 6. Kjør søk etter `sif-common` i `src`, `package.json` og CSS.
@@ -223,7 +288,7 @@ Dette er en egen hovedleveranse på grunn av bredden i domenet.
 ## Anbefalt rekkefølge
 
 1. Fase 1: v2-skall og alle stegklikk
-2. Fase 2: data- og testkontrakter
+2. Fase 2: kartlegging og forventet payload
 3. Fase 3: opplysninger om barnet
 4. Fase 4: tidsrom
 5. Fase 5: arbeidssituasjon
