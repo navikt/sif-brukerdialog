@@ -1,20 +1,21 @@
 import { ArbeidstidUkerItem } from '@app/modules/arbeidstid-uker/types/ArbeidstidUkerItem';
 import {
+    ArbeidsgiverMedAnsettelseperioder,
     ArbeidstidApiData,
     ArbeidstidPeriodeApiData,
     ArbeidstidPeriodeApiDataMap,
     LovbestemtFerieApiData,
-    Søknadsdata,
     TilsynsordningApiData,
+    UkjentArbeidsforholdApiData,
 } from '@app/types';
 import {
     DagMedEndretTilsyn,
     erKortArbeidsuke,
+    getLovbestemtFerieOppsummeringInfo,
     getTilsynsordningOppsummeringInfo,
     getTimerPerUkeFraTimerPerDag,
 } from '@app/utils';
 import {
-    DateDurationMap,
     dateFormatter,
     getDatesInDateRange,
     ISODateRange,
@@ -22,14 +23,6 @@ import {
     ISODurationToDecimalDuration,
     ISODurationToDuration,
 } from '@navikt/sif-common-utils';
-
-import { OppsummeringFormValues } from './OppsummeringStep';
-
-export const getOppsummeringStepInitialValues = (søknadsdata: Søknadsdata): OppsummeringFormValues => {
-    return {
-        harBekreftetOpplysninger: søknadsdata.oppsummering?.harBekreftetOpplysninger || false,
-    };
-};
 
 const harEndringerIArbeidstid = (arbeidstid?: ArbeidstidApiData): boolean => {
     if (!arbeidstid) {
@@ -58,11 +51,7 @@ const harEndringerITilsynsordningApiData = (tilsynsordning?: TilsynsordningApiDa
 };
 
 const getArbeidsukeListItemFromArbeidstidPeriodeApiData = (
-    {
-        faktiskArbeidTimerPerDag,
-        _opprinneligFaktiskPerDag,
-        _opprinneligNormaltPerDag,
-    }: ArbeidstidPeriodeApiData,
+    { faktiskArbeidTimerPerDag, _opprinneligFaktiskPerDag, _opprinneligNormaltPerDag }: ArbeidstidPeriodeApiData,
     isoDateRange: ISODateRange,
 ): ArbeidstidUkerItem => {
     const periode = ISODateRangeToDateRange(isoDateRange);
@@ -122,33 +111,84 @@ const erArbeidstidEndringerGyldig = (arbeidstid?: ArbeidstidApiData): boolean =>
         return true;
     }
     const { arbeidstakerList, frilanserArbeidstidInfo, selvstendigNæringsdrivendeArbeidstidInfo } = arbeidstid;
-    const ugyldigArbeidstid: any[] = [];
-    arbeidstakerList.forEach((a) => {
-        if (!erArbeidstidInfoGyldig(a.arbeidstidInfo.perioder)) {
-            ugyldigArbeidstid.push(a);
-        }
-    });
-    if (frilanserArbeidstidInfo && !erArbeidstidInfoGyldig(frilanserArbeidstidInfo.perioder)) {
-        ugyldigArbeidstid.push(frilanserArbeidstidInfo);
-    }
-    if (
-        selvstendigNæringsdrivendeArbeidstidInfo &&
-        !erArbeidstidInfoGyldig(selvstendigNæringsdrivendeArbeidstidInfo.perioder)
-    ) {
-        ugyldigArbeidstid.push(selvstendigNæringsdrivendeArbeidstidInfo);
-    }
-    return ugyldigArbeidstid.length === 0;
+    return [
+        ...arbeidstakerList.map((a) => a.arbeidstidInfo),
+        frilanserArbeidstidInfo,
+        selvstendigNæringsdrivendeArbeidstidInfo,
+    ].every((info) => info === undefined || erArbeidstidInfoGyldig(info.perioder));
 };
 
-export type MånedMedDagerMedEndretTilsyn = {
+/** Minst ett arbeidsforhold (arbeidstaker, frilans eller selvstendig) har en periode med endret arbeidstid */
+const harEndretArbeidstidIPerioder = (arbeidstid?: ArbeidstidApiData): boolean =>
+    !!arbeidstid &&
+    [
+        ...arbeidstid.arbeidstakerList.map((a) => a.arbeidstidInfo.perioder),
+        arbeidstid.frilanserArbeidstidInfo?.perioder,
+        arbeidstid.selvstendigNæringsdrivendeArbeidstidInfo?.perioder,
+    ].some((perioder) => perioder && Object.keys(perioder).length > 0);
+
+const getFerieEndringer = (lovbestemtFerie?: LovbestemtFerieApiData) => {
+    if (!lovbestemtFerie) {
+        return { harLagtTil: false, harFjernet: false };
+    }
+    const { perioderLagtTil, perioderFjernet } = getLovbestemtFerieOppsummeringInfo(lovbestemtFerie);
+    return { harLagtTil: perioderLagtTil.length > 0, harFjernet: perioderFjernet.length > 0 };
+};
+
+export type NyttArbeidsforhold = {
+    arbeidsgiver: ArbeidsgiverMedAnsettelseperioder;
+    arbeidsforhold: UkjentArbeidsforholdApiData;
+};
+
+/** Arbeidsgivere som ikke er i saken, og som bruker har svart på */
+const getNyeArbeidsforhold = (
+    arbeidsgivereIkkeISak: ArbeidsgiverMedAnsettelseperioder[],
+    ukjenteArbeidsforhold: UkjentArbeidsforholdApiData[] = [],
+): NyttArbeidsforhold[] =>
+    arbeidsgivereIkkeISak.flatMap((arbeidsgiver) => {
+        const arbeidsforhold = ukjenteArbeidsforhold.find(
+            (u) => u.organisasjonsnummer === arbeidsgiver.organisasjonsnummer,
+        );
+        return arbeidsforhold ? [{ arbeidsgiver, arbeidsforhold }] : [];
+    });
+
+export type OppsummeringEndringer = {
+    arbeidstid: { erEndret: boolean };
+    ferie: { erEndret: boolean; harLagtTil: boolean; harFjernet: boolean };
+    tilsynsordning: { erEndret: boolean };
+    harIngenEndringer: boolean;
+    harEndretAlt: boolean;
+};
+
+/** Samlet utledning av hva bruker har endret, brukt av alle delene av oppsummeringen */
+const getOppsummeringEndringer = ({
+    lovbestemtFerie,
+    arbeidstid,
+    tilsynsordning,
+}: {
+    lovbestemtFerie?: LovbestemtFerieApiData;
+    arbeidstid?: ArbeidstidApiData;
+    tilsynsordning?: TilsynsordningApiData;
+}): OppsummeringEndringer => {
+    const ferie = getFerieEndringer(lovbestemtFerie);
+    const arbeidstidErEndret = harEndretArbeidstidIPerioder(arbeidstid);
+    const ferieErEndret = ferie.harLagtTil || ferie.harFjernet;
+    const tilsynsordningErEndret = harEndringerITilsynsordningApiData(tilsynsordning);
+    return {
+        arbeidstid: { erEndret: arbeidstidErEndret },
+        ferie: { erEndret: ferieErEndret, ...ferie },
+        tilsynsordning: { erEndret: tilsynsordningErEndret },
+        harIngenEndringer: !arbeidstidErEndret && !ferieErEndret && !tilsynsordningErEndret,
+        harEndretAlt: arbeidstidErEndret && ferieErEndret && tilsynsordningErEndret,
+    };
+};
+
+type MånedMedDagerMedEndretTilsyn = {
     måned: Date;
     dagerMedEndretTilsyn: DagMedEndretTilsyn[];
 };
-export const getMånederMedDagerEndretTilsyn = (
-    tilsynsordning: TilsynsordningApiData,
-    tidOpprinnelig: DateDurationMap | undefined,
-): MånedMedDagerMedEndretTilsyn[] => {
-    const dagerMedEndretTilsyn = getTilsynsordningOppsummeringInfo(tilsynsordning, tidOpprinnelig);
+const getMånederMedDagerEndretTilsyn = (tilsynsordning: TilsynsordningApiData): MånedMedDagerMedEndretTilsyn[] => {
+    const dagerMedEndretTilsyn = getTilsynsordningOppsummeringInfo(tilsynsordning);
 
     const månederMedDager: Record<string, MånedMedDagerMedEndretTilsyn> = {};
     for (const dag of dagerMedEndretTilsyn) {
@@ -167,6 +207,7 @@ export const oppsummeringStepUtils = {
     harEndringerIArbeidstid,
     harEndringerITilsynsordningApiData,
     erArbeidstidEndringerGyldig,
+    getOppsummeringEndringer,
     getMånederMedDagerEndretTilsyn,
-    getOppsummeringStepInitialValues,
+    getNyeArbeidsforhold,
 };
