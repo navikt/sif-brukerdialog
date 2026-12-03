@@ -89,6 +89,52 @@ Verifisert:
 - 47 tekster per språk sammenlignet med kildene
 - like ICU-parametere i nb og nn
 
+## Fase 4: Tidsrom
+
+Status: implementert, kodegjennomgått og teknisk verifisert 3. desember 2026. Playwright gjenstår.
+
+Resultat:
+
+- Fra- og tildato har samme grenser og håndtering av søknader som bare gjelder helgedager som v1.
+- Utenlandsopphold og ferie bruker eksisterende v2-dialoger.
+- EØS-variantene, samvær, innleggelse og årsak følger domenetypene i v2-dialogen.
+- Dialogene kan åpnes før søknadsperioden er fylt ut, som i v1. Ja krever minst én registrert periode.
+- Registrerte perioder beholdes når søknadsperioden endres, og valideres mot de nye datoene. Nei tømmer den tilhørende listen.
+- Mappingen dekker søknadsdata og genererte DTO-felter for perioden, utenlandsopphold og ferie.
+- Playwright-scenariet går gjennom tidsrom før de resterende placeholder-stegene.
+
+### Kodegjennomgang
+
+Gjennomgangen omfattet de lokale, ikke-committede endringene, ikke hele branchen eller tidligere commits. To avvik fra v1 ble rettet:
+
+- Dialogene for utenlandsopphold og ferie var skjult til begge søknadsdatoene var fylt ut. De vises nå ved ja, også før søknadsperioden er fylt ut.
+- Endring av søknadsperioden slettet registrerte utenlandsopphold og ferie. Periodene beholdes nå og valideres mot nye datoer.
+
+V1 krever også minst én registrert periode ved ja. Nei krever ingen registrering. Regresjonstestene bekreftet begge feilene før rettingen og består etterpå. En egen test dekker overgangen fra ja til nei.
+
+Ingen øvrige blokkerende funn i de gjennomgåtte endringene.
+
+### Verifisering
+
+Kjørt i `apps/pleiepenger-sykt-barn-v2`:
+
+| Kommando | Resultat |
+| -------- | -------- |
+| `pnpm test` | 29 tester bestått |
+| `pnpm check:types` | Bestått |
+| `pnpm lint:eslint` | Bestått |
+| `pnpm build` | Bestått, med advarsel om store chunks |
+
+Kjørt i `packages/core/sif-soknad-forms`:
+
+| Kommando | Resultat |
+| -------- | -------- |
+| `pnpm test src/dialogs/utenlandsopphold/__tests__/UtenlandsoppholdDialogForm.test.ts` | 3 tester bestått |
+| `pnpm lint:tsc` | Bestått |
+| `pnpm lint:eslint` | Bestått med én eksisterende `no-console`-advarsel i `ArbeidUtlandDialogForm.tsx` |
+
+Playwright-scenariet er oppdatert, men ikke kjørt i denne fasen. Brukeren kjører `pnpm --dir apps/pleiepenger-sykt-barn-v2 pw:run`. Konsistens mot etterfølgende steg må verifiseres når disse implementeres.
+
 ## Kartlagte v1-kilder
 
 Stier nedenfor er relative til `apps/pleiepenger-sykt-barn/src/app/søknad/`.

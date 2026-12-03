@@ -1,12 +1,13 @@
 import { OmBarnetSøknadsdata } from './OmBarnetSoknadsdata';
 import { SøknadStepId } from './SoknadStepId';
+import { TidsromSøknadsdata } from './TidsromSoknadsdata';
 
 export type PlaceholderSøknadsdata = Record<string, never>;
 
 export type Søknadsdata = {
     harForståttRettigheterOgPlikter?: boolean;
     [SøknadStepId.OPPLYSNINGER_OM_BARNET]?: OmBarnetSøknadsdata;
-    [SøknadStepId.TIDSROM]?: PlaceholderSøknadsdata;
+    [SøknadStepId.TIDSROM]?: TidsromSøknadsdata;
     [SøknadStepId.ARBEIDSSITUASJON]?: PlaceholderSøknadsdata;
     [SøknadStepId.ARBEIDSTID]?: PlaceholderSøknadsdata;
     [SøknadStepId.OMSORGSTILBUD]?: PlaceholderSøknadsdata;

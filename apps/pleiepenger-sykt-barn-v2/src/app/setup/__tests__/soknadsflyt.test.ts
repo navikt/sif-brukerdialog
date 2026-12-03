@@ -1,4 +1,5 @@
 import { RegistrertBarn } from '@sif/api/k9-brukerdialog-prosessering';
+import { YesOrNo } from '@sif/rhf';
 import { createSøknadAppStore } from '@sif/soknad-app';
 import { dateToISODate } from '@sif/utils';
 import { matchPath } from 'react-router-dom';
@@ -25,7 +26,16 @@ describe('Klikkbar søknadsflyt', () => {
 
         const routes: Array<string | undefined> = [];
         for (const stepId of søknadStepOrder.slice(0, -1)) {
-            const data = formValuesToSøknadsdata(stepId, { barnetSøknadenGjelder: barn.aktørId });
+            const values =
+                stepId === SøknadStepId.TIDSROM
+                    ? {
+                          periodeFra: '2026-06-01',
+                          periodeTil: '2026-06-10',
+                          skalOppholdeSegIUtlandetIPerioden: YesOrNo.NO,
+                          skalTaUtFerieIPerioden: YesOrNo.NO,
+                      }
+                    : { barnetSøknadenGjelder: barn.aktørId };
+            const data = formValuesToSøknadsdata(stepId, values);
             expect(data).toBeDefined();
             routes.push(store.getState().commitState(stepId, data).newRoute);
         }
@@ -64,7 +74,15 @@ describe('Klikkbar søknadsflyt', () => {
 
         expect(store.getState().includedSteps[0].completed).toBe(true);
         expect(
-            store.getState().commitState(SøknadStepId.TIDSROM, formValuesToSøknadsdata(SøknadStepId.TIDSROM, {})),
+            store.getState().commitState(
+                SøknadStepId.TIDSROM,
+                formValuesToSøknadsdata(SøknadStepId.TIDSROM, {
+                    periodeFra: '2026-06-01',
+                    periodeTil: '2026-06-10',
+                    skalOppholdeSegIUtlandetIPerioden: YesOrNo.NO,
+                    skalTaUtFerieIPerioden: YesOrNo.NO,
+                }),
+            ),
         ).toEqual({
             newResumeStepId: SøknadStepId.ARBEIDSSITUASJON,
             newRoute: 'arbeidssituasjon',

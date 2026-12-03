@@ -9,8 +9,20 @@ test('velger barn og går gjennom øvrige steg uten å tillate innsending', asyn
     await page.getByRole('radio').first().check();
     await page.locator('button[type="submit"]').click();
 
+    await expect(page.getByRole('heading', { name: 'Perioden med pleiepenger', exact: true })).toBeVisible();
+    await page.getByLabel('Fra og med', { exact: true }).fill('01.06.2026');
+    await page.getByLabel('Til og med', { exact: true }).fill('10.06.2026');
+    await page
+        .getByRole('radiogroup', { name: 'Skal du reise til utlandet i perioden du søker for?', exact: true })
+        .getByRole('radio', { name: 'Nei', exact: true })
+        .check();
+    await page
+        .getByRole('radiogroup', { name: 'Skal du ha ferie i perioden du søker for?', exact: true })
+        .getByRole('radio', { name: 'Nei', exact: true })
+        .check();
+    await page.locator('button[type="submit"]').click();
+
     for (const title of [
-        'Perioden med pleiepenger',
         'Arbeidssituasjonen din',
         'Jobb i søknadsperioden',
         'Omsorgstilbud i søknadsperioden',

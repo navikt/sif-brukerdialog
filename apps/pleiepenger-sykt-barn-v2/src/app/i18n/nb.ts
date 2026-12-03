@@ -1,7 +1,9 @@
 import { omBarnetMessages_nb } from '../steps/opplysninger-om-barnet/i18n/nb';
+import { tidsromMessages_nb } from '../steps/tidsrom/i18n/nb';
 
 export const appMessages_nb = {
     ...omBarnetMessages_nb,
+    ...tidsromMessages_nb,
     'application.title': 'Søknad om pleiepenger for sykt barn',
     'kvittering.documentTitle': 'Vi har mottatt søknaden din',
     'kvittering.title': 'Vi har mottatt søknaden din om pleiepenger for sykt barn',

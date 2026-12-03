@@ -2,22 +2,22 @@
 
 ## Status
 
-Fase 1 til 3 er ferdige. Neste oppgave er fase 4: tidsrom.
+Fase 1 til 4 er implementert. Fase 4 er kodegjennomgått og teknisk verifisert. Brukeren må fortsatt kjøre Playwright for fase 4. Neste implementeringsoppgave er fase 5: arbeidssituasjon.
 
-| Fase | Område | Status |
-| ---- | ------ | ------ |
-| 1 | V2-appskall | Ferdig |
-| 2 | Kartlegging av data og payload | Ferdig |
-| 3 | Opplysninger om barnet | Ferdig |
-| 4 | Tidsrom | Neste |
-| 5 | Arbeidssituasjon | Ikke startet |
-| 6 | Arbeidstid | Ikke startet |
-| 7 | Omsorgstilbud | Ikke startet |
-| 8 | Nattevåk og beredskap | Ikke startet |
-| 9 | Medlemskap | Ikke startet |
-| 10 | Legeerklæring og vedlegg | Ikke startet |
-| 11 | Oppsummering og innsending | Ikke startet |
-| 12 | Sluttverifisering | Ikke startet |
+| Fase | Område                         | Status         |
+| ---- | ------------------------------ | -------------- |
+| 1    | V2-appskall                    | Ferdig         |
+| 2    | Kartlegging av data og payload | Ferdig         |
+| 3    | Opplysninger om barnet         | Ferdig         |
+| 4    | Tidsrom                        | Ferdig teknisk |
+| 5    | Arbeidssituasjon               | Neste          |
+| 6    | Arbeidstid                     | Ikke startet   |
+| 7    | Omsorgstilbud                  | Ikke startet   |
+| 8    | Nattevåk og beredskap          | Ikke startet   |
+| 9    | Medlemskap                     | Ikke startet   |
+| 10   | Legeerklæring og vedlegg       | Ikke startet   |
+| 11   | Oppsummering og innsending     | Ikke startet   |
+| 12   | Sluttverifisering              | Ikke startet   |
 
 Historikk, valideringsresultater og beslutninger fra ferdige faser ligger i [migreringsloggen](pleiepenger-sykt-barn-v2-migrering-logg.md).
 
@@ -34,41 +34,18 @@ Migreringen skjer ett funksjonelt steg om gangen. Hvert steg skal være testet f
 - Ikke importer legacy-pakker eller behold v1 sin lokale API-type.
 - Generert DTO trumfer v1-feltnavn og eksisterende v1-payload.
 - Vurder validering og cleanup fra v1. Kopier ikke feil ukritisk.
-- V1-mellomlagring skal ikke gjenopptas. Ny versjon skal starte v1-data på nytt.
+- V1-mellomlagring skal ikke gjenopptas. Ny versjon skal starte v1-data på nytt. Mellomlagringen skal ha versjon 2 for alle disse fasene.
 - Brukeren kjører Playwright. Oppdater scenariene i samme endring som funksjonen.
 
-## Neste oppgave: fase 4, tidsrom
+## Fase 4: Tidsrom
 
-V1-kilder:
+Implementasjon, review-funn og verifisering er dokumentert i [migreringsloggen](pleiepenger-sykt-barn-v2-migrering-logg.md#fase-4-tidsrom).
 
-- `apps/pleiepenger-sykt-barn/src/app/søknad/tidsrom-step/TidsromStep.tsx`
-- `validation/fieldValidations.ts`
-- `tidsrom-step/cleanupTidsromStep.ts`
-- `i18n/nb.ts` og `i18n/nn.ts`
+Gjenstår: brukeren kjører `pnpm --dir apps/pleiepenger-sykt-barn-v2 pw:run`. Konsistens ved endring av søknadsperioden må også verifiseres etter hvert som etterfølgende steg implementeres.
 
-Implementer:
+## Neste oppgave: fase 5, arbeidssituasjon
 
-1. Fra- og tildato med samme grensene og helgedagsregel som v1.
-2. Utenlandsopphold i perioden, inkludert EØS-varianter, samvær med barnet, innleggelse og årsak.
-3. Ferieuttak i perioden.
-4. Cleanup når perioden eller ja/nei-svar endres.
-5. Mapping til `fraOgMed`, `tilOgMed`, `utenlandsoppholdIPerioden` og `ferieuttakIPerioden`.
-6. Konsistenssjekk mot etterfølgende steg som bruker perioden.
-7. Vurder eksisterende v2-komponenter for utenlandsopphold og ferie før ny kode opprettes.
-8. Sammenlign alle berørte nb- og nn-tekster med v1.
-
-Test spesielt:
-
-- overlapp og perioder utenfor valgt tidsrom
-- tomme lister
-- endring av perioden
-- søknader som bare gjelder helgedager
-- cleanup av utenlandsopphold og ferie
-- mapping inn til `Søknadsdata` og ut til generert DTO
-
-## Fase 5: Arbeidssituasjon
-
-Dette er den største leveransen etter tidsrom.
+Dette er den største leveransen etter tidsrom. Her kan det være rom for å refakturere for å forbedre struktur, lesbarhet og testing. Spesielt rundt frilanser.
 
 Porter:
 
@@ -149,11 +126,11 @@ Test hele request body for flere representative scenarioer. Oppdater minst ett P
 
 ## Sperrer og hovedrisiko
 
-| ID | Status | Problem | Neste handling |
-| -- | ------ | ------- | -------------- |
-| API-02 | Uavklart | TypeScript-typene og Zod-schemaene krever ulike verdier for enkelte diskriminatorer. | Avklar API/codegen før hele payloaden valideres med generert Zod-schema. Ikke endre genererte filer manuelt. |
-| AV-02 | Under arbeid | Arbeidstid og nattevåk/beredskap inngår foreløpig alltid. | Implementer `isIncluded` i fase 6 og 8. |
-| OBS-01 | Beslutning gjenstår | V1 kan ta med pågående arbeidsforhold i data for forhold avsluttet før søknadsperioden. | Avklar riktig utledning før dataen implementeres. |
+| ID     | Status              | Problem                                                                                 | Neste handling                                                                                               |
+| ------ | ------------------- | --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| API-02 | Uavklart            | TypeScript-typene og Zod-schemaene krever ulike verdier for enkelte diskriminatorer.    | Avklar API/codegen før hele payloaden valideres med generert Zod-schema. Ikke endre genererte filer manuelt. |
+| AV-02  | Under arbeid        | Arbeidstid og nattevåk/beredskap inngår foreløpig alltid.                               | Implementer `isIncluded` i fase 6 og 8.                                                                      |
+| OBS-01 | Beslutning gjenstår | V1 kan ta med pågående arbeidsforhold i data for forhold avsluttet før søknadsperioden. | Avklar riktig utledning før dataen implementeres.                                                            |
 
 Andre hovedrisikoer:
 
