@@ -1,3 +1,4 @@
+import NavBrowserTargets from '@navikt/browserslist-config-public/vite';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { resolve } from 'path';
@@ -18,6 +19,7 @@ export default defineConfig(({ mode }) => {
     return {
         mode: 'msw',
         plugins: [
+            NavBrowserTargets(),
             tailwindcss(),
             react({
                 include: '**/*.{tsx}',

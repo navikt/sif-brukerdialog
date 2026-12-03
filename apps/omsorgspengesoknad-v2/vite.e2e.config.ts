@@ -1,3 +1,4 @@
+import NavBrowserTargets from '@navikt/browserslist-config-public/vite';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { resolve } from 'path';
@@ -9,6 +10,7 @@ import { getPlaywrightAppSettings } from './playwright/playwrightAppSettings.ts'
 export default defineConfig({
     mode: 'msw',
     plugins: [
+        NavBrowserTargets(),
         tailwindcss(),
         react({
             include: '**/*.{tsx}',
