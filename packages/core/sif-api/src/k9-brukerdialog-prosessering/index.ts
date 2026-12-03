@@ -24,6 +24,7 @@ export {
     opprettYtelseMellomlagring,
     slettYtelseMellomlagring,
 } from './mellomlagring/ytelseMellomlagringApi';
+export type { RegistrerteBarnOptions } from './registrert-barn/registrerteBarnApi';
 export { hentRegistrerteBarn } from './registrert-barn/registrerteBarnApi';
 export { hentSøker, hentSøkerId } from './soker/sokerApi';
 export {

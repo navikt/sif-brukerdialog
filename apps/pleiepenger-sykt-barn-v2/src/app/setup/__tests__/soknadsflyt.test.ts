@@ -1,22 +1,31 @@
+import { RegistrertBarn } from '@sif/api/k9-brukerdialog-prosessering';
 import { createSøknadAppStore } from '@sif/soknad-app';
+import { dateToISODate } from '@sif/utils';
 import { matchPath } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
 
 import { SøknadStepId } from '../../types/SoknadStepId';
-import { formValuesToSøknadsdata } from '../../utils/formValuesToSøknadsdata';
+import { createFormValuesToSøknadsdata } from '../../utils/formValuesToSøknadsdata';
 import { MELLOMLAGRING_VERSJON } from '../constants';
 import { søknadStepConfig, søknadStepOrder } from '../soknadStepConfig';
 
 const createStore = () => createSøknadAppStore({ config: søknadStepConfig, stepOrder: søknadStepOrder });
+const barn: RegistrertBarn = {
+    aktørId: 'barn-1',
+    fornavn: 'Test',
+    etternavn: 'Barn',
+    fødselsdato: dateToISODate('2020-01-01'),
+};
+const formValuesToSøknadsdata = createFormValuesToSøknadsdata([barn]);
 
 describe('Klikkbar søknadsflyt', () => {
-    it('lar tomme skjemaer føre gjennom alle åtte steg til oppsummering uten å sende inn', () => {
+    it('lar valg av barn og tomme øvrige steg føre til oppsummering uten å sende inn', () => {
         const store = createStore();
         store.getState().init(null);
 
         const routes: Array<string | undefined> = [];
         for (const stepId of søknadStepOrder.slice(0, -1)) {
-            const data = formValuesToSøknadsdata(stepId, {});
+            const data = formValuesToSøknadsdata(stepId, { barnetSøknadenGjelder: barn.aktørId });
             expect(data).toBeDefined();
             routes.push(store.getState().commitState(stepId, data).newRoute);
         }
@@ -48,7 +57,9 @@ describe('Klikkbar søknadsflyt', () => {
         store.getState().init({
             versjon: MELLOMLAGRING_VERSJON,
             resumeStepId: SøknadStepId.TIDSROM,
-            søknadsdata: { [SøknadStepId.OPPLYSNINGER_OM_BARNET]: {} },
+            søknadsdata: {
+                [SøknadStepId.OPPLYSNINGER_OM_BARNET]: { type: 'registrertBarn', registrertBarn: barn },
+            },
         });
 
         expect(store.getState().includedSteps[0].completed).toBe(true);

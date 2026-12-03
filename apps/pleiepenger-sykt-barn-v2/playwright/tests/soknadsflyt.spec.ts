@@ -1,12 +1,15 @@
 import { expect, test } from '@playwright/test';
 
-test('går gjennom alle placeholder-steg uten å tillate innsending', async ({ page }) => {
+test('velger barn og går gjennom øvrige steg uten å tillate innsending', async ({ page }) => {
     await page.goto('/');
     await page.getByRole('checkbox').check();
     await page.locator('button[type="submit"]').click();
 
+    await expect(page.getByRole('heading', { name: 'Barn', exact: true })).toBeVisible();
+    await page.getByRole('radio').first().check();
+    await page.locator('button[type="submit"]').click();
+
     for (const title of [
-        'Barn',
         'Perioden med pleiepenger',
         'Arbeidssituasjonen din',
         'Jobb i søknadsperioden',
@@ -28,6 +31,7 @@ test('gjenopptar på neste steg etter reload', async ({ page }) => {
     await page.getByRole('checkbox').check();
     await page.locator('button[type="submit"]').click();
     await expect(page.getByRole('heading', { name: 'Barn', exact: true })).toBeVisible();
+    await page.getByRole('radio').first().check();
 
     const saved = page.waitForResponse(
         (response) =>

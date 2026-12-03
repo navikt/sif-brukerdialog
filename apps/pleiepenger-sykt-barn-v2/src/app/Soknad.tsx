@@ -2,9 +2,10 @@ import { useAppContext } from '@app/context/AppContext';
 import { APP_YTELSE, MELLOMLAGRING_VERSJON } from '@app/setup/constants';
 import { søknadStepConfig, søknadStepOrder } from '@app/setup/soknadStepConfig';
 import { SøknadStepId } from '@app/types/SoknadStepId';
-import { formValuesToSøknadsdata } from '@app/utils/formValuesToSøknadsdata';
+import { createFormValuesToSøknadsdata } from '@app/utils/formValuesToSøknadsdata';
 import { SøknadProvider, SøknadStepGuard } from '@sif/soknad-app';
 import { SkyraHandler, SkyraSlug, SkyraTestPage } from '@sif/surveys';
+import { useMemo } from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 
 import { useAppIntl } from './i18n';
@@ -24,6 +25,7 @@ import {
 export const Søknad = () => {
     const { text } = useAppIntl();
     const { barn } = useAppContext();
+    const formValuesToSøknadsdata = useMemo(() => createFormValuesToSøknadsdata(barn), [barn]);
     const location = useLocation();
 
     if (location.pathname.includes('skyra/test')) {
