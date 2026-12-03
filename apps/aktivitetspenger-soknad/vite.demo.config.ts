@@ -1,3 +1,4 @@
+import NavBrowserTargets from '@navikt/browserslist-config-public/vite';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { resolve } from 'path';
@@ -16,6 +17,7 @@ const DEMO_PUBLIC_PATH = '/sif-brukerdialog/aktivitetspenger-soknad';
 export default defineConfig({
     mode: 'msw',
     plugins: [
+        NavBrowserTargets(),
         tailwindcss(),
         react({
             include: '**/*.{tsx}',
