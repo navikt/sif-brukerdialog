@@ -75,6 +75,42 @@ Opprett en ny v2-struktur i eller parallelt med eksisterende workspace etter en 
 
 Godkjent resultat: appen starter lokalt, bruker v2-rammeverket, kan gå gjennom hele navigasjonen med tomme steg, og har ingen import fra `@navikt/sif-common-*`.
 
+### Status etter kodegjennomgang 3. desember 2026
+
+Fase 1 er implementert og kodegjennomgått uten konkrete feil innenfor faseavgrensningen. Nettleserflyten er ikke verifisert med Playwright.
+
+Følgende kontroller er kjørt i `apps/pleiepenger-sykt-barn-v2`:
+
+| Kommando | Resultat |
+| --- | --- |
+| `pnpm check:types` | Bestått |
+| `pnpm lint:eslint` | Bestått |
+| `pnpm test` | Bestått, 3 tester |
+| `pnpm build` | Bestått |
+| `pnpm build-storybook` | Bestått |
+
+Gjenstår å følge opp:
+
+- Brukeren kjører `pnpm pw:run` i appmappen for å verifisere navigasjon gjennom alle steg og gjenopptak etter reload.
+- Vurder å skille ut endringene i transitive avhengigheter i `pnpm-lock.yaml`, blant annet Faro/OpenTelemetry. Disse påvirker eksisterende workspaces og er ikke dekket av kontrollene i PSB-v2.
+
+Neste implementasjonsfase er fase 2, paritetsgrunnlaget. Tester av placeholder-flyten dokumenterer ikke paritet med v1 sine betingede steg eller payload.
+
+### Valg i fase 1
+
+Appen ligger parallelt med v1 i `apps/pleiepenger-sykt-barn-v2`. Ingen deploy-workflows er endret. Nais-filene beholder v1-identiteten og skal ikke deployes før appen er klar til å erstatte v1.
+
+Arbeidstid og nattevåk/beredskap er foreløpig alltid inkludert. Tomme steg lagrer bare tomme objekter for å støtte navigasjon og gjenopptak. Innsending er deaktivert.
+
+| Miljøvariabler fra v1 | Håndtering i v2 |
+| --- | --- |
+| `SIF_PUBLIC_APPSTATUS_PROJECT_ID`, `SIF_PUBLIC_APPSTATUS_DATASET`, `SIF_PUBLIC_USE_ANALYTICS`, `SIF_PUBLIC_FEATURE_NYNORSK` | Koblet til `SøknadAppProvider`. |
+| `SIF_PUBLIC_LOGIN_URL`, `K9_BRUKERDIALOG_PROSESSERING_*` | Beholdt for klient-init og eksisterende serverproxy. |
+| `SIF_PUBLIC_DEKORATOR_URL`, `SIF_PUBLIC_MINSIDE_URL` | Beholdt i felles miljøoppsett for appskallet. |
+| `SIF_PUBLIC_INNSYN_URL` | Beholdt i miljøschemaet for senere kvitteringsinnhold. |
+| `SIF_PUBLIC_FEATURE_VIS_SPM_SLUTTET_I_PERIODE`, `SIF_PUBLIC_FEATURE_NORMALARBEIDST_IKKE_FRILANSER` | Beholdt i miljøschemaet. Kobles til spørsmålene i fase 5 og 6. |
+| `MOCK_DATE`, `USE_MOCK_DATE` | Beholdt i mock-oppsettet, men brukes ikke av de tomme stegene. |
+
 ## Fase 2: Opprett paritetsgrunnlaget
 
 Før stegimplementasjonen bygger vi et lite, målbart grunnlag for sammenligning.

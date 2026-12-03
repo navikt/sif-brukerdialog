@@ -1,0 +1,19 @@
+export const appMessages_nb = {
+    'application.title': 'Søknad om pleiepenger for sykt barn',
+    'kvittering.documentTitle': 'Vi har mottatt søknaden din',
+    'kvittering.title': 'Vi har mottatt søknaden din om pleiepenger for sykt barn',
+    'page.velkommen.guide.ingress': 'Velkommen til søknad om pleiepenger for sykt barn.',
+    'page.velkommen.guide.tekst.1':
+        'Denne søknaden er for deg som må være borte fra jobb for å ta vare på et barn, eller en person over 18 år, som på grunn av sykdom trenger pleie og omsorg hele tiden.',
+    'page.velkommen.guide.tekst.2':
+        'Når søknaden gjelder et barn, må barnet ha vært til behandling/utredning i sykehus, eller en annen spesialisthelsetjeneste. Gjelder søknaden en person over 18 år, må personen være utviklingshemmet og svært alvorlig syk.',
+    'step.opplysninger-om-barnet.title': 'Barn',
+    'step.tidsrom.title': 'Perioden med pleiepenger',
+    'step.arbeidssituasjon.title': 'Arbeidssituasjonen din',
+    'step.arbeidstid.title': 'Jobb i søknadsperioden',
+    'step.omsorgstilbud.title': 'Omsorgstilbud i søknadsperioden',
+    'step.nattevåkOgBeredskap.title': 'Nattevåk og beredskap',
+    'step.medlemskap.title': 'Medlemskap',
+    'step.legeerklaering.title': 'Last opp legeerklæring',
+    'step.oppsummering.title': 'Oppsummering',
+};

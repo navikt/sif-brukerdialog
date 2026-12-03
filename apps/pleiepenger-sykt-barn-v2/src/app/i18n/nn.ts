@@ -1,0 +1,21 @@
+import { appMessages_nb } from './nb';
+
+export const appMessages_nn: Record<keyof typeof appMessages_nb, string> = {
+    'application.title': 'Søknad om pleiepengar for sjukt barn',
+    'kvittering.documentTitle': 'Me har mottatt søknaden din',
+    'kvittering.title': 'Me har mottatt søknaden din om pleiepengar for sjukt barn',
+    'page.velkommen.guide.ingress': 'Velkomen til søknad om pleiepengar for sjukt barn.',
+    'page.velkommen.guide.tekst.1':
+        'Denne søknaden er for deg som må vere borte frå jobb for å ta vare på eit barn, eller ein person over 18 år, som på grunn av sjukdom treng pleie og omsorg heile tida.',
+    'page.velkommen.guide.tekst.2':
+        'Når søknaden gjeld eit barn, må barnet ha vore til behandling/utgreiing på sjukehus, eller i ein annan spesialisthelseteneste. Gjeld søknaden ein person over 18 år, må personen vere utviklingshemma og svært alvorleg sjuk.',
+    'step.opplysninger-om-barnet.title': 'Barn',
+    'step.tidsrom.title': 'Perioden med pleiepengar',
+    'step.arbeidssituasjon.title': 'Arbeidssituasjonen din',
+    'step.arbeidstid.title': 'Jobb i søknadsperioden',
+    'step.omsorgstilbud.title': 'Omsorgstilbod i søknadsperioden',
+    'step.nattevåkOgBeredskap.title': 'Nattvake og beredskap',
+    'step.medlemskap.title': 'Medlemskap',
+    'step.legeerklaering.title': 'Last opp legeerklæring',
+    'step.oppsummering.title': 'Oppsummering',
+};
