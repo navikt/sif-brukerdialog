@@ -43,6 +43,7 @@ export const getApiDataFromSøknadsdata = (
                       sak.arbeidsaktiviteter,
                       sak.arbeidsgivereIkkeISak,
                       ukjentArbeidsforhold,
+                      lovbestemtFerie?.feriedager,
                   )
                 : undefined,
             dataBruktTilUtledning: getDataBruktTilUtledningApiData(

@@ -9,6 +9,7 @@ import {
 import {
     beregnEndretArbeidstidForUke,
     erKortArbeidsuke,
+    getArbeidsukeUtenFerie,
     getLovbestemtFerieSøknadsdataForPeriode,
 } from '@app/utils';
 import { durationUtils } from '@navikt/sif-common-utils';
@@ -63,7 +64,7 @@ const getArbeidstidUkerItemFromArbeidsuker = (
 ): ArbeidstidUkerItem[] => {
     const items: ArbeidstidUkerItem[] = [];
     Object.keys(arbeidsuker).map((key) => {
-        const arbeidsuke = arbeidsuker[key];
+        const arbeidsuke = getArbeidsukeUtenFerie(arbeidsuker[key], lovbestemtFerie?.feriedager);
         const endring = endringer[arbeidsuke.isoDateRange];
         const ferieIPerioden = lovbestemtFerie
             ? getLovbestemtFerieSøknadsdataForPeriode(lovbestemtFerie, arbeidsuke.periode)
@@ -72,7 +73,7 @@ const getArbeidstidUkerItemFromArbeidsuker = (
         items.push(
             arbeidsukeToArbeidstidUkerItem(
                 arbeidsuke,
-                endring,
+                arbeidsuke.antallDagerMedArbeidstid > 0 ? endring : undefined,
                 ferieIPerioden?.feriedagerMeta.datoerMedFerie,
                 ferieIPerioden?.feriedagerMeta.datoerFjernet,
             ),

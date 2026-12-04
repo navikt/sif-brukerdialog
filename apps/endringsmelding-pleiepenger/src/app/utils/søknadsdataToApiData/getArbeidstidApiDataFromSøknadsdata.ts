@@ -11,8 +11,6 @@ import {
     ArbeidstidEndringMap,
     ArbeidstidPeriodeApiDataMap,
     Arbeidsuke,
-    ArbeidsukeMap,
-    PeriodeMedArbeidstid,
     UkjentArbeidsforholdSøknadsdata,
 } from '@app/types';
 import {
@@ -26,36 +24,30 @@ import {
 } from '@navikt/sif-common-utils';
 
 import { getArbeidsukerIArbeidsaktivitet } from '../../søknad/steps/arbeidstid/arbeidstidStepUtils';
+import { FeriedagMap } from '../../søknad/steps/lovbestemt-ferie/LovbestemtFerieStep';
 import { getDagerFraEnkeltdagMap } from '../arbeidsukeUtils';
 import { beregnEndretFaktiskArbeidstidPerDag, beregnSnittTimerPerDag } from '../beregnUtils';
 import { getArbeidsaktivitetForUkjentArbeidsforhold } from '../ukjentArbeidsforholdUtils';
 
 type ArbeidstidInfo = { perioder: ArbeidstidPeriodeApiDataMap };
 
-const getAlleArbeidsukerIPerioder = (perioder: PeriodeMedArbeidstid[]): ArbeidsukeMap => {
-    const arbeidsukerMap: ArbeidsukeMap = {};
-    perioder.forEach(({ arbeidsuker }) => {
-        Object.keys(arbeidsuker).forEach((key) => {
-            arbeidsukerMap[key] = arbeidsuker[key];
-        });
-    });
-    return arbeidsukerMap;
-};
-
 const getEndretArbeidstid = (
     endringUkeMap: ArbeidstidEndringMap,
     arbeidsaktivitet: Arbeidsaktivitet,
+    feriedager?: FeriedagMap,
 ): ArbeidstidPeriodeApiDataMap => {
     const perioderMedEndretArbeidstid: ArbeidstidPeriodeApiDataMap = {};
-
+    const arbeidsuker = getArbeidsukerIArbeidsaktivitet(arbeidsaktivitet, feriedager);
     const endringUkeKeys = Object.keys(endringUkeMap).sort();
 
     endringUkeKeys.forEach((isoDateRange) => {
         const endring = endringUkeMap[isoDateRange];
-        const arbeidsuker = getAlleArbeidsukerIPerioder(arbeidsaktivitet.perioderMedArbeidstid);
         const arbeidsuke = arbeidsuker[isoDateRange];
-        const dagerSøktFor = getDagerFraEnkeltdagMap(arbeidsuke.arbeidstidEnkeltdager);
         const { antallDagerMedArbeidstid } = arbeidsuke;
+        if (antallDagerMedArbeidstid === 0) {
+            return;
+        }
+        const dagerSøktFor = getDagerFraEnkeltdagMap(arbeidsuke.arbeidstidEnkeltdager);
 
         const jobberNormaltTimerPerDag = beregnSnittTimerPerDag(arbeidsuke.normalt.uke, antallDagerMedArbeidstid);
         const faktiskArbeidTimerPerDag = beregnEndretFaktiskArbeidstidPerDag(endring, antallDagerMedArbeidstid);
@@ -80,11 +72,11 @@ const getEndretArbeidstid = (
 const getArbeidsaktivitetArbeidstidInfo = (
     aktivitet: Arbeidsaktivitet,
     aktivitetEndring?: ArbeidstidEndringMap,
+    feriedager?: FeriedagMap,
 ): ArbeidstidInfo | undefined => {
     if (aktivitetEndring && aktivitet && Object.keys(aktivitetEndring).length > 0) {
-        return {
-            perioder: getEndretArbeidstid(aktivitetEndring, aktivitet),
-        };
+        const perioder = getEndretArbeidstid(aktivitetEndring, aktivitet, feriedager);
+        return Object.keys(perioder).length > 0 ? { perioder } : undefined;
     }
     return undefined;
 };
@@ -96,6 +88,7 @@ export const getArbeidstidApiDataFromSøknadsdata = (
     arbeidsaktiviteter: Arbeidsaktiviteter,
     arbeidsgivereIkkeISak: ArbeidsgiverMedAnsettelseperioder[],
     ukjentArbeidsforhold?: UkjentArbeidsforholdSøknadsdata,
+    feriedager?: FeriedagMap,
 ): ArbeidstidApiData => {
     const frilansAktivitetEndring = arbeidsaktivitetEndring[ArbeidsaktivitetType.frilanser]?.endringer;
     const selvstendigNæringsdrivendeAktivitetEndring =
@@ -110,7 +103,7 @@ export const getArbeidstidApiDataFromSøknadsdata = (
             const {
                 arbeidsgiver: { organisasjonsnummer, navn },
             } = aktivitet;
-            const arbeidstidInfo = getArbeidsaktivitetArbeidstidInfo(aktivitet, endringer);
+            const arbeidstidInfo = getArbeidsaktivitetArbeidstidInfo(aktivitet, endringer, feriedager);
             if (arbeidstidInfo) {
                 arbeidstakerList.push({
                     organisasjonsnavn: navn,
@@ -148,12 +141,15 @@ export const getArbeidstidApiDataFromSøknadsdata = (
                 arbeiderIPerioden,
             );
 
-            const arbeidsuker = getArbeidsukerIArbeidsaktivitet(arbeidsaktivitet);
+            const arbeidsuker = getArbeidsukerIArbeidsaktivitet(arbeidsaktivitet, feriedager);
             const arbeidstidInfo: ArbeidstidInfo = {
                 perioder: {},
             };
             Object.keys(arbeidsuker).forEach((key) => {
                 const arbeidsuke = arbeidsuker[key];
+                if (arbeidsuke.antallDagerMedArbeidstid === 0) {
+                    return;
+                }
                 const ukeEndring = endring.endringer[key];
 
                 const faktiskArbeidTimerPerDag = getFaktiskArbeidTimerPerDagForUkjentArbeidsforhold(
@@ -182,6 +178,9 @@ export const getArbeidstidApiDataFromSøknadsdata = (
                 });
             });
 
+            if (Object.keys(arbeidstidInfo.perioder).length === 0) {
+                return;
+            }
             arbeidstakerList.push({
                 _erUkjentArbeidsforhold: true,
                 _arbeiderIPerioden: arbeiderIPerioden,
@@ -195,12 +194,13 @@ export const getArbeidstidApiDataFromSøknadsdata = (
     return {
         arbeidstakerList,
         frilanserArbeidstidInfo: arbeidsaktiviteter.frilanser
-            ? getArbeidsaktivitetArbeidstidInfo(arbeidsaktiviteter.frilanser, frilansAktivitetEndring)
+            ? getArbeidsaktivitetArbeidstidInfo(arbeidsaktiviteter.frilanser, frilansAktivitetEndring, feriedager)
             : undefined,
         selvstendigNæringsdrivendeArbeidstidInfo: arbeidsaktiviteter.selvstendigNæringsdrivende
             ? getArbeidsaktivitetArbeidstidInfo(
                   arbeidsaktiviteter.selvstendigNæringsdrivende,
                   selvstendigNæringsdrivendeAktivitetEndring,
+                  feriedager,
               )
             : undefined,
     };
