@@ -3,6 +3,7 @@ import { useEndreFraOppsummering } from '@app/hooks/useEndreFraOppsummering';
 import { useStepConfig } from '@app/hooks/useStepConfig';
 import { AppText, useAppIntl } from '@app/i18n';
 import { getSøknadStepRoute } from '@app/søknad/config/SøknadRoutes';
+import { getStegMedManglendeSvar } from '@app/søknad/config/søknadStepConfig';
 import { EndringStepId, StepId } from '@app/søknad/config/StepId';
 import actionsCreator from '@app/søknad/context/action/actionCreator';
 import SøknadStep from '@app/søknad/SøknadStep';
@@ -16,7 +17,7 @@ import { SifAlert, SifInfoCard } from '@sif/soknad-ui/components';
 import { useSkyraReloader } from '@sif/surveys';
 import { getCheckedValidator } from '@sif/validation';
 import { useEffect, useRef } from 'react';
-import { Link as RouterLink, useNavigate } from 'react-router-dom';
+import { Link as RouterLink, Navigate, useNavigate } from 'react-router-dom';
 
 import ArbeidstidOppsummering from './arbeidstid/ArbeidstidOppsummering';
 import EndreLenke from './components/EndreLenke';
@@ -71,6 +72,12 @@ const OppsummeringStep = () => {
             sendSøknadErrorSummary.current?.focus();
         }
     }, [previousSøknadError, sendSøknadError]);
+
+    /** Mellomlagring eller direkte navigasjon kan gi oppsummering med ufullstendig arbeidstid */
+    const [stegMedManglendeSvar] = getStegMedManglendeSvar({ søknadsdata, sak, tillattEndringsperiode });
+    if (stegMedManglendeSvar) {
+        return <Navigate to={getSøknadStepRoute(stegMedManglendeSvar)} replace={true} />;
+    }
 
     const apiData = getApiDataFromSøknadsdata(
         søker.fødselsnummer,
