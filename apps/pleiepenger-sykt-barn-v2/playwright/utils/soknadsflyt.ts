@@ -1,0 +1,85 @@
+import { expect, Page } from '@playwright/test';
+
+import { setScenario } from './scenario';
+
+const submit = async (page: Page) => page.locator('button[type="submit"]').click();
+
+export const gåTilTidsrom = async (page: Page) => {
+    await setScenario(page);
+    await page.goto('/');
+    await page.getByRole('checkbox').check();
+    await submit(page);
+    await expect(page.getByRole('heading', { name: 'Barn', exact: true })).toBeVisible();
+    await page.getByRole('radio').first().check();
+    await submit(page);
+    await expect(page.getByRole('heading', { name: 'Perioden med pleiepenger', exact: true })).toBeVisible();
+};
+
+export const fyllUtTidsrom = async (page: Page) => {
+    await page.getByLabel('Fra og med', { exact: true }).fill('01.06.2026');
+    await page.getByLabel('Til og med', { exact: true }).fill('30.06.2026');
+    await page
+        .getByRole('radiogroup', { name: 'Skal du reise til utlandet i perioden du søker for?', exact: true })
+        .getByRole('radio', { name: 'Nei', exact: true })
+        .check();
+    await page
+        .getByRole('radiogroup', { name: 'Skal du ha ferie i perioden du søker for?', exact: true })
+        .getByRole('radio', { name: 'Nei', exact: true })
+        .check();
+};
+
+export const gåTilArbeidssituasjon = async (page: Page) => {
+    await gåTilTidsrom(page);
+    await fyllUtTidsrom(page);
+    await submit(page);
+    await expect(page.getByRole('heading', { name: 'Arbeidssituasjonen din', exact: true })).toBeVisible();
+};
+
+export const fyllUtArbeidssituasjon = async (page: Page) => {
+    await page
+        .getByRole('radiogroup', {
+            name: 'Stemmer det at du er ansatt hos SNILL TORPEDO i perioden du søker for?',
+            exact: true,
+        })
+        .getByRole('radio', { name: 'Ja', exact: true })
+        .check();
+    await page
+        .getByLabel('Hvor mange timer jobber du normalt per uke hos SNILL TORPEDO?', { exact: true })
+        .fill('37,5');
+
+    for (const question of [
+        'Mottar du omsorgsstønad fra kommunen?',
+        'Mottar du fosterhjemsgodtgjørelse fra kommunen?',
+        'Jobber du som frilanser eller mottar du honorar?',
+        'Er du selvstendig næringsdrivende i perioden du søker for?',
+        'Har du jobbet som arbeidstaker eller frilanser i et annet EØS-land i løpet av de 3 siste månedene før perioden du søker om?',
+        'Har du jobbet som selvstendig næringsdrivende i et annet EØS-land i løpet av de 3 siste årene før perioden du søker om?',
+    ]) {
+        await page
+            .getByRole('radiogroup', { name: question, exact: true })
+            .getByRole('radio', { name: 'Nei', exact: true })
+            .check();
+    }
+};
+
+export const gåTilArbeidstid = async (page: Page) => {
+    await gåTilArbeidssituasjon(page);
+    await fyllUtArbeidssituasjon(page);
+    await submit(page);
+    await expect(page.getByRole('heading', { name: 'Jobb i søknadsperioden', exact: true })).toBeVisible();
+};
+
+export const gåTilOmsorgstilbud = async (page: Page) => {
+    await gåTilArbeidstid(page);
+    await page
+        .getByRole('radiogroup', {
+            name: 'Hvilken situasjon gjelder for deg hos SNILL TORPEDO i søknadsperioden?',
+            exact: true,
+        })
+        .getByRole('radio', { name: 'Jeg jobber ikke', exact: true })
+        .check();
+    await submit(page);
+    await expect(page.getByRole('heading', { name: 'Omsorgstilbud i søknadsperioden', exact: true })).toBeVisible();
+};
+
+export const gåVidere = submit;

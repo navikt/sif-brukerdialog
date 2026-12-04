@@ -190,6 +190,33 @@ Kjørt i `apps/pleiepenger-sykt-barn-v2`:
 
 Brukeren kjører `pnpm --dir apps/pleiepenger-sykt-barn-v2 pw:run`.
 
+## Fase 7: Omsorgstilbud
+
+Status: implementert og teknisk verifisert 4. desember 2026. Playwright gjenstår.
+
+Resultat:
+
+- Steget støtter fortid, fremtid, sikker og usikker besvarelse.
+- Fast ukeplan validerer tid per dag og totalgrensen på 37,5 timer.
+- Enkeltdager avgrenses mot søknadsperioden og støtter gjentakelse over dager, uker og måneder.
+- Skjulte verdier ryddes når besvarelsen endres mellom fast plan og enkeltdager.
+- `isIncluded` inkluderer nattevåk og beredskap når omsorgstilbud er registrert som ja i fortid eller fremtid.
+- Mappingen dekker søknadsdata og generert `omsorgstilbud`.
+- Playwright dekker validering og a11y for omsorgstilbud. Fokuserte tester dekker også tidsrom, arbeidssituasjon og arbeidstid.
+
+### Verifisering
+
+Kjørt i `apps/pleiepenger-sykt-barn-v2`:
+
+| Kommando | Resultat |
+| -------- | -------- |
+| `pnpm test` | 72 tester bestått |
+| `pnpm check:types` | Bestått |
+| `pnpm lint:eslint` | Bestått |
+| `pnpm build` | Bestått, med advarsel om store chunks |
+
+Brukeren kjører `pnpm --dir apps/pleiepenger-sykt-barn-v2 pw:run`.
+
 ## Kartlagte v1-kilder
 
 Stier nedenfor er relative til `apps/pleiepenger-sykt-barn/src/app/søknad/`.

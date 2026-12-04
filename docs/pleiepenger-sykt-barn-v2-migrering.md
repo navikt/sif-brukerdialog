@@ -2,7 +2,7 @@
 
 ## Status
 
-Fase 1 til 6 er implementert. Fase 6 er teknisk verifisert. Brukeren må fortsatt kjøre Playwright for fase 4 til 6. Neste implementeringsoppgave er fase 7: omsorgstilbud.
+Fase 1 til 7 er implementert. Fase 7 er teknisk verifisert. Brukeren må fortsatt kjøre Playwright for fase 4 til 7. Neste implementeringsoppgave er fase 8: nattevåk og beredskap.
 
 | Fase | Område                         | Status         |
 | ---- | ------------------------------ | -------------- |
@@ -12,8 +12,8 @@ Fase 1 til 6 er implementert. Fase 6 er teknisk verifisert. Brukeren må fortsat
 | 4    | Tidsrom                        | Ferdig teknisk |
 | 5    | Arbeidssituasjon               | Ferdig teknisk |
 | 6    | Arbeidstid                     | Ferdig teknisk |
-| 7    | Omsorgstilbud                  | Neste          |
-| 8    | Nattevåk og beredskap          | Ikke startet   |
+| 7    | Omsorgstilbud                  | Ferdig teknisk |
+| 8    | Nattevåk og beredskap          | Neste          |
 | 9    | Medlemskap                     | Ikke startet   |
 | 10   | Legeerklæring og vedlegg       | Ikke startet   |
 | 11   | Oppsummering og innsending     | Ikke startet   |
@@ -57,7 +57,7 @@ Gjenstår: brukeren kjører `pnpm --dir apps/pleiepenger-sykt-barn-v2 pw:run`.
 
 ## Fase 7: Omsorgstilbud
 
-Porter fortid og fremtid, sikker og usikker besvarelse, fast ukeplan og enkeltdager. Gjenbruk v2-komponenter for perioder og ukeplaner der de passer.
+Implementasjon og verifisering er dokumentert i [migreringsloggen](pleiepenger-sykt-barn-v2-migrering-logg.md#fase-7-omsorgstilbud).
 
 Test:
 
@@ -66,6 +66,8 @@ Test:
 - forskjellen mellom fast plan og enkeltdager
 - `isIncluded` for nattevåk og beredskap
 - mapping til `omsorgstilbud`
+
+Gjenstår: brukeren kjører `pnpm --dir apps/pleiepenger-sykt-barn-v2 pw:run`.
 
 ## Fase 8: Nattevåk og beredskap
 
