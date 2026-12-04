@@ -3,6 +3,7 @@ import { useEndreFraOppsummering } from '@app/hooks/useEndreFraOppsummering';
 import { useStepConfig } from '@app/hooks/useStepConfig';
 import { AppText, useAppIntl } from '@app/i18n';
 import { getSøknadStepRoute } from '@app/søknad/config/SøknadRoutes';
+import { getStegMedManglendeSvar } from '@app/søknad/config/søknadStepConfig';
 import { EndringStepId, StepId } from '@app/søknad/config/StepId';
 import actionsCreator from '@app/søknad/context/action/actionCreator';
 import SøknadStep from '@app/søknad/SøknadStep';
@@ -16,9 +17,10 @@ import { SifAlert, SifInfoCard } from '@sif/soknad-ui/components';
 import { useSkyraReloader } from '@sif/surveys';
 import { getCheckedValidator } from '@sif/validation';
 import { useEffect, useRef } from 'react';
-import { Link as RouterLink, useNavigate } from 'react-router-dom';
+import { Link as RouterLink, Navigate, useNavigate } from 'react-router-dom';
 
 import ArbeidstidOppsummering from './arbeidstid/ArbeidstidOppsummering';
+import EndreLenke from './components/EndreLenke';
 import EndringerTekstoppsummering from './components/EndringerTekstoppsummering';
 import FlereEndringer from './components/FlereEndringer';
 import OppsummeringSeksjon from './components/OppsummeringSeksjon';
@@ -71,6 +73,12 @@ const OppsummeringStep = () => {
         }
     }, [previousSøknadError, sendSøknadError]);
 
+    /** Mellomlagring eller direkte navigasjon kan gi oppsummering med ufullstendig arbeidstid */
+    const [stegMedManglendeSvar] = getStegMedManglendeSvar({ søknadsdata, sak, tillattEndringsperiode });
+    if (stegMedManglendeSvar) {
+        return <Navigate to={getSøknadStepRoute(stegMedManglendeSvar)} replace={true} />;
+    }
+
     const apiData = getApiDataFromSøknadsdata(
         søker.fødselsnummer,
         søknadsdata,
@@ -96,6 +104,11 @@ const OppsummeringStep = () => {
     const { harIngenEndringer } = endringer;
     const harGyldigArbeidstid = oppsummeringStepUtils.erArbeidstidEndringerGyldig(arbeidstid);
     const harFeilPgaManglendeArbeidstidInfo = harUkjentArbeidsforholdMenHarIkkeBesvartArbeidstid(sak, apiData);
+    const nyeArbeidsforholdMedBareFerie = oppsummeringStepUtils.getNyeArbeidsforholdMedBareFerie(
+        arbeidstid,
+        søknadsdata.lovbestemtFerie?.feriedager,
+    );
+    const harFeilSomHindrerInnsending = harFeilPgaManglendeArbeidstidInfo || nyeArbeidsforholdMedBareFerie.length > 0;
     const nyeArbeidsforhold = oppsummeringStepUtils.getNyeArbeidsforhold(
         sak.arbeidsgivereIkkeISak,
         ukjenteArbeidsforhold,
@@ -187,7 +200,20 @@ const OppsummeringStep = () => {
                     </SifInfoCard>
                 )}
 
-                {harIngenEndringer || harFeilPgaManglendeArbeidstidInfo ? null : (
+                {nyeArbeidsforholdMedBareFerie.map((arbeidsforhold) => (
+                    <SifInfoCard variant="error" key={arbeidsforhold.organisasjonsnummer}>
+                        <BodyLong spacing>{arbeidsforhold.organisasjonsnavn}</BodyLong>
+                        <BodyLong spacing>
+                            <AppText id="oppsummeringStep.nyttArbeidsforhold.bareFerie" />
+                        </BodyLong>
+                        <EndreLenke
+                            label={text('oppsummeringStep.seksjon.ferie.endre')}
+                            onClick={() => onEndre(StepId.LOVBESTEMT_FERIE)}
+                        />
+                    </SifInfoCard>
+                ))}
+
+                {harIngenEndringer || harFeilSomHindrerInnsending ? null : (
                     <FormikWrapper
                         initialValues={getInitialValues(søknadsdata)}
                         onSubmit={(values) => {

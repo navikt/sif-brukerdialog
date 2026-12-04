@@ -1,6 +1,7 @@
 import { ArbeidstidUkerItem } from '@app/modules/arbeidstid-uker/types/ArbeidstidUkerItem';
 import {
     ArbeidsgiverMedAnsettelseperioder,
+    ArbeidstakerApiData,
     ArbeidstidApiData,
     ArbeidstidPeriodeApiData,
     ArbeidstidPeriodeApiDataMap,
@@ -17,12 +18,15 @@ import {
 } from '@app/utils';
 import {
     dateFormatter,
+    dateToISODate,
     getDatesInDateRange,
     ISODateRange,
     ISODateRangeToDateRange,
     ISODurationToDecimalDuration,
     ISODurationToDuration,
 } from '@navikt/sif-common-utils';
+
+import { FeriedagMap } from '../lovbestemt-ferie/LovbestemtFerieStep';
 
 const harEndringerIArbeidstid = (arbeidstid?: ArbeidstidApiData): boolean => {
     if (!arbeidstid) {
@@ -98,12 +102,14 @@ const getArbeidstidUkerItems = (perioder: ArbeidstidPeriodeApiDataMap): Arbeidst
 };
 
 const erArbeidstidInfoGyldig = (perioderMap: ArbeidstidPeriodeApiDataMap): boolean => {
-    return Object.keys(perioderMap)
-        .map((key) => perioderMap[key])
-        .some((value) => {
+    const perioder = Object.values(perioderMap);
+    return (
+        perioder.length > 0 &&
+        perioder.every((value) => {
             const duration = ISODurationToDecimalDuration(value.faktiskArbeidTimerPerDag);
             return duration !== undefined && duration <= 24;
-        });
+        })
+    );
 };
 
 const erArbeidstidEndringerGyldig = (arbeidstid?: ArbeidstidApiData): boolean => {
@@ -117,6 +123,20 @@ const erArbeidstidEndringerGyldig = (arbeidstid?: ArbeidstidApiData): boolean =>
         selvstendigNæringsdrivendeArbeidstidInfo,
     ].every((info) => info === undefined || erArbeidstidInfoGyldig(info.perioder));
 };
+
+const getNyeArbeidsforholdMedBareFerie = (
+    arbeidstid?: ArbeidstidApiData,
+    feriedager: FeriedagMap = {},
+): ArbeidstakerApiData[] =>
+    (arbeidstid?.arbeidstakerList ?? []).filter((arbeidsforhold) => {
+        if (!arbeidsforhold._erUkjentArbeidsforhold) {
+            return false;
+        }
+        const dager = Object.keys(arbeidsforhold.arbeidstidInfo.perioder).flatMap((periode) =>
+            getDatesInDateRange(ISODateRangeToDateRange(periode), true),
+        );
+        return dager.length > 0 && dager.every((dag) => feriedager[dateToISODate(dag)]?.skalHaFerie === true);
+    });
 
 /** Minst ett arbeidsforhold (arbeidstaker, frilans eller selvstendig) har en periode med endret arbeidstid */
 const harEndretArbeidstidIPerioder = (arbeidstid?: ArbeidstidApiData): boolean =>
@@ -207,6 +227,7 @@ export const oppsummeringStepUtils = {
     harEndringerIArbeidstid,
     harEndringerITilsynsordningApiData,
     erArbeidstidEndringerGyldig,
+    getNyeArbeidsforholdMedBareFerie,
     getOppsummeringEndringer,
     getMånederMedDagerEndretTilsyn,
     getNyeArbeidsforhold,

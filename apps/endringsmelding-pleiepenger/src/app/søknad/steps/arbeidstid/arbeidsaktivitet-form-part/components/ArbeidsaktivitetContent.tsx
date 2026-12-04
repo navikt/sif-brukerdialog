@@ -18,7 +18,7 @@ import {
     LovbestemtFerieSøknadsdata,
     PeriodeMedArbeidstid,
 } from '@app/types';
-import { harFjernetFerieIPeriode } from '@app/utils';
+import { getArbeidsukeUtenFerie, harFjernetFerieIPeriode } from '@app/utils';
 import { Alert, BodyShort, Heading, VStack } from '@navikt/ds-react';
 import { YesOrNo } from '@navikt/sif-common-core-ds/src/types';
 import { FormikInputGroup, FormikYesOrNoQuestion } from '@navikt/sif-common-formik-ds';
@@ -85,7 +85,11 @@ const ArbeidsaktivitetContent = ({
                 triggerResetValgCounter={resetUkerTabellCounter}
                 arbeidstidKolonneTittel={text('arbeidstidUkeTabell.header.arbeidstid.title')}
                 onEndreUker={(uker: ArbeidstidUkerItem[]) => {
-                    setArbeidsukerForEndring(uker.map((uke) => periode.arbeidsuker[uke.isoDateRange]));
+                    setArbeidsukerForEndring(
+                        uker.map((uke) =>
+                            getArbeidsukeUtenFerie(periode.arbeidsuker[uke.isoDateRange], lovbestemtFerie?.feriedager),
+                        ),
+                    );
                     setDialogErÅpen(true);
                 }}
             />
@@ -174,6 +178,7 @@ const ArbeidsaktivitetContent = ({
                                                 arbeidsaktivitet,
                                                 endringer,
                                                 arbeiderIPerioden,
+                                                lovbestemtFerie?.feriedager,
                                             )}>
                                             {perioder.length === 1 ? (
                                                 renderArbeidstidUker(perioder[0])
@@ -228,6 +233,7 @@ const ArbeidsaktivitetContent = ({
                                         ...nyeEndringer,
                                     },
                                     arbeidsaktivitet,
+                                    lovbestemtFerie?.feriedager,
                                 ),
                             );
                             setResetUkerTabellCounter(resetUkerTabellCounter + 1);
