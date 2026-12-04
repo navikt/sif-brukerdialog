@@ -219,7 +219,7 @@ Brukeren har kjørt Playwright. Alle 12 tester passerte 4. desember 2026.
 
 ## Fase 8: Nattevåk og beredskap
 
-Status: implementert og teknisk verifisert 4. desember 2026. Playwright gjenstår.
+Status: implementert og verifisert 4. desember 2026.
 
 Resultat:
 
@@ -241,6 +241,36 @@ Kjørt i `apps/pleiepenger-sykt-barn-v2`:
 | `pnpm lint:eslint`            | Bestått                               |
 | `pnpm exec eslint playwright` | Bestått                               |
 | `pnpm build`                  | Bestått, med advarsel om store chunks |
+
+Brukeren har kjørt `pnpm --dir apps/pleiepenger-sykt-barn-v2 pw:run`. Alle tester passerte.
+
+## Fase 9: Medlemskap
+
+Status: implementert og teknisk verifisert 4. desember 2026. Playwright gjenstår.
+
+Resultat:
+
+- Gjenbrukbart medlemskapsskjema flyttet til `@sif/soknad-forms` med spørsmål, betingede lister, perioder, validering og cleanup.
+- Standardtekster og dialoginnhold ligger i fellespakken. Appen overstyrer teksten der v1-appen har annen ordlyd.
+- Pleiepenger-appen eier steg-wrapper, `MedlemskapSøknadsdata`, mapping til mellomlagring og mapping til generert `Medlemskap`.
+- Periodene er delt i siste 12 måneder frem til dagen før søknadsdato, og neste 12 måneder fra søknadsdato.
+- Overlapp, tom liste og perioder utenfor tillatt tidsrom valideres.
+- Playwright-scenariet dekker svar, betinget visning, validering, cleanup og tilgjengelighet.
+
+### Verifisering
+
+Kjørt i `packages/core/sif-soknad-forms` og `apps/pleiepenger-sykt-barn-v2`:
+
+| Workspace                                   | Kommando                      | Resultat                              |
+| ------------------------------------------- | ----------------------------- | ------------------------------------- |
+| `packages/core/sif-soknad-forms`            | `pnpm lint:tsc`               | Bestått                               |
+| `packages/core/sif-soknad-forms`            | `pnpm lint:eslint`             | Bestått, med én eksisterende advarsel |
+| `packages/core/sif-soknad-forms`            | `pnpm test`                   | 51 tester bestått                     |
+| `apps/pleiepenger-sykt-barn-v2`             | `pnpm check:types`            | Bestått                               |
+| `apps/pleiepenger-sykt-barn-v2`             | `pnpm lint:eslint`            | Bestått                               |
+| `apps/pleiepenger-sykt-barn-v2`             | `pnpm exec eslint playwright` | Bestått                               |
+| `apps/pleiepenger-sykt-barn-v2`             | `pnpm test`                   | 80 tester bestått                     |
+| `apps/pleiepenger-sykt-barn-v2`             | `pnpm build`                  | Bestått, med advarsel om store chunks |
 
 Brukeren kjører `pnpm --dir apps/pleiepenger-sykt-barn-v2 pw:run`.
 

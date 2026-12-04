@@ -54,7 +54,12 @@ describe('Klikkbar søknadsflyt', () => {
                         }
                       : stepId === SøknadStepId.OMSORGSTILBUD
                         ? { erIOmsorgstilbudFortid: YesOrNo.NO }
-                        : { barnetSøknadenGjelder: barn.aktørId };
+                        : stepId === SøknadStepId.MEDLEMSKAP
+                          ? {
+                                harBoddUtenforNorgeSiste12Mnd: YesOrNo.NO,
+                                skalBoUtenforNorgeNeste12Mnd: YesOrNo.NO,
+                            }
+                          : { barnetSøknadenGjelder: barn.aktørId };
             const data = formValuesToSøknadsdata(stepId, values);
             expect(data).toBeDefined();
             routes.push(store.getState().commitState(stepId, data).newRoute);

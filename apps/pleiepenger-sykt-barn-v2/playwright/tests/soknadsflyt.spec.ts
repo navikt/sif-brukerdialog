@@ -89,10 +89,19 @@ test('velger barn og går gjennom øvrige steg uten å tillate innsending', asyn
     }
     await page.locator('button[type="submit"]').click();
 
-    for (const title of ['Medlemskap', 'Last opp legeerklæring']) {
-        await expect(page.getByRole('heading', { name: title, exact: true })).toBeVisible();
-        await page.locator('button[type="submit"]').click();
+    await expect(page.getByRole('heading', { name: 'Medlemskap', exact: true })).toBeVisible();
+    for (const question of [
+        'Har du bodd i utlandet i hele eller deler av de siste 12 månedene?',
+        'Planlegger du å bo i utlandet i hele eller deler av de neste 12 månedene?',
+    ]) {
+        await page
+            .getByRole('radiogroup', { name: question, exact: true })
+            .getByRole('radio', { name: 'Nei', exact: true })
+            .check();
     }
+    await page.locator('button[type="submit"]').click();
+    await expect(page.getByRole('heading', { name: 'Last opp legeerklæring', exact: true })).toBeVisible();
+    await page.locator('button[type="submit"]').click();
 
     await expect(page.getByRole('heading', { name: 'Oppsummering', exact: true })).toBeVisible();
     await expect(page.locator('button[type="submit"]')).toBeDisabled();

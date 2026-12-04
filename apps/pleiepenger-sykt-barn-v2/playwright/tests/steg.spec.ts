@@ -4,6 +4,7 @@ import {
     fyllUtArbeidssituasjon,
     gåTilArbeidssituasjon,
     gåTilArbeidstid,
+    gåTilMedlemskap,
     gåTilNattevåkOgBeredskap,
     gåTilOmsorgstilbud,
     gåTilTidsrom,
@@ -165,4 +166,49 @@ test('nattevåk og beredskap krever beskrivelser ved ja og rydder dem ved nei', 
 
     await gåVidere(page);
     await expect(page.getByRole('heading', { name: 'Medlemskap', exact: true })).toBeVisible();
+});
+
+test('medlemskap krever svar og rydder skjulte utenlandsopphold', async ({ page }) => {
+    await gåTilMedlemskap(page);
+    await gåVidere(page);
+    await expect(
+        page
+            .getByText(
+                'Du må svare ja eller nei på om du har bodd i utlandet i hele eller deler av de siste 12 månedene.',
+            )
+            .first(),
+    ).toBeVisible();
+    await expect(
+        page
+            .getByText(
+                'Du må svare ja eller nei på om du planlegger å bo i utlandet i hele eller deler av de neste 12 månedene.',
+            )
+            .first(),
+    ).toBeVisible();
+
+    const siste12Måneder = page.getByRole('radiogroup', {
+        name: 'Har du bodd i utlandet i hele eller deler av de siste 12 månedene?',
+        exact: true,
+    });
+    const neste12Måneder = page.getByRole('radiogroup', {
+        name: 'Planlegger du å bo i utlandet i hele eller deler av de neste 12 månedene?',
+        exact: true,
+    });
+    await siste12Måneder.getByRole('radio', { name: 'Ja', exact: true }).check();
+    await neste12Måneder.getByRole('radio', { name: 'Nei', exact: true }).check();
+    await gåVidere(page);
+    await expect(
+        page
+            .getByRole('group', { name: 'Utenlandsopphold siste 12 måneder', exact: true })
+            .getByText(
+                'Du har oppgitt at du har vært i utlandet de siste 12 månedene. Du må registrere dette utenlandsoppholdet.',
+            ),
+    ).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Legg til nytt utenlandsopphold' })).toHaveCount(1);
+
+    await siste12Måneder.getByRole('radio', { name: 'Nei', exact: true }).check();
+    await expect(page.getByRole('button', { name: 'Legg til nytt utenlandsopphold' })).toHaveCount(0);
+    await testAccessibility(page);
+    await gåVidere(page);
+    await expect(page.getByRole('heading', { name: 'Last opp legeerklæring', exact: true })).toBeVisible();
 });

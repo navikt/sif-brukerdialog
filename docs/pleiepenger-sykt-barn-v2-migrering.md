@@ -2,7 +2,7 @@
 
 ## Status
 
-Fase 1 til 7 er ferdig og verifisert. Fase 8 er teknisk verifisert. Brukeren må kjøre Playwright for fase 8. Neste implementeringsoppgave er fase 9: medlemskap.
+Fase 1 til 8 er ferdig og verifisert. Fase 9 er teknisk verifisert. Brukeren må kjøre Playwright for fase 9. Neste implementeringsoppgave er fase 10: legeerklæring og vedlegg.
 
 | Fase | Område                         | Status         |
 | ---- | ------------------------------ | -------------- |
@@ -13,9 +13,9 @@ Fase 1 til 7 er ferdig og verifisert. Fase 8 er teknisk verifisert. Brukeren må
 | 5    | Arbeidssituasjon               | Ferdig         |
 | 6    | Arbeidstid                     | Ferdig         |
 | 7    | Omsorgstilbud                  | Ferdig         |
-| 8    | Nattevåk og beredskap          | Ferdig teknisk |
-| 9    | Medlemskap                     | Neste          |
-| 10   | Legeerklæring og vedlegg       | Ikke startet   |
+| 8    | Nattevåk og beredskap          | Ferdig         |
+| 9    | Medlemskap                     | Ferdig teknisk |
+| 10   | Legeerklæring og vedlegg       | Neste          |
 | 11   | Oppsummering og innsending     | Ikke startet   |
 | 12   | Sluttverifisering              | Ikke startet   |
 
@@ -76,11 +76,15 @@ Implementasjon og verifisering er dokumentert i [migreringsloggen](pleiepenger-s
 
 Steget inngår bare når omsorgstilbud er satt til ja i fortid eller fremtid. Ja/nei-svar, beskrivelser, lengdevalidering, mapping og cleanup er implementert.
 
-Gjenstår: brukeren kjører `pnpm --dir apps/pleiepenger-sykt-barn-v2 pw:run`.
+Verifisert med Playwright 4. desember 2026.
 
 ## Fase 9: Medlemskap
 
-Porter spørsmål og perioder for bosted siste og neste 12 måneder. Test betinget visning, overlapp og datogrenser. Map til generert `Medlemskap`.
+Implementasjon og verifisering er dokumentert i [migreringsloggen](pleiepenger-sykt-barn-v2-migrering-logg.md#fase-9-medlemskap).
+
+Skjemaet ligger i `@sif/soknad-forms`. Appen eier steg-wrapper, søknadsdata og mapping til generert `Medlemskap`.
+
+Gjenstår: brukeren kjører `pnpm --dir apps/pleiepenger-sykt-barn-v2 pw:run`.
 
 ## Fase 10: Legeerklæring og vedlegg
 

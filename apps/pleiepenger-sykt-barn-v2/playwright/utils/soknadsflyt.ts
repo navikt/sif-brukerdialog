@@ -93,4 +93,19 @@ export const gåTilNattevåkOgBeredskap = async (page: Page) => {
     await expect(page.getByRole('heading', { name: 'Nattevåk og beredskap', exact: true })).toBeVisible();
 };
 
+export const gåTilMedlemskap = async (page: Page) => {
+    await gåTilNattevåkOgBeredskap(page);
+    for (const question of [
+        'Gjør barnets sykdom at du må være våken om nettene, slik at du ikke kan kan gå på jobb?',
+        'Gjør barnets sykdom at du må være i beredskap, slik at du må være borte fra jobb?',
+    ]) {
+        await page
+            .getByRole('radiogroup', { name: question, exact: true })
+            .getByRole('radio', { name: 'Nei', exact: true })
+            .check();
+    }
+    await submit(page);
+    await expect(page.getByRole('heading', { name: 'Medlemskap', exact: true })).toBeVisible();
+};
+
 export const gåVidere = submit;
