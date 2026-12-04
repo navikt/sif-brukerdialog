@@ -17,8 +17,12 @@ import { fosterbarnMessages_nb } from '../dialogs/fosterbarn/i18n/nb';
 import { fosterbarnMessages_nn } from '../dialogs/fosterbarn/i18n/nn';
 import { fraværMessages_nb } from '../dialogs/fravær/i18n/nb';
 import { fraværMessages_nn } from '../dialogs/fravær/i18n/nn';
+import { omsorgstilbudEnkeltdagMessages_nb } from '../dialogs/omsorgstilbud-enkeltdag/i18n/nb';
+import { omsorgstilbudEnkeltdagMessages_nn } from '../dialogs/omsorgstilbud-enkeltdag/i18n/nn';
 import { opptjeningUtlandMessages_nb } from '../dialogs/opptjening-utland/i18n/nb';
 import { opptjeningUtlandMessages_nn } from '../dialogs/opptjening-utland/i18n/nn';
+import { tidEnkeltdagMessages_nb } from '../dialogs/tid-enkeltdag/i18n/nb';
+import { tidEnkeltdagMessages_nn } from '../dialogs/tid-enkeltdag/i18n/nn';
 import { tidsperiodeMessages_nb } from '../dialogs/tidsperiode/i18n/nb';
 import { tidsperiodeMessages_nn } from '../dialogs/tidsperiode/i18n/nn';
 import { utenlandskNæringMessages_nb } from '../dialogs/utenlandsk-næring/i18n/nb';
@@ -48,6 +52,8 @@ const nb = {
     ...tidFasteUkedagerInputMessages_nb,
     ...velgRegistrertBarnPanelMessages_nb,
     ...vedleggPanelMessages_nb,
+    ...tidEnkeltdagMessages_nb,
+    ...omsorgstilbudEnkeltdagMessages_nb,
 };
 
 const nn: Record<keyof typeof nb, string> = {
@@ -66,6 +72,8 @@ const nn: Record<keyof typeof nb, string> = {
     ...tidFasteUkedagerInputMessages_nn,
     ...velgRegistrertBarnPanelMessages_nn,
     ...vedleggPanelMessages_nn,
+    ...tidEnkeltdagMessages_nn,
+    ...omsorgstilbudEnkeltdagMessages_nn,
 };
 
 type SifSoknadFormsMessageKeys = keyof typeof nb;

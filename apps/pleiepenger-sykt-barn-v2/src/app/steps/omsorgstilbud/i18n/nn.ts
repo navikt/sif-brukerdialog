@@ -2,6 +2,15 @@
 import { omsorgstilbudMessages_nb } from './nb';
 
 export const omsorgstilbudMessages_nn: Record<keyof typeof omsorgstilbudMessages_nb, string> = {
+    'steg.omsorgstilbud.erLiktHverUke.spm.tittel': 'Tid i omsorgstilbod',
+    'steg.omsorgstilbud.hvormyetittel': 'Kor mykje er barnet i omsorgstilbodet?',
+    'steg.omsorgstilbud.hvormyetittel.kunFremtid': 'Kor mykje skal barnet vere i omsorgstilbodet?',
+    'omsorgstilbudMåned.ukeOgÅr': 'Omsorgstilbod {ukeOgÅr}',
+    'omsorgstilbudMåned.dagerRegistrert.dager':
+        '{dager, plural, one {# dag} other {# dagar}} med omsorgstilbod registrert.',
+    'omsorgstilbudMåned.dagerRegistrert.ingenDager': 'Ingen dagar med omsorgstilbod registrert.',
+    'omsorgstilbudForm.validation.enkeltdager.ingenTidRegistrert':
+        'Du har ikkje oppgjeve noko tid for kor mykje barnet er i eit omsorgstilbod i perioden.',
     'steg.omsorgstilbud.veileder.1':
         'Her skal du svare på om barnet oppheld seg fast og regelmessig i eit omsorgstilbod, som',
     'steg.omsorgstilbud.veileder.1.1': 'barnehage',
@@ -53,14 +62,12 @@ export const omsorgstilbudMessages_nn: Record<keyof typeof omsorgstilbudMessages
         'I perioden med pleiepengar klarer Anna å vere i barnehagen mellom 5 og 15 timar per veke. Det lågaste talet timar Anna er i barnehagen blir rekna som fast og regelmessig. I dette dømet skal ein difor oppgje 5 timar per veke.',
     'steg.omsorgstilbud.eksempel.2':
         'Peder er på skulen berre av og til, når han er i form til det. Nokre veker klarer han å vere der nokre timar, andre veker er han ikkje på skulen i det heile. I dette dømet skal det svarast nei på om barnet er fast og regelmessig i omsorgstilbodet, ettersom tida Peder er på skulen er uforutsigbar og uregelmessig.',
-    'steg.omsorgstilbud.erLiktHverUke.spm.fortidOgFremtid':
-        'Er tida barnet er i omsorgstilbodet lik kvar veke?',
+    'steg.omsorgstilbud.erLiktHverUke.spm.fortidOgFremtid': 'Er tida barnet er i omsorgstilbodet lik kvar veke?',
     'steg.omsorgstilbud.erLiktHverUke.spm.fortid': 'Har tida i omsorgstilbodet vore lik kvar veke?',
     'steg.omsorgstilbud.erLiktHverUke.spm.fortidFremtidUsikker':
         'Har tida barnet har vore i omsorgstilbodet vore lik kvar veke fram til no?',
     'steg.omsorgstilbud.erLiktHverUke.spm.kunFremtid': 'Skal tida i omsorgstilbodet vere lik kvar veke?',
-    'steg.omsorgstilbud.erLiktHverUke.spm.fremtid':
-        'Skal tida i omsorgstilbodet vere lik kvar veke framover?',
+    'steg.omsorgstilbud.erLiktHverUke.spm.fremtid': 'Skal tida i omsorgstilbodet vere lik kvar veke framover?',
     'steg.omsorgstilbud.erLiktHverUke.yes.fortidOgFremtid': 'Kvar veke er lik',
     'steg.omsorgstilbud.erLiktHverUke.no.fortidOgFremtid': 'Det varierer frå veke til veke',
     'steg.omsorgstilbud.erLiktHverUke.yes.fortid': 'Kvar veke var lik',
@@ -75,12 +82,10 @@ export const omsorgstilbudMessages_nn: Record<keyof typeof omsorgstilbudMessages
     'steg.omsorgstilbud.erLiktHverUke.info.1': 'Døme:',
     'steg.omsorgstilbud.erLiktHverUke.info.2':
         'Anna går fast kvar veke i barnehagen 2 timar på måndag og 3 timar på torsdag. Ho byter ikkje på dagar eller tal timar ho er i barnehagen i løpet av ei veke.',
-    'steg.omsorgstilbud.hvorMyeTidIOmsorgstilbud':
-        'Oppgje den tida barnet er fast og regelmessig i omsorgstilbodet.',
+    'steg.omsorgstilbud.hvorMyeTidIOmsorgstilbud': 'Oppgje den tida barnet er fast og regelmessig i omsorgstilbodet.',
     'steg.omsorgstilbud.hvorMyeTidIOmsorgstilbud.kunFremtid':
         'Oppgje den tida barnet skal vere fast og regelmessig i omsorgstilbodet',
-    'steg.omsorgstilbud.hvorMyeTidIOmsorgstilbud.description':
-        'Du kan oppgje opptil 7 timar og 30 minutt per dag:',
+    'steg.omsorgstilbud.hvorMyeTidIOmsorgstilbud.description': 'Du kan oppgje opptil 7 timar og 30 minutt per dag:',
     'omsorgstilbudForm.validation.erIOmsorgstilbudFortid.yesOrNoIsUnanswered':
         'Du må svare ja eller nei på om barnet har vore fast og regelmessig i eit omsorgstilbod.',
     'omsorgstilbudForm.validation.erIOmsorgstilbudFremtid.noValue':
@@ -88,14 +93,10 @@ export const omsorgstilbudMessages_nn: Record<keyof typeof omsorgstilbudMessages
     'omsorgstilbudForm.validation.erLiktHverUke.yesOrNoIsUnanswered':
         'Du må svare på om tida barnet er i omsorgstilbodet er lik for kvar veke i perioden.',
     'omsorgstilbudForm.validation.fasteDager.timeHasNoValue': 'Du må fylle ut timar og minutt for {dag}.',
-    'omsorgstilbudForm.validation.fasteDager.hoursAreInvalid':
-        'Antal timar på {dag} er ikkje eit gyldig tal.',
-    'omsorgstilbudForm.validation.fasteDager.minutesAreInvalid':
-        'Antal minutt på {dag} er ikkje eit gyldig tal.',
-    'omsorgstilbudForm.validation.fasteDager.tooManyHours':
-        'Antal timar på {dag} kan ikkje overstige 7 timar.',
-    'omsorgstilbudForm.validation.fasteDager.tooManyMinutes':
-        'Antal minutt på {dag} kan ikkje overstige 59 minutt.',
+    'omsorgstilbudForm.validation.fasteDager.hoursAreInvalid': 'Antal timar på {dag} er ikkje eit gyldig tal.',
+    'omsorgstilbudForm.validation.fasteDager.minutesAreInvalid': 'Antal minutt på {dag} er ikkje eit gyldig tal.',
+    'omsorgstilbudForm.validation.fasteDager.tooManyHours': 'Antal timar på {dag} kan ikkje overstige 7 timar.',
+    'omsorgstilbudForm.validation.fasteDager.tooManyMinutes': 'Antal minutt på {dag} kan ikkje overstige 59 minutt.',
     'omsorgstilbudForm.validation.fasteDager.durationIsTooLong':
         'Antal timar og minutt registrert {dag} er for høgt. Tida kan ikkje overstige 7 timar og 30 minutt kvar vekedag.',
     'omsorgstilbudForm.validation.fasteDager.durationIsTooShort':

@@ -58,12 +58,26 @@ test('velger barn og går gjennom øvrige steg uten å tillate innsending', asyn
         .check();
     await page.locator('button[type="submit"]').click();
 
-    for (const title of [
-        'Omsorgstilbud i søknadsperioden',
-        'Nattevåk og beredskap',
-        'Medlemskap',
-        'Last opp legeerklæring',
-    ]) {
+    await expect(page.getByRole('heading', { name: 'Omsorgstilbud i søknadsperioden', exact: true })).toBeVisible();
+    await page.getByRole('radio', { name: 'Ja, i hele eller deler av perioden', exact: true }).check();
+    await page.getByRole('radio', { name: /varier/ }).check();
+    await page.locator('button[type="submit"]').click();
+    await expect(
+        page.getByText('Du har ikke oppgitt noe tid for hvor mye barnet er i et omsorgstilbud i perioden.').first(),
+    ).toBeVisible();
+    await expect(page.getByTestId('calendar-grid-date-2026-06-11')).toHaveAttribute('aria-hidden', 'true');
+    await page.getByTestId('calendar-grid-date-2026-06-01').click();
+    const dialog = page.getByRole('dialog');
+    await dialog.getByRole('radio', { name: 'Ja', exact: true }).check();
+    await dialog.getByLabel('Timer', { exact: true }).fill('2');
+    await dialog.getByLabel('Minutter', { exact: true }).fill('30');
+    await dialog.getByRole('checkbox', { name: 'Gjenta denne tiden for flere dager' }).check();
+    await dialog.getByRole('radio', { name: 'Alle dager i uke 23', exact: true }).check();
+    await dialog.getByRole('button', { name: 'Lagre', exact: true }).click();
+    await expect(page.getByText('5 dager med omsorgstilbud registrert.')).toBeVisible();
+    await page.locator('button[type="submit"]').click();
+
+    for (const title of ['Nattevåk og beredskap', 'Medlemskap', 'Last opp legeerklæring']) {
         await expect(page.getByRole('heading', { name: title, exact: true })).toBeVisible();
         await page.locator('button[type="submit"]').click();
     }

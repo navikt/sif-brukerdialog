@@ -1,6 +1,8 @@
 import { typedIntlHelper } from '@sif/utils';
 import { FormattedMessage, useIntl } from 'react-intl';
 
+import { calendarGridMessages_nb } from '../components/calendar-grid/i18n/nb';
+import { calendarGridMessages_nn } from '../components/calendar-grid/i18n/nn';
 import { deleteButtonMessages_nb } from '../components/delete-button/i18n/nb';
 import { deleteButtonMessages_nn } from '../components/delete-button/i18n/nn';
 import { formLayoutMessages_nb } from '../components/form-layout/i18n/nb';
@@ -17,6 +19,8 @@ import { registrerteBarnListeMessages_nb } from '../components/registrerte-barn-
 import { registrerteBarnListeMessages_nn } from '../components/registrerte-barn-liste/i18n/nn';
 import { sifInfoCardMessages_nb } from '../components/sif-info-card/i18n/nb';
 import { sifInfoCardMessages_nn } from '../components/sif-info-card/i18n/nn';
+import { tidsbrukKalenderMessages_nb } from '../components/tidsbruk-kalender/i18n/nb';
+import { tidsbrukKalenderMessages_nn } from '../components/tidsbruk-kalender/i18n/nn';
 import { vedleggSummaryListMessages_nb } from '../components/vedlegg-summary-list/i18n/nb';
 import { vedleggSummaryListMessages_nn } from '../components/vedlegg-summary-list/i18n/nn';
 import { errorPageMessages_nb } from '../pages/error-page/i18n/nb';
@@ -44,6 +48,8 @@ const nb = {
     ...pictureScanningGuideMessages_nb,
     ...vedleggSummaryListMessages_nb,
     ...sifInfoCardMessages_nb,
+    ...calendarGridMessages_nb,
+    ...tidsbrukKalenderMessages_nb,
 };
 
 const nn: Record<keyof typeof nb, string> = {
@@ -62,6 +68,8 @@ const nn: Record<keyof typeof nb, string> = {
     ...pictureScanningGuideMessages_nn,
     ...vedleggSummaryListMessages_nn,
     ...sifInfoCardMessages_nn,
+    ...calendarGridMessages_nn,
+    ...tidsbrukKalenderMessages_nn,
 };
 
 type SifSoknadUiMessageKeys = keyof typeof nb;

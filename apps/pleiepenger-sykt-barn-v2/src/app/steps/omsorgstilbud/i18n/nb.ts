@@ -1,5 +1,14 @@
 /* eslint-disable max-len */
 export const omsorgstilbudMessages_nb = {
+    'steg.omsorgstilbud.erLiktHverUke.spm.tittel': 'Tid i omsorgstilbud',
+    'steg.omsorgstilbud.hvormyetittel': 'Hvor mye er barnet i omsorgstilbudet?',
+    'steg.omsorgstilbud.hvormyetittel.kunFremtid': 'Hvor mye skal barnet være i omsorgstilbudet?',
+    'omsorgstilbudMåned.ukeOgÅr': 'Omsorgstilbud {ukeOgÅr}',
+    'omsorgstilbudMåned.dagerRegistrert.dager':
+        '{dager, plural, one {# dag} other {# dager}} med omsorgstilbud registrert.',
+    'omsorgstilbudMåned.dagerRegistrert.ingenDager': 'Ingen dager med omsorgstilbud registrert.',
+    'omsorgstilbudForm.validation.enkeltdager.ingenTidRegistrert':
+        'Du har ikke oppgitt noe tid for hvor mye barnet er i et omsorgstilbud i perioden.',
     'steg.omsorgstilbud.veileder.1':
         'Her skal du svare på om barnet oppholder seg fast og regelmessig i et omsorgstilbud, som',
     'steg.omsorgstilbud.veileder.1.1': 'barnehage',
@@ -73,8 +82,7 @@ export const omsorgstilbudMessages_nb = {
     'steg.omsorgstilbud.hvorMyeTidIOmsorgstilbud': 'Oppgi den tiden barnet er fast og regelmessig i omsorgstilbudet.',
     'steg.omsorgstilbud.hvorMyeTidIOmsorgstilbud.kunFremtid':
         'Oppgi den tiden barnet skal være fast og regelmessig i omsorgstilbudet',
-    'steg.omsorgstilbud.hvorMyeTidIOmsorgstilbud.description':
-        'Du kan oppgi opptil 7 timer og 30 minutter per dag:',
+    'steg.omsorgstilbud.hvorMyeTidIOmsorgstilbud.description': 'Du kan oppgi opptil 7 timer og 30 minutter per dag:',
     'omsorgstilbudForm.validation.erIOmsorgstilbudFortid.yesOrNoIsUnanswered':
         'Du må svare ja eller nei på om barnet har vært fast og regelmessig i et omsorgstilbud.',
     'omsorgstilbudForm.validation.erIOmsorgstilbudFremtid.noValue':
@@ -82,12 +90,9 @@ export const omsorgstilbudMessages_nb = {
     'omsorgstilbudForm.validation.erLiktHverUke.yesOrNoIsUnanswered':
         'Du må svare på om tiden barnet er i omsorgstilbudet er lik for hver uke i perioden.',
     'omsorgstilbudForm.validation.fasteDager.timeHasNoValue': 'Du må fylle ut timer og minutter for {dag}.',
-    'omsorgstilbudForm.validation.fasteDager.hoursAreInvalid':
-        'Antall timer på {dag} er ikke et gyldig tall.',
-    'omsorgstilbudForm.validation.fasteDager.minutesAreInvalid':
-        'Antall minutter på {dag} er ikke et gyldig tall.',
-    'omsorgstilbudForm.validation.fasteDager.tooManyHours':
-        'Antall timer på {dag} kan ikke overstige 7 timer.',
+    'omsorgstilbudForm.validation.fasteDager.hoursAreInvalid': 'Antall timer på {dag} er ikke et gyldig tall.',
+    'omsorgstilbudForm.validation.fasteDager.minutesAreInvalid': 'Antall minutter på {dag} er ikke et gyldig tall.',
+    'omsorgstilbudForm.validation.fasteDager.tooManyHours': 'Antall timer på {dag} kan ikke overstige 7 timer.',
     'omsorgstilbudForm.validation.fasteDager.tooManyMinutes':
         'Antall minutter på {dag} kan ikke overstige 59 minutter.',
     'omsorgstilbudForm.validation.fasteDager.durationIsTooLong':

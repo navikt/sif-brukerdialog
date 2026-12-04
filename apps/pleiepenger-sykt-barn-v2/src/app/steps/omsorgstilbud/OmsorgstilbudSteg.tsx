@@ -7,7 +7,7 @@ import { createSifFormComponents, SifInputGroup, useSifValidate, YesOrNo } from 
 import { SøknadStep, SøknadStepForm, useSøknadStepForm, useStepData } from '@sif/soknad-app';
 import { TidFasteUkedagerInput } from '@sif/soknad-forms';
 import { FormLayout, SifInfoCard } from '@sif/soknad-ui/components';
-import { getDagensDatoIOslo } from '@sif/utils';
+import { getDagensDatoIOslo, getDurationsInDateRange } from '@sif/utils';
 import { getRequiredFieldValidator, getTimeValidator, getYesOrNoValidator } from '@sif/validation';
 import { useEffect } from 'react';
 import { Controller, useWatch } from 'react-hook-form';
@@ -16,6 +16,7 @@ import { OmsorgstilbudVeileder } from './info/OmsorgstilbudVeileder';
 import {
     cleanupOmsorgstilbudFormValues,
     getErLiktHverUkeTekstVariant,
+    getOmsorgstilbudPeriode,
     getOmsorgstilbudPeriodeType,
     harLangNokPeriodeForFastPlan,
     skalViseErLiktHverUke,
@@ -23,6 +24,7 @@ import {
     toOmsorgstilbudSøknadsdata,
     validateOmsorgstilbudFasteDager,
 } from './omsorgstilbudStegUtils';
+import { OmsorgstilbudVariert } from './OmsorgstilbudVariert';
 import { OmsorgstilbudFormValues, OmsorgstilbudFremtidSvar } from './types';
 
 const { RadioGroup, YesOrNoQuestion } = createSifFormComponents<OmsorgstilbudFormValues>();
@@ -40,18 +42,24 @@ export const OmsorgstilbudSteg = () => {
 const OmsorgstilbudStegContent = ({ tidsrom }: { tidsrom: TidsromSøknadsdata }) => {
     const { text } = useAppIntl();
     const { validateField } = useSifValidate('omsorgstilbudForm');
-    const periodeType = getOmsorgstilbudPeriodeType(tidsrom, getDagensDatoIOslo());
+    const dagensDato = getDagensDatoIOslo();
+    const periodeType = getOmsorgstilbudPeriodeType(tidsrom, dagensDato);
     const { methods, onSubmit } = useSøknadStepForm<OmsorgstilbudSøknadsdata, OmsorgstilbudFormValues>({
         stepId,
-        toFormValues: (data) => cleanupOmsorgstilbudFormValues(toOmsorgstilbudFormValues(data), periodeType),
-        fromDraft: (draft) => cleanupOmsorgstilbudFormValues(draft, periodeType),
+        toFormValues: (data) =>
+            cleanupOmsorgstilbudFormValues(toOmsorgstilbudFormValues(data), periodeType, tidsrom, dagensDato),
+        fromDraft: (draft) => cleanupOmsorgstilbudFormValues(draft, periodeType, tidsrom, dagensDato),
         toSøknadsdata: toOmsorgstilbudSøknadsdata,
     });
     const values = methods.watch();
     const harFortid = periodeType !== 'fremtid';
     const harFremtid = periodeType !== 'fortid';
     const periodeFortidOgFremtid = periodeType === 'fortidOgFremtid';
-    const visErLiktHverUke = skalViseErLiktHverUke(values, periodeType) && harLangNokPeriodeForFastPlan(tidsrom);
+    const visTid = skalViseErLiktHverUke(values, periodeType);
+    const inkluderFastPlan = harLangNokPeriodeForFastPlan(tidsrom);
+    const visErLiktHverUke = visTid && inkluderFastPlan;
+    const visEnkeltdager = visTid && (!inkluderFastPlan || values.erLiktHverUke === YesOrNo.NO);
+    const omsorgstilbudPeriode = getOmsorgstilbudPeriode(tidsrom, values, dagensDato);
     const erLiktHverUkeTekstVariant = getErLiktHverUkeTekstVariant(values);
     const visUsikkerMelding =
         values.erIOmsorgstilbudFremtid === OmsorgstilbudFremtidSvar.DO_NOT_KNOW &&
@@ -63,6 +71,22 @@ const OmsorgstilbudStegContent = ({ tidsrom }: { tidsrom: TidsromSøknadsdata })
             methods.clearErrors('erLiktHverUke');
         }
     }, [methods, visErLiktHverUke]);
+
+    useEffect(() => {
+        const enkeltdager = methods.getValues('enkeltdager');
+        if (enkeltdager) {
+            methods.setValue('enkeltdager', getDurationsInDateRange(enkeltdager, omsorgstilbudPeriode));
+        }
+    }, [methods, omsorgstilbudPeriode.from, omsorgstilbudPeriode.to]);
+
+    useEffect(() => {
+        if (!visEnkeltdager) {
+            methods.clearErrors('enkeltdager');
+        }
+        if (!visErLiktHverUke || values.erLiktHverUke !== YesOrNo.YES) {
+            methods.clearErrors(['fasteDager', 'fasteDagerGruppe']);
+        }
+    }, [methods, visEnkeltdager, visErLiktHverUke, values.erLiktHverUke]);
 
     // Gruppefeltet endres aldri selv, så feilen må revalideres når dagene endres
     const fasteDager = useWatch({ control: methods.control, name: 'fasteDager' });
@@ -138,6 +162,11 @@ const OmsorgstilbudStegContent = ({ tidsrom }: { tidsrom: TidsromSøknadsdata })
                         )}
                         {visErLiktHverUke && (
                             <>
+                                {periodeFortidOgFremtid && (
+                                    <Heading level="2" size="medium" spacing>
+                                        <AppText id="steg.omsorgstilbud.erLiktHverUke.spm.tittel" />
+                                    </Heading>
+                                )}
                                 {periodeFortidOgFremtid &&
                                     values.erIOmsorgstilbudFremtid === OmsorgstilbudFremtidSvar.DO_NOT_KNOW &&
                                     values.erIOmsorgstilbudFortid === YesOrNo.YES && (
@@ -145,6 +174,14 @@ const OmsorgstilbudStegContent = ({ tidsrom }: { tidsrom: TidsromSøknadsdata })
                                             <AppText id="steg.omsorgstilbud.erIOmsorgstilbudFremtid.usikker" />
                                         </SifInfoCard>
                                     )}
+                                {visEnkeltdager && (
+                                    <FormLayout.Panel>
+                                        <OmsorgstilbudVariert
+                                            periode={omsorgstilbudPeriode}
+                                            kunFremtid={periodeType === 'fremtid'}
+                                        />
+                                    </FormLayout.Panel>
+                                )}
                                 <YesOrNoQuestion
                                     name="erLiktHverUke"
                                     legend={text(`steg.omsorgstilbud.erLiktHverUke.spm.${erLiktHverUkeTekstVariant}`)}

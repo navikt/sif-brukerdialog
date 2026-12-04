@@ -1,5 +1,5 @@
 import { YesOrNo } from '@sif/rhf';
-import { DurationWeekdays } from '@sif/utils';
+import { DateDurationMap, DurationWeekdays } from '@sif/utils';
 
 export enum OmsorgstilbudFremtidSvar {
     YES = 'yes',
@@ -13,4 +13,5 @@ export interface OmsorgstilbudFormValues {
     erLiktHverUke?: YesOrNo;
     fasteDager?: DurationWeekdays;
     fasteDagerGruppe?: boolean;
+    enkeltdager?: DateDurationMap;
 }

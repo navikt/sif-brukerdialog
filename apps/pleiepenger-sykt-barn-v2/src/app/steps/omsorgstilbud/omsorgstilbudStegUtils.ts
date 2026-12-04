@@ -3,7 +3,18 @@ import { Søknadsdata } from '@app/types/Soknadsdata';
 import { SøknadStepId } from '@app/types/SoknadStepId';
 import { TidsromSøknadsdata } from '@app/types/TidsromSoknadsdata';
 import { YesOrNo } from '@sif/rhf';
-import { durationToDecimalDuration, DurationWeekdays, summarizeDurationInDurationWeekdays } from '@sif/utils';
+import {
+    DateDurationMap,
+    DateRange,
+    durationToDecimalDuration,
+    DurationWeekdays,
+    getDatesInDateRange,
+    getDurationsInDateRange,
+    getValidDurations,
+    ISODate,
+    summarizeDateDurationMap,
+    summarizeDurationInDurationWeekdays,
+} from '@sif/utils';
 
 import { OmsorgstilbudFormValues, OmsorgstilbudFremtidSvar } from './types';
 
@@ -37,6 +48,28 @@ export const harOmsorgstilbud = ({
 }: OmsorgstilbudFormValues): boolean =>
     erIOmsorgstilbudFortid === YesOrNo.YES || erIOmsorgstilbudFremtid === OmsorgstilbudFremtidSvar.YES;
 
+export const getOmsorgstilbudPeriode = (
+    tidsrom: TidsromSøknadsdata,
+    values: OmsorgstilbudFormValues,
+    dagensDato: ISODate,
+): DateRange => {
+    const periode = { from: tidsrom.fraOgMed, to: tidsrom.tilOgMed };
+    if (getOmsorgstilbudPeriodeType(tidsrom, dagensDato) !== 'fortidOgFremtid') {
+        return periode;
+    }
+    const kunFortid =
+        values.erIOmsorgstilbudFortid === YesOrNo.YES &&
+        (values.erIOmsorgstilbudFremtid === OmsorgstilbudFremtidSvar.NO ||
+            values.erIOmsorgstilbudFremtid === OmsorgstilbudFremtidSvar.DO_NOT_KNOW);
+    const kunFremtid =
+        values.erIOmsorgstilbudFortid === YesOrNo.NO && values.erIOmsorgstilbudFremtid === OmsorgstilbudFremtidSvar.YES;
+    if (!kunFortid && !kunFremtid) {
+        return periode;
+    }
+    const datoer = getDatesInDateRange(periode).filter((dato) => (kunFortid ? dato < dagensDato : dato >= dagensDato));
+    return { from: datoer[0], to: datoer[datoer.length - 1] };
+};
+
 export const skalViseErLiktHverUke = (
     values: OmsorgstilbudFormValues,
     periodeType: OmsorgstilbudPeriodeType,
@@ -57,6 +90,8 @@ export const skalViseErLiktHverUke = (
 export const cleanupOmsorgstilbudFormValues = (
     values: OmsorgstilbudFormValues,
     periodeType: OmsorgstilbudPeriodeType,
+    tidsrom?: TidsromSøknadsdata,
+    dagensDato?: ISODate,
 ): OmsorgstilbudFormValues => {
     const cleanedValues = {
         ...values,
@@ -64,8 +99,16 @@ export const cleanupOmsorgstilbudFormValues = (
         erIOmsorgstilbudFremtid: periodeType === 'fortid' ? undefined : values.erIOmsorgstilbudFremtid,
     };
 
-    if (!harOmsorgstilbud(cleanedValues)) {
+    if (!harOmsorgstilbud(cleanedValues) || (tidsrom && !harLangNokPeriodeForFastPlan(tidsrom))) {
         cleanedValues.erLiktHverUke = undefined;
+    }
+    if (!harOmsorgstilbud(cleanedValues) || cleanedValues.erLiktHverUke === YesOrNo.YES) {
+        cleanedValues.enkeltdager = undefined;
+    } else if (cleanedValues.enkeltdager && tidsrom && dagensDato) {
+        cleanedValues.enkeltdager = getDurationsInDateRange(
+            cleanedValues.enkeltdager,
+            getOmsorgstilbudPeriode(tidsrom, cleanedValues, dagensDato),
+        );
     }
     if (cleanedValues.erLiktHverUke !== YesOrNo.YES) {
         cleanedValues.fasteDager = undefined;
@@ -77,42 +120,26 @@ export const cleanupOmsorgstilbudFormValues = (
 export const getErLiktHverUkeTekstVariant = ({
     erIOmsorgstilbudFortid,
     erIOmsorgstilbudFremtid,
-}: OmsorgstilbudFormValues):
-    | 'fortid'
-    | 'fortidFremtidUsikker'
-    | 'fremtid'
-    | 'kunFremtid'
-    | 'fortidOgFremtid' => {
+}: OmsorgstilbudFormValues): 'fortid' | 'fortidFremtidUsikker' | 'fremtid' | 'kunFremtid' | 'fortidOgFremtid' => {
     if (
         erIOmsorgstilbudFortid === YesOrNo.YES &&
         (erIOmsorgstilbudFremtid === OmsorgstilbudFremtidSvar.NO || erIOmsorgstilbudFremtid === undefined)
     ) {
         return 'fortid';
     }
-    if (
-        erIOmsorgstilbudFortid === YesOrNo.YES &&
-        erIOmsorgstilbudFremtid === OmsorgstilbudFremtidSvar.DO_NOT_KNOW
-    ) {
+    if (erIOmsorgstilbudFortid === YesOrNo.YES && erIOmsorgstilbudFremtid === OmsorgstilbudFremtidSvar.DO_NOT_KNOW) {
         return 'fortidFremtidUsikker';
     }
-    if (
-        erIOmsorgstilbudFortid === YesOrNo.NO &&
-        erIOmsorgstilbudFremtid === OmsorgstilbudFremtidSvar.YES
-    ) {
+    if (erIOmsorgstilbudFortid === YesOrNo.NO && erIOmsorgstilbudFremtid === OmsorgstilbudFremtidSvar.YES) {
         return 'fremtid';
     }
-    if (
-        erIOmsorgstilbudFortid === undefined &&
-        erIOmsorgstilbudFremtid === OmsorgstilbudFremtidSvar.YES
-    ) {
+    if (erIOmsorgstilbudFortid === undefined && erIOmsorgstilbudFremtid === OmsorgstilbudFremtidSvar.YES) {
         return 'kunFremtid';
     }
     return 'fortidOgFremtid';
 };
 
-export const toOmsorgstilbudFormValues = (
-    data: OmsorgstilbudSøknadsdata | undefined,
-): OmsorgstilbudFormValues => {
+export const toOmsorgstilbudFormValues = (data: OmsorgstilbudSøknadsdata | undefined): OmsorgstilbudFormValues => {
     if (!data) {
         return {};
     }
@@ -127,14 +154,14 @@ export const toOmsorgstilbudFormValues = (
                   : data.svarFremtid === 'USIKKER'
                     ? OmsorgstilbudFremtidSvar.DO_NOT_KNOW
                     : undefined,
-        erLiktHverUke: data.erLiktHverUke === true ? YesOrNo.YES : data.erLiktHverUke === false ? YesOrNo.NO : undefined,
+        erLiktHverUke:
+            data.erLiktHverUke === true ? YesOrNo.YES : data.erLiktHverUke === false ? YesOrNo.NO : undefined,
         fasteDager: data.fasteDager,
+        enkeltdager: data.enkeltdager,
     };
 };
 
-export const toOmsorgstilbudSøknadsdata = (
-    values: OmsorgstilbudFormValues,
-): OmsorgstilbudSøknadsdata | undefined => {
+export const toOmsorgstilbudSøknadsdata = (values: OmsorgstilbudFormValues): OmsorgstilbudSøknadsdata | undefined => {
     const svarFortid =
         values.erIOmsorgstilbudFortid === YesOrNo.YES
             ? 'JA'
@@ -157,15 +184,27 @@ export const toOmsorgstilbudSøknadsdata = (
     return {
         svarFortid,
         svarFremtid,
-        erLiktHverUke:
-            values.erLiktHverUke === YesOrNo.YES
-                ? true
-                : values.erLiktHverUke === YesOrNo.NO
-                  ? false
-                  : undefined,
-        fasteDager: values.erLiktHverUke === YesOrNo.YES ? values.fasteDager : undefined,
+        erLiktHverUke: !harOmsorgstilbud(values)
+            ? undefined
+            : values.erLiktHverUke === YesOrNo.YES
+              ? true
+              : values.erLiktHverUke === YesOrNo.NO || values.enkeltdager !== undefined
+                ? false
+                : undefined,
+        fasteDager: harOmsorgstilbud(values) && values.erLiktHverUke === YesOrNo.YES ? values.fasteDager : undefined,
+        enkeltdager: harOmsorgstilbud(values) && values.erLiktHverUke !== YesOrNo.YES ? values.enkeltdager : undefined,
     };
 };
+
+export const validateOmsorgstilbudEnkeltdager = (
+    enkeltdager: DateDurationMap,
+    periode: DateRange,
+): 'ingenTidRegistrert' | undefined =>
+    durationToDecimalDuration(
+        summarizeDateDurationMap(getValidDurations(getDurationsInDateRange(enkeltdager, periode))),
+    ) > 0
+        ? undefined
+        : 'ingenTidRegistrert';
 
 export const validateOmsorgstilbudFasteDager = (
     fasteDager: DurationWeekdays | undefined,

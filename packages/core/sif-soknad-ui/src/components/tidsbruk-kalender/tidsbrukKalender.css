@@ -1,0 +1,21 @@
+.tidsbrukKalenderDag__opprinneligTidWrapper,
+.tidsbrukKalenderDag__tid {
+    white-space: nowrap;
+}
+
+.tidsbrukKalenderDag__opprinneligTid {
+    text-decoration: line-through;
+}
+
+.calendarGrid__day:has(.tidsbrukKalenderDag__endret) {
+    background-color: var(--ax-bg-accent-soft);
+    border-color: var(--ax-border-info);
+}
+
+.calendarGrid__day:has(.tidsbrukKalenderDag__harTid) {
+    background-color: var(--ax-bg-default);
+}
+
+.calendarGrid__day--button:hover {
+    background-color: var(--ax-bg-accent-soft);
+}

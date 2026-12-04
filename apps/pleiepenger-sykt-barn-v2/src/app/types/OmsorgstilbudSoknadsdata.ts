@@ -1,4 +1,4 @@
-import { DurationWeekdays } from '@sif/utils';
+import { DateDurationMap, DurationWeekdays } from '@sif/utils';
 
 export type OmsorgstilbudSvar = 'JA' | 'NEI';
 export type OmsorgstilbudFremtidSvar = OmsorgstilbudSvar | 'USIKKER';
@@ -8,4 +8,5 @@ export type OmsorgstilbudSøknadsdata = {
     svarFremtid?: OmsorgstilbudFremtidSvar;
     erLiktHverUke?: boolean;
     fasteDager?: DurationWeekdays;
+    enkeltdager?: DateDurationMap;
 };
