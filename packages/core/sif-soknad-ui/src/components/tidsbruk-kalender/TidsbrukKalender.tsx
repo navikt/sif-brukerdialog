@@ -1,7 +1,7 @@
 import './tidsbrukKalender.css';
 
 import { BodyShort } from '@navikt/ds-react';
-import { DateDurationMap, DateRange, Duration, ensureDuration, ISODate } from '@sif/utils';
+import { DateDurationMap, dateFormatter, DateRange, Duration, ensureDuration, ISODate } from '@sif/utils';
 import dayjs from 'dayjs';
 import { ReactNode } from 'react';
 
@@ -53,7 +53,9 @@ const getKalenderdager = (
 const DatoKort = ({ dato }: { dato: ISODate }) => (
     <>
         <span aria-hidden={true}>{dayjs(dato).format('D.')}</span>
-        <BodyShort as="span" visuallyHidden>{dayjs(dato).format('dddd DD. MMM YYYY')}</BodyShort>
+        <BodyShort as="span" visuallyHidden>
+            {dateFormatter.dayDateShortMonthYear(dato)}
+        </BodyShort>
     </>
 );
 

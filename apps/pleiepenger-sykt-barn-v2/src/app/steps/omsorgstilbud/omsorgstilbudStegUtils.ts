@@ -1,4 +1,8 @@
-import { OmsorgstilbudSøknadsdata } from '@app/types/OmsorgstilbudSoknadsdata';
+import {
+    OmsorgstilbudFremtidSvar as OmsorgstilbudFremtidSøknadsdataSvar,
+    OmsorgstilbudSøknadsdata,
+    OmsorgstilbudSvar,
+} from '@app/types/OmsorgstilbudSoknadsdata';
 import { Søknadsdata } from '@app/types/Soknadsdata';
 import { SøknadStepId } from '@app/types/SoknadStepId';
 import { TidsromSøknadsdata } from '@app/types/TidsromSoknadsdata';
@@ -6,15 +10,15 @@ import { YesOrNo } from '@sif/rhf';
 import {
     DateDurationMap,
     DateRange,
+    dateToISODate,
     durationToDecimalDuration,
-    DurationWeekdays,
-    getDatesInDateRange,
     getDurationsInDateRange,
+    getNumberOfDaysInDateRange,
     getValidDurations,
     ISODate,
     summarizeDateDurationMap,
-    summarizeDurationInDurationWeekdays,
 } from '@sif/utils';
+import dayjs from 'dayjs';
 
 import { OmsorgstilbudFormValues, OmsorgstilbudFremtidSvar } from './types';
 
@@ -35,12 +39,8 @@ export const getOmsorgstilbudPeriodeType = (
     return 'fortidOgFremtid';
 };
 
-export const harLangNokPeriodeForFastPlan = ({ fraOgMed, tilOgMed }: TidsromSøknadsdata): boolean => {
-    const antallDager = Math.round(
-        (Date.parse(`${tilOgMed}T00:00:00Z`) - Date.parse(`${fraOgMed}T00:00:00Z`)) / (24 * 60 * 60 * 1000),
-    );
-    return antallDager + 1 >= MIN_ANTALL_DAGER_FOR_FAST_PLAN;
-};
+export const harLangNokPeriodeForFastPlan = ({ fraOgMed, tilOgMed }: TidsromSøknadsdata): boolean =>
+    getNumberOfDaysInDateRange({ from: fraOgMed, to: tilOgMed }) >= MIN_ANTALL_DAGER_FOR_FAST_PLAN;
 
 export const harOmsorgstilbud = ({
     erIOmsorgstilbudFortid,
@@ -63,11 +63,13 @@ export const getOmsorgstilbudPeriode = (
             values.erIOmsorgstilbudFremtid === OmsorgstilbudFremtidSvar.DO_NOT_KNOW);
     const kunFremtid =
         values.erIOmsorgstilbudFortid === YesOrNo.NO && values.erIOmsorgstilbudFremtid === OmsorgstilbudFremtidSvar.YES;
-    if (!kunFortid && !kunFremtid) {
-        return periode;
+    if (kunFortid) {
+        return { from: periode.from, to: dateToISODate(dayjs(dagensDato).subtract(1, 'day')) };
     }
-    const datoer = getDatesInDateRange(periode).filter((dato) => (kunFortid ? dato < dagensDato : dato >= dagensDato));
-    return { from: datoer[0], to: datoer[datoer.length - 1] };
+    if (kunFremtid) {
+        return { from: dagensDato, to: periode.to };
+    }
+    return periode;
 };
 
 export const skalViseErLiktHverUke = (
@@ -89,32 +91,28 @@ export const skalViseErLiktHverUke = (
 
 export const cleanupOmsorgstilbudFormValues = (
     values: OmsorgstilbudFormValues,
-    periodeType: OmsorgstilbudPeriodeType,
-    tidsrom?: TidsromSøknadsdata,
-    dagensDato?: ISODate,
+    tidsrom: TidsromSøknadsdata,
+    dagensDato: ISODate,
 ): OmsorgstilbudFormValues => {
-    const cleanedValues = {
-        ...values,
+    const periodeType = getOmsorgstilbudPeriodeType(tidsrom, dagensDato);
+    const svar: OmsorgstilbudFormValues = {
         erIOmsorgstilbudFortid: periodeType === 'fremtid' ? undefined : values.erIOmsorgstilbudFortid,
         erIOmsorgstilbudFremtid: periodeType === 'fortid' ? undefined : values.erIOmsorgstilbudFremtid,
     };
-
-    if (!harOmsorgstilbud(cleanedValues) || (tidsrom && !harLangNokPeriodeForFastPlan(tidsrom))) {
-        cleanedValues.erLiktHverUke = undefined;
+    if (!harOmsorgstilbud(svar)) {
+        return svar;
     }
-    if (!harOmsorgstilbud(cleanedValues) || cleanedValues.erLiktHverUke === YesOrNo.YES) {
-        cleanedValues.enkeltdager = undefined;
-    } else if (cleanedValues.enkeltdager && tidsrom && dagensDato) {
-        cleanedValues.enkeltdager = getDurationsInDateRange(
-            cleanedValues.enkeltdager,
-            getOmsorgstilbudPeriode(tidsrom, cleanedValues, dagensDato),
-        );
+    const erLiktHverUke = harLangNokPeriodeForFastPlan(tidsrom) ? values.erLiktHverUke : undefined;
+    if (erLiktHverUke === YesOrNo.YES) {
+        return { ...svar, erLiktHverUke, fasteDager: values.fasteDager };
     }
-    if (cleanedValues.erLiktHverUke !== YesOrNo.YES) {
-        cleanedValues.fasteDager = undefined;
-        cleanedValues.fasteDagerGruppe = undefined;
-    }
-    return cleanedValues;
+    return {
+        ...svar,
+        erLiktHverUke,
+        enkeltdager: values.enkeltdager
+            ? getDurationsInDateRange(values.enkeltdager, getOmsorgstilbudPeriode(tidsrom, svar, dagensDato))
+            : undefined,
+    };
 };
 
 export const getErLiktHverUkeTekstVariant = ({
@@ -139,61 +137,53 @@ export const getErLiktHverUkeTekstVariant = ({
     return 'fortidOgFremtid';
 };
 
+const fortidSvarTilSøknadsdata: Record<YesOrNo, OmsorgstilbudSvar | undefined> = {
+    [YesOrNo.YES]: 'JA',
+    [YesOrNo.NO]: 'NEI',
+    [YesOrNo.UNANSWERED]: undefined,
+};
+
+const fremtidSvarTilSøknadsdata: Record<OmsorgstilbudFremtidSvar, OmsorgstilbudFremtidSøknadsdataSvar> = {
+    [OmsorgstilbudFremtidSvar.YES]: 'JA',
+    [OmsorgstilbudFremtidSvar.NO]: 'NEI',
+    [OmsorgstilbudFremtidSvar.DO_NOT_KNOW]: 'USIKKER',
+};
+
+const fortidSvarTilFormValues: Record<OmsorgstilbudSvar, YesOrNo> = { JA: YesOrNo.YES, NEI: YesOrNo.NO };
+
+const fremtidSvarTilFormValues: Record<OmsorgstilbudFremtidSøknadsdataSvar, OmsorgstilbudFremtidSvar> = {
+    JA: OmsorgstilbudFremtidSvar.YES,
+    NEI: OmsorgstilbudFremtidSvar.NO,
+    USIKKER: OmsorgstilbudFremtidSvar.DO_NOT_KNOW,
+};
+
 export const toOmsorgstilbudFormValues = (data: OmsorgstilbudSøknadsdata | undefined): OmsorgstilbudFormValues => {
     if (!data) {
         return {};
     }
     return {
-        erIOmsorgstilbudFortid:
-            data.svarFortid === 'JA' ? YesOrNo.YES : data.svarFortid === 'NEI' ? YesOrNo.NO : undefined,
-        erIOmsorgstilbudFremtid:
-            data.svarFremtid === 'JA'
-                ? OmsorgstilbudFremtidSvar.YES
-                : data.svarFremtid === 'NEI'
-                  ? OmsorgstilbudFremtidSvar.NO
-                  : data.svarFremtid === 'USIKKER'
-                    ? OmsorgstilbudFremtidSvar.DO_NOT_KNOW
-                    : undefined,
-        erLiktHverUke:
-            data.erLiktHverUke === true ? YesOrNo.YES : data.erLiktHverUke === false ? YesOrNo.NO : undefined,
+        erIOmsorgstilbudFortid: data.svarFortid && fortidSvarTilFormValues[data.svarFortid],
+        erIOmsorgstilbudFremtid: data.svarFremtid && fremtidSvarTilFormValues[data.svarFremtid],
+        erLiktHverUke: data.erLiktHverUke === undefined ? undefined : data.erLiktHverUke ? YesOrNo.YES : YesOrNo.NO,
         fasteDager: data.fasteDager,
         enkeltdager: data.enkeltdager,
     };
 };
 
 export const toOmsorgstilbudSøknadsdata = (values: OmsorgstilbudFormValues): OmsorgstilbudSøknadsdata | undefined => {
-    const svarFortid =
-        values.erIOmsorgstilbudFortid === YesOrNo.YES
-            ? 'JA'
-            : values.erIOmsorgstilbudFortid === YesOrNo.NO
-              ? 'NEI'
-              : undefined;
-    const svarFremtid =
-        values.erIOmsorgstilbudFremtid === OmsorgstilbudFremtidSvar.YES
-            ? 'JA'
-            : values.erIOmsorgstilbudFremtid === OmsorgstilbudFremtidSvar.NO
-              ? 'NEI'
-              : values.erIOmsorgstilbudFremtid === OmsorgstilbudFremtidSvar.DO_NOT_KNOW
-                ? 'USIKKER'
-                : undefined;
-
+    const svarFortid = values.erIOmsorgstilbudFortid && fortidSvarTilSøknadsdata[values.erIOmsorgstilbudFortid];
+    const svarFremtid = values.erIOmsorgstilbudFremtid && fremtidSvarTilSøknadsdata[values.erIOmsorgstilbudFremtid];
     if (!svarFortid && !svarFremtid) {
         return undefined;
     }
-
-    return {
-        svarFortid,
-        svarFremtid,
-        erLiktHverUke: !harOmsorgstilbud(values)
-            ? undefined
-            : values.erLiktHverUke === YesOrNo.YES
-              ? true
-              : values.erLiktHverUke === YesOrNo.NO || values.enkeltdager !== undefined
-                ? false
-                : undefined,
-        fasteDager: harOmsorgstilbud(values) && values.erLiktHverUke === YesOrNo.YES ? values.fasteDager : undefined,
-        enkeltdager: harOmsorgstilbud(values) && values.erLiktHverUke !== YesOrNo.YES ? values.enkeltdager : undefined,
-    };
+    if (!harOmsorgstilbud(values)) {
+        return { svarFortid, svarFremtid };
+    }
+    if (values.erLiktHverUke === YesOrNo.YES) {
+        return { svarFortid, svarFremtid, erLiktHverUke: true, fasteDager: values.fasteDager };
+    }
+    // Uten svar på erLiktHverUke er perioden for kort for fast plan, og tiden registreres per dag
+    return { svarFortid, svarFremtid, erLiktHverUke: false, enkeltdager: values.enkeltdager };
 };
 
 export const validateOmsorgstilbudEnkeltdager = (
@@ -205,19 +195,6 @@ export const validateOmsorgstilbudEnkeltdager = (
     ) > 0
         ? undefined
         : 'ingenTidRegistrert';
-
-export const validateOmsorgstilbudFasteDager = (
-    fasteDager: DurationWeekdays | undefined,
-): 'ingenTidRegistrert' | 'forMangeTimerTotalt' | undefined => {
-    const timer = durationToDecimalDuration(summarizeDurationInDurationWeekdays(fasteDager ?? {}));
-    if (timer === 0) {
-        return 'ingenTidRegistrert';
-    }
-    if (timer > 37.5) {
-        return 'forMangeTimerTotalt';
-    }
-    return undefined;
-};
 
 export const skalViseNattevåkOgBeredskap = (søknadsdata: Søknadsdata): boolean => {
     const omsorgstilbud = søknadsdata[SøknadStepId.OMSORGSTILBUD];

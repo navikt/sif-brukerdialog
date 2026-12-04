@@ -69,10 +69,7 @@ const getInitialValues = (tid?: Partial<Duration>, tidOpprinnelig?: Duration): T
     if (initialTid.hours === '0' && initialTid.minutes === '0') {
         return { tid: initialTid, erBarnetIOmsorgstilbud: YesOrNo.NO };
     }
-    if (initialTid.hours !== '' || initialTid.minutes !== '') {
-        return { tid: initialTid, erBarnetIOmsorgstilbud: YesOrNo.YES };
-    }
-    return { tid: initialTid };
+    return { tid: initialTid, erBarnetIOmsorgstilbud: YesOrNo.YES };
 };
 
 const getGjentagelse = ({ skalGjentas, gjentagelse }: TidEnkeltdagFormValues): GjentagelseEnkeltdag | undefined =>

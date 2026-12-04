@@ -6,6 +6,7 @@ export * from './ferieuttak';
 export * from './fosterbarn';
 export * from './fravær';
 export * from './omsorgstilbud-enkeltdag';
+export * from './omsorgstilbud-periode';
 export * from './opptjening-utland';
 export * from './tid-enkeltdag';
 export * from './tidsperiode';

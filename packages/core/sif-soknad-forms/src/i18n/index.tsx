@@ -19,6 +19,8 @@ import { fraværMessages_nb } from '../dialogs/fravær/i18n/nb';
 import { fraværMessages_nn } from '../dialogs/fravær/i18n/nn';
 import { omsorgstilbudEnkeltdagMessages_nb } from '../dialogs/omsorgstilbud-enkeltdag/i18n/nb';
 import { omsorgstilbudEnkeltdagMessages_nn } from '../dialogs/omsorgstilbud-enkeltdag/i18n/nn';
+import { omsorgstilbudPeriodeMessages_nb } from '../dialogs/omsorgstilbud-periode/i18n/nb';
+import { omsorgstilbudPeriodeMessages_nn } from '../dialogs/omsorgstilbud-periode/i18n/nn';
 import { opptjeningUtlandMessages_nb } from '../dialogs/opptjening-utland/i18n/nb';
 import { opptjeningUtlandMessages_nn } from '../dialogs/opptjening-utland/i18n/nn';
 import { tidEnkeltdagMessages_nb } from '../dialogs/tid-enkeltdag/i18n/nb';
@@ -54,6 +56,7 @@ const nb = {
     ...vedleggPanelMessages_nb,
     ...tidEnkeltdagMessages_nb,
     ...omsorgstilbudEnkeltdagMessages_nb,
+    ...omsorgstilbudPeriodeMessages_nb,
 };
 
 const nn: Record<keyof typeof nb, string> = {
@@ -74,6 +77,7 @@ const nn: Record<keyof typeof nb, string> = {
     ...vedleggPanelMessages_nn,
     ...tidEnkeltdagMessages_nn,
     ...omsorgstilbudEnkeltdagMessages_nn,
+    ...omsorgstilbudPeriodeMessages_nn,
 };
 
 type SifSoknadFormsMessageKeys = keyof typeof nb;

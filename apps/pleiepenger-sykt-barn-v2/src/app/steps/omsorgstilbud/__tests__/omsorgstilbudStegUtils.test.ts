@@ -13,7 +13,6 @@ import {
     toOmsorgstilbudFormValues,
     toOmsorgstilbudSøknadsdata,
     validateOmsorgstilbudEnkeltdager,
-    validateOmsorgstilbudFasteDager,
 } from '../omsorgstilbudStegUtils';
 import { OmsorgstilbudFremtidSvar } from '../types';
 
@@ -79,7 +78,6 @@ describe('omsorgstilbudStegUtils', () => {
                 fasteDager: { monday: { hours: '2', minutes: '0' } },
                 enkeltdager,
             },
-            'fortid',
             tidsrom('2026-11-27', '2026-11-30'),
             dateToISODate('2026-12-01'),
         );
@@ -124,14 +122,11 @@ describe('omsorgstilbudStegUtils', () => {
                     erLiktHverUke: YesOrNo.YES,
                     fasteDager: { monday: { hours: '2', minutes: '0' } },
                 },
-                'fremtid',
+                tidsrom('2026-12-01', '2026-12-31'),
+                dateToISODate('2026-12-01'),
             ),
         ).toEqual({
-            erIOmsorgstilbudFortid: undefined,
             erIOmsorgstilbudFremtid: OmsorgstilbudFremtidSvar.DO_NOT_KNOW,
-            erLiktHverUke: undefined,
-            fasteDager: undefined,
-            fasteDagerGruppe: undefined,
         });
     });
 
@@ -213,28 +208,6 @@ describe('omsorgstilbudStegUtils', () => {
 
         expect(søknadsdata?.fasteDager).toEqual(fasteDager);
         expect(toOmsorgstilbudFormValues(søknadsdata).fasteDager).toEqual(fasteDager);
-    });
-
-    it('validerer samlet tid i den faste ukeplanen', () => {
-        expect(validateOmsorgstilbudFasteDager(undefined)).toBe('ingenTidRegistrert');
-        expect(
-            validateOmsorgstilbudFasteDager({
-                monday: { hours: '7', minutes: '30' },
-                tuesday: { hours: '7', minutes: '30' },
-                wednesday: { hours: '7', minutes: '30' },
-                thursday: { hours: '7', minutes: '30' },
-                friday: { hours: '7', minutes: '30' },
-            }),
-        ).toBeUndefined();
-        expect(
-            validateOmsorgstilbudFasteDager({
-                monday: { hours: '7', minutes: '30' },
-                tuesday: { hours: '7', minutes: '30' },
-                wednesday: { hours: '7', minutes: '30' },
-                thursday: { hours: '7', minutes: '30' },
-                friday: { hours: '7', minutes: '31' },
-            }),
-        ).toBe('forMangeTimerTotalt');
     });
 
     it('inkluderer nattevåk og beredskap når omsorgstilbud er svart ja i fortid eller fremtid', () => {

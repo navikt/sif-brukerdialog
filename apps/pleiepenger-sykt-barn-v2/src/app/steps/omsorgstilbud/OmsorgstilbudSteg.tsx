@@ -2,12 +2,12 @@ import { AppText, useAppIntl } from '@app/i18n';
 import { OmsorgstilbudSøknadsdata } from '@app/types/OmsorgstilbudSoknadsdata';
 import { SøknadStepId } from '@app/types/SoknadStepId';
 import { TidsromSøknadsdata } from '@app/types/TidsromSoknadsdata';
-import { Heading, ReadMore } from '@navikt/ds-react';
+import { BodyShort, Heading, ReadMore } from '@navikt/ds-react';
 import { createSifFormComponents, SifInputGroup, useSifValidate, YesOrNo } from '@sif/rhf';
 import { SøknadStep, SøknadStepForm, useSøknadStepForm, useStepData } from '@sif/soknad-app';
-import { TidFasteUkedagerInput } from '@sif/soknad-forms';
+import { TidFasteUkedagerInput, validateOmsorgstilbudFasteDager } from '@sif/soknad-forms';
 import { FormLayout, SifInfoCard } from '@sif/soknad-ui/components';
-import { getDagensDatoIOslo, getDurationsInDateRange } from '@sif/utils';
+import { getDagensDatoIOslo } from '@sif/utils';
 import { getRequiredFieldValidator, getTimeValidator, getYesOrNoValidator } from '@sif/validation';
 import { useEffect } from 'react';
 import { Controller, useWatch } from 'react-hook-form';
@@ -22,7 +22,6 @@ import {
     skalViseErLiktHverUke,
     toOmsorgstilbudFormValues,
     toOmsorgstilbudSøknadsdata,
-    validateOmsorgstilbudFasteDager,
 } from './omsorgstilbudStegUtils';
 import { OmsorgstilbudVariert } from './OmsorgstilbudVariert';
 import { OmsorgstilbudFormValues, OmsorgstilbudFremtidSvar } from './types';
@@ -46,10 +45,10 @@ const OmsorgstilbudStegContent = ({ tidsrom }: { tidsrom: TidsromSøknadsdata })
     const periodeType = getOmsorgstilbudPeriodeType(tidsrom, dagensDato);
     const { methods, onSubmit } = useSøknadStepForm<OmsorgstilbudSøknadsdata, OmsorgstilbudFormValues>({
         stepId,
-        toFormValues: (data) =>
-            cleanupOmsorgstilbudFormValues(toOmsorgstilbudFormValues(data), periodeType, tidsrom, dagensDato),
-        fromDraft: (draft) => cleanupOmsorgstilbudFormValues(draft, periodeType, tidsrom, dagensDato),
-        toSøknadsdata: toOmsorgstilbudSøknadsdata,
+        toFormValues: (data) => cleanupOmsorgstilbudFormValues(toOmsorgstilbudFormValues(data), tidsrom, dagensDato),
+        fromDraft: (draft) => cleanupOmsorgstilbudFormValues(draft, tidsrom, dagensDato),
+        toSøknadsdata: (values) =>
+            toOmsorgstilbudSøknadsdata(cleanupOmsorgstilbudFormValues(values, tidsrom, dagensDato)),
     });
     const values = methods.watch();
     const harFortid = periodeType !== 'fremtid';
@@ -61,32 +60,23 @@ const OmsorgstilbudStegContent = ({ tidsrom }: { tidsrom: TidsromSøknadsdata })
     const visEnkeltdager = visTid && (!inkluderFastPlan || values.erLiktHverUke === YesOrNo.NO);
     const omsorgstilbudPeriode = getOmsorgstilbudPeriode(tidsrom, values, dagensDato);
     const erLiktHverUkeTekstVariant = getErLiktHverUkeTekstVariant(values);
+    const fremtidUsikker = values.erIOmsorgstilbudFremtid === OmsorgstilbudFremtidSvar.DO_NOT_KNOW;
     const visUsikkerMelding =
-        values.erIOmsorgstilbudFremtid === OmsorgstilbudFremtidSvar.DO_NOT_KNOW &&
-        values.erIOmsorgstilbudFortid !== YesOrNo.YES;
+        fremtidUsikker && (values.erIOmsorgstilbudFortid === YesOrNo.NO || periodeType === 'fremtid');
+    const visFasteDager = visErLiktHverUke && values.erLiktHverUke === YesOrNo.YES;
 
+    // Skjulte felt valideres ikke, men feilene deres blir stående til neste innsending
     useEffect(() => {
         if (!visErLiktHverUke) {
-            methods.setValue('erLiktHverUke', undefined);
             methods.clearErrors('erLiktHverUke');
         }
-    }, [methods, visErLiktHverUke]);
-
-    useEffect(() => {
-        const enkeltdager = methods.getValues('enkeltdager');
-        if (enkeltdager) {
-            methods.setValue('enkeltdager', getDurationsInDateRange(enkeltdager, omsorgstilbudPeriode));
-        }
-    }, [methods, omsorgstilbudPeriode.from, omsorgstilbudPeriode.to]);
-
-    useEffect(() => {
         if (!visEnkeltdager) {
             methods.clearErrors('enkeltdager');
         }
-        if (!visErLiktHverUke || values.erLiktHverUke !== YesOrNo.YES) {
+        if (!visFasteDager) {
             methods.clearErrors(['fasteDager', 'fasteDagerGruppe']);
         }
-    }, [methods, visEnkeltdager, visErLiktHverUke, values.erLiktHverUke]);
+    }, [methods, visErLiktHverUke, visEnkeltdager, visFasteDager]);
 
     // Gruppefeltet endres aldri selv, så feilen må revalideres når dagene endres
     const fasteDager = useWatch({ control: methods.control, name: 'fasteDager' });
@@ -163,24 +153,16 @@ const OmsorgstilbudStegContent = ({ tidsrom }: { tidsrom: TidsromSøknadsdata })
                         {visErLiktHverUke && (
                             <>
                                 {periodeFortidOgFremtid && (
-                                    <Heading level="2" size="medium" spacing>
-                                        <AppText id="steg.omsorgstilbud.erLiktHverUke.spm.tittel" />
-                                    </Heading>
-                                )}
-                                {periodeFortidOgFremtid &&
-                                    values.erIOmsorgstilbudFremtid === OmsorgstilbudFremtidSvar.DO_NOT_KNOW &&
-                                    values.erIOmsorgstilbudFortid === YesOrNo.YES && (
-                                        <SifInfoCard>
-                                            <AppText id="steg.omsorgstilbud.erIOmsorgstilbudFremtid.usikker" />
-                                        </SifInfoCard>
-                                    )}
-                                {visEnkeltdager && (
-                                    <FormLayout.Panel>
-                                        <OmsorgstilbudVariert
-                                            periode={omsorgstilbudPeriode}
-                                            kunFremtid={periodeType === 'fremtid'}
-                                        />
-                                    </FormLayout.Panel>
+                                    <div>
+                                        <Heading level="2" size="medium" spacing>
+                                            <AppText id="steg.omsorgstilbud.erLiktHverUke.spm.tittel" />
+                                        </Heading>
+                                        {fremtidUsikker && values.erIOmsorgstilbudFortid === YesOrNo.YES && (
+                                            <BodyShort>
+                                                <AppText id="steg.omsorgstilbud.erIOmsorgstilbudFremtid.usikker" />
+                                            </BodyShort>
+                                        )}
+                                    </div>
                                 )}
                                 <YesOrNoQuestion
                                     name="erLiktHverUke"
@@ -201,7 +183,7 @@ const OmsorgstilbudStegContent = ({ tidsrom }: { tidsrom: TidsromSøknadsdata })
                                     }
                                     validate={validateField('erLiktHverUke', getYesOrNoValidator())}
                                 />
-                                {values.erLiktHverUke === YesOrNo.YES && (
+                                {visFasteDager && (
                                     <FormLayout.Panel bleedTop>
                                         <Controller
                                             name="fasteDagerGruppe"
@@ -237,6 +219,14 @@ const OmsorgstilbudStegContent = ({ tidsrom }: { tidsrom: TidsromSøknadsdata })
                                     </FormLayout.Panel>
                                 )}
                             </>
+                        )}
+                        {visEnkeltdager && (
+                            <FormLayout.Panel>
+                                <OmsorgstilbudVariert
+                                    periode={omsorgstilbudPeriode}
+                                    kunFremtid={periodeType === 'fremtid'}
+                                />
+                            </FormLayout.Panel>
                         )}
                     </FormLayout.Questions>
                 </FormLayout.Content>

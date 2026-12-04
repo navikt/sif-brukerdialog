@@ -109,4 +109,5 @@ export const omsorgstilbudMessages_nn: Record<keyof typeof omsorgstilbudMessages
         'Du må fylle ut den tida i omsorgstilbodet som er fast og regelmessig.',
     'omsorgstilbudForm.validation.fasteDagerGruppe.forMangeTimerTotalt':
         'Du kan registrere maks 37 timar og 30 minutt totalt.',
+    'omsorgstilbudPeriode.leggTilTidIOmsorgstilbudLabel': 'Oppgje periode med omsorgstilbod',
 };

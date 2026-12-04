@@ -8,7 +8,7 @@ import type { Søknadsdata } from '@app/types/Soknadsdata';
 import { SøknadStepId } from '@app/types/SoknadStepId';
 import type { TidsromSøknadsdata } from '@app/types/TidsromSoknadsdata';
 import { YesOrNo } from '@sif/rhf';
-import { getDatesInDateRange, getWeeksInDateRange, type ISODate } from '@sif/utils';
+import { getDatesInDateRange, getISOWeekNumber, getWeeksInDateRange, type ISODate } from '@sif/utils';
 import { validationUtils } from '@sif/validation';
 
 import {
@@ -162,13 +162,6 @@ export const skalViseArbeidstid = (søknadsdata: Søknadsdata): boolean => {
     const arbeidssituasjon = søknadsdata[SøknadStepId.ARBEIDSSITUASJON];
     const tidsrom = søknadsdata[SøknadStepId.TIDSROM];
     return !!arbeidssituasjon && !!tidsrom && getArbeidstidAktiviteter(arbeidssituasjon, tidsrom).length > 0;
-};
-
-const getISOWeekNumber = (date: ISODate): number => {
-    const value = new Date(`${date}T00:00:00Z`);
-    value.setUTCDate(value.getUTCDate() + 4 - (value.getUTCDay() || 7));
-    const yearStart = new Date(Date.UTC(value.getUTCFullYear(), 0, 1));
-    return Math.ceil(((value.getTime() - yearStart.getTime()) / 86400000 + 1) / 7);
 };
 
 export const getArbeidsukerIPerioden = (periode: Periode): ArbeidsukeInfo[] =>

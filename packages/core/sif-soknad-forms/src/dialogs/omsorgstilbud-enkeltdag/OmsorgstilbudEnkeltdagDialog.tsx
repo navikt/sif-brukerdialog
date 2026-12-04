@@ -1,4 +1,4 @@
-import { dateFormatter, getDateToday, ISODate } from '@sif/utils';
+import { dateFormatter, getDagensDatoIOslo, ISODate } from '@sif/utils';
 
 import { useSifSoknadFormsIntl } from '../../i18n';
 import { TidEnkeltdagDialog, TidEnkeltdagDialogProps } from '../tid-enkeltdag';
@@ -12,7 +12,7 @@ interface Props extends Omit<TidEnkeltdagDialogProps, 'dialogTitle' | 'formProps
     formProps: Omit<FormProps, OverstyrbareFormProps> & Partial<Pick<FormProps, OverstyrbareFormProps>>;
 }
 
-const datoErHistorisk = (dato: ISODate): boolean => dato < getDateToday();
+const datoErHistorisk = (dato: ISODate): boolean => dato < getDagensDatoIOslo();
 
 export const OmsorgstilbudEnkeltdagDialog = ({ open, dialogTitle, formProps }: Props) => {
     const { text } = useSifSoknadFormsIntl();
