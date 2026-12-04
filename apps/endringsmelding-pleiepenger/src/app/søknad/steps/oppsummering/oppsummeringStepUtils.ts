@@ -1,6 +1,7 @@
 import { ArbeidstidUkerItem } from '@app/modules/arbeidstid-uker/types/ArbeidstidUkerItem';
 import {
     ArbeidsgiverMedAnsettelseperioder,
+    ArbeidstakerApiData,
     ArbeidstidApiData,
     ArbeidstidPeriodeApiData,
     ArbeidstidPeriodeApiDataMap,
@@ -17,12 +18,15 @@ import {
 } from '@app/utils';
 import {
     dateFormatter,
+    dateToISODate,
     getDatesInDateRange,
     ISODateRange,
     ISODateRangeToDateRange,
     ISODurationToDecimalDuration,
     ISODurationToDuration,
 } from '@navikt/sif-common-utils';
+
+import { FeriedagMap } from '../lovbestemt-ferie/LovbestemtFerieStep';
 
 const harEndringerIArbeidstid = (arbeidstid?: ArbeidstidApiData): boolean => {
     if (!arbeidstid) {
@@ -120,6 +124,20 @@ const erArbeidstidEndringerGyldig = (arbeidstid?: ArbeidstidApiData): boolean =>
     ].every((info) => info === undefined || erArbeidstidInfoGyldig(info.perioder));
 };
 
+const getNyeArbeidsforholdMedBareFerie = (
+    arbeidstid?: ArbeidstidApiData,
+    feriedager: FeriedagMap = {},
+): ArbeidstakerApiData[] =>
+    (arbeidstid?.arbeidstakerList ?? []).filter((arbeidsforhold) => {
+        if (!arbeidsforhold._erUkjentArbeidsforhold) {
+            return false;
+        }
+        const dager = Object.keys(arbeidsforhold.arbeidstidInfo.perioder).flatMap((periode) =>
+            getDatesInDateRange(ISODateRangeToDateRange(periode), true),
+        );
+        return dager.length > 0 && dager.every((dag) => feriedager[dateToISODate(dag)]?.skalHaFerie === true);
+    });
+
 /** Minst ett arbeidsforhold (arbeidstaker, frilans eller selvstendig) har en periode med endret arbeidstid */
 const harEndretArbeidstidIPerioder = (arbeidstid?: ArbeidstidApiData): boolean =>
     !!arbeidstid &&
@@ -209,6 +227,7 @@ export const oppsummeringStepUtils = {
     harEndringerIArbeidstid,
     harEndringerITilsynsordningApiData,
     erArbeidstidEndringerGyldig,
+    getNyeArbeidsforholdMedBareFerie,
     getOppsummeringEndringer,
     getMånederMedDagerEndretTilsyn,
     getNyeArbeidsforhold,

@@ -19,6 +19,7 @@ import { useEffect, useRef } from 'react';
 import { Link as RouterLink, useNavigate } from 'react-router-dom';
 
 import ArbeidstidOppsummering from './arbeidstid/ArbeidstidOppsummering';
+import EndreLenke from './components/EndreLenke';
 import EndringerTekstoppsummering from './components/EndringerTekstoppsummering';
 import FlereEndringer from './components/FlereEndringer';
 import OppsummeringSeksjon from './components/OppsummeringSeksjon';
@@ -96,6 +97,11 @@ const OppsummeringStep = () => {
     const { harIngenEndringer } = endringer;
     const harGyldigArbeidstid = oppsummeringStepUtils.erArbeidstidEndringerGyldig(arbeidstid);
     const harFeilPgaManglendeArbeidstidInfo = harUkjentArbeidsforholdMenHarIkkeBesvartArbeidstid(sak, apiData);
+    const nyeArbeidsforholdMedBareFerie = oppsummeringStepUtils.getNyeArbeidsforholdMedBareFerie(
+        arbeidstid,
+        søknadsdata.lovbestemtFerie?.feriedager,
+    );
+    const harFeilSomHindrerInnsending = harFeilPgaManglendeArbeidstidInfo || nyeArbeidsforholdMedBareFerie.length > 0;
     const nyeArbeidsforhold = oppsummeringStepUtils.getNyeArbeidsforhold(
         sak.arbeidsgivereIkkeISak,
         ukjenteArbeidsforhold,
@@ -187,7 +193,20 @@ const OppsummeringStep = () => {
                     </SifInfoCard>
                 )}
 
-                {harIngenEndringer || harFeilPgaManglendeArbeidstidInfo ? null : (
+                {nyeArbeidsforholdMedBareFerie.map((arbeidsforhold) => (
+                    <SifInfoCard variant="error" key={arbeidsforhold.organisasjonsnummer}>
+                        <BodyLong spacing>{arbeidsforhold.organisasjonsnavn}</BodyLong>
+                        <BodyLong spacing>
+                            <AppText id="oppsummeringStep.nyttArbeidsforhold.bareFerie" />
+                        </BodyLong>
+                        <EndreLenke
+                            label={text('oppsummeringStep.seksjon.ferie.endre')}
+                            onClick={() => onEndre(StepId.LOVBESTEMT_FERIE)}
+                        />
+                    </SifInfoCard>
+                ))}
+
+                {harIngenEndringer || harFeilSomHindrerInnsending ? null : (
                     <FormikWrapper
                         initialValues={getInitialValues(søknadsdata)}
                         onSubmit={(values) => {

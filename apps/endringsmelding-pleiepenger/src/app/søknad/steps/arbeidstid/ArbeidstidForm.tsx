@@ -34,7 +34,7 @@ export interface ArbeidstidFormValues {
     [ArbeidstidFormFields.arbeidsaktivitet]: ArbeidsaktivitetFormValuesMap;
 }
 export interface ArbeidsaktivitetFormValues {
-    endringer: ArbeidstidEndringMap;
+    endringer?: ArbeidstidEndringMap;
     arbeiderIPerioden?: ArbeiderIPeriodenSvar;
     /** Gjelder for frilans, og er kun for å veileder bruker etter praksisendring mai 2025 */
     mottarOmsorgsstønad?: YesOrNo;
