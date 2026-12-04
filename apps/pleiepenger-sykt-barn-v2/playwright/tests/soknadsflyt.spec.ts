@@ -77,7 +77,19 @@ test('velger barn og går gjennom øvrige steg uten å tillate innsending', asyn
     await expect(page.getByText('5 dager med omsorgstilbud registrert.')).toBeVisible();
     await page.locator('button[type="submit"]').click();
 
-    for (const title of ['Nattevåk og beredskap', 'Medlemskap', 'Last opp legeerklæring']) {
+    await expect(page.getByRole('heading', { name: 'Nattevåk og beredskap', exact: true })).toBeVisible();
+    for (const question of [
+        'Gjør barnets sykdom at du må være våken om nettene, slik at du ikke kan kan gå på jobb?',
+        'Gjør barnets sykdom at du må være i beredskap, slik at du må være borte fra jobb?',
+    ]) {
+        await page
+            .getByRole('radiogroup', { name: question, exact: true })
+            .getByRole('radio', { name: 'Nei', exact: true })
+            .check();
+    }
+    await page.locator('button[type="submit"]').click();
+
+    for (const title of ['Medlemskap', 'Last opp legeerklæring']) {
         await expect(page.getByRole('heading', { name: title, exact: true })).toBeVisible();
         await page.locator('button[type="submit"]').click();
     }

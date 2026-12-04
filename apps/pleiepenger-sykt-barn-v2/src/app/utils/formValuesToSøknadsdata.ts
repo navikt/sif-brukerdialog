@@ -8,6 +8,8 @@ import {
     toArbeidstidSøknadsdata,
 } from '../steps/arbeidstid/arbeidstidStegUtils';
 import { ArbeidstidFormValues } from '../steps/arbeidstid/types';
+import { toNattevåkOgBeredskapSøknadsdata } from '../steps/nattevåk-og-beredskap/nattevåkOgBeredskapStegUtils';
+import { NattevåkOgBeredskapFormValues } from '../steps/nattevåk-og-beredskap/types';
 import { toOmsorgstilbudSøknadsdata } from '../steps/omsorgstilbud/omsorgstilbudStegUtils';
 import { OmsorgstilbudFormValues } from '../steps/omsorgstilbud/types';
 import { toOmBarnetSøknadsdata } from '../steps/opplysninger-om-barnet/omBarnetStegUtils';
@@ -40,6 +42,7 @@ export const createFormValuesToSøknadsdata =
             case SøknadStepId.OMSORGSTILBUD:
                 return toOmsorgstilbudSøknadsdata(values as OmsorgstilbudFormValues);
             case SøknadStepId.NATTEVÅK_OG_BEREDSKAP:
+                return toNattevåkOgBeredskapSøknadsdata(values as NattevåkOgBeredskapFormValues);
             case SøknadStepId.MEDLEMSKAP:
             case SøknadStepId.LEGEERKLÆRING:
                 return {};

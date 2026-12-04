@@ -12,19 +12,21 @@ import { useSøknadAppContext } from '../context/SøknadAppContext';
  * på SøknadProvider (consistency-sjekk er opt-in).
  */
 export function useCheckConsistency(currentStepId: string): string | undefined {
-    const { store, stepOrder, formValuesToSøknadsdata } = useSøknadAppContext();
+    const { store, formValuesToSøknadsdata } = useSøknadAppContext();
     const { draftFormValues } = useSøknadStepFormContext();
     const søknadsdata = store((s) => s.søknadsdata);
+    const includedSteps = store((s) => s.includedSteps);
 
     return useMemo(() => {
         if (!formValuesToSøknadsdata) return undefined;
 
+        // Steg som ikke er inkludert, har ingen søknadsdata å sammenligne mot
         return checkConsistencyForSteps({
             currentStepId,
-            stepOrder,
+            stepOrder: includedSteps.map((s) => s.stepId),
             formValues: draftFormValues,
             getSøknadsdataForStep: (stepId) => søknadsdata[stepId] as Record<string, unknown> | undefined,
             formValuesToSøknadsdata,
         });
-    }, [currentStepId, stepOrder, draftFormValues, søknadsdata, formValuesToSøknadsdata]);
+    }, [currentStepId, includedSteps, draftFormValues, søknadsdata, formValuesToSøknadsdata]);
 }

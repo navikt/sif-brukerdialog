@@ -30,12 +30,13 @@ export interface SøknadStoreActions {
     /**
      * Trinn 1–6 i commit-algoritmen (rent tilstand, ingen side-effekter).
      * Returnerer nytt resumeStepId og route slik at kallet etter kan håndtere
-     * mellomlagring-PUT og navigering (trinn 7–8).
+     * mellomlagring-PUT og navigering (trinn 7–8), og steg som ikke er inkludert
+     * slik at kallet kan rydde draft-verdier som ligger utenfor storen.
      */
     commitState: (
         stepId: string,
         data: unknown,
-    ) => { newResumeStepId: string | undefined; newRoute: string | undefined };
+    ) => { newResumeStepId: string | undefined; newRoute: string | undefined; excludedStepIds: string[] };
     /** Rydder persisterte verdier for ett steg (etter commit eller ved reset). */
     clearPersistedFormValues: (stepId: string) => void;
     /** Oppdaterer hele persistedFormValues-mappet i storen (etter manuell lagre()). */
@@ -110,19 +111,20 @@ export const createSøknadAppStore = (options: StoreOptions): UseBoundStore<Stor
 
         commitState: (stepId, data) => {
             const state = get();
-            const tidligereInkluderte = state.includedSteps.map((s) => s.stepId);
 
             // Trinn 1: Oppdater søknadsdata for dette steget
             const oppdatertSøknadsdata = { ...state.søknadsdata, [stepId]: data };
+            const oppdatertePersistedFormValues = { ...state.persistedFormValues };
 
             // Trinn 3: Beregn hvilke steg som nå er inkludert
             const nyInkluderteIds = stepOrder.filter((id) => config[id]?.isIncluded?.(oppdatertSøknadsdata) ?? true);
+            const excludedStepIds = stepOrder.filter((id) => !nyInkluderteIds.includes(id));
 
-            // Trinn 4: Slett data for steg som ikke lenger er inkludert
-            for (const ekskludertId of tidligereInkluderte) {
-                if (!nyInkluderteIds.includes(ekskludertId)) {
-                    delete oppdatertSøknadsdata[ekskludertId];
-                }
+            // Trinn 4: Slett data for alle steg som ikke er inkludert, så gamle svar
+            // ikke dukker opp igjen hvis steget inkluderes på nytt
+            for (const ekskludertId of excludedStepIds) {
+                delete oppdatertSøknadsdata[ekskludertId];
+                delete oppdatertePersistedFormValues[ekskludertId];
             }
 
             // Trinn 5: Reberegn inkluderte steg med oppdatert søknadsdata
@@ -134,11 +136,12 @@ export const createSøknadAppStore = (options: StoreOptions): UseBoundStore<Stor
 
             set({
                 søknadsdata: oppdatertSøknadsdata,
+                persistedFormValues: oppdatertePersistedFormValues,
                 includedSteps: nyeIncludedSteps,
                 resumeStepId: newResumeStepId,
             });
 
-            return { newResumeStepId, newRoute };
+            return { newResumeStepId, newRoute, excludedStepIds };
         },
 
         clearPersistedFormValues: (stepId) =>

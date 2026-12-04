@@ -1,5 +1,6 @@
 import { arbeidssituasjonMessages_nn } from '../steps/arbeidssituasjon/i18n/nn';
 import { arbeidstidMessages_nn } from '../steps/arbeidstid/i18n/nn';
+import { nattevåkOgBeredskapMessages_nn } from '../steps/nattevåk-og-beredskap/i18n/nn';
 import { omsorgstilbudMessages_nn } from '../steps/omsorgstilbud/i18n/nn';
 import { omBarnetMessages_nn } from '../steps/opplysninger-om-barnet/i18n/nn';
 import { tidsromMessages_nn } from '../steps/tidsrom/i18n/nn';
@@ -8,6 +9,7 @@ import { appMessages_nb } from './nb';
 export const appMessages_nn: Record<keyof typeof appMessages_nb, string> = {
     ...arbeidssituasjonMessages_nn,
     ...arbeidstidMessages_nn,
+    ...nattevåkOgBeredskapMessages_nn,
     ...omBarnetMessages_nn,
     ...omsorgstilbudMessages_nn,
     ...tidsromMessages_nn,

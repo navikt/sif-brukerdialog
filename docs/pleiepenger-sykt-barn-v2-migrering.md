@@ -2,19 +2,19 @@
 
 ## Status
 
-Fase 1 til 7 er implementert. Fase 7 er teknisk verifisert. Brukeren må fortsatt kjøre Playwright for fase 4 til 7. Neste implementeringsoppgave er fase 8: nattevåk og beredskap.
+Fase 1 til 7 er ferdig og verifisert. Fase 8 er teknisk verifisert. Brukeren må kjøre Playwright for fase 8. Neste implementeringsoppgave er fase 9: medlemskap.
 
 | Fase | Område                         | Status         |
 | ---- | ------------------------------ | -------------- |
 | 1    | V2-appskall                    | Ferdig         |
 | 2    | Kartlegging av data og payload | Ferdig         |
 | 3    | Opplysninger om barnet         | Ferdig         |
-| 4    | Tidsrom                        | Ferdig teknisk |
-| 5    | Arbeidssituasjon               | Ferdig teknisk |
-| 6    | Arbeidstid                     | Ferdig teknisk |
-| 7    | Omsorgstilbud                  | Ferdig teknisk |
-| 8    | Nattevåk og beredskap          | Neste          |
-| 9    | Medlemskap                     | Ikke startet   |
+| 4    | Tidsrom                        | Ferdig         |
+| 5    | Arbeidssituasjon               | Ferdig         |
+| 6    | Arbeidstid                     | Ferdig         |
+| 7    | Omsorgstilbud                  | Ferdig         |
+| 8    | Nattevåk og beredskap          | Ferdig teknisk |
+| 9    | Medlemskap                     | Neste          |
 | 10   | Legeerklæring og vedlegg       | Ikke startet   |
 | 11   | Oppsummering og innsending     | Ikke startet   |
 | 12   | Sluttverifisering              | Ikke startet   |
@@ -36,24 +36,25 @@ Migreringen skjer ett funksjonelt steg om gangen. Hvert steg skal være testet f
 - Vurder validering og cleanup fra v1. Kopier ikke feil ukritisk.
 - V1-mellomlagring skal ikke gjenopptas. Ny versjon skal starte v1-data på nytt. Mellomlagringen skal ha versjon 2 for alle disse fasene.
 - Brukeren kjører Playwright. Oppdater scenariene i samme endring som funksjonen.
+- Bruker kjører selv kodeformatering etter at endringene er gjort, så en trenger ikke fokusere på dette. Hvis det må gjøres kan dette gjøres med lint:fix.
 
 ## Fase 4: Tidsrom
 
 Implementasjon, review-funn og verifisering er dokumentert i [migreringsloggen](pleiepenger-sykt-barn-v2-migrering-logg.md#fase-4-tidsrom).
 
-Gjenstår: brukeren kjører `pnpm --dir apps/pleiepenger-sykt-barn-v2 pw:run`. Konsistens ved endring av søknadsperioden må også verifiseres etter hvert som etterfølgende steg implementeres.
+Verifisert med Playwright 4. desember 2026. Konsistens ved endring av søknadsperioden må fortsatt vurderes når etterfølgende steg implementeres.
 
 ## Fase 5: Arbeidssituasjon
 
 Implementasjon og verifisering er dokumentert i [migreringsloggen](pleiepenger-sykt-barn-v2-migrering-logg.md#fase-5-arbeidssituasjon).
 
-Gjenstår: brukeren kjører `pnpm --dir apps/pleiepenger-sykt-barn-v2 pw:run`.
+Verifisert med Playwright 4. desember 2026.
 
 ## Fase 6: Arbeidstid
 
 Implementasjon og verifisering er dokumentert i [migreringsloggen](pleiepenger-sykt-barn-v2-migrering-logg.md#fase-6-arbeidstid).
 
-Gjenstår: brukeren kjører `pnpm --dir apps/pleiepenger-sykt-barn-v2 pw:run`.
+Verifisert med Playwright 4. desember 2026.
 
 ## Fase 7: Omsorgstilbud
 
@@ -67,13 +68,15 @@ Test:
 - `isIncluded` for nattevåk og beredskap
 - mapping til `omsorgstilbud`
 
-Gjenstår: brukeren kjører `pnpm --dir apps/pleiepenger-sykt-barn-v2 pw:run`.
+Verifisert med Playwright 4. desember 2026.
 
 ## Fase 8: Nattevåk og beredskap
 
-Porter ja/nei-svar, beskrivelser og lengdevalidering. Steget inngår bare når omsorgstilbud er satt til ja i fortid eller fremtid. Usikker fremtid alene holder ikke.
+Implementasjon og verifisering er dokumentert i [migreringsloggen](pleiepenger-sykt-barn-v2-migrering-logg.md#fase-8-nattevåk-og-beredskap).
 
-Test at beskrivelser og svar ryddes når steget faller ut, og at `nattevåk` og `beredskap` mappes riktig.
+Steget inngår bare når omsorgstilbud er satt til ja i fortid eller fremtid. Ja/nei-svar, beskrivelser, lengdevalidering, mapping og cleanup er implementert.
+
+Gjenstår: brukeren kjører `pnpm --dir apps/pleiepenger-sykt-barn-v2 pw:run`.
 
 ## Fase 9: Medlemskap
 
@@ -113,7 +116,7 @@ Test hele request body for flere representative scenarioer. Oppdater minst ett P
 | ID     | Status              | Problem                                                                                 | Neste handling                                                                                               |
 | ------ | ------------------- | --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
 | API-02 | Uavklart            | TypeScript-typene og Zod-schemaene krever ulike verdier for enkelte diskriminatorer.    | Avklar API/codegen før hele payloaden valideres med generert Zod-schema. Ikke endre genererte filer manuelt. |
-| AV-02  | Under arbeid        | Nattevåk og beredskap inngår foreløpig alltid.                                         | Implementer `isIncluded` i fase 8.                                                                           |
+| AV-02  | Løst                | Nattevåk og beredskap inngikk foreløpig alltid.                                         | `isIncluded` følger ja-svar i fortid eller fremtid for omsorgstilbud.                                        |
 | OBS-01 | Beslutning gjenstår | V1 kan ta med pågående arbeidsforhold i data for forhold avsluttet før søknadsperioden. | Avklar riktig utledning før dataen implementeres.                                                            |
 
 Andre hovedrisikoer:

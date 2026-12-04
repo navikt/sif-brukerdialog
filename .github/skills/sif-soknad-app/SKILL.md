@@ -370,12 +370,14 @@ Ved oppstart forkastes blob-en også hvis `versjon` er ulik, `resumeStepId` ikke
 
 1. Oppdater `søknadsdata[stepId] = data`
 2. Beregn hvilke steg som nå er inkludert (`isIncluded`)
-3. Slett `søknadsdata` for steg som falt ut
+3. Slett `søknadsdata` og `persistedFormValues` for alle steg som ikke er inkludert
 4. Reberegn `includedSteps` med `isCompleted`-flag
 5. `resumeStepId = includedSteps[fromIndex + 1]?.stepId` (alltid neste i sekvens)
-6. Returner `{ newResumeStepId, newRoute }` (ingen side-effekter i storen)
+6. Returner `{ newResumeStepId, newRoute, excludedStepIds }` (ingen side-effekter i storen)
 
-`useStepData.commit()` håndterer side-effektene etter: rydder draft-verdier for det committede steget, beholder persisterte verdier for andre steg, lagrer mellomlagring og navigerer.
+`useStepData.commit()` håndterer side-effektene etter: rydder draft-verdier for det committede steget og for `excludedStepIds`, beholder persisterte verdier for andre inkluderte steg, lagrer mellomlagring og navigerer.
+
+`useCheckConsistency` sjekker bare inkluderte steg (`includedSteps`), ikke hele `stepOrder`.
 
 ---
 
@@ -456,3 +458,4 @@ export const formValuesToSøknadsdata: FormValuesToSøknadsdata = (stepId, formV
 | Unhandled rejection ved feilet innsending                            | `mutateAsync` uten `try/catch` — RHF `handleSubmit` re-kaster, `SifForm` fanger ikke      | Bruk `mutate`, og render mutasjonens `error`-state                            |
 | Bruker rekker å klikke «Send inn» to ganger                          | `onSøknadSendt` lagt i per-kall-`mutate(data, { onSuccess })` — kjører etter `success`    | Legg `onSuccess: onSøknadSendt` i mutasjonsoppsettet; da holder `isPending`   |
 | Søknaden sendes to ganger etter «Forrige» under treg innsending      | Ny mutasjonsobserver på oppsummeringen arver ikke `isPending` fra første innsending       | Løst: sperren leser `SØKNAD_INNSENDING_MUTATION_KEY` fra `QueryClient`        |
+| Konsistensvarsel for steg som har falt ut av søknaden                | Utkast og persisterte verdier ble liggende etter at stegets søknadsdata var slettet       | Løst: `commitState` og `commit()` rydder alle tre lag; sjekken bruker `includedSteps` |

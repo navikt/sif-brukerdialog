@@ -26,14 +26,14 @@ Beslutninger:
 
 Verifisert i `apps/pleiepenger-sykt-barn-v2`:
 
-| Kontroll | Resultat |
-| -------- | -------- |
-| `pnpm check:types` | Bestått |
-| `pnpm lint:eslint` | Bestått |
-| `pnpm test` | 3 tester bestått |
-| `pnpm build` | Bestått |
-| `pnpm build-storybook` | Bestått |
-| `pnpm pw:run` | Brukeren har verifisert navigasjon og gjenopptak |
+| Kontroll               | Resultat                                         |
+| ---------------------- | ------------------------------------------------ |
+| `pnpm check:types`     | Bestått                                          |
+| `pnpm lint:eslint`     | Bestått                                          |
+| `pnpm test`            | 3 tester bestått                                 |
+| `pnpm build`           | Bestått                                          |
+| `pnpm build-storybook` | Bestått                                          |
+| `pnpm pw:run`          | Brukeren har verifisert navigasjon og gjenopptak |
 
 ## Fase 2: Data og forventet payload
 
@@ -91,7 +91,7 @@ Verifisert:
 
 ## Fase 4: Tidsrom
 
-Status: implementert, kodegjennomgått og teknisk verifisert 3. desember 2026. Playwright gjenstår.
+Status: ferdig og verifisert 4. desember 2026.
 
 Resultat:
 
@@ -118,26 +118,26 @@ Ingen øvrige blokkerende funn i de gjennomgåtte endringene.
 
 Kjørt i `apps/pleiepenger-sykt-barn-v2`:
 
-| Kommando | Resultat |
-| -------- | -------- |
-| `pnpm test` | 29 tester bestått |
-| `pnpm check:types` | Bestått |
-| `pnpm lint:eslint` | Bestått |
-| `pnpm build` | Bestått, med advarsel om store chunks |
+| Kommando           | Resultat                              |
+| ------------------ | ------------------------------------- |
+| `pnpm test`        | 29 tester bestått                     |
+| `pnpm check:types` | Bestått                               |
+| `pnpm lint:eslint` | Bestått                               |
+| `pnpm build`       | Bestått, med advarsel om store chunks |
 
 Kjørt i `packages/core/sif-soknad-forms`:
 
-| Kommando | Resultat |
-| -------- | -------- |
-| `pnpm test src/dialogs/utenlandsopphold/__tests__/UtenlandsoppholdDialogForm.test.ts` | 3 tester bestått |
-| `pnpm lint:tsc` | Bestått |
-| `pnpm lint:eslint` | Bestått med én eksisterende `no-console`-advarsel i `ArbeidUtlandDialogForm.tsx` |
+| Kommando                                                                              | Resultat                                                                         |
+| ------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| `pnpm test src/dialogs/utenlandsopphold/__tests__/UtenlandsoppholdDialogForm.test.ts` | 3 tester bestått                                                                 |
+| `pnpm lint:tsc`                                                                       | Bestått                                                                          |
+| `pnpm lint:eslint`                                                                    | Bestått med én eksisterende `no-console`-advarsel i `ArbeidUtlandDialogForm.tsx` |
 
-Playwright-scenariet er oppdatert, men ikke kjørt i denne fasen. Brukeren kjører `pnpm --dir apps/pleiepenger-sykt-barn-v2 pw:run`. Konsistens mot etterfølgende steg må verifiseres når disse implementeres.
+Brukeren har kjørt Playwright. Alle 12 tester passerte 4. desember 2026. Konsistens mot etterfølgende steg må vurderes når disse implementeres.
 
 ## Fase 5: Arbeidssituasjon
 
-Status: implementert og teknisk verifisert 3. desember 2026. Playwright gjenstår.
+Status: ferdig og verifisert 4. desember 2026.
 
 Resultat:
 
@@ -154,18 +154,18 @@ Resultat:
 
 Kjørt i `apps/pleiepenger-sykt-barn-v2`:
 
-| Kommando | Resultat |
-| -------- | -------- |
-| `pnpm test` | 33 tester bestått |
-| `pnpm check:types` | Bestått |
-| `pnpm lint:eslint` | Bestått |
-| `pnpm build` | Bestått, med advarsel om store chunks |
+| Kommando           | Resultat                              |
+| ------------------ | ------------------------------------- |
+| `pnpm test`        | 33 tester bestått                     |
+| `pnpm check:types` | Bestått                               |
+| `pnpm lint:eslint` | Bestått                               |
+| `pnpm build`       | Bestått, med advarsel om store chunks |
 
-Brukeren kjører `pnpm --dir apps/pleiepenger-sykt-barn-v2 pw:run`.
+Brukeren har kjørt Playwright. Alle 12 tester passerte 4. desember 2026.
 
 ## Fase 6: Arbeidstid
 
-Status: implementert og teknisk verifisert 4. desember 2026. Playwright gjenstår.
+Status: ferdig og verifisert 4. desember 2026.
 
 Resultat:
 
@@ -181,18 +181,18 @@ Resultat:
 
 Kjørt i `apps/pleiepenger-sykt-barn-v2`:
 
-| Kommando | Resultat |
-| -------- | -------- |
-| `pnpm test` | 56 tester bestått |
-| `pnpm check:types` | Bestått |
-| `pnpm lint:eslint` | Bestått |
-| `pnpm build` | Bestått, med advarsel om store chunks |
+| Kommando           | Resultat                              |
+| ------------------ | ------------------------------------- |
+| `pnpm test`        | 56 tester bestått                     |
+| `pnpm check:types` | Bestått                               |
+| `pnpm lint:eslint` | Bestått                               |
+| `pnpm build`       | Bestått, med advarsel om store chunks |
 
-Brukeren kjører `pnpm --dir apps/pleiepenger-sykt-barn-v2 pw:run`.
+Brukeren har kjørt Playwright. Alle 12 tester passerte 4. desember 2026.
 
 ## Fase 7: Omsorgstilbud
 
-Status: implementert og teknisk verifisert 4. desember 2026. Playwright gjenstår.
+Status: ferdig og verifisert 4. desember 2026.
 
 Resultat:
 
@@ -208,12 +208,39 @@ Resultat:
 
 Kjørt i `apps/pleiepenger-sykt-barn-v2`:
 
-| Kommando | Resultat |
-| -------- | -------- |
-| `pnpm test` | 72 tester bestått |
-| `pnpm check:types` | Bestått |
-| `pnpm lint:eslint` | Bestått |
-| `pnpm build` | Bestått, med advarsel om store chunks |
+| Kommando           | Resultat                              |
+| ------------------ | ------------------------------------- |
+| `pnpm test`        | 72 tester bestått                     |
+| `pnpm check:types` | Bestått                               |
+| `pnpm lint:eslint` | Bestått                               |
+| `pnpm build`       | Bestått, med advarsel om store chunks |
+
+Brukeren har kjørt Playwright. Alle 12 tester passerte 4. desember 2026.
+
+## Fase 8: Nattevåk og beredskap
+
+Status: implementert og teknisk verifisert 4. desember 2026. Playwright gjenstår.
+
+Resultat:
+
+- Ja/nei-spørsmål og beskrivelser for nattevåk og beredskap er portert med nb- og nn-tekst fra v1.
+- Beskrivelsene er påkrevd ved ja og har samme validering for lengde og ugyldige tegn som v1.
+- Skjulte beskrivelser ryddes når svaret endres til nei.
+- Søknadsdata følger genererte API-feltnavn for `nattevåk` og `beredskap`.
+- Steget faller ut når omsorgstilbud ikke er svart ja i fortid eller fremtid, og tidligere svar fjernes fra søknadsdata.
+- Playwright dekker validering, betingede beskrivelser, cleanup og tilgjengelighet.
+
+### Verifisering
+
+Kjørt i `apps/pleiepenger-sykt-barn-v2`:
+
+| Kommando                      | Resultat                              |
+| ----------------------------- | ------------------------------------- |
+| `pnpm test`                   | 76 tester bestått                     |
+| `pnpm check:types`            | Bestått                               |
+| `pnpm lint:eslint`            | Bestått                               |
+| `pnpm exec eslint playwright` | Bestått                               |
+| `pnpm build`                  | Bestått, med advarsel om store chunks |
 
 Brukeren kjører `pnpm --dir apps/pleiepenger-sykt-barn-v2 pw:run`.
 
@@ -221,16 +248,16 @@ Brukeren kjører `pnpm --dir apps/pleiepenger-sykt-barn-v2 pw:run`.
 
 Stier nedenfor er relative til `apps/pleiepenger-sykt-barn/src/app/søknad/`.
 
-| Steg | V1-kilder |
-| ---- | --------- |
+| Steg                   | V1-kilder                                                                                                                                                           |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Opplysninger om barnet | `opplysninger-om-barnet-step/OpplysningerOmBarnetStep.tsx`, `AnnetBarnPart.tsx`, `RegistrertBarnPart.tsx`, `FødselsattestPart.tsx`, `utils/registrerteBarnUtils.ts` |
-| Tidsrom | `tidsrom-step/TidsromStep.tsx`, `validation/fieldValidations.ts`, `tidsrom-step/cleanupTidsromStep.ts` |
-| Arbeidssituasjon | `arbeidssituasjon-step/ArbeidssituasjonStep.tsx`, `components/`, `validation/`, cleanup-filer og `arbeidsgivereUtils.ts` |
-| Arbeidstid | `arbeidstid-step/ArbeidstidStep.tsx`, `components/`, `validationArbeidIPeriodeSpørsmål.ts`, cleanup og bekreftelsesdialog |
-| Omsorgstilbud | `omsorgstilbud-step/OmsorgstilbudStep.tsx`, `OmsorgstilbudSpørsmål.tsx`, validering og `omsorgstilbudStepUtils.ts` |
-| Nattevåk og beredskap | `nattevåk-og-beredskap-step/NattevåkOgBeredskapStep.tsx` |
-| Medlemskap | `medlemskap-step/MedlemskapStep.tsx`, `medlemskapFieldValidations.ts`, `utils/medlemsskapUtils.ts` |
-| Legeerklæring | `legeerklæring-step/LegeerklæringStep.tsx`, `cleanupLegeerklæringStep.ts`, felles vedleggshjelpere |
-| Oppsummering | `oppsummering-step/OppsummeringStep.tsx`, summary-komponenter, `validation/apiValuesValidation.ts` |
+| Tidsrom                | `tidsrom-step/TidsromStep.tsx`, `validation/fieldValidations.ts`, `tidsrom-step/cleanupTidsromStep.ts`                                                              |
+| Arbeidssituasjon       | `arbeidssituasjon-step/ArbeidssituasjonStep.tsx`, `components/`, `validation/`, cleanup-filer og `arbeidsgivereUtils.ts`                                            |
+| Arbeidstid             | `arbeidstid-step/ArbeidstidStep.tsx`, `components/`, `validationArbeidIPeriodeSpørsmål.ts`, cleanup og bekreftelsesdialog                                           |
+| Omsorgstilbud          | `omsorgstilbud-step/OmsorgstilbudStep.tsx`, `OmsorgstilbudSpørsmål.tsx`, validering og `omsorgstilbudStepUtils.ts`                                                  |
+| Nattevåk og beredskap  | `nattevåk-og-beredskap-step/NattevåkOgBeredskapStep.tsx`                                                                                                            |
+| Medlemskap             | `medlemskap-step/MedlemskapStep.tsx`, `medlemskapFieldValidations.ts`, `utils/medlemsskapUtils.ts`                                                                  |
+| Legeerklæring          | `legeerklæring-step/LegeerklæringStep.tsx`, `cleanupLegeerklæringStep.ts`, felles vedleggshjelpere                                                                  |
+| Oppsummering           | `oppsummering-step/OppsummeringStep.tsx`, summary-komponenter, `validation/apiValuesValidation.ts`                                                                  |
 
 Domeneuttrekkene ligger i v1 under `utils/formValuesToSøknadsdata/`. Payload-mappingen ligger under `utils/søknadsdataToApiData/`.

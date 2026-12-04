@@ -4,6 +4,7 @@ import {
     fyllUtArbeidssituasjon,
     gåTilArbeidssituasjon,
     gåTilArbeidstid,
+    gåTilNattevåkOgBeredskap,
     gåTilOmsorgstilbud,
     gåTilTidsrom,
     gåVidere,
@@ -107,4 +108,61 @@ test('omsorgstilbud støtter fast ukeplan på totalgrensen', async ({ page }) =>
     await testAccessibility(page);
     await gåVidere(page);
     await expect(page.getByRole('heading', { name: 'Nattevåk og beredskap', exact: true })).toBeVisible();
+});
+
+test('nattevåk og beredskap krever beskrivelser ved ja og rydder dem ved nei', async ({ page }) => {
+    await gåTilNattevåkOgBeredskap(page);
+    await gåVidere(page);
+    await expect(
+        page.getByText('Du må svare ja eller nei på om barnets sykdom gjør at du må være våken om natten.').first(),
+    ).toBeVisible();
+    await expect(page.getByText('Du må svare ja eller nei på om du må være i beredskap.').first()).toBeVisible();
+
+    const nattevåk = page.getByRole('radiogroup', {
+        name: 'Gjør barnets sykdom at du må være våken om nettene, slik at du ikke kan kan gå på jobb?',
+        exact: true,
+    });
+    const beredskap = page.getByRole('radiogroup', {
+        name: 'Gjør barnets sykdom at du må være i beredskap, slik at du må være borte fra jobb?',
+        exact: true,
+    });
+
+    await nattevåk.getByRole('radio', { name: 'Ja', exact: true }).check();
+    await beredskap.getByRole('radio', { name: 'Ja', exact: true }).check();
+    await gåVidere(page);
+    await expect(page.getByText('Du må beskrive hva som gjør at du må være våken om natten.').first()).toBeVisible();
+    await expect(
+        page.getByText('Du må gi en beskrivelse av hva som gjør at du må være i beredskap.').first(),
+    ).toBeVisible();
+
+    const nattevåkBeskrivelse = page.getByLabel(
+        'Nå trenger vi en beskrivelse av hvordan barnets sykdom gir et pleie- eller tilsynsbehov om nettene.',
+    );
+    const beredskapBeskrivelse = page.getByLabel(
+        'Nå trenger vi en beskrivelse av hvordan barnets sykdom gjør at du må være i beredskap.',
+    );
+    await nattevåkBeskrivelse.fill('Barnet må ha tilsyn flere ganger om natten.');
+    await beredskapBeskrivelse.fill('Jeg må være tilgjengelig på kort varsel.');
+    await testAccessibility(page);
+    await gåVidere(page);
+    await expect(page.getByRole('heading', { name: 'Medlemskap', exact: true })).toBeVisible();
+
+    await page.goBack();
+    await expect(page.getByRole('heading', { name: 'Nattevåk og beredskap', exact: true })).toBeVisible();
+    await expect(nattevåkBeskrivelse).toHaveValue('Barnet må ha tilsyn flere ganger om natten.');
+    await expect(beredskapBeskrivelse).toHaveValue('Jeg må være tilgjengelig på kort varsel.');
+
+    for (const [spørsmål, beskrivelse] of [
+        [nattevåk, nattevåkBeskrivelse],
+        [beredskap, beredskapBeskrivelse],
+    ]) {
+        await spørsmål.getByRole('radio', { name: 'Nei', exact: true }).check();
+        await expect(beskrivelse).toHaveCount(0);
+        await spørsmål.getByRole('radio', { name: 'Ja', exact: true }).check();
+        await expect(beskrivelse).toHaveValue('');
+        await spørsmål.getByRole('radio', { name: 'Nei', exact: true }).check();
+    }
+
+    await gåVidere(page);
+    await expect(page.getByRole('heading', { name: 'Medlemskap', exact: true })).toBeVisible();
 });

@@ -80,6 +80,23 @@ describe('Klikkbar søknadsflyt', () => {
         expect(matchPath({ path, end: false }, pathname)).not.toBeNull();
     });
 
+    it('fjerner nattevåk og beredskap når omsorgstilbud ikke lenger gjelder', () => {
+        const store = createStore();
+        store.getState().init(null);
+        store.getState().commitState(SøknadStepId.OMSORGSTILBUD, { svarFortid: 'JA' });
+        store.getState().commitState(SøknadStepId.NATTEVÅK_OG_BEREDSKAP, {
+            nattevåk: { harNattevåk: true, tilleggsinformasjon: 'Beskrivelse' },
+            beredskap: { beredskap: false },
+        });
+
+        store.getState().commitState(SøknadStepId.OMSORGSTILBUD, { svarFortid: 'NEI' });
+
+        expect(store.getState().søknadsdata[SøknadStepId.NATTEVÅK_OG_BEREDSKAP]).toBeUndefined();
+        expect(store.getState().includedSteps.map(({ stepId }) => stepId)).not.toContain(
+            SøknadStepId.NATTEVÅK_OG_BEREDSKAP,
+        );
+    });
+
     it('gjenopptar skallet på neste steg med tidligere steg fullført', () => {
         const store = createStore();
         store.getState().init({
@@ -101,7 +118,7 @@ describe('Klikkbar søknadsflyt', () => {
                     skalTaUtFerieIPerioden: YesOrNo.NO,
                 }),
             ),
-        ).toEqual({
+        ).toMatchObject({
             newResumeStepId: SøknadStepId.ARBEIDSSITUASJON,
             newRoute: 'arbeidssituasjon',
         });

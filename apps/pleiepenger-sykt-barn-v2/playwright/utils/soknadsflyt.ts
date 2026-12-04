@@ -82,4 +82,15 @@ export const gåTilOmsorgstilbud = async (page: Page) => {
     await expect(page.getByRole('heading', { name: 'Omsorgstilbud i søknadsperioden', exact: true })).toBeVisible();
 };
 
+export const gåTilNattevåkOgBeredskap = async (page: Page) => {
+    await gåTilOmsorgstilbud(page);
+    await page.getByRole('radio', { name: 'Ja, i hele eller deler av perioden', exact: true }).check();
+    await page.getByRole('radio', { name: 'Hver uke var lik', exact: true }).check();
+    const mandag = page.getByTestId('fasteDager__monday');
+    await mandag.getByLabel('Timer', { exact: true }).fill('2');
+    await mandag.getByLabel('Minutter', { exact: true }).fill('0');
+    await submit(page);
+    await expect(page.getByRole('heading', { name: 'Nattevåk og beredskap', exact: true })).toBeVisible();
+};
+
 export const gåVidere = submit;
