@@ -1,5 +1,6 @@
 import { arbeidssituasjonMessages_nb } from '../steps/arbeidssituasjon/i18n/nb';
 import { arbeidstidMessages_nb } from '../steps/arbeidstid/i18n/nb';
+import { omsorgstilbudMessages_nb } from '../steps/omsorgstilbud/i18n/nb';
 import { omBarnetMessages_nb } from '../steps/opplysninger-om-barnet/i18n/nb';
 import { tidsromMessages_nb } from '../steps/tidsrom/i18n/nb';
 
@@ -7,6 +8,7 @@ export const appMessages_nb = {
     ...arbeidssituasjonMessages_nb,
     ...arbeidstidMessages_nb,
     ...omBarnetMessages_nb,
+    ...omsorgstilbudMessages_nb,
     ...tidsromMessages_nb,
     'application.title': 'Søknad om pleiepenger for sykt barn',
     'kvittering.documentTitle': 'Vi har mottatt søknaden din',

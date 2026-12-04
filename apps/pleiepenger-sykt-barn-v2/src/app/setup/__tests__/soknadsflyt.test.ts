@@ -26,7 +26,11 @@ describe('Klikkbar søknadsflyt', () => {
 
         const routes: Array<string | undefined> = [];
         for (const stepId of søknadStepOrder.slice(0, -1)) {
-            if (stepId === SøknadStepId.ARBEIDSTID) {
+            if (
+                stepId === SøknadStepId.ARBEIDSTID ||
+                (stepId === SøknadStepId.NATTEVÅK_OG_BEREDSKAP &&
+                    !søknadStepConfig[stepId].isIncluded?.(store.getState().søknadsdata))
+            ) {
                 continue;
             }
             const values =
@@ -48,7 +52,9 @@ describe('Klikkbar søknadsflyt', () => {
                             skalOppholdeSegIUtlandetIPerioden: YesOrNo.NO,
                             skalTaUtFerieIPerioden: YesOrNo.NO,
                         }
-                      : { barnetSøknadenGjelder: barn.aktørId };
+                      : stepId === SøknadStepId.OMSORGSTILBUD
+                        ? { erIOmsorgstilbudFortid: YesOrNo.NO }
+                        : { barnetSøknadenGjelder: barn.aktørId };
             const data = formValuesToSøknadsdata(stepId, values);
             expect(data).toBeDefined();
             routes.push(store.getState().commitState(stepId, data).newRoute);
@@ -58,12 +64,11 @@ describe('Klikkbar søknadsflyt', () => {
             'tidsrom',
             'arbeidssituasjon',
             'omsorgstilbud',
-            'nattevak-og-beredskap',
             'medlemskap',
             'legeerklaering',
             'oppsummering',
         ]);
-        expect(store.getState().includedSteps.filter((step) => step.completed)).toHaveLength(7);
+        expect(store.getState().includedSteps.filter((step) => step.completed)).toHaveLength(6);
         expect(store.getState().resumeStepId).toBe(SøknadStepId.OPPSUMMERING);
         expect(store.getState().søknadSendt).toBe(false);
     });

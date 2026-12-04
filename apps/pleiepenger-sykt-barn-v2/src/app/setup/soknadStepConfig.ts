@@ -1,6 +1,7 @@
 import { StepDefinition } from '@sif/soknad-app';
 
 import { skalViseArbeidstid } from '../steps/arbeidstid/arbeidstidStegUtils';
+import { skalViseNattevåkOgBeredskap } from '../steps/omsorgstilbud/omsorgstilbudStegUtils';
 import { Søknadsdata } from '../types/Soknadsdata';
 import { SøknadStepId } from '../types/SoknadStepId';
 
@@ -31,8 +32,7 @@ export const søknadStepConfig: Record<SøknadStepId, StepDefinition<Søknadsdat
     },
     [SøknadStepId.NATTEVÅK_OG_BEREDSKAP]: {
         route: 'nattevak-og-beredskap',
-        // Midlertidig inkludert frem til omsorgstilbud er implementert.
-        isIncluded: () => true,
+        isIncluded: skalViseNattevåkOgBeredskap,
         isCompleted: (s) => isCompleted(s, SøknadStepId.NATTEVÅK_OG_BEREDSKAP),
     },
     [SøknadStepId.MEDLEMSKAP]: {

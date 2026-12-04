@@ -1,0 +1,166 @@
+import { OmsorgstilbudSøknadsdata } from '@app/types/OmsorgstilbudSoknadsdata';
+import { Søknadsdata } from '@app/types/Soknadsdata';
+import { SøknadStepId } from '@app/types/SoknadStepId';
+import { TidsromSøknadsdata } from '@app/types/TidsromSoknadsdata';
+import { YesOrNo } from '@sif/rhf';
+
+import { OmsorgstilbudFormValues, OmsorgstilbudFremtidSvar } from './types';
+
+export const MIN_ANTALL_DAGER_FOR_FAST_PLAN = 7;
+
+export type OmsorgstilbudPeriodeType = 'fortid' | 'fremtid' | 'fortidOgFremtid';
+
+export const getOmsorgstilbudPeriodeType = (
+    { fraOgMed, tilOgMed }: TidsromSøknadsdata,
+    dagensDato: string,
+): OmsorgstilbudPeriodeType => {
+    if (fraOgMed >= dagensDato) {
+        return 'fremtid';
+    }
+    if (tilOgMed < dagensDato) {
+        return 'fortid';
+    }
+    return 'fortidOgFremtid';
+};
+
+export const harLangNokPeriodeForFastPlan = ({ fraOgMed, tilOgMed }: TidsromSøknadsdata): boolean => {
+    const antallDager = Math.round(
+        (Date.parse(`${tilOgMed}T00:00:00Z`) - Date.parse(`${fraOgMed}T00:00:00Z`)) / (24 * 60 * 60 * 1000),
+    );
+    return antallDager + 1 >= MIN_ANTALL_DAGER_FOR_FAST_PLAN;
+};
+
+export const harOmsorgstilbud = ({
+    erIOmsorgstilbudFortid,
+    erIOmsorgstilbudFremtid,
+}: OmsorgstilbudFormValues): boolean =>
+    erIOmsorgstilbudFortid === YesOrNo.YES || erIOmsorgstilbudFremtid === OmsorgstilbudFremtidSvar.YES;
+
+export const skalViseErLiktHverUke = (
+    values: OmsorgstilbudFormValues,
+    periodeType: OmsorgstilbudPeriodeType,
+): boolean => {
+    if (periodeType === 'fortid') {
+        return values.erIOmsorgstilbudFortid === YesOrNo.YES;
+    }
+    if (periodeType === 'fremtid') {
+        return values.erIOmsorgstilbudFremtid === OmsorgstilbudFremtidSvar.YES;
+    }
+    return (
+        values.erIOmsorgstilbudFortid !== undefined &&
+        values.erIOmsorgstilbudFremtid !== undefined &&
+        harOmsorgstilbud(values)
+    );
+};
+
+export const cleanupOmsorgstilbudFormValues = (
+    values: OmsorgstilbudFormValues,
+    periodeType: OmsorgstilbudPeriodeType,
+): OmsorgstilbudFormValues => {
+    const cleanedValues = {
+        ...values,
+        erIOmsorgstilbudFortid: periodeType === 'fremtid' ? undefined : values.erIOmsorgstilbudFortid,
+        erIOmsorgstilbudFremtid: periodeType === 'fortid' ? undefined : values.erIOmsorgstilbudFremtid,
+    };
+
+    if (!harOmsorgstilbud(cleanedValues)) {
+        cleanedValues.erLiktHverUke = undefined;
+    }
+    return cleanedValues;
+};
+
+export const getErLiktHverUkeTekstVariant = ({
+    erIOmsorgstilbudFortid,
+    erIOmsorgstilbudFremtid,
+}: OmsorgstilbudFormValues):
+    | 'fortid'
+    | 'fortidFremtidUsikker'
+    | 'fremtid'
+    | 'kunFremtid'
+    | 'fortidOgFremtid' => {
+    if (
+        erIOmsorgstilbudFortid === YesOrNo.YES &&
+        (erIOmsorgstilbudFremtid === OmsorgstilbudFremtidSvar.NO || erIOmsorgstilbudFremtid === undefined)
+    ) {
+        return 'fortid';
+    }
+    if (
+        erIOmsorgstilbudFortid === YesOrNo.YES &&
+        erIOmsorgstilbudFremtid === OmsorgstilbudFremtidSvar.DO_NOT_KNOW
+    ) {
+        return 'fortidFremtidUsikker';
+    }
+    if (
+        erIOmsorgstilbudFortid === YesOrNo.NO &&
+        erIOmsorgstilbudFremtid === OmsorgstilbudFremtidSvar.YES
+    ) {
+        return 'fremtid';
+    }
+    if (
+        erIOmsorgstilbudFortid === undefined &&
+        erIOmsorgstilbudFremtid === OmsorgstilbudFremtidSvar.YES
+    ) {
+        return 'kunFremtid';
+    }
+    return 'fortidOgFremtid';
+};
+
+export const toOmsorgstilbudFormValues = (
+    data: OmsorgstilbudSøknadsdata | undefined,
+): OmsorgstilbudFormValues => {
+    if (!data) {
+        return {};
+    }
+    return {
+        erIOmsorgstilbudFortid:
+            data.svarFortid === 'JA' ? YesOrNo.YES : data.svarFortid === 'NEI' ? YesOrNo.NO : undefined,
+        erIOmsorgstilbudFremtid:
+            data.svarFremtid === 'JA'
+                ? OmsorgstilbudFremtidSvar.YES
+                : data.svarFremtid === 'NEI'
+                  ? OmsorgstilbudFremtidSvar.NO
+                  : data.svarFremtid === 'USIKKER'
+                    ? OmsorgstilbudFremtidSvar.DO_NOT_KNOW
+                    : undefined,
+        erLiktHverUke: data.erLiktHverUke === true ? YesOrNo.YES : data.erLiktHverUke === false ? YesOrNo.NO : undefined,
+    };
+};
+
+export const toOmsorgstilbudSøknadsdata = (
+    values: OmsorgstilbudFormValues,
+): OmsorgstilbudSøknadsdata | undefined => {
+    const svarFortid =
+        values.erIOmsorgstilbudFortid === YesOrNo.YES
+            ? 'JA'
+            : values.erIOmsorgstilbudFortid === YesOrNo.NO
+              ? 'NEI'
+              : undefined;
+    const svarFremtid =
+        values.erIOmsorgstilbudFremtid === OmsorgstilbudFremtidSvar.YES
+            ? 'JA'
+            : values.erIOmsorgstilbudFremtid === OmsorgstilbudFremtidSvar.NO
+              ? 'NEI'
+              : values.erIOmsorgstilbudFremtid === OmsorgstilbudFremtidSvar.DO_NOT_KNOW
+                ? 'USIKKER'
+                : undefined;
+
+    if (!svarFortid && !svarFremtid) {
+        return undefined;
+    }
+
+    return {
+        svarFortid,
+        svarFremtid,
+        erLiktHverUke:
+            values.erLiktHverUke === YesOrNo.YES
+                ? true
+                : values.erLiktHverUke === YesOrNo.NO
+                  ? false
+                  : undefined,
+    };
+};
+
+export const skalViseNattevåkOgBeredskap = (søknadsdata: Søknadsdata): boolean => {
+    const omsorgstilbud = søknadsdata[SøknadStepId.OMSORGSTILBUD];
+    return omsorgstilbud?.svarFortid === 'JA' || omsorgstilbud?.svarFremtid === 'JA';
+};
