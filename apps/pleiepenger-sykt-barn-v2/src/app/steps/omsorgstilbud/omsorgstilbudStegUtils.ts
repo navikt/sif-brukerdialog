@@ -3,6 +3,7 @@ import { Søknadsdata } from '@app/types/Soknadsdata';
 import { SøknadStepId } from '@app/types/SoknadStepId';
 import { TidsromSøknadsdata } from '@app/types/TidsromSoknadsdata';
 import { YesOrNo } from '@sif/rhf';
+import { durationToDecimalDuration, DurationWeekdays, summarizeDurationInDurationWeekdays } from '@sif/utils';
 
 import { OmsorgstilbudFormValues, OmsorgstilbudFremtidSvar } from './types';
 
@@ -66,6 +67,10 @@ export const cleanupOmsorgstilbudFormValues = (
     if (!harOmsorgstilbud(cleanedValues)) {
         cleanedValues.erLiktHverUke = undefined;
     }
+    if (cleanedValues.erLiktHverUke !== YesOrNo.YES) {
+        cleanedValues.fasteDager = undefined;
+        cleanedValues.fasteDagerGruppe = undefined;
+    }
     return cleanedValues;
 };
 
@@ -123,6 +128,7 @@ export const toOmsorgstilbudFormValues = (
                     ? OmsorgstilbudFremtidSvar.DO_NOT_KNOW
                     : undefined,
         erLiktHverUke: data.erLiktHverUke === true ? YesOrNo.YES : data.erLiktHverUke === false ? YesOrNo.NO : undefined,
+        fasteDager: data.fasteDager,
     };
 };
 
@@ -157,7 +163,21 @@ export const toOmsorgstilbudSøknadsdata = (
                 : values.erLiktHverUke === YesOrNo.NO
                   ? false
                   : undefined,
+        fasteDager: values.erLiktHverUke === YesOrNo.YES ? values.fasteDager : undefined,
     };
+};
+
+export const validateOmsorgstilbudFasteDager = (
+    fasteDager: DurationWeekdays | undefined,
+): 'ingenTidRegistrert' | 'forMangeTimerTotalt' | undefined => {
+    const timer = durationToDecimalDuration(summarizeDurationInDurationWeekdays(fasteDager ?? {}));
+    if (timer === 0) {
+        return 'ingenTidRegistrert';
+    }
+    if (timer > 37.5) {
+        return 'forMangeTimerTotalt';
+    }
+    return undefined;
 };
 
 export const skalViseNattevåkOgBeredskap = (søknadsdata: Søknadsdata): boolean => {

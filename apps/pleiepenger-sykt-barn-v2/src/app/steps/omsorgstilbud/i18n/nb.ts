@@ -70,10 +70,36 @@ export const omsorgstilbudMessages_nb = {
     'steg.omsorgstilbud.erLiktHverUke.info.1': 'Eksempel:',
     'steg.omsorgstilbud.erLiktHverUke.info.2':
         'Anna går fast hver uke i barnehagen 2 timer på mandag og 3 timer på torsdag. Hun bytter ikke på dager eller antall timer hun er i barnehagen i løpet av en uke.',
+    'steg.omsorgstilbud.hvorMyeTidIOmsorgstilbud': 'Oppgi den tiden barnet er fast og regelmessig i omsorgstilbudet.',
+    'steg.omsorgstilbud.hvorMyeTidIOmsorgstilbud.kunFremtid':
+        'Oppgi den tiden barnet skal være fast og regelmessig i omsorgstilbudet',
+    'steg.omsorgstilbud.hvorMyeTidIOmsorgstilbud.description':
+        'Du kan oppgi opptil 7 timer og 30 minutter per dag:',
     'omsorgstilbudForm.validation.erIOmsorgstilbudFortid.yesOrNoIsUnanswered':
         'Du må svare ja eller nei på om barnet har vært fast og regelmessig i et omsorgstilbud.',
     'omsorgstilbudForm.validation.erIOmsorgstilbudFremtid.noValue':
         'Du må svare ja, nei eller usikker på om barnet skal være fast og regelmessig i et omsorgstilbud.',
     'omsorgstilbudForm.validation.erLiktHverUke.yesOrNoIsUnanswered':
         'Du må svare på om tiden barnet er i omsorgstilbudet er lik for hver uke i perioden.',
+    'omsorgstilbudForm.validation.fasteDager.timeHasNoValue': 'Du må fylle ut timer og minutter for {dag}.',
+    'omsorgstilbudForm.validation.fasteDager.hoursAreInvalid':
+        'Antall timer på {dag} er ikke et gyldig tall.',
+    'omsorgstilbudForm.validation.fasteDager.minutesAreInvalid':
+        'Antall minutter på {dag} er ikke et gyldig tall.',
+    'omsorgstilbudForm.validation.fasteDager.tooManyHours':
+        'Antall timer på {dag} kan ikke overstige 7 timer.',
+    'omsorgstilbudForm.validation.fasteDager.tooManyMinutes':
+        'Antall minutter på {dag} kan ikke overstige 59 minutter.',
+    'omsorgstilbudForm.validation.fasteDager.durationIsTooLong':
+        'Antall timer og minutter registrert {dag} er for høyt. Tiden kan ikke overstige 7 timer og 30 minutter hver ukedag.',
+    'omsorgstilbudForm.validation.fasteDager.durationIsTooShort':
+        'Antall timer og minutter {dag} kan ikke være mindre enn 0 timer og 0 minutter.',
+    'omsorgstilbudForm.validation.fasteDager.hoursAreNegative':
+        'Antall timer og minutter {dag} kan ikke være mindre enn 0 timer og 0 minutter.',
+    'omsorgstilbudForm.validation.fasteDager.minutesAreNegative':
+        'Antall timer og minutter {dag} kan ikke være mindre enn 0 timer og 0 minutter.',
+    'omsorgstilbudForm.validation.fasteDagerGruppe.ingenTidRegistrert':
+        'Du må fylle ut den tiden i omsorgstilbudet som er fast og regelmessig.',
+    'omsorgstilbudForm.validation.fasteDagerGruppe.forMangeTimerTotalt':
+        'Du kan registrere maks 37 timer og 30 minutter totalt.',
 };

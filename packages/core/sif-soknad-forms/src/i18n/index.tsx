@@ -1,6 +1,8 @@
 import { typedIntlHelper } from '@sif/utils';
 import { FormattedMessage, useIntl } from 'react-intl';
 
+import { tidFasteUkedagerInputMessages_nb } from '../components/tid-faste-ukedager-input/i18n/nb';
+import { tidFasteUkedagerInputMessages_nn } from '../components/tid-faste-ukedager-input/i18n/nn';
 import { annetBarnMessages_nb } from '../dialogs/annet-barn/i18n/nb';
 import { annetBarnMessages_nn } from '../dialogs/annet-barn/i18n/nn';
 import { arbeidUtlandMessages_nb } from '../dialogs/arbeid-utland/i18n/nb';
@@ -43,6 +45,7 @@ const nb = {
     ...utenlandskNæringMessages_nb,
     ...utenlandsoppholdMessages_nb,
     ...virksomhetMessages_nb,
+    ...tidFasteUkedagerInputMessages_nb,
     ...velgRegistrertBarnPanelMessages_nb,
     ...vedleggPanelMessages_nb,
 };
@@ -60,6 +63,7 @@ const nn: Record<keyof typeof nb, string> = {
     ...utenlandskNæringMessages_nn,
     ...utenlandsoppholdMessages_nn,
     ...virksomhetMessages_nn,
+    ...tidFasteUkedagerInputMessages_nn,
     ...velgRegistrertBarnPanelMessages_nn,
     ...vedleggPanelMessages_nn,
 };

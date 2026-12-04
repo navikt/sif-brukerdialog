@@ -1,4 +1,5 @@
 import { YesOrNo } from '@sif/rhf';
+import { DurationWeekdays } from '@sif/utils';
 
 export enum OmsorgstilbudFremtidSvar {
     YES = 'yes',
@@ -10,4 +11,6 @@ export interface OmsorgstilbudFormValues {
     erIOmsorgstilbudFortid?: YesOrNo;
     erIOmsorgstilbudFremtid?: OmsorgstilbudFremtidSvar;
     erLiktHverUke?: YesOrNo;
+    fasteDager?: DurationWeekdays;
+    fasteDagerGruppe?: boolean;
 }

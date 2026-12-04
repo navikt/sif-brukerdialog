@@ -11,6 +11,7 @@ import {
     skalViseNattevåkOgBeredskap,
     toOmsorgstilbudFormValues,
     toOmsorgstilbudSøknadsdata,
+    validateOmsorgstilbudFasteDager,
 } from '../omsorgstilbudStegUtils';
 import { OmsorgstilbudFremtidSvar } from '../types';
 
@@ -37,6 +38,7 @@ describe('omsorgstilbudStegUtils', () => {
                     erIOmsorgstilbudFortid: YesOrNo.YES,
                     erIOmsorgstilbudFremtid: OmsorgstilbudFremtidSvar.DO_NOT_KNOW,
                     erLiktHverUke: YesOrNo.YES,
+                    fasteDager: { monday: { hours: '2', minutes: '0' } },
                 },
                 'fremtid',
             ),
@@ -44,6 +46,8 @@ describe('omsorgstilbudStegUtils', () => {
             erIOmsorgstilbudFortid: undefined,
             erIOmsorgstilbudFremtid: OmsorgstilbudFremtidSvar.DO_NOT_KNOW,
             erLiktHverUke: undefined,
+            fasteDager: undefined,
+            fasteDagerGruppe: undefined,
         });
     });
 
@@ -101,12 +105,52 @@ describe('omsorgstilbudStegUtils', () => {
             svarFortid: 'JA',
             svarFremtid: 'USIKKER',
             erLiktHverUke: false,
+            fasteDager: undefined,
         });
         expect(toOmsorgstilbudFormValues(søknadsdata)).toEqual({
             erIOmsorgstilbudFortid: YesOrNo.YES,
             erIOmsorgstilbudFremtid: OmsorgstilbudFremtidSvar.DO_NOT_KNOW,
             erLiktHverUke: YesOrNo.NO,
+            fasteDager: undefined,
         });
+    });
+
+    it('lagrer en fast ukeplan', () => {
+        const fasteDager = {
+            monday: { hours: '7', minutes: '30' },
+            tuesday: { hours: '7', minutes: '30' },
+        };
+
+        const søknadsdata = toOmsorgstilbudSøknadsdata({
+            erIOmsorgstilbudFortid: YesOrNo.YES,
+            erLiktHverUke: YesOrNo.YES,
+            fasteDager,
+        });
+
+        expect(søknadsdata?.fasteDager).toEqual(fasteDager);
+        expect(toOmsorgstilbudFormValues(søknadsdata).fasteDager).toEqual(fasteDager);
+    });
+
+    it('validerer samlet tid i den faste ukeplanen', () => {
+        expect(validateOmsorgstilbudFasteDager(undefined)).toBe('ingenTidRegistrert');
+        expect(
+            validateOmsorgstilbudFasteDager({
+                monday: { hours: '7', minutes: '30' },
+                tuesday: { hours: '7', minutes: '30' },
+                wednesday: { hours: '7', minutes: '30' },
+                thursday: { hours: '7', minutes: '30' },
+                friday: { hours: '7', minutes: '30' },
+            }),
+        ).toBeUndefined();
+        expect(
+            validateOmsorgstilbudFasteDager({
+                monday: { hours: '7', minutes: '30' },
+                tuesday: { hours: '7', minutes: '30' },
+                wednesday: { hours: '7', minutes: '30' },
+                thursday: { hours: '7', minutes: '30' },
+                friday: { hours: '7', minutes: '31' },
+            }),
+        ).toBe('forMangeTimerTotalt');
     });
 
     it('inkluderer nattevåk og beredskap når omsorgstilbud er svart ja i fortid eller fremtid', () => {
