@@ -73,8 +73,12 @@ export const OpplysningerOmBarnetSteg = () => {
     }, [barnetHarIkkeFnr, methods]);
 
     useEffect(() => {
-        if (relasjonTilBarnet !== 'ANNET') methods.clearErrors('relasjonTilBarnetBeskrivelse');
-        if (!visFødselsattest) methods.clearErrors('fødselsattest');
+        if (relasjonTilBarnet !== 'ANNET') {
+            methods.clearErrors('relasjonTilBarnetBeskrivelse');
+        }
+        if (!visFødselsattest) {
+            methods.clearErrors('fødselsattest');
+        }
     }, [relasjonTilBarnet, visFødselsattest, methods]);
 
     const annetBarnSpørsmål = (

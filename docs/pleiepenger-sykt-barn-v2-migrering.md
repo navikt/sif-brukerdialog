@@ -2,7 +2,7 @@
 
 ## Status
 
-Fase 1 til 5 er implementert. Fase 5 er teknisk verifisert. Brukeren må fortsatt kjøre Playwright for fase 4 og 5. Neste implementeringsoppgave er fase 6: arbeidstid.
+Fase 1 til 6 er implementert. Fase 6 er teknisk verifisert. Brukeren må fortsatt kjøre Playwright for fase 4 til 6. Neste implementeringsoppgave er fase 7: omsorgstilbud.
 
 | Fase | Område                         | Status         |
 | ---- | ------------------------------ | -------------- |
@@ -11,8 +11,8 @@ Fase 1 til 5 er implementert. Fase 5 er teknisk verifisert. Brukeren må fortsat
 | 3    | Opplysninger om barnet         | Ferdig         |
 | 4    | Tidsrom                        | Ferdig teknisk |
 | 5    | Arbeidssituasjon               | Ferdig teknisk |
-| 6    | Arbeidstid                     | Neste          |
-| 7    | Omsorgstilbud                  | Ikke startet   |
+| 6    | Arbeidstid                     | Ferdig teknisk |
+| 7    | Omsorgstilbud                  | Neste          |
 | 8    | Nattevåk og beredskap          | Ikke startet   |
 | 9    | Medlemskap                     | Ikke startet   |
 | 10   | Legeerklæring og vedlegg       | Ikke startet   |
@@ -49,19 +49,11 @@ Implementasjon og verifisering er dokumentert i [migreringsloggen](pleiepenger-s
 
 Gjenstår: brukeren kjører `pnpm --dir apps/pleiepenger-sykt-barn-v2 pw:run`.
 
-## Neste oppgave: fase 6, arbeidstid
+## Fase 6: Arbeidstid
 
-Bruk data fra arbeidssituasjon som inngang. Implementer arbeidstid for ansatt, frilans og selvstendig, inkludert:
+Implementasjon og verifisering er dokumentert i [migreringsloggen](pleiepenger-sykt-barn-v2-migrering-logg.md#fase-6-arbeidstid).
 
-- fullt fravær, vanlig arbeid og redusert arbeid
-- lik arbeidstid hver uke og varierende uker
-- normalarbeidstid
-- fortids- og fremtidsregler
-- bekreftelse når søker jobber uten oppgitt fravær
-- cleanup når tidligere steg endres
-- mapping av normalarbeidstid og `arbeidIPeriode` til ISO-varigheter
-
-Implementer samtidig den riktige `isIncluded`-regelen for steget. Honorar uten tap skal ikke alene føre til at arbeidstid inngår.
+Gjenstår: brukeren kjører `pnpm --dir apps/pleiepenger-sykt-barn-v2 pw:run`.
 
 ## Fase 7: Omsorgstilbud
 
@@ -119,7 +111,7 @@ Test hele request body for flere representative scenarioer. Oppdater minst ett P
 | ID     | Status              | Problem                                                                                 | Neste handling                                                                                               |
 | ------ | ------------------- | --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
 | API-02 | Uavklart            | TypeScript-typene og Zod-schemaene krever ulike verdier for enkelte diskriminatorer.    | Avklar API/codegen før hele payloaden valideres med generert Zod-schema. Ikke endre genererte filer manuelt. |
-| AV-02  | Under arbeid        | Arbeidstid og nattevåk/beredskap inngår foreløpig alltid.                               | Implementer `isIncluded` i fase 6 og 8.                                                                      |
+| AV-02  | Under arbeid        | Nattevåk og beredskap inngår foreløpig alltid.                                         | Implementer `isIncluded` i fase 8.                                                                           |
 | OBS-01 | Beslutning gjenstår | V1 kan ta med pågående arbeidsforhold i data for forhold avsluttet før søknadsperioden. | Avklar riktig utledning før dataen implementeres.                                                            |
 
 Andre hovedrisikoer:

@@ -104,7 +104,9 @@ export const cleanupArbeidssituasjonFormValues = (
             delete frilans.timerPerUke;
         }
     }
-    if (frilans && frilans.frilanstype !== Frilanstype.HONORAR) delete frilans.misterHonorar;
+    if (frilans && frilans.frilanstype !== Frilanstype.HONORAR) {
+        delete frilans.misterHonorar;
+    }
     if (frilans && frilans.frilanstype === Frilanstype.HONORAR && frilans.misterHonorar !== YesOrNo.YES) {
         delete frilans.startetFørSisteTreHeleMåneder;
         delete frilans.startdato;
@@ -112,8 +114,12 @@ export const cleanupArbeidssituasjonFormValues = (
         delete frilans.sluttdato;
         delete frilans.timerPerUke;
     }
-    if (frilans && frilans.startetFørSisteTreHeleMåneder === YesOrNo.YES) delete frilans.startdato;
-    if (frilans && frilans.erFortsattFrilanser === YesOrNo.YES) delete frilans.sluttdato;
+    if (frilans && frilans.startetFørSisteTreHeleMåneder === YesOrNo.YES) {
+        delete frilans.startdato;
+    }
+    if (frilans && frilans.erFortsattFrilanser === YesOrNo.YES) {
+        delete frilans.sluttdato;
+    }
 
     if (selvstendig?.harHattInntektSomSN === YesOrNo.NO) {
         delete selvstendig.harFlereVirksomheter;
@@ -134,27 +140,42 @@ export const cleanupArbeidssituasjonFormValues = (
         delete omsorgsstønad.slutterUnderveis;
         delete omsorgsstønad.sluttdato;
     }
-    if (omsorgsstønad && omsorgsstønad.starterUndeveis === YesOrNo.NO) delete omsorgsstønad.startdato;
-    if (omsorgsstønad && omsorgsstønad.slutterUnderveis === YesOrNo.NO) delete omsorgsstønad.sluttdato;
+    if (omsorgsstønad && omsorgsstønad.starterUndeveis === YesOrNo.NO) {
+        delete omsorgsstønad.startdato;
+    }
+    if (omsorgsstønad && omsorgsstønad.slutterUnderveis === YesOrNo.NO) {
+        delete omsorgsstønad.sluttdato;
+    }
 
-    if (fosterhjem && fosterhjem.mottarFosterhjemsgodtgjørelse !== YesOrNo.YES) delete fosterhjem.erFrikjøptFraJobb;
-    if (fosterhjem && fosterhjem.erFrikjøptFraJobb !== YesOrNo.YES) delete fosterhjem.frikjøptBeskrivelse;
-    if (fosterhjem && fosterhjem.erFrikjøptFraJobb !== YesOrNo.NO)
+    if (fosterhjem && fosterhjem.mottarFosterhjemsgodtgjørelse !== YesOrNo.YES) {
+        delete fosterhjem.erFrikjøptFraJobb;
+    }
+    if (fosterhjem && fosterhjem.erFrikjøptFraJobb !== YesOrNo.YES) {
+        delete fosterhjem.frikjøptBeskrivelse;
+    }
+    if (fosterhjem && fosterhjem.erFrikjøptFraJobb !== YesOrNo.NO) {
         delete fosterhjem.mottarFosterhjemsgodtgjørelseIHelePerioden;
+    }
     if (fosterhjem && fosterhjem.mottarFosterhjemsgodtgjørelseIHelePerioden !== YesOrNo.NO) {
         delete fosterhjem.starterUndeveis;
         delete fosterhjem.startdato;
         delete fosterhjem.slutterUnderveis;
         delete fosterhjem.sluttdato;
     }
-    if (fosterhjem && fosterhjem.starterUndeveis === YesOrNo.NO) delete fosterhjem.startdato;
-    if (fosterhjem && fosterhjem.slutterUnderveis === YesOrNo.NO) delete fosterhjem.sluttdato;
+    if (fosterhjem && fosterhjem.starterUndeveis === YesOrNo.NO) {
+        delete fosterhjem.startdato;
+    }
+    if (fosterhjem && fosterhjem.slutterUnderveis === YesOrNo.NO) {
+        delete fosterhjem.sluttdato;
+    }
 
     return {
         ...values,
         ansatt_arbeidsforhold: (values.ansatt_arbeidsforhold ?? []).map((forhold) => {
             const cleaned = { ...forhold };
-            if (cleaned.erAnsatt === YesOrNo.YES) delete cleaned.sluttetFørSøknadsperiode;
+            if (cleaned.erAnsatt === YesOrNo.YES) {
+                delete cleaned.sluttetFørSøknadsperiode;
+            }
             if (cleaned.erAnsatt === YesOrNo.NO && cleaned.sluttetFørSøknadsperiode === YesOrNo.YES) {
                 delete cleaned.timerPerUke;
             }
@@ -171,7 +192,9 @@ export const cleanupArbeidssituasjonFormValues = (
 };
 
 export const toArbeidssituasjonFormValues = (data?: ArbeidssituasjonSøknadsdata): ArbeidssituasjonFormValues => {
-    if (!data) return {};
+    if (!data) {
+        return {};
+    }
     const { frilans, selvstendig, omsorgsstønad, fosterhjemsgodtgjørelse: fosterhjem } = data;
     return {
         ansatt_arbeidsforhold: data.arbeidsgivere.map((forhold) => ({
@@ -181,6 +204,7 @@ export const toArbeidssituasjonFormValues = (data?: ArbeidssituasjonSøknadsdata
             erAnsatt: toYesOrNo(forhold.erAnsatt),
             sluttetFørSøknadsperiode: toYesOrNo(forhold.sluttetFørSøknadsperiode),
             timerPerUke: forhold.timerPerUke?.toString(),
+            ansettelsesperioder: forhold.ansettelsesperioder,
         })),
         frilans: {
             harHattInntektSomFrilanser: toYesOrNo(frilans.harInntektSomFrilanser),
@@ -253,6 +277,7 @@ export const toArbeidssituasjonSøknadsdata = (
             sluttetFørSøknadsperiode:
                 forhold.erAnsatt === YesOrNo.NO ? yes(forhold.sluttetFørSøknadsperiode) : undefined,
             timerPerUke: answeredNumber(forhold.timerPerUke),
+            ansettelsesperioder: forhold.ansettelsesperioder,
         })),
         frilans: {
             harInntektSomFrilanser: yes(frilans.harHattInntektSomFrilanser),

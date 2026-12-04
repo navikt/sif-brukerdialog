@@ -32,6 +32,7 @@ const nn: Record<keyof typeof nb, string> = {
 export type AppMessageKeys = keyof typeof nb;
 
 export const useAppIntl = () => typedIntlHelper<AppMessageKeys>(useIntl());
+export type AppIntlShape = ReturnType<typeof useAppIntl>;
 
 interface AppTextProps {
     id: AppMessageKeys;

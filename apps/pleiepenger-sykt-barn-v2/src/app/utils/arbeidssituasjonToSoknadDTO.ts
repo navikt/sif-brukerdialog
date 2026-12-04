@@ -1,4 +1,5 @@
 import type { ArbeidssituasjonSøknadsdata } from '@app/types/ArbeidssituasjonSoknadsdata';
+import type { ArbeidIPeriodeSøknadsdata, ArbeidstidSøknadsdata } from '@app/types/ArbeidstidSoknadsdata';
 import type { pleiepengerSyktBarnSoknad } from '@sif/k9-brukerdialog-prosessering-api';
 import { decimalDurationToDuration, durationToISODuration, getCountryName } from '@sif/utils';
 
@@ -17,17 +18,43 @@ type ArbeidssituasjonDTO = Pick<
 const toDuration = (timer?: number) =>
     timer === undefined ? undefined : durationToISODuration(decimalDurationToDuration(timer));
 
-const toArbeidsforhold = (timer?: number) =>
+const toArbeidIPeriode = (arbeid?: ArbeidIPeriodeSøknadsdata): pleiepengerSyktBarnSoknad.ArbeidIPeriode => {
+    if (!arbeid || arbeid.type !== 'ARBEIDER_REDUSERT') {
+        return { type: arbeid?.type ?? 'IKKE_BESVART' };
+    }
+    if (arbeid.redusertArbeid.type === 'TIMER_I_SNITT_PER_UKE') {
+        return {
+            type: 'ARBEIDER_REDUSERT',
+            redusertArbeid: {
+                type: 'TIMER_I_SNITT_PER_UKE',
+                timerPerUke: toDuration(arbeid.redusertArbeid.timerISnittPerUke)!,
+            },
+        };
+    }
+    return {
+        type: 'ARBEIDER_REDUSERT',
+        redusertArbeid: {
+            type: 'ULIKE_UKER_TIMER',
+            arbeidsuker: arbeid.redusertArbeid.arbeidsuker.map(({ fraOgMed, tilOgMed, timer }) => ({
+                periode: { fraOgMed, tilOgMed },
+                timer: toDuration(timer)!,
+            })),
+        },
+    };
+};
+
+const toArbeidsforhold = (timer?: number, arbeidIPeriode?: ArbeidIPeriodeSøknadsdata) =>
     timer === undefined
         ? undefined
         : {
               normalarbeidstid: { timerPerUkeISnitt: toDuration(timer)! },
-              arbeidIPeriode: { type: 'IKKE_BESVART' as const },
+              arbeidIPeriode: toArbeidIPeriode(arbeidIPeriode),
           };
 
 export const arbeidssituasjonToSoknadDTO = (
     data: ArbeidssituasjonSøknadsdata,
     locale: 'nb' | 'nn',
+    arbeidstid?: ArbeidstidSøknadsdata,
 ): ArbeidssituasjonDTO => {
     const omsorgsstønad = !data.omsorgsstønad.mottarOmsorgsstønad
         ? ({
@@ -75,7 +102,10 @@ export const arbeidssituasjonToSoknadDTO = (
             organisasjonsnummer: forhold.organisasjonsnummer,
             erAnsatt: forhold.erAnsatt,
             sluttetFørSøknadsperiode: forhold.sluttetFørSøknadsperiode,
-            arbeidsforhold: toArbeidsforhold(forhold.timerPerUke),
+            arbeidsforhold: toArbeidsforhold(
+                forhold.timerPerUke,
+                arbeidstid?.arbeidsgivere.find(({ arbeidsgiverId }) => arbeidsgiverId === forhold.id)?.arbeidIPeriode,
+            ),
         })),
         frilans: {
             harInntektSomFrilanser: data.frilans.harInntektSomFrilanser,
@@ -85,11 +115,11 @@ export const arbeidssituasjonToSoknadDTO = (
             startdato: data.frilans.startdato,
             jobberFortsattSomFrilans: data.frilans.jobberFortsattSomFrilans,
             sluttdato: data.frilans.sluttdato,
-            arbeidsforhold: toArbeidsforhold(data.frilans.timerPerUke),
+            arbeidsforhold: toArbeidsforhold(data.frilans.timerPerUke, arbeidstid?.frilans),
         },
         selvstendigNæringsdrivende: {
             harInntektSomSelvstendig: data.selvstendig.harInntektSomSelvstendig,
-            arbeidsforhold: toArbeidsforhold(data.selvstendig.timerPerUke),
+            arbeidsforhold: toArbeidsforhold(data.selvstendig.timerPerUke, arbeidstid?.selvstendig),
             virksomhet: virksomhet
                 ? {
                       fraOgMed: virksomhet.fom,
@@ -117,8 +147,7 @@ export const arbeidssituasjonToSoknadDTO = (
                           ? {
                                 dato: virksomhet.varigEndringINæringsinntekt_dato,
                                 forklaring: virksomhet.varigEndringINæringsinntekt_forklaring ?? '',
-                                inntektEtterEndring:
-                                    virksomhet.varigEndringINæringsinntekt_inntektEtterEndring ?? 0,
+                                inntektEtterEndring: virksomhet.varigEndringINæringsinntekt_inntektEtterEndring ?? 0,
                             }
                           : undefined,
                       regnskapsfører:

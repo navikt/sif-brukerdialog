@@ -1,4 +1,5 @@
 import { ArbeidssituasjonSøknadsdata } from './ArbeidssituasjonSoknadsdata';
+import { ArbeidstidSøknadsdata } from './ArbeidstidSoknadsdata';
 import { OmBarnetSøknadsdata } from './OmBarnetSoknadsdata';
 import { SøknadStepId } from './SoknadStepId';
 import { TidsromSøknadsdata } from './TidsromSoknadsdata';
@@ -10,7 +11,7 @@ export type Søknadsdata = {
     [SøknadStepId.OPPLYSNINGER_OM_BARNET]?: OmBarnetSøknadsdata;
     [SøknadStepId.TIDSROM]?: TidsromSøknadsdata;
     [SøknadStepId.ARBEIDSSITUASJON]?: ArbeidssituasjonSøknadsdata;
-    [SøknadStepId.ARBEIDSTID]?: PlaceholderSøknadsdata;
+    [SøknadStepId.ARBEIDSTID]?: ArbeidstidSøknadsdata;
     [SøknadStepId.OMSORGSTILBUD]?: PlaceholderSøknadsdata;
     [SøknadStepId.NATTEVÅK_OG_BEREDSKAP]?: PlaceholderSøknadsdata;
     [SøknadStepId.MEDLEMSKAP]?: PlaceholderSøknadsdata;

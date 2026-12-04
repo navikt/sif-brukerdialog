@@ -6,7 +6,9 @@ import { isISODate } from '@sif/utils';
 import { OmBarnetFormValues } from './types';
 
 export const toOmBarnetFormValues = (data?: OmBarnetSøknadsdata): OmBarnetFormValues => {
-    if (!data) return {};
+    if (!data) {
+        return {};
+    }
     if (data.type === 'registrertBarn') {
         return { barnetSøknadenGjelder: data.registrertBarn.aktørId };
     }
@@ -39,8 +41,12 @@ export const toOmBarnetSøknadsdata = (
     }
 
     const { barnetsNavn, relasjonTilBarnet } = values;
-    if (!barnetsNavn || !relasjonTilBarnet) return undefined;
-    if (relasjonTilBarnet === 'ANNET' && !values.relasjonTilBarnetBeskrivelse) return undefined;
+    if (!barnetsNavn || !relasjonTilBarnet) {
+        return undefined;
+    }
+    if (relasjonTilBarnet === 'ANNET' && !values.relasjonTilBarnetBeskrivelse) {
+        return undefined;
+    }
 
     const felles = {
         barnetsNavn,
@@ -55,7 +61,9 @@ export const toOmBarnetSøknadsdata = (
     }
 
     const { barnetsFødselsdato, årsakManglerIdentitetsnummer } = values;
-    if (!isISODate(barnetsFødselsdato) || !årsakManglerIdentitetsnummer) return undefined;
+    if (!isISODate(barnetsFødselsdato) || !årsakManglerIdentitetsnummer) {
+        return undefined;
+    }
 
     return {
         ...felles,

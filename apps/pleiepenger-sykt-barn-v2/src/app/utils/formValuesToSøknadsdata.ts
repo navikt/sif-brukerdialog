@@ -3,6 +3,11 @@ import { FormValuesToSøknadsdata } from '@sif/soknad-app';
 
 import { toArbeidssituasjonSøknadsdata } from '../steps/arbeidssituasjon/arbeidssituasjonStegUtils';
 import { ArbeidssituasjonFormValues } from '../steps/arbeidssituasjon/types';
+import {
+    getArbeidstidAktiviteterFraFormValues,
+    toArbeidstidSøknadsdata,
+} from '../steps/arbeidstid/arbeidstidStegUtils';
+import { ArbeidstidFormValues } from '../steps/arbeidstid/types';
 import { toOmBarnetSøknadsdata } from '../steps/opplysninger-om-barnet/omBarnetStegUtils';
 import { OmBarnetFormValues } from '../steps/opplysninger-om-barnet/types';
 import { toTidsromSøknadsdata } from '../steps/tidsrom/tidsromStegUtils';
@@ -26,6 +31,10 @@ export const createFormValuesToSøknadsdata =
                     options.visNormalarbeidstidForIkkeFrilanser,
                 );
             case SøknadStepId.ARBEIDSTID:
+                return toArbeidstidSøknadsdata(
+                    values as ArbeidstidFormValues,
+                    getArbeidstidAktiviteterFraFormValues(values as ArbeidstidFormValues),
+                );
             case SøknadStepId.OMSORGSTILBUD:
             case SøknadStepId.NATTEVÅK_OG_BEREDSKAP:
             case SøknadStepId.MEDLEMSKAP:

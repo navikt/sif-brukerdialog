@@ -26,6 +26,9 @@ describe('Klikkbar søknadsflyt', () => {
 
         const routes: Array<string | undefined> = [];
         for (const stepId of søknadStepOrder.slice(0, -1)) {
+            if (stepId === SøknadStepId.ARBEIDSTID) {
+                continue;
+            }
             const values =
                 stepId === SøknadStepId.ARBEIDSSITUASJON
                     ? {
@@ -39,13 +42,13 @@ describe('Klikkbar søknadsflyt', () => {
                           harVærtEllerErVernepliktig: YesOrNo.NO,
                       }
                     : stepId === SøknadStepId.TIDSROM
-                    ? {
-                          periodeFra: '2026-06-01',
-                          periodeTil: '2026-06-10',
-                          skalOppholdeSegIUtlandetIPerioden: YesOrNo.NO,
-                          skalTaUtFerieIPerioden: YesOrNo.NO,
-                      }
-                    : { barnetSøknadenGjelder: barn.aktørId };
+                      ? {
+                            periodeFra: '2026-06-01',
+                            periodeTil: '2026-06-10',
+                            skalOppholdeSegIUtlandetIPerioden: YesOrNo.NO,
+                            skalTaUtFerieIPerioden: YesOrNo.NO,
+                        }
+                      : { barnetSøknadenGjelder: barn.aktørId };
             const data = formValuesToSøknadsdata(stepId, values);
             expect(data).toBeDefined();
             routes.push(store.getState().commitState(stepId, data).newRoute);
@@ -54,14 +57,13 @@ describe('Klikkbar søknadsflyt', () => {
         expect(routes).toEqual([
             'tidsrom',
             'arbeidssituasjon',
-            'arbeidstid',
             'omsorgstilbud',
             'nattevak-og-beredskap',
             'medlemskap',
             'legeerklaering',
             'oppsummering',
         ]);
-        expect(store.getState().includedSteps.filter((step) => step.completed)).toHaveLength(8);
+        expect(store.getState().includedSteps.filter((step) => step.completed)).toHaveLength(7);
         expect(store.getState().resumeStepId).toBe(SøknadStepId.OPPSUMMERING);
         expect(store.getState().søknadSendt).toBe(false);
     });

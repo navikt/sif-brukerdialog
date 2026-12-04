@@ -47,7 +47,9 @@ const ArbeidssituasjonStegContent = ({ fraOgMed, tilOgMed }: { fraOgMed: ISODate
     });
 
     useEffect(() => {
-        if (harSynkronisert.current || arbeidsgivereQuery.isPending) return;
+        if (harSynkronisert.current || arbeidsgivereQuery.isPending) {
+            return;
+        }
         harSynkronisert.current = true;
         // Som i v1: feiler hentingen, fjernes arbeidsforhold vi ikke lenger kan bekrefte.
         const synced = arbeidsgivereQuery.isSuccess

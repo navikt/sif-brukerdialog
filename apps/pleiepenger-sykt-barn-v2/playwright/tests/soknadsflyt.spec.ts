@@ -48,8 +48,17 @@ test('velger barn og går gjennom øvrige steg uten å tillate innsending', asyn
     }
     await page.locator('button[type="submit"]').click();
 
+    await expect(page.getByRole('heading', { name: 'Jobb i søknadsperioden', exact: true })).toBeVisible();
+    await page
+        .getByRole('radiogroup', {
+            name: 'Hvilken situasjon gjelder for deg hos SNILL TORPEDO i søknadsperioden?',
+            exact: true,
+        })
+        .getByRole('radio', { name: 'Jeg jobber ikke', exact: true })
+        .check();
+    await page.locator('button[type="submit"]').click();
+
     for (const title of [
-        'Jobb i søknadsperioden',
         'Omsorgstilbud i søknadsperioden',
         'Nattevåk og beredskap',
         'Medlemskap',

@@ -1,10 +1,12 @@
 import { arbeidssituasjonMessages_nn } from '../steps/arbeidssituasjon/i18n/nn';
+import { arbeidstidMessages_nn } from '../steps/arbeidstid/i18n/nn';
 import { omBarnetMessages_nn } from '../steps/opplysninger-om-barnet/i18n/nn';
 import { tidsromMessages_nn } from '../steps/tidsrom/i18n/nn';
 import { appMessages_nb } from './nb';
 
 export const appMessages_nn: Record<keyof typeof appMessages_nb, string> = {
     ...arbeidssituasjonMessages_nn,
+    ...arbeidstidMessages_nn,
     ...omBarnetMessages_nn,
     ...tidsromMessages_nn,
     'application.title': 'Søknad om pleiepengar for sjukt barn',

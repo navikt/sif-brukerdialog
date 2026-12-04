@@ -163,6 +163,33 @@ Kjørt i `apps/pleiepenger-sykt-barn-v2`:
 
 Brukeren kjører `pnpm --dir apps/pleiepenger-sykt-barn-v2 pw:run`.
 
+## Fase 6: Arbeidstid
+
+Status: implementert og teknisk verifisert 4. desember 2026. Playwright gjenstår.
+
+Resultat:
+
+- Ansatt, frilans og selvstendig næringsdrivende støtter fullt fravær, vanlig arbeid og redusert arbeid.
+- Redusert arbeid støtter lik arbeidstid hver uke og varierende timer per uke.
+- Perioder avgrenses mot søknadsperioden, og gamle arbeidsuker ryddes når tidligere steg endres.
+- `isIncluded` bruker faktisk arbeid i perioden. Honorar uten tap inkluderer ikke steget alene.
+- Brukeren må bekrefte når alle arbeidsforhold er satt til vanlig arbeid.
+- Normalarbeidstid og `arbeidIPeriode` mappes til ISO-varigheter i generert DTO-format.
+- Playwright-scenariet fyller ut arbeidstid før det går videre.
+
+### Verifisering
+
+Kjørt i `apps/pleiepenger-sykt-barn-v2`:
+
+| Kommando | Resultat |
+| -------- | -------- |
+| `pnpm test` | 56 tester bestått |
+| `pnpm check:types` | Bestått |
+| `pnpm lint:eslint` | Bestått |
+| `pnpm build` | Bestått, med advarsel om store chunks |
+
+Brukeren kjører `pnpm --dir apps/pleiepenger-sykt-barn-v2 pw:run`.
+
 ## Kartlagte v1-kilder
 
 Stier nedenfor er relative til `apps/pleiepenger-sykt-barn/src/app/søknad/`.

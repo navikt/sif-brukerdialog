@@ -1,8 +1,4 @@
-import type {
-    OpptjeningUtland,
-    UtenlandskNæring,
-    Virksomhet,
-} from '@sif/soknad-forms';
+import type { OpptjeningUtland, UtenlandskNæring, Virksomhet } from '@sif/soknad-forms';
 import type { ISODate } from '@sif/utils';
 
 export type ArbeidsgiverSøknadsdata = {
@@ -12,6 +8,10 @@ export type ArbeidsgiverSøknadsdata = {
     erAnsatt: boolean;
     sluttetFørSøknadsperiode?: boolean;
     timerPerUke?: number;
+    ansettelsesperioder?: Array<{
+        ansattFom?: ISODate;
+        ansattTom?: ISODate;
+    }>;
 };
 
 export type OmsorgsstønadSøknadsdata = {

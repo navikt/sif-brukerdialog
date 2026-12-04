@@ -1,5 +1,6 @@
 import { StepDefinition } from '@sif/soknad-app';
 
+import { skalViseArbeidstid } from '../steps/arbeidstid/arbeidstidStegUtils';
 import { Søknadsdata } from '../types/Soknadsdata';
 import { SøknadStepId } from '../types/SoknadStepId';
 
@@ -21,8 +22,7 @@ export const søknadStepConfig: Record<SøknadStepId, StepDefinition<Søknadsdat
     },
     [SøknadStepId.ARBEIDSTID]: {
         route: 'arbeidstid',
-        // Midlertidig inkludert for klikkbar flyt frem til arbeidssituasjon er implementert.
-        isIncluded: () => true,
+        isIncluded: skalViseArbeidstid,
         isCompleted: (s) => isCompleted(s, SøknadStepId.ARBEIDSTID),
     },
     [SøknadStepId.OMSORGSTILBUD]: {

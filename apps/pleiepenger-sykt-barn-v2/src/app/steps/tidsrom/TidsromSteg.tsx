@@ -64,8 +64,12 @@ export const TidsromSteg = () => {
         const cleanedValues = cleanupTidsromFormValues(methods.getValues());
         methods.setValue('utenlandsoppholdIPerioden', cleanedValues.utenlandsoppholdIPerioden);
         methods.setValue('ferieuttakIPerioden', cleanedValues.ferieuttakIPerioden);
-        if (skalOppholdeSegIUtlandetIPerioden !== YesOrNo.YES) methods.clearErrors('utenlandsoppholdIPerioden');
-        if (skalTaUtFerieIPerioden !== YesOrNo.YES) methods.clearErrors('ferieuttakIPerioden');
+        if (skalOppholdeSegIUtlandetIPerioden !== YesOrNo.YES) {
+            methods.clearErrors('utenlandsoppholdIPerioden');
+        }
+        if (skalTaUtFerieIPerioden !== YesOrNo.YES) {
+            methods.clearErrors('ferieuttakIPerioden');
+        }
     }, [skalOppholdeSegIUtlandetIPerioden, skalTaUtFerieIPerioden, methods]);
 
     return (
