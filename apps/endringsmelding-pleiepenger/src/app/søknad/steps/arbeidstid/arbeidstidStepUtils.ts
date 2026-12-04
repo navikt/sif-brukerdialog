@@ -45,8 +45,10 @@ export const getArbeidstidSøknadsdataFromFormValues = (values: ArbeidstidFormVa
             aktivitet.arbeiderIPerioden === ArbeiderIPeriodenSvar.redusert
         ) {
             const endringer = values.arbeidsaktivitet[key] ? values.arbeidsaktivitet[key].endringer : undefined;
-            /** Legg til søknadsdata kun når det faktisk er endringer */
-            if (endringer && Object.keys(endringer).length > 0) {
+            if (
+                endringer &&
+                (Object.keys(endringer).length > 0 || aktivitet.arbeiderIPerioden === ArbeiderIPeriodenSvar.redusert)
+            ) {
                 arbeidsaktivitet[key] = {
                     endringer,
                     arbeiderIPerioden: aktivitet.arbeiderIPerioden,

@@ -1,5 +1,6 @@
 import {
     cleanupArbeidsaktivitetEndringer,
+    getArbeidstidSøknadsdataFromFormValues,
     validateUkjentArbeidsaktivitetArbeidstid,
 } from '@app/søknad/steps/arbeidstid/arbeidstidStepUtils';
 import { FeriedagMap } from '@app/søknad/steps/lovbestemt-ferie/LovbestemtFerieStep';
@@ -170,19 +171,19 @@ describe('arbeidstid i uker med ferie', () => {
     );
 
     describe('ukjent arbeidsforhold', () => {
-        const mapUkjent = (ferie: FeriedagMap) =>
+        const mapUkjent = (ferie: FeriedagMap, ukeendringer = endringer[aktivitet.key].endringer) =>
             mapTilApi(
                 {
                     ...søknadsdata,
                     lovbestemtFerie: ferieSøknadsdata(ferie),
-                    arbeidstid: {
+                    arbeidstid: getArbeidstidSøknadsdataFromFormValues({
                         arbeidsaktivitet: {
                             [aktivitet.key]: {
-                                ...endringer[aktivitet.key],
+                                endringer: ukeendringer,
                                 arbeiderIPerioden: ArbeiderIPeriodenSvar.redusert,
                             },
                         },
-                    },
+                    }),
                     ukjentArbeidsforhold: {
                         arbeidsforhold: [
                             {
@@ -207,8 +208,8 @@ describe('arbeidstid i uker med ferie', () => {
             });
         });
 
-        it('sender normalarbeidstid og 0 timer når hele arbeidsuken er ferie', () => {
-            const perioder = mapUkjent(getFeriedagerMapFromPerioder([uke.periode], true, true));
+        it('sender normalarbeidstid og 0 timer fra skjemasvar uten ukeendringer når hele arbeidsuken er ferie', () => {
+            const perioder = mapUkjent(getFeriedagerMapFromPerioder([uke.periode], true, true), {});
 
             expect(perioder).toEqual({
                 '2026-12-21/2026-12-25': expect.objectContaining({

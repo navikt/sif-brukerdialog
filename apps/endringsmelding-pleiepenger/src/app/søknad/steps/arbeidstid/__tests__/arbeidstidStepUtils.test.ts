@@ -26,6 +26,13 @@ describe('arbeidstidStepUtils', () => {
             });
             expect(result.arbeidsaktivitet).toEqual({});
         });
+        it('beholder redusert arbeid selv om ukeendringene er tomme', () => {
+            const aktivitet = { endringer: {}, arbeiderIPerioden: ArbeiderIPeriodenSvar.redusert };
+
+            const result = getArbeidstidSøknadsdataFromFormValues({ arbeidsaktivitet: { org1: aktivitet } });
+
+            expect(result.arbeidsaktivitet.org1).toEqual(aktivitet);
+        });
         it('oppretter endringer for aktiviteter med endring, fjerner andre', () => {
             const result = getArbeidstidSøknadsdataFromFormValues({
                 arbeidsaktivitet: {
