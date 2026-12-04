@@ -1,13 +1,12 @@
 import { ArbeidssituasjonSøknadsdata } from './ArbeidssituasjonSoknadsdata';
 import { ArbeidstidSøknadsdata } from './ArbeidstidSoknadsdata';
+import { LegeerklæringSøknadsdata } from './LegeerklæringSoknadsdata';
 import { MedlemskapSøknadsdata } from './MedlemskapSoknadsdata';
 import { NattevåkOgBeredskapSøknadsdata } from './NattevåkOgBeredskapSoknadsdata';
 import { OmBarnetSøknadsdata } from './OmBarnetSoknadsdata';
 import { OmsorgstilbudSøknadsdata } from './OmsorgstilbudSoknadsdata';
 import { SøknadStepId } from './SoknadStepId';
 import { TidsromSøknadsdata } from './TidsromSoknadsdata';
-
-export type PlaceholderSøknadsdata = Record<string, never>;
 
 export type Søknadsdata = {
     harForståttRettigheterOgPlikter?: boolean;
@@ -18,6 +17,6 @@ export type Søknadsdata = {
     [SøknadStepId.OMSORGSTILBUD]?: OmsorgstilbudSøknadsdata;
     [SøknadStepId.NATTEVÅK_OG_BEREDSKAP]?: NattevåkOgBeredskapSøknadsdata;
     [SøknadStepId.MEDLEMSKAP]?: MedlemskapSøknadsdata;
-    [SøknadStepId.LEGEERKLÆRING]?: PlaceholderSøknadsdata;
+    [SøknadStepId.LEGEERKLÆRING]?: LegeerklæringSøknadsdata;
     [SøknadStepId.OPPSUMMERING]?: never;
 };

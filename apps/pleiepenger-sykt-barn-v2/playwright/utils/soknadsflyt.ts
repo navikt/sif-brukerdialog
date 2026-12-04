@@ -108,4 +108,19 @@ export const gåTilMedlemskap = async (page: Page) => {
     await expect(page.getByRole('heading', { name: 'Medlemskap', exact: true })).toBeVisible();
 };
 
+export const gåTilLegeerklæring = async (page: Page) => {
+    await gåTilMedlemskap(page);
+    for (const question of [
+        'Har du bodd i utlandet i hele eller deler av de siste 12 månedene?',
+        'Planlegger du å bo i utlandet i hele eller deler av de neste 12 månedene?',
+    ]) {
+        await page
+            .getByRole('radiogroup', { name: question, exact: true })
+            .getByRole('radio', { name: 'Nei', exact: true })
+            .check();
+    }
+    await submit(page);
+    await expect(page.getByRole('heading', { name: 'Last opp legeerklæring', exact: true })).toBeVisible();
+};
+
 export const gåVidere = submit;

@@ -2,7 +2,7 @@
 
 ## Status
 
-Fase 1 til 8 er ferdig og verifisert. Fase 9 er teknisk verifisert. Brukeren må kjøre Playwright for fase 9. Neste implementeringsoppgave er fase 10: legeerklæring og vedlegg.
+Fase 1 til 10 er ferdig og verifisert, inkludert Playwright. Neste implementeringsoppgave er fase 11: oppsummering og innsending.
 
 | Fase | Område                         | Status         |
 | ---- | ------------------------------ | -------------- |
@@ -14,9 +14,9 @@ Fase 1 til 8 er ferdig og verifisert. Fase 9 er teknisk verifisert. Brukeren må
 | 6    | Arbeidstid                     | Ferdig         |
 | 7    | Omsorgstilbud                  | Ferdig         |
 | 8    | Nattevåk og beredskap          | Ferdig         |
-| 9    | Medlemskap                     | Ferdig teknisk |
-| 10   | Legeerklæring og vedlegg       | Neste          |
-| 11   | Oppsummering og innsending     | Ikke startet   |
+| 9    | Medlemskap                     | Ferdig         |
+| 10   | Legeerklæring og vedlegg       | Ferdig         |
+| 11   | Oppsummering og innsending     | Neste          |
 | 12   | Sluttverifisering              | Ikke startet   |
 
 Historikk, valideringsresultater og beslutninger fra ferdige faser ligger i [migreringsloggen](pleiepenger-sykt-barn-v2-migrering-logg.md).
@@ -84,17 +84,17 @@ Implementasjon og verifisering er dokumentert i [migreringsloggen](pleiepenger-s
 
 Skjemaet ligger i `@sif/soknad-forms`. Appen eier steg-wrapper, søknadsdata og mapping til generert `Medlemskap`.
 
-Gjenstår: brukeren kjører `pnpm --dir apps/pleiepenger-sykt-barn-v2 pw:run`.
+Verifisert med Playwright 4. desember 2026.
 
 ## Fase 10: Legeerklæring og vedlegg
 
-Bruk `VedleggPanel` og `PersistedVedlegg`. Portering skal dekke:
+Implementasjon og verifisering er dokumentert i [migreringsloggen](pleiepenger-sykt-barn-v2-migrering-logg.md#fase-10-legeerklæring-og-vedlegg).
 
-- opplasting, sletting og gjenopplasting
-- kontroll av manglende vedlegg ved innsending
-- eventuell videregang uten legeerklæring
-- felles filgrenser med fødselsattest
-- mapping av backend-URL-er til `vedlegg`
+Steget bruker `VedleggPanel` og `PersistedVedlegg` med opplasting, optimistisk sletting, hydration og kontroll av eksisterende vedlegg. Brukeren kan gå videre uten legeerklæring. Legeerklæring og fødselsattest deler grensen på 24 MB og 100 filer.
+
+Mappingen fra skjema til søknadsdata og videre til backend-URL-er i `vedlegg` er implementert.
+
+Verifisert med Playwright 4. desember 2026.
 
 ## Fase 11: Oppsummering og innsending
 

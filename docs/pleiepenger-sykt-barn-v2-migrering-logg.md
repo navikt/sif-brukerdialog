@@ -246,7 +246,7 @@ Brukeren har kjørt `pnpm --dir apps/pleiepenger-sykt-barn-v2 pw:run`. Alle test
 
 ## Fase 9: Medlemskap
 
-Status: implementert og teknisk verifisert 4. desember 2026. Playwright gjenstår.
+Status: implementert og verifisert 4. desember 2026, inkludert Playwright.
 
 Resultat:
 
@@ -272,7 +272,43 @@ Kjørt i `packages/core/sif-soknad-forms` og `apps/pleiepenger-sykt-barn-v2`:
 | `apps/pleiepenger-sykt-barn-v2`             | `pnpm test`                   | 80 tester bestått                     |
 | `apps/pleiepenger-sykt-barn-v2`             | `pnpm build`                  | Bestått, med advarsel om store chunks |
 
-Brukeren kjører `pnpm --dir apps/pleiepenger-sykt-barn-v2 pw:run`.
+Brukeren har kjørt `pnpm --dir apps/pleiepenger-sykt-barn-v2 pw:run`. Alle tester passerte.
+
+## Fase 10: Legeerklæring og vedlegg
+
+Status: implementert og verifisert 4. desember 2026, inkludert Playwright.
+
+Resultat:
+
+- Legeerklæring-steget bruker `VedleggPanel`, `PersistedVedlegg` og eksisterende v2-hooks for opplasting, sletting og kontroll av vedlegg i backend.
+- Steget lagrer bare ferdig opplastede filer i søknadsdata og hydrerer dem tilbake til RHF-format fra mellomlagring.
+- Brukeren kan gå videre uten legeerklæring.
+- Legeerklæring og fødselsattest deler grensen på 24 MB og 100 filer.
+- `legeerklæringToSoknadDTO` mapper lagrede vedlegg til backend-URL-er i `vedlegg`.
+- Playwright-scenariet dekker opplasting og gjenopptak med eksisterende vedlegg.
+
+### Verifisering
+
+Kjørt i `apps/pleiepenger-sykt-barn-v2`:
+
+| Kommando                      | Resultat                              |
+| ----------------------------- | ------------------------------------- |
+| `pnpm check:types`            | Bestått                               |
+| `pnpm lint:eslint`            | Bestått                               |
+| `pnpm exec eslint playwright` | Bestått                               |
+| `pnpm test`                   | 84 tester bestått                     |
+| `pnpm build`                  | Bestått, med advarsel om store chunks |
+
+Etter kodegjennomgang:
+
+- `finnesVedlegg` i `@sif/api` sjekker vedlegg i grupper på maksimalt 20, sender gruppene parallelt og samler resultatene.
+- Begge vedleggsstegene bruker ettersendingslenken fra den delte lenkesamlingen via `getLenker()`.
+- Fire tester for legeerklæringsmapping er erstattet av én test som dekker mapping fra skjemaverdier til DTO.
+- Begge vedleggsstegene bruker `validateVedlegg` direkte. Den ubrukte feilteksten for manglende legeerklæring er fjernet.
+
+Etter endringene bestod 10 berørte enhetstester, typesjekk og ESLint i appen og `@sif/api`. Prettier og `git diff --check` bestod. Full testkjøring og build i tabellen over ble kjørt før disse endringene.
+
+Brukeren har kjørt `pnpm --dir apps/pleiepenger-sykt-barn-v2 pw:run` etter endringene. Alle tester passerte.
 
 ## Kartlagte v1-kilder
 

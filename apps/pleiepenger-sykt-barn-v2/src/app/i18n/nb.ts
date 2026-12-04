@@ -1,5 +1,6 @@
 import { arbeidssituasjonMessages_nb } from '../steps/arbeidssituasjon/i18n/nb';
 import { arbeidstidMessages_nb } from '../steps/arbeidstid/i18n/nb';
+import { legeerklæringStegMessages_nb } from '../steps/legeerklæring/i18n/nb';
 import { medlemskapMessages_nb } from '../steps/medlemskap/i18n/nb';
 import { nattevåkOgBeredskapMessages_nb } from '../steps/nattevåk-og-beredskap/i18n/nb';
 import { omsorgstilbudMessages_nb } from '../steps/omsorgstilbud/i18n/nb';
@@ -9,6 +10,7 @@ import { tidsromMessages_nb } from '../steps/tidsrom/i18n/nb';
 export const appMessages_nb = {
     ...arbeidssituasjonMessages_nb,
     ...arbeidstidMessages_nb,
+    ...legeerklæringStegMessages_nb,
     ...medlemskapMessages_nb,
     ...nattevåkOgBeredskapMessages_nb,
     ...omBarnetMessages_nb,

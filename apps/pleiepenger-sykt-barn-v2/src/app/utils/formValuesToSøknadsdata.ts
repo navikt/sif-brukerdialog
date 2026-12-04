@@ -8,6 +8,8 @@ import {
     toArbeidstidSøknadsdata,
 } from '../steps/arbeidstid/arbeidstidStegUtils';
 import { ArbeidstidFormValues } from '../steps/arbeidstid/types';
+import { toLegeerklæringSøknadsdata } from '../steps/legeerklæring/legeerklæringStegUtils';
+import { LegeerklæringFormValues } from '../steps/legeerklæring/types';
 import { toMedlemskapSøknadsdata } from '../steps/medlemskap/medlemskapStegUtils';
 import { MedlemskapFormValues } from '../steps/medlemskap/types';
 import { toNattevåkOgBeredskapSøknadsdata } from '../steps/nattevåk-og-beredskap/nattevåkOgBeredskapStegUtils';
@@ -48,7 +50,7 @@ export const createFormValuesToSøknadsdata =
             case SøknadStepId.MEDLEMSKAP:
                 return toMedlemskapSøknadsdata(values as MedlemskapFormValues);
             case SøknadStepId.LEGEERKLÆRING:
-                return {};
+                return toLegeerklæringSøknadsdata(values as LegeerklæringFormValues);
             default:
                 return undefined;
         }

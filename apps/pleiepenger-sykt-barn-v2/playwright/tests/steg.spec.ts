@@ -4,6 +4,7 @@ import {
     fyllUtArbeidssituasjon,
     gåTilArbeidssituasjon,
     gåTilArbeidstid,
+    gåTilLegeerklæring,
     gåTilMedlemskap,
     gåTilNattevåkOgBeredskap,
     gåTilOmsorgstilbud,
@@ -211,4 +212,20 @@ test('medlemskap krever svar og rydder skjulte utenlandsopphold', async ({ page 
     await testAccessibility(page);
     await gåVidere(page);
     await expect(page.getByRole('heading', { name: 'Last opp legeerklæring', exact: true })).toBeVisible();
+});
+
+test('legeerklæring kan lastes opp og gjenopptas', async ({ page }) => {
+    await gåTilLegeerklæring(page);
+    await page.locator('input[type="file"]').setInputFiles({
+        name: 'legeerklaering.pdf',
+        mimeType: 'application/pdf',
+        buffer: Buffer.from('%PDF-1.4\n%%EOF'),
+    });
+    await expect(page.getByText('legeerklaering.pdf', { exact: true })).toBeVisible();
+    await expect(page.locator('button[type="submit"]')).toBeEnabled();
+
+    await gåVidere(page);
+    await expect(page.getByRole('heading', { name: 'Oppsummering', exact: true })).toBeVisible();
+    await page.goBack();
+    await expect(page.getByText('legeerklaering.pdf', { exact: true })).toBeVisible();
 });
