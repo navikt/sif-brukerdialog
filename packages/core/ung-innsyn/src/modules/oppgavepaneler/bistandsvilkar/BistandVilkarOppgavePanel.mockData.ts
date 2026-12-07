@@ -18,8 +18,6 @@ const ikkeLengerBehovForHjelp = 'ikke lenger trenger hjelp fra Nav til å få jo
 
 /** Varselteksten kommer ferdig formulert fra backend (bekreft_bistand.hbs, opphør). */
 const varseltekster = {
-    IKKE_14A_VEDTAK:
-        'Vi har fått opplysninger om at du fra 30. november 2026 ikke lenger har et vedtak fra Nav om behov for bistand til å komme i arbeid. Du må ha et slikt vedtak for å få aktivitetspenger.',
     KOMMET_I_UTDANNING: `Vi har fått opplysninger om at du har begynt på en utdanning og ${ikkeLengerBehovForHjelp} ${bortfall}`,
     KOMMET_I_ARBEID: `Vi har fått opplysninger om at du har begynt å jobbe og ${ikkeLengerBehovForHjelp} ${bortfall}`,
     ANNET: `Vi har fått opplysninger om at du ${ikkeLengerBehovForHjelp} ${bortfall}`,
