@@ -117,16 +117,16 @@ describe('arbeidstidStepUtils', () => {
             } as Arbeidsaktivitet;
         };
 
-        it('beholder endring med lik ukesum når arbeidstiden er fordelt ulikt på dagene', () => {
+        it('fjerner endring med lik ukesum selv om arbeidstiden er fordelt ulikt på dagene', () => {
             const endringer = { [ukeKey]: { timer: 3 } };
-            expect(cleanupArbeidsaktivitetEndringer(endringer, getArbeidsaktivitet(['3', '0', '0']))).toEqual(
-                endringer,
-            );
+            expect(cleanupArbeidsaktivitetEndringer(endringer, getArbeidsaktivitet(['3', '0', '0']))).toEqual({});
         });
 
-        it('fjerner endring når hver dag allerede har samme arbeidstid', () => {
-            const endringer = { [ukeKey]: { timer: 3 } };
-            expect(cleanupArbeidsaktivitetEndringer(endringer, getArbeidsaktivitet(['1', '1', '1']))).toEqual({});
+        it('beholder endring med ulik ukesum', () => {
+            const endringer = { [ukeKey]: { timer: 4 } };
+            expect(cleanupArbeidsaktivitetEndringer(endringer, getArbeidsaktivitet(['1', '1', '1']))).toEqual(
+                endringer,
+            );
         });
     });
 });

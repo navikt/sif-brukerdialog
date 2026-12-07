@@ -12,9 +12,9 @@ import {
     ArbeidsukeMap,
     Søknadsdata,
 } from '@app/types';
-import { beregnEndretFaktiskArbeidstidPerDag, getArbeidsukeUtenFerie } from '@app/utils';
+import { beregnEndretArbeidstidForUke, getArbeidsukeUtenFerie } from '@app/utils';
 import { IntlErrorObject } from '@navikt/sif-common-formik-ds';
-import { durationsAreEqual, ISODateRange } from '@navikt/sif-common-utils';
+import { durationsAreEqual, durationUtils, ISODateRange, numberDurationAsDuration } from '@navikt/sif-common-utils';
 
 import { FeriedagMap } from '../lovbestemt-ferie/LovbestemtFerieStep';
 import { ArbeidstidFormValues } from './ArbeidstidForm';
@@ -67,14 +67,17 @@ export const getArbeidstidSøknadsdataFromFormValues = (values: ArbeidstidFormVa
     return { arbeidsaktivitet };
 };
 
-/** Endringen fordeles likt på dagene uten ferie, så den er bare uten effekt når hver av dagene allerede har denne arbeidstiden */
+/**
+ * Sammenligner ukesummen på dagene uten ferie. Ønsket oppførsel: lik ukesum regnes ikke som en endring,
+ * selv om opprinnelig arbeidstid er fordelt ulikt på dagene. Bruker ser kun ukesummen, så det ser ikke ut som en endring.
+ */
 const erEndringLikOpprinnelig = (endring: ArbeidstidEndring, arbeidsuke: Arbeidsuke): boolean => {
-    const dager = Object.values(arbeidsuke.arbeidstidEnkeltdager);
-    if (dager.length === 0) {
+    const faktiskPerDag = Object.values(arbeidsuke.arbeidstidEnkeltdager).map((dag) => dag.faktisk);
+    if (faktiskPerDag.length === 0) {
         return false;
     }
-    const endretPerDag = beregnEndretFaktiskArbeidstidPerDag(endring, dager.length);
-    return dager.every((dag) => durationsAreEqual(dag.faktisk, endretPerDag));
+    const endretUke = beregnEndretArbeidstidForUke(endring, faktiskPerDag.length);
+    return durationsAreEqual(endretUke, numberDurationAsDuration(durationUtils.summarizeDurations(faktiskPerDag)));
 };
 
 /** Fjerner endringer som gir samme arbeidstid som opprinnelig på dagene uten ferie */
