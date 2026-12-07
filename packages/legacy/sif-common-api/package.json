@@ -21,7 +21,7 @@
         "@navikt/sif-common-utils": "workspace:*",
         "@sif/env": "workspace:*",
         "@sif/validation": "workspace:*",
-        "axios": "1.21.1",
+        "axios": "1.22.0",
         "classnames": "2.5.1",
         "dayjs": "1.11.23",
         "react-day-picker": "10.0.2",
@@ -41,7 +41,7 @@
         "postcss": "^8.5.34",
         "react": "19.3.1",
         "react-dom": "19.3.1",
-        "react-intl": "12.2.2",
+        "react-intl": "12.2.3",
         "storybook": "10.6.10",
         "typescript": "6.0.3"
     }

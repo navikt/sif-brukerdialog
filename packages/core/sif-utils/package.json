@@ -36,7 +36,7 @@
         "postcss": "^8.5.34",
         "react": "19.3.1",
         "react-dom": "19.3.1",
-        "react-intl": "12.2.2",
+        "react-intl": "12.2.3",
         "typescript": "6.0.3",
         "vitest": "5.1.2"
     }
