@@ -30,7 +30,7 @@ const forskriftAktivitetspenger4_andreYtelser: Lovlenke = {
 };
 
 const forskriftAktivitetspenger6_bistand: Lovlenke = {
-    url: 'https://lovdata.no/dokument/LF/forskrift/2026-09-27-1944/KAPITTEL_2#%C2%A74',
+    url: 'https://lovdata.no/dokument/LF/forskrift/2026-09-27-1944/KAPITTEL_2#%C2%A76',
     tekstKey: '@ungInnsyn.lovlenke.forskriftAktivitetspenger_6',
 };
 
