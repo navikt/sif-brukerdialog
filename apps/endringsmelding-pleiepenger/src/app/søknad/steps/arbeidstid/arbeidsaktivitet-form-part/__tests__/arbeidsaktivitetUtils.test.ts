@@ -33,7 +33,7 @@ describe('arbeidsaktivitetUtils', () => {
             ),
         );
 
-        it('viser normalarbeidstid og opprinnelig arbeid for dagene uten ferie', () => {
+        it('viser normal og faktisk arbeidstid fra backend uendret, og fordeler endringen på dagene uten ferie', () => {
             const feriedager = getFeriedagerMapFromPerioder(
                 [ISODateRangeToDateRange('2026-12-21/2026-12-22')],
                 true,
@@ -47,8 +47,8 @@ describe('arbeidsaktivitetUtils', () => {
 
             expect(item.antallDagerMedArbeidstid).toBe(3);
             expect(item.opprinnelig).toEqual({
-                normalt: { hours: '22', minutes: '30' },
-                faktisk: { hours: '4', minutes: '30' },
+                normalt: { hours: '37', minutes: '30' },
+                faktisk: { hours: '7', minutes: '30' },
             });
             expect(item.endret?.faktisk).toEqual({ hours: '7', minutes: '30' });
         });
@@ -63,7 +63,22 @@ describe('arbeidsaktivitetUtils', () => {
 
             expect(item.kanEndres).toBe(false);
             expect(item.endret).toBeUndefined();
-            expect(item.opprinnelig.normalt).toEqual({ hours: '0', minutes: '0' });
+            expect(item.opprinnelig.normalt).toEqual({ hours: '37', minutes: '30' });
+        });
+
+        it('beholder opprinnelige uketimer og mulighet for endring for nye arbeidsforhold med ferie', () => {
+            const feriedager = getFeriedagerMapFromPerioder([periode], true, true);
+            const [item] = arbeidsaktivitetUtils.getArbeidstidUkerItemFromArbeidsuker(
+                { [uke.isoDateRange]: uke },
+                { [uke.isoDateRange]: { timer: 7.5 } },
+                { feriedager, feriedagerMeta: getFeriedagerMeta(feriedager) },
+                true,
+            );
+
+            expect(item.antallDagerMedArbeidstid).toBe(5);
+            expect(item.kanEndres).toBe(true);
+            expect(item.opprinnelig.normalt).toEqual({ hours: '37', minutes: '30' });
+            expect(item.endret?.faktisk).toEqual({ hours: '7', minutes: '30' });
         });
     });
 

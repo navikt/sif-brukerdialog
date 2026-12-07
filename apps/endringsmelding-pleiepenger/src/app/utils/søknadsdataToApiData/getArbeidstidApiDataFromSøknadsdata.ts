@@ -49,7 +49,7 @@ const getEndretArbeidstid = (
         }
         const dagerSøktFor = getDagerFraEnkeltdagMap(arbeidsuke.arbeidstidEnkeltdager);
 
-        const jobberNormaltTimerPerDag = beregnSnittTimerPerDag(arbeidsuke.normalt.uke, antallDagerMedArbeidstid);
+        const jobberNormaltTimerPerDag = arbeidsuke.normalt.dag;
         const faktiskArbeidTimerPerDag = beregnEndretFaktiskArbeidstidPerDag(endring, antallDagerMedArbeidstid);
 
         /** Splitt opp hvis det er enkeltdager i uken */
@@ -141,15 +141,12 @@ export const getArbeidstidApiDataFromSøknadsdata = (
                 arbeiderIPerioden,
             );
 
-            const arbeidsuker = getArbeidsukerIArbeidsaktivitet(arbeidsaktivitet, feriedager);
+            const arbeidsuker = getArbeidsukerIArbeidsaktivitet(arbeidsaktivitet);
             const arbeidstidInfo: ArbeidstidInfo = {
                 perioder: {},
             };
             Object.keys(arbeidsuker).forEach((key) => {
                 const arbeidsuke = arbeidsuker[key];
-                if (arbeidsuke.antallDagerMedArbeidstid === 0) {
-                    return;
-                }
                 const ukeEndring = endring.endringer[key];
 
                 const faktiskArbeidTimerPerDag = getFaktiskArbeidTimerPerDagForUkjentArbeidsforhold(
@@ -178,9 +175,6 @@ export const getArbeidstidApiDataFromSøknadsdata = (
                 });
             });
 
-            if (Object.keys(arbeidstidInfo.perioder).length === 0) {
-                return;
-            }
             arbeidstakerList.push({
                 _erUkjentArbeidsforhold: true,
                 _arbeiderIPerioden: arbeiderIPerioden,

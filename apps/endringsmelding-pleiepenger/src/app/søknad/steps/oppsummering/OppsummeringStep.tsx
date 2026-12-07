@@ -147,6 +147,7 @@ const OppsummeringStep = () => {
                         {arbeidstid && (
                             <ArbeidstidOppsummering
                                 arbeidstid={arbeidstid}
+                                arbeidsaktiviteter={sak.arbeidsaktiviteter}
                                 arbeidsgivere={[...arbeidsgivere, ...sak.arbeidsgivereIkkeISak]}
                                 harGyldigArbeidstid={harGyldigArbeidstid}
                             />

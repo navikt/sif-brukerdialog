@@ -35,7 +35,8 @@ const arbeidsukeToArbeidstidUkerItem = (
         id: arbeidsuke.isoDateRange,
         isoDateRange: arbeidsuke.isoDateRange,
         periode: arbeidsuke.periode,
-        kanEndres: durationUtils.durationIsGreatherThanZero(arbeidsuke.normalt.uke),
+        kanEndres:
+            arbeidsuke.antallDagerMedArbeidstid > 0 && durationUtils.durationIsGreatherThanZero(arbeidsuke.normalt.uke),
         kanVelges: !erKortUke && dagerMedFerie.length === 0,
         antallDagerMedArbeidstid: arbeidsuke.antallDagerMedArbeidstid,
         erKortUke,
@@ -61,10 +62,13 @@ const getArbeidstidUkerItemFromArbeidsuker = (
     arbeidsuker: ArbeidsukeMap,
     endringer: ArbeidstidEndringMap = {},
     lovbestemtFerie?: LovbestemtFerieSøknadsdata,
+    erUkjentArbeidsforhold = false,
 ): ArbeidstidUkerItem[] => {
     const items: ArbeidstidUkerItem[] = [];
     Object.keys(arbeidsuker).map((key) => {
-        const arbeidsuke = getArbeidsukeUtenFerie(arbeidsuker[key], lovbestemtFerie?.feriedager);
+        const arbeidsuke = erUkjentArbeidsforhold
+            ? arbeidsuker[key]
+            : getArbeidsukeUtenFerie(arbeidsuker[key], lovbestemtFerie?.feriedager);
         const endring = endringer[arbeidsuke.isoDateRange];
         const ferieIPerioden = lovbestemtFerie
             ? getLovbestemtFerieSøknadsdataForPeriode(lovbestemtFerie, arbeidsuke.periode)

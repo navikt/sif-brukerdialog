@@ -68,16 +68,12 @@ export const getArbeidstidSøknadsdataFromFormValues = (values: ArbeidstidFormVa
 export const cleanupArbeidsaktivitetEndringer = (
     endringer: ArbeidstidEndringMap,
     arbeidsaktivitet: Arbeidsaktivitet,
-    feriedager?: FeriedagMap,
 ): ArbeidstidEndringMap => {
-    const arbeidsuker = getArbeidsukerIArbeidsaktivitet(arbeidsaktivitet, feriedager);
+    const arbeidsuker = getArbeidsukerIArbeidsaktivitet(arbeidsaktivitet);
     const cleanedEndringer: ArbeidstidEndringMap = {};
     Object.keys(endringer).forEach((key) => {
         const endring = endringer[key];
         const opprinnelig = arbeidsuker[key];
-        if (opprinnelig.antallDagerMedArbeidstid === 0) {
-            return;
-        }
         const endretArbeidstid = beregnEndretArbeidstidForUke(endring, opprinnelig.antallDagerMedArbeidstid);
         if (!durationsAreEqual(endretArbeidstid, opprinnelig.faktisk?.uke)) {
             cleanedEndringer[key] = endring;
@@ -115,15 +111,16 @@ export const validateUkjentArbeidsaktivitetArbeidstid = (
     arbeidsaktivitet: ArbeidsaktivitetArbeidstaker,
     endringer: ArbeidstidEndringMap = {},
     arbeiderIPeriodenSvar?: ArbeiderIPeriodenSvar,
-    feriedager?: FeriedagMap,
 ): IntlErrorObject | undefined => {
-    if (arbeiderIPeriodenSvar !== ArbeiderIPeriodenSvar.redusert) {
-        return undefined;
-    }
-    const arbeidsuker = getArbeidsukerIArbeidsaktivitet(arbeidsaktivitet, feriedager);
-    const manglendePeriode: ISODateRange[] = Object.keys(arbeidsuker).filter(
-        (key) => arbeidsuker[key].antallDagerMedArbeidstid > 0 && !endringer[key],
-    );
+    const manglendePeriode: ISODateRange[] = [];
+    arbeidsaktivitet.perioderMedArbeidstid.forEach((periode) => {
+        Object.keys(periode.arbeidsuker).forEach((key) => {
+            const endring = endringer[key];
+            if (!endring && arbeiderIPeriodenSvar === ArbeiderIPeriodenSvar.redusert) {
+                manglendePeriode.push(key);
+            }
+        });
+    });
     return manglendePeriode.length > 0
         ? {
               key: 'arbeidstid.faktisk.mangler',
@@ -139,14 +136,12 @@ export const getUkjentArbeidsaktivitetArbeidstidValidator = (
     arbeidsaktivitet: Arbeidsaktivitet,
     endringer?: ArbeidstidEndringMap,
     arbeiderIPerioden?: ArbeiderIPeriodenSvar,
-    feriedager?: FeriedagMap,
 ) => {
     if (
         arbeidsaktivitet.type === ArbeidsaktivitetType.arbeidstaker &&
         arbeidsaktivitet.erUkjentArbeidsforhold === true
     ) {
-        return () =>
-            validateUkjentArbeidsaktivitetArbeidstid(arbeidsaktivitet, endringer, arbeiderIPerioden, feriedager);
+        return () => validateUkjentArbeidsaktivitetArbeidstid(arbeidsaktivitet, endringer, arbeiderIPerioden);
     }
     return undefined;
 };

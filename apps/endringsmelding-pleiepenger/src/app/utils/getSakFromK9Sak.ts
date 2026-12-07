@@ -368,11 +368,7 @@ export const getArbeidsukeFromEnkeltdagerIUken = (
             : undefined,
         normalt: {
             uke: normaltSummertHeleUken,
-            /** Uke med bare ferie har ingen dager å dele på. Summen er da 0. */
-            dag:
-                antallDagerMedArbeidstid === 0
-                    ? normaltSummertHeleUken
-                    : beregnSnittTimerPerDag(normaltSummertHeleUken, antallDagerMedArbeidstid),
+            dag: beregnSnittTimerPerDag(normaltSummertHeleUken, antallDagerMedArbeidstid),
         },
     };
     return arbeidsuke;
