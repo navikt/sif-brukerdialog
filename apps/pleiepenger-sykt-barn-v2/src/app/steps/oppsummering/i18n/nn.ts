@@ -3,8 +3,6 @@ import { oppsummeringStegMessages_nb } from './nb';
 export const oppsummeringStegMessages_nn: Record<keyof typeof oppsummeringStegMessages_nb, string> = {
     'oppsummeringSteg.info':
         'Les gjennom oppsummeringa før du sender inn søknaden. Du kan gå tilbake viss du vil gjere endringar.',
-    'oppsummeringSteg.ja': 'Ja',
-    'oppsummeringSteg.nei': 'Nei',
     'oppsummeringSteg.søker.header': 'Om deg',
     'oppsummeringSteg.søker.navn': 'Namn',
     'oppsummeringSteg.søker.fnr': 'Fødselsnummer',

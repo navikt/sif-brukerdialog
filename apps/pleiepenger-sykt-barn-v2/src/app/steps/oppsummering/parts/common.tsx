@@ -1,4 +1,3 @@
-import { AppText } from '@app/i18n';
 import { SøknadStepId } from '@app/types/SoknadStepId';
 import { BodyShort, Box, FormSummary, VStack } from '@navikt/ds-react';
 import type { pleiepengerSyktBarnSoknad } from '@sif/k9-brukerdialog-prosessering-api';
@@ -60,10 +59,6 @@ export const Blokk = ({ tittel, children }: { tittel?: ReactNode; children: Reac
         {tittel && <BodyShort weight="semibold">{tittel}</BodyShort>}
         <BodyShort as="div">{children}</BodyShort>
     </Box>
-);
-
-export const JaEllerNei = ({ verdi }: { verdi: boolean }) => (
-    <AppText id={verdi ? 'oppsummeringSteg.ja' : 'oppsummeringSteg.nei'} />
 );
 
 /** Fritekst fra bruker, vist som sitat som i v1 */

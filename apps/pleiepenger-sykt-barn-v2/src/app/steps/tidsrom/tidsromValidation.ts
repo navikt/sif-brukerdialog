@@ -4,40 +4,16 @@ import {
     DateRange,
     dateRangesCollide,
     dateRangesExceedsRange,
+    dateToISODate,
     getDate1YearFromNow,
     getDate3YearsAgo,
     getFirstOfTwoDates,
     getISOWeekdayFromISODate,
     getLastOfTwoDates,
     ISODate,
+    ISODateToDate,
 } from '@sif/utils';
-
-const addOneYear = (date: ISODate): ISODate => {
-    const [year, month, day] = date.split('-').map(Number);
-    const nextYear = year + 1;
-    const isLeapYear = nextYear % 4 === 0 && (nextYear % 100 !== 0 || nextYear % 400 === 0);
-    const daysInMonth = [31, isLeapYear ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
-    return `${nextYear}-${String(month).padStart(2, '0')}-${String(Math.min(day, daysInMonth[month - 1])).padStart(
-        2,
-        '0',
-    )}` as ISODate;
-};
-
-const addOneDay = (date: string): string => {
-    let [year, month, day] = date.split('-').map(Number);
-    const isLeapYear = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
-    const daysInMonth = [31, isLeapYear ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
-    day += 1;
-    if (day > daysInMonth[month - 1]) {
-        day = 1;
-        month += 1;
-        if (month > 12) {
-            month = 1;
-            year += 1;
-        }
-    }
-    return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-};
+import dayjs from 'dayjs';
 
 export const getPeriodeMinDato = (fødselsdato?: ISODate): ISODate =>
     fødselsdato ? getLastOfTwoDates(getDate3YearsAgo(), fødselsdato) : getDate3YearsAgo();
@@ -46,7 +22,7 @@ export const getPeriodeMaksDato = (fraOgMed?: ISODate): ISODate => {
     if (!fraOgMed) {
         return getDate1YearFromNow();
     }
-    return getFirstOfTwoDates(addOneYear(fraOgMed), getDate1YearFromNow());
+    return getFirstOfTwoDates(dateToISODate(dayjs(ISODateToDate(fraOgMed)).add(1, 'year')), getDate1YearFromNow());
 };
 
 export const søkerKunHelgedager = (fraOgMed?: ISODate, tilOgMed?: ISODate): boolean => {
@@ -58,7 +34,9 @@ export const søkerKunHelgedager = (fraOgMed?: ISODate, tilOgMed?: ISODate): boo
     }
     const fraUkedag = getISOWeekdayFromISODate(fraOgMed as ISODate);
     const tilUkedag = getISOWeekdayFromISODate(tilOgMed as ISODate);
-    return fraUkedag === 6 && tilUkedag === 7 && addOneDay(fraOgMed) === tilOgMed;
+    return (
+        fraUkedag === 6 && tilUkedag === 7 && dayjs(ISODateToDate(tilOgMed)).diff(ISODateToDate(fraOgMed), 'day') === 1
+    );
 };
 
 export const validateUtenlandsoppholdIPerioden = (

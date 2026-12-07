@@ -5,8 +5,6 @@ export const getDevAppSettings = (): AppEnv => ({
     APP_VERSION: 'dev',
     GITHUB_REF_NAME: 'dev',
     PUBLIC_PATH: '/familie/sykdom-i-familien/soknad/pleiepenger/',
-    MOCK_DATE: '2026-01-15',
-    USE_MOCK_DATE: 'true',
 
     SIF_PUBLIC_APPSTATUS_DATASET: 'off',
     SIF_PUBLIC_APPSTATUS_PROJECT_ID: 'ryujtq87',

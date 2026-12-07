@@ -7,8 +7,6 @@ export const getAppEnv = (): AppEnv => {
     return {
         ...commonEnv,
         PUBLIC_PATH: `${commonEnv.PUBLIC_PATH.replace(/\/$/, '')}/`,
-        MOCK_DATE: getMaybeEnv('MOCK_DATE'),
-        USE_MOCK_DATE: getMaybeEnv('USE_MOCK_DATE'),
         SIF_PUBLIC_INNSYN_URL: getRequiredEnv(EnvKey.SIF_PUBLIC_INNSYN_URL),
         SIF_PUBLIC_FEATURE_VIS_SPM_SLUTTET_I_PERIODE:
             getMaybeEnv('SIF_PUBLIC_FEATURE_VIS_SPM_SLUTTET_I_PERIODE') === 'on' ? 'on' : 'off',

@@ -2,8 +2,9 @@ import { AppText } from '@app/i18n';
 import { SøknadStepId } from '@app/types/SoknadStepId';
 import { FormSummary, List } from '@navikt/ds-react';
 import type { pleiepengerSyktBarnSoknad } from '@sif/k9-brukerdialog-prosessering-api';
+import { JaNeiSvar } from '@sif/soknad-ui/components';
 
-import { Answer, type Dto, formatDato, formatDatoKort, JaEllerNei, Summary } from './common';
+import { Answer, type Dto, formatDato, formatDatoKort, Summary } from './common';
 
 const Utenlandsopphold = ({ opphold }: { opphold: pleiepengerSyktBarnSoknad.Utenlandsopphold }) => {
     const land = opphold.landnavn;
@@ -13,7 +14,7 @@ const Utenlandsopphold = ({ opphold }: { opphold: pleiepengerSyktBarnSoknad.Uten
                 label={
                     <AppText id="@sifSoknadForms.utenlandsopphold.form.erSammenMedBarnet.legend" values={{ land }} />
                 }>
-                <JaEllerNei verdi={opphold.erSammenMedBarnet === true} />
+                <JaNeiSvar harSvartJa={opphold.erSammenMedBarnet === true} />
             </Answer>
             {opphold.erUtenforEøs && (
                 <>
@@ -24,7 +25,7 @@ const Utenlandsopphold = ({ opphold }: { opphold: pleiepengerSyktBarnSoknad.Uten
                                 values={{ land }}
                             />
                         }>
-                        <JaEllerNei verdi={opphold.erBarnetInnlagt === true} />
+                        <JaNeiSvar harSvartJa={opphold.erBarnetInnlagt === true} />
                     </Answer>
                     {opphold.perioderBarnetErInnlagt.length > 0 && (
                         <Answer
@@ -58,7 +59,7 @@ export const TidsromOppsummering = ({ dto }: { dto: Dto }) => (
             />
         </Answer>
         <Answer label={<AppText id="oppsummeringSteg.tidsrom.utenlandsopphold" />}>
-            <JaEllerNei verdi={dto.utenlandsoppholdIPerioden.skalOppholdeSegIUtlandetIPerioden === true} />
+            <JaNeiSvar harSvartJa={dto.utenlandsoppholdIPerioden.skalOppholdeSegIUtlandetIPerioden === true} />
         </Answer>
         {dto.utenlandsoppholdIPerioden.opphold.length > 0 && (
             <Answer label={<AppText id="oppsummeringSteg.tidsrom.utenlandsoppholdListe" />}>
@@ -76,7 +77,7 @@ export const TidsromOppsummering = ({ dto }: { dto: Dto }) => (
         {dto.ferieuttakIPerioden && (
             <>
                 <Answer label={<AppText id="oppsummeringSteg.tidsrom.ferie" />}>
-                    <JaEllerNei verdi={dto.ferieuttakIPerioden.skalTaUtFerieIPerioden} />
+                    <JaNeiSvar harSvartJa={dto.ferieuttakIPerioden.skalTaUtFerieIPerioden} />
                 </Answer>
                 {dto.ferieuttakIPerioden.ferieuttak.length > 0 && (
                     <Answer label={<AppText id="oppsummeringSteg.tidsrom.ferieListe" />}>

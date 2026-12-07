@@ -3,6 +3,7 @@ import './app.css';
 
 import { PleiepengerSyktBarnApp } from '@sif/app-register';
 import { SøknadAppProvider, SøknadInitialDataLoader } from '@sif/soknad-app';
+import { DemoInfoAlert } from '@sif/soknad-ui';
 import { BrowserRouter } from 'react-router-dom';
 
 import { initApiClients } from './app/api/initApiClients';
@@ -52,7 +53,12 @@ export const App = () => {
                 useLanguageSelector: env.SIF_PUBLIC_FEATURE_NYNORSK === 'on',
             }}>
             <BrowserRouter basename={env.PUBLIC_PATH}>
-                {__IS_DEMO__ ? <ScenarioHeader /> : null}
+                {__IS_DEMO__ ? (
+                    <>
+                        <ScenarioHeader />
+                        <DemoInfoAlert appTitle={PleiepengerSyktBarnApp.tittel.nb} />
+                    </>
+                ) : null}
                 <SøknadDataWrapper />
             </BrowserRouter>
         </SøknadAppProvider>

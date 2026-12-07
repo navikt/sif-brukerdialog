@@ -2,9 +2,10 @@ import { AppText } from '@app/i18n';
 import { SøknadStepId } from '@app/types/SoknadStepId';
 import { List } from '@navikt/ds-react';
 import type { pleiepengerSyktBarnSoknad } from '@sif/k9-brukerdialog-prosessering-api';
+import { JaNeiSvar } from '@sif/soknad-ui/components';
 import { dateFormatter, type ISODate } from '@sif/utils';
 
-import { Answer, type Dto, JaEllerNei, Summary } from './common';
+import { Answer, type Dto, Summary } from './common';
 
 const BostedListe = ({ bosteder }: { bosteder: pleiepengerSyktBarnSoknad.Bosted[] }) => (
     <List>
@@ -33,7 +34,7 @@ export const MedlemskapOppsummering = ({ dto }: { dto: Dto }) => {
     return (
         <Summary title={<AppText id="oppsummeringSteg.medlemskap.header" />} editStep={SøknadStepId.MEDLEMSKAP}>
             <Answer label={<AppText id="oppsummeringSteg.medlemskap.utlandetSiste12.header" />}>
-                <JaEllerNei verdi={harBoddIUtlandetSiste12Mnd === true} />
+                <JaNeiSvar harSvartJa={harBoddIUtlandetSiste12Mnd === true} />
             </Answer>
             {harBoddIUtlandetSiste12Mnd === true && utenlandsoppholdSiste12Mnd.length > 0 && (
                 <Answer label={<AppText id="oppsummeringSteg.medlemskap.utlandetSiste12.liste.header" />}>
@@ -41,7 +42,7 @@ export const MedlemskapOppsummering = ({ dto }: { dto: Dto }) => {
                 </Answer>
             )}
             <Answer label={<AppText id="oppsummeringSteg.medlemskap.utlandetNeste12.header" />}>
-                <JaEllerNei verdi={skalBoIUtlandetNeste12Mnd === true} />
+                <JaNeiSvar harSvartJa={skalBoIUtlandetNeste12Mnd === true} />
             </Answer>
             {skalBoIUtlandetNeste12Mnd === true && utenlandsoppholdNeste12Mnd.length > 0 && (
                 <Answer label={<AppText id="oppsummeringSteg.medlemskap.utlandetNeste12.liste.header" />}>

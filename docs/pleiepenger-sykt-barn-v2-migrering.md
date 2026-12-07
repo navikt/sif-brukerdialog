@@ -131,10 +131,12 @@ Ferdig:
 - Ingen legacy-importer i `src`, `package.json` eller CSS (punkt 4).
 - Dockerfile er lik referanseappen bortsett fra app og scope (punkt 5).
 - `pnpm check:types`, `pnpm lint:eslint`, `pnpm test` og `pnpm build` er grønne (punkt 7).
+- Representative payload-varianter er verifisert mot innsendingsskjemaet til den genererte klienten (punkt 2). To nye varianter dekker til sammen alle grener i mappingen: annet barn med og uten fødselsnummer, utenlandsopphold i og utenfor EØS, ferie, arbeidsgiver, frilans og selvstendig med redusert arbeid, avsluttet arbeidsforhold, opptjening og næring i utlandet, faste dager og enkeltdager i omsorgstilbud, nattevåk og beredskap, medlemskap med opphold, vedlegg og nynorsk. Testene validerte tidligere mot lese-skjemaet `zPleiepengerSyktBarnSøknad`. Det avviser regnskapsfører og yrkesaktiv-dato, mens klienten validerer mot `Writable`-skjemaet. Testene bruker nå det samme skjemaet som klienten.
+- Appstatus, APM, analytics, Skyra, lenker og tilgangssider er kontrollert (punkt 3). Appstatus, APM og API-klientene er satt opp som i referanseappen. APM-nøkkelen er lik appnavnet i Nais, og Nais-configen er identisk med v1. Nynorsk styres av samme toggle som i v1. Analytics er på i begge miljøene, så v1 sin fallback til `isProd()` trengs ikke. Skyra finnes på kvitteringen, i testsiden og i reloaderen på oppsummeringen, som i v1. Lenkene peker til de samme URL-ene som i v1. Skatteetaten-lenken for selvstendig næringsdrivende bruker nå de delte lenkene i stedet for en hardkodet kopi. Rammeverket viser tilgangssiden ved 403 og 451 og sender brukeren til innlogging ved 401, som i de andre v2-appene. V1 viste lenke til papirskjema på tilgangssiden. Den finnes ikke i v2-rammeverket. Punktet gjelder flere v2-apper og følges opp i [oppfølgingspunkter for v2-apper](v2-oppfolgingspunkter.md#tilgangssiden-mangler-veiledning-for-søkere-under-18-år). Demoen viser nå `DemoInfoAlert` som referanseappen.
+- Appspesifikke komponenter og hjelpere er gått gjennom (punkt 6). Appen har ingen v1-importer, og avhengighetene er de samme som i referanseappen. Oppsummeringen bruker nå den delte `JaNeiSvar` i stedet for en egen ja/nei-komponent. Datoberegningen i tidsrom brukte håndskrevet skuddårs- og månedslogikk og bruker nå dayjs. De ubrukte miljøvariablene `MOCK_DATE` og `USE_MOCK_DATE` er fjernet. Byggeklossene i oppsummeringen, timeformateringen og mapperne er beholdt, fordi de delte pakkene ikke har tilsvarende.
 
 Gjenstår:
 
-- Punkt 2, 3 og 6 over.
 - Avklare om `Dockerfile.dockerignore` skal beholdes. Referanseappen har den ikke, men `omsorgsdager-aleneomsorg-dialog-v2` har den.
 - Brukeren kjører Playwright for velkomstsiden og for kvitteringen med og uten arbeidsgiver.
 

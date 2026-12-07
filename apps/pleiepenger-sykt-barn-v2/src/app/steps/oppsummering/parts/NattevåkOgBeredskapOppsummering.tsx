@@ -1,8 +1,9 @@
 import { AppText } from '@app/i18n';
 import type { Søknadsdata } from '@app/types/Soknadsdata';
 import { SøknadStepId } from '@app/types/SoknadStepId';
+import { JaNeiSvar } from '@sif/soknad-ui/components';
 
-import { Answer, JaEllerNei, Sitat, Summary } from './common';
+import { Answer, Sitat, Summary } from './common';
 
 export const NattevåkOgBeredskapOppsummering = ({ søknadsdata }: { søknadsdata: Søknadsdata }) => {
     const data = søknadsdata[SøknadStepId.NATTEVÅK_OG_BEREDSKAP];
@@ -15,7 +16,7 @@ export const NattevåkOgBeredskapOppsummering = ({ søknadsdata }: { søknadsdat
             title={<AppText id="oppsummeringSteg.nattevåk.header" />}
             editStep={SøknadStepId.NATTEVÅK_OG_BEREDSKAP}>
             <Answer label={<AppText id="steg.nattevåkOgBeredskap.nattevåk.spm" />}>
-                <JaEllerNei verdi={nattevåk.harNattevåk} />
+                <JaNeiSvar harSvartJa={nattevåk.harNattevåk} />
             </Answer>
             {nattevåk.harNattevåk && nattevåk.tilleggsinformasjon && (
                 <Answer label={<AppText id="oppsummeringSteg.nattevåk.beskrivelse" />}>
@@ -27,7 +28,7 @@ export const NattevåkOgBeredskapOppsummering = ({ søknadsdata }: { søknadsdat
                 </Answer>
             )}
             <Answer label={<AppText id="steg.nattevåkOgBeredskap.beredskap.spm" />}>
-                <JaEllerNei verdi={beredskap.beredskap} />
+                <JaNeiSvar harSvartJa={beredskap.beredskap} />
             </Answer>
             {beredskap.beredskap && beredskap.tilleggsinformasjon && (
                 <Answer label={<AppText id="oppsummeringSteg.beredskap.beskrivelse" />}>

@@ -2,6 +2,14 @@ import type { Søknadsdata } from '@app/types/Soknadsdata';
 import { SøknadStepId } from '@app/types/SoknadStepId';
 import type { Søker } from '@sif/api/k9-brukerdialog-prosessering';
 import { pleiepengerSyktBarnSoknad } from '@sif/k9-brukerdialog-prosessering-api';
+import { YesOrNo } from '@sif/rhf';
+import {
+    Næringstype,
+    OpptjeningAktivitet,
+    PersistedVedlegg,
+    UtenlandskNæringstype,
+    UtenlandsoppholdÅrsak,
+} from '@sif/soknad-forms';
 import { dateToISODate } from '@sif/utils';
 import { describe, expect, it } from 'vitest';
 
@@ -52,6 +60,22 @@ const søknadsdata = (): Søknadsdata => ({
 });
 
 const somSendesInn = (data: unknown) => JSON.parse(JSON.stringify(data)) as unknown;
+
+const valideringsfeilMotApiSkjema = (dto: unknown) =>
+    pleiepengerSyktBarnSoknad.zInnsendingPleiepengerSyktBarnSøknadBody.safeParse({
+        ...(somSendesInn(dto) as object),
+        harBekreftetOpplysninger: true,
+    }).error?.issues;
+
+const vedlegg = (id: string): PersistedVedlegg => ({
+    id,
+    name: `${id}.pdf`,
+    size: 100,
+    type: 'application/pdf',
+    lastModified: 0,
+    url: `https://frontend.test/vedlegg/${id}`,
+    backendUrl: `https://api.test/vedlegg/${id}`,
+});
 
 const aktivArbeidsgiver = {
     id: 'aktiv',
@@ -105,12 +129,7 @@ describe('søknadsdataToSøknadDTO', () => {
             vedlegg: [],
             dataBruktTilUtledningAnnetData: '{"arbeidsforholdAvsluttetFørSøknadsperiode":[]}',
         });
-        expect(
-            pleiepengerSyktBarnSoknad.zPleiepengerSyktBarnSøknad.safeParse({
-                ...dto,
-                harBekreftetOpplysninger: true,
-            }).success,
-        ).toBe(true);
+        expect(valideringsfeilMotApiSkjema(dto)).toBeUndefined();
     });
 
     it.each([
@@ -152,14 +171,255 @@ describe('søknadsdataToSøknadDTO', () => {
 
             const dto = søknadsdataToSøknadDTO({ søker, søknadsdata: data, språk: 'nb' });
 
-            expect(
-                pleiepengerSyktBarnSoknad.zPleiepengerSyktBarnSøknad.safeParse({
-                    ...dto,
-                    harBekreftetOpplysninger: true,
-                }).success,
-            ).toBe(true);
+            expect(valideringsfeilMotApiSkjema(dto)).toBeUndefined();
         },
     );
+
+    it('gir gyldig søknad mot API-skjemaet med annet barn, utenlandsopphold, alle arbeidsformer og nattevåk', () => {
+        const data: Søknadsdata = {
+            ...søknadsdata(),
+            [SøknadStepId.OPPLYSNINGER_OM_BARNET]: {
+                type: 'annetBarn',
+                barnetsNavn: 'Annet Barn',
+                barnetsFødselsnummer: '08861999573',
+                relasjonTilBarnet: 'ANNET',
+                relasjonTilBarnetBeskrivelse: 'Besteforelder',
+            },
+            [SøknadStepId.TIDSROM]: {
+                fraOgMed: dateToISODate('2026-12-01'),
+                tilOgMed: dateToISODate('2026-12-31'),
+                utenlandsoppholdIPerioden: {
+                    skalOppholdeSegIUtlandetIPerioden: true,
+                    opphold: [
+                        {
+                            id: 'eøs',
+                            type: 'innenfor_eøs',
+                            erUtenforEØS: false,
+                            erSammenMedBarnet: true,
+                            landkode: 'SWE',
+                            fom: dateToISODate('2026-12-02'),
+                            tom: dateToISODate('2026-12-04'),
+                        },
+                        {
+                            id: 'utenfor-eøs',
+                            type: 'utenfor_eøs',
+                            erUtenforEØS: true,
+                            erSammenMedBarnet: true,
+                            landkode: 'USA',
+                            fom: dateToISODate('2026-12-14'),
+                            tom: dateToISODate('2026-12-18'),
+                            erBarnetInnlagt: true,
+                            barnInnlagtPerioder: [
+                                {
+                                    id: 'innlagt',
+                                    fom: dateToISODate('2026-12-15'),
+                                    tom: dateToISODate('2026-12-16'),
+                                },
+                            ],
+                            årsak: UtenlandsoppholdÅrsak.INNLAGT_DEKKET_NORGE,
+                        },
+                    ],
+                },
+                ferieuttakIPerioden: {
+                    skalTaUtFerieIPerioden: true,
+                    ferieuttak: [
+                        { id: 'ferie', from: dateToISODate('2026-12-21'), to: dateToISODate('2026-12-23') },
+                    ],
+                },
+            },
+            [SøknadStepId.ARBEIDSSITUASJON]: {
+                arbeidsgivere: [{ ...aktivArbeidsgiver }],
+                frilans: {
+                    harInntektSomFrilanser: true,
+                    type: 'FRILANS_HONORAR',
+                    misterHonorar: true,
+                    startetFørSisteTreHeleMåneder: false,
+                    startdato: dateToISODate('2026-10-01'),
+                    jobberFortsattSomFrilans: false,
+                    sluttdato: dateToISODate('2026-12-20'),
+                    timerPerUke: 10,
+                },
+                selvstendig: {
+                    harInntektSomSelvstendig: true,
+                    harFlereVirksomheter: true,
+                    timerPerUke: 7.5,
+                    virksomhet: {
+                        id: 'virksomhet',
+                        næringstype: Næringstype.FISKE,
+                        fiskerErPåBladB: YesOrNo.YES,
+                        fom: dateToISODate('2020-01-01'),
+                        erPågående: true,
+                        næringsinntekt: 500000,
+                        navnPåVirksomheten: 'Fisk AS',
+                        registrertINorge: YesOrNo.NO,
+                        registrertILand: 'DNK',
+                        harBlittYrkesaktivILøpetAvDeTreSisteFerdigliknedeÅrene: YesOrNo.YES,
+                        blittYrkesaktivDato: dateToISODate('2021-01-01'),
+                        hattVarigEndringAvNæringsinntektSiste4Kalenderår: YesOrNo.YES,
+                        varigEndringINæringsinntekt_dato: dateToISODate('2025-01-01'),
+                        varigEndringINæringsinntekt_inntektEtterEndring: 600000,
+                        varigEndringINæringsinntekt_forklaring: 'Større båt',
+                        harRegnskapsfører: YesOrNo.YES,
+                        regnskapsfører_navn: 'Regnskap AS',
+                        regnskapsfører_telefon: '12345678',
+                    },
+                },
+                omsorgsstønad: { mottarOmsorgsstønad: false },
+                fosterhjemsgodtgjørelse: { mottarFosterhjemsgodtgjørelse: false },
+                opptjeningIUtlandet: [
+                    {
+                        id: 'opptjening',
+                        fom: dateToISODate('2026-01-01'),
+                        tom: dateToISODate('2026-06-30'),
+                        landkode: 'DEU',
+                        opptjeningType: OpptjeningAktivitet.ARBEIDSTAKER,
+                        navn: 'Arbeidsgiver GmbH',
+                    },
+                ],
+                utenlandskNæring: [
+                    {
+                        id: 'utenlandsk-næring',
+                        næringstype: UtenlandskNæringstype.DAGMAMMA,
+                        navnPåVirksomheten: 'Dagmamma AB',
+                        identifikasjonsnummer: '556677',
+                        land: 'SWE',
+                        fraOgMed: dateToISODate('2025-01-01'),
+                        erPågående: true,
+                    },
+                ],
+                harVærtEllerErVernepliktig: true,
+            },
+            [SøknadStepId.ARBEIDSTID]: {
+                arbeidsgivere: [
+                    {
+                        arbeidsgiverId: 'aktiv',
+                        arbeidIPeriode: {
+                            type: 'ARBEIDER_REDUSERT',
+                            redusertArbeid: {
+                                type: 'ULIKE_UKER_TIMER',
+                                arbeidsuker: [
+                                    {
+                                        fraOgMed: dateToISODate('2026-12-01'),
+                                        tilOgMed: dateToISODate('2026-12-06'),
+                                        timer: 20,
+                                    },
+                                ],
+                            },
+                        },
+                    },
+                ],
+                frilans: {
+                    type: 'ARBEIDER_REDUSERT',
+                    redusertArbeid: { type: 'TIMER_I_SNITT_PER_UKE', timerISnittPerUke: 5 },
+                },
+                selvstendig: { type: 'ARBEIDER_IKKE' },
+            },
+            [SøknadStepId.OMSORGSTILBUD]: {
+                svarFortid: 'JA',
+                svarFremtid: 'JA',
+                erLiktHverUke: true,
+                fasteDager: { monday: { hours: '2', minutes: '0' }, friday: { hours: '1', minutes: '30' } },
+            },
+            [SøknadStepId.NATTEVÅK_OG_BEREDSKAP]: {
+                nattevåk: { harNattevåk: true, tilleggsinformasjon: 'Våken hver natt.' },
+                beredskap: { beredskap: true, tilleggsinformasjon: 'Må være i nærheten.' },
+            },
+            [SøknadStepId.MEDLEMSKAP]: {
+                harBoddIUtlandetSiste12Mnd: true,
+                utenlandsoppholdSiste12Mnd: [
+                    {
+                        id: 'siste',
+                        periode: { from: dateToISODate('2026-01-01'), to: dateToISODate('2026-02-01') },
+                        landkode: 'ESP',
+                        landnavn: 'Spania',
+                    },
+                ],
+                skalBoIUtlandetNeste12Mnd: true,
+                utenlandsoppholdNeste12Mnd: [
+                    {
+                        id: 'neste',
+                        periode: { from: dateToISODate('2027-03-01'), to: dateToISODate('2027-04-01') },
+                        landkode: 'ITA',
+                        landnavn: 'Italia',
+                    },
+                ],
+            },
+            [SøknadStepId.LEGEERKLÆRING]: { vedlegg: [vedlegg('legeerklaering')] },
+        };
+
+        const dto = søknadsdataToSøknadDTO({ søker, søknadsdata: data, språk: 'nn' });
+
+        expect(dto).toBeDefined();
+        expect(valideringsfeilMotApiSkjema(dto)).toBeUndefined();
+    });
+
+    it('gir gyldig søknad mot API-skjemaet med barn uten fødselsnummer, avsluttet arbeidsforhold og enkeltdager', () => {
+        const data: Søknadsdata = {
+            ...søknadsdata(),
+            [SøknadStepId.OPPLYSNINGER_OM_BARNET]: {
+                type: 'annetBarnUtenFnr',
+                barnetsNavn: 'Nyfødt Barn',
+                barnetsFødselsdato: dateToISODate('2026-11-01'),
+                årsakManglerIdentitetsnummer: 'NYFØDT',
+                relasjonTilBarnet: 'MOR',
+                fødselsattest: [vedlegg('fodselsattest')],
+            },
+            [SøknadStepId.ARBEIDSSITUASJON]: {
+                ...søknadsdata()[SøknadStepId.ARBEIDSSITUASJON]!,
+                arbeidsgivere: [
+                    {
+                        id: 'avsluttet',
+                        navn: 'Tidligere arbeidsgiver',
+                        organisasjonsnummer: '888888888',
+                        erAnsatt: false,
+                        sluttetFørSøknadsperiode: true,
+                    },
+                ],
+                frilans: {
+                    harInntektSomFrilanser: true,
+                    type: 'HONORAR',
+                    misterHonorar: false,
+                    startetFørSisteTreHeleMåneder: true,
+                    jobberFortsattSomFrilans: true,
+                },
+                selvstendig: {
+                    harInntektSomSelvstendig: true,
+                    harFlereVirksomheter: false,
+                    timerPerUke: 20,
+                    virksomhet: {
+                        id: 'virksomhet',
+                        næringstype: Næringstype.ANNEN,
+                        fom: dateToISODate('2024-01-01'),
+                        tom: dateToISODate('2026-12-31'),
+                        navnPåVirksomheten: 'Konsulent AS',
+                        organisasjonsnummer: '999888777',
+                        registrertINorge: YesOrNo.YES,
+                        harBlittYrkesaktivILøpetAvDeTreSisteFerdigliknedeÅrene: YesOrNo.NO,
+                        hattVarigEndringAvNæringsinntektSiste4Kalenderår: YesOrNo.NO,
+                        harRegnskapsfører: YesOrNo.NO,
+                    },
+                },
+            },
+            [SøknadStepId.ARBEIDSTID]: {
+                arbeidsgivere: [],
+                selvstendig: {
+                    type: 'ARBEIDER_REDUSERT',
+                    redusertArbeid: { type: 'TIMER_I_SNITT_PER_UKE', timerISnittPerUke: 10 },
+                },
+            },
+            [SøknadStepId.OMSORGSTILBUD]: {
+                svarFremtid: 'JA',
+                erLiktHverUke: false,
+                enkeltdager: { [dateToISODate('2026-12-02')]: { hours: '3', minutes: '0' } },
+            },
+            [SøknadStepId.NATTEVÅK_OG_BEREDSKAP]: nattevåkOgBeredskap,
+        };
+
+        const dto = søknadsdataToSøknadDTO({ søker, søknadsdata: data, språk: 'nb' });
+
+        expect(dto).toBeDefined();
+        expect(valideringsfeilMotApiSkjema(dto)).toBeUndefined();
+    });
 
     it('legger arbeidsgivere som ikke har sluttet før perioden i utledningsdata, som v1', () => {
         const data = søknadsdata();

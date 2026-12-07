@@ -1,4 +1,5 @@
 import { useAppIntl } from '@app/i18n';
+import { getLenker } from '@app/lenker';
 import { Link, ReadMore } from '@navikt/ds-react';
 import { SifInputGroup, useSifValidate, YesOrNo } from '@sif/rhf';
 import { VirksomhetFormAndInfo } from '@sif/soknad-forms';
@@ -13,7 +14,7 @@ import { InfoArbeiderNormaltTimerSN } from '../info/InfoArbeiderNormaltTimerIUke
 import { ArbeidssituasjonFormValues } from '../types';
 
 export const SelvstendigSeksjon = ({ fraOgMed, tilOgMed }: { fraOgMed: ISODate; tilOgMed: ISODate }) => {
-    const { text, intl } = useAppIntl();
+    const { text } = useAppIntl();
     const { validateField } = useSifValidate('arbeidssituasjonForm');
     const { watch, control } = useFormContext<ArbeidssituasjonFormValues>();
     const selvstendig = watch('selvstendig');
@@ -23,10 +24,7 @@ export const SelvstendigSeksjon = ({ fraOgMed, tilOgMed }: { fraOgMed: ISODate; 
         jobber: text('arbeidsforhold.arbeidsforholdIntlValues.jobber'),
         hvor: text('arbeidsforhold.arbeidsforholdIntlValues.somSN'),
     };
-    const skatteetatenUrl =
-        intl.locale === 'nn'
-            ? 'https://www.skatteetaten.no/nn/person/skatt/hjelp-til-rett-skatt/arbeid-trygd-og-pensjon/hobby-ekstrainntekt-og-smajobbar/lonnsarbeid-i-hjemmet/lonn-betalt-over-60-000/naringsdrivende-oppdragstakere/'
-            : 'https://www.skatteetaten.no/person/skatt/hjelp-til-riktig-skatt/arbeid-trygd-og-pensjon/hobby-ekstrainntekt-og-smajobber/lonnsarbeid-i-hjemmet/lonn-betalt-over-60-000/naringsdrivende-oppdragstakere';
+    const skatteetatenUrl = getLenker().skatteetatenNaeringsinntekt;
 
     return (
         <FormLayout.Section title={text('steg.arbeidssituasjon.sn.tittel')}>

@@ -26,6 +26,8 @@ describe('Tidsromsvalidering', () => {
         expect(søkerKunHelgedager(dateToISODate('2026-06-06'), dateToISODate('2026-06-07'))).toBe(true);
         expect(søkerKunHelgedager(dateToISODate('2026-06-07'), dateToISODate('2026-06-07'))).toBe(true);
         expect(søkerKunHelgedager(dateToISODate('2026-06-05'), dateToISODate('2026-06-07'))).toBe(false);
+        expect(søkerKunHelgedager(dateToISODate('2026-01-31'), dateToISODate('2026-02-01'))).toBe(true);
+        expect(søkerKunHelgedager(dateToISODate('2026-06-06'), dateToISODate('2026-06-14'))).toBe(false);
     });
 
     it('krever minst ett utenlandsopphold og ferieuttak', () => {
