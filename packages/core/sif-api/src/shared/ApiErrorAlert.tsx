@@ -1,4 +1,5 @@
 import { BodyShort, LocalAlert, ReadMore, VStack } from '@navikt/ds-react';
+import { isDevMode } from '@sif/env';
 
 import { ApiError, isApiAxiosError } from './errorHandlers';
 
@@ -8,17 +9,18 @@ interface Props {
 }
 
 export const ApiErrorAlert = ({ error, detaljert }: Props) => {
+    const visDetaljerHvisSattEllerDev = detaljert === true || (detaljert === undefined && isDevMode());
     return (
         <LocalAlert status="error">
             <LocalAlert.Header>
-                <LocalAlert.Title>Det skjedde en feil ved innlastning av data</LocalAlert.Title>
+                <LocalAlert.Title>Det oppstod en feil</LocalAlert.Title>
             </LocalAlert.Header>
             <LocalAlert.Content>
                 {isApiAxiosError(error) ? (
                     <VStack gap="space-16">
                         <BodyShort>{error.message}</BodyShort>
-                        {detaljert && (
-                            <ReadMore header="Vis flere detaljer">
+                        {visDetaljerHvisSattEllerDev && (
+                            <ReadMore header="Vis flere detaljer (kun i dev)">
                                 <VStack gap="space-8">
                                     <BodyShort>Type: {error.type}</BodyShort>
                                     <BodyShort>Context: {error.context}</BodyShort>
