@@ -1,6 +1,9 @@
 import { expect, test } from '@playwright/test';
 
+import { setNow } from '../utils/setNow';
+
 test('går gjennom søknaden og sender hele payloaden', async ({ page }) => {
+    await setNow(page, new Date('2026-05-01T12:00:00Z'));
     await page.goto('/');
     await page.getByRole('checkbox').check();
     await page.locator('button[type="submit"]').click();

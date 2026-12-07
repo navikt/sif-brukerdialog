@@ -1,10 +1,12 @@
 import { expect, Page } from '@playwright/test';
 
 import { setScenario } from './scenario';
+import { setNow } from './setNow';
 
 const submit = async (page: Page) => page.locator('button[type="submit"]').click();
 
 export const gåTilTidsrom = async (page: Page) => {
+    await setNow(page);
     await setScenario(page);
     await page.goto('/');
     await page.getByRole('checkbox').check();
