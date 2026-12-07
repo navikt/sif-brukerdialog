@@ -7,12 +7,19 @@ import {
     ArbeidstidArbeidsaktivitetMap,
     ArbeidstidEndringMap,
     ArbeidstidSøknadsdata,
+    Arbeidsuke,
     ArbeidsukeMap,
     Søknadsdata,
 } from '@app/types';
 import { beregnEndretArbeidstidForUke, getArbeidsukeUtenFerie } from '@app/utils';
 import { IntlErrorObject } from '@navikt/sif-common-formik-ds';
-import { durationsAreEqual, ISODateRange } from '@navikt/sif-common-utils';
+import {
+    Duration,
+    durationsAreEqual,
+    durationUtils,
+    ISODateRange,
+    numberDurationAsDuration,
+} from '@navikt/sif-common-utils';
 
 import { FeriedagMap } from '../lovbestemt-ferie/LovbestemtFerieStep';
 import { ArbeidstidFormValues } from './ArbeidstidForm';
@@ -65,17 +72,28 @@ export const getArbeidstidSøknadsdataFromFormValues = (values: ArbeidstidFormVa
     return { arbeidsaktivitet };
 };
 
+/** Faktisk arbeidstid fra backend summert for dagene som gjenstår etter at feriedager er fjernet */
+const getOpprinneligFaktiskArbeidstid = (arbeidsuke: Arbeidsuke): Duration | undefined => {
+    const faktiskPerDag = Object.values(arbeidsuke.arbeidstidEnkeltdager).map((dag) => dag.faktisk);
+    if (faktiskPerDag.every((faktisk) => faktisk === undefined)) {
+        return undefined;
+    }
+    return numberDurationAsDuration(durationUtils.summarizeDurations(faktiskPerDag));
+};
+
+/** Fjerner endringer som gir samme arbeidstid som opprinnelig på dagene uten ferie */
 export const cleanupArbeidsaktivitetEndringer = (
     endringer: ArbeidstidEndringMap,
     arbeidsaktivitet: Arbeidsaktivitet,
+    feriedager?: FeriedagMap,
 ): ArbeidstidEndringMap => {
-    const arbeidsuker = getArbeidsukerIArbeidsaktivitet(arbeidsaktivitet);
+    const arbeidsuker = getArbeidsukerIArbeidsaktivitet(arbeidsaktivitet, feriedager);
     const cleanedEndringer: ArbeidstidEndringMap = {};
     Object.keys(endringer).forEach((key) => {
         const endring = endringer[key];
         const opprinnelig = arbeidsuker[key];
         const endretArbeidstid = beregnEndretArbeidstidForUke(endring, opprinnelig.antallDagerMedArbeidstid);
-        if (!durationsAreEqual(endretArbeidstid, opprinnelig.faktisk?.uke)) {
+        if (!durationsAreEqual(endretArbeidstid, getOpprinneligFaktiskArbeidstid(opprinnelig))) {
             cleanedEndringer[key] = endring;
         }
     });

@@ -234,6 +234,7 @@ const ArbeidsaktivitetContent = ({
                                         ...nyeEndringer,
                                     },
                                     arbeidsaktivitet,
+                                    feriedagerForArbeidstid,
                                 ),
                             );
                             setResetUkerTabellCounter(resetUkerTabellCounter + 1);
