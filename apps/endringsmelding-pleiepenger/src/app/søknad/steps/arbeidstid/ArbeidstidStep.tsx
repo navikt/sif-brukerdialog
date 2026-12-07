@@ -1,10 +1,10 @@
 import ArbeidsaktiviteterMedUkjentArbeidsgiver from '@app/components/arbeidsaktiviteter-med-ukjent-arbeidsgiver/ArbeidsaktiviteterMedUkjentArbeidsgiver';
 import { useSøknadContext } from '@app/hooks';
-import { useSøknadsdataInfo } from '@app/hooks/useSøknadsdataInfo';
 import { useStepConfig } from '@app/hooks/useStepConfig';
 import { AppText, useAppIntl } from '@app/i18n';
 import { StepId } from '@app/søknad/config/StepId';
 import SøknadStep from '@app/søknad/SøknadStep';
+import { harEndretLovbestemtFerie } from '@app/utils';
 import { Alert, Heading, List, ReadMore, VStack } from '@navikt/ds-react';
 import { FormLayout } from '@navikt/sif-common-ui';
 
@@ -17,12 +17,13 @@ const ArbeidstidStep = () => {
     const {
         state: {
             sak: { arbeidsaktivitetMedUkjentArbeidsgiver, arbeidsaktiviteter },
+            søknadsdata,
         },
     } = useSøknadContext();
 
     const { goBack, includeBackLink, stepConfig } = useStepConfig(stepId);
 
-    const { harFjernetFerie } = useSøknadsdataInfo();
+    const harEndretFerie = harEndretLovbestemtFerie(søknadsdata.lovbestemtFerie);
 
     return (
         <SøknadStep stepId={stepId} stepConfig={stepConfig} includeBackLink={includeBackLink}>
@@ -45,9 +46,9 @@ const ArbeidstidStep = () => {
                 </VStack>
             </FormLayout.Guide>
             <VStack gap="space-32">
-                {harFjernetFerie && (
+                {harEndretFerie && (
                     <Alert variant="warning">
-                        <AppText id="arbeidstidStep.fjernetFerie.melding" />
+                        <AppText id="arbeidstidStep.endretFerie.melding" />
                     </Alert>
                 )}
 

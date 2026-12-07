@@ -12,9 +12,5 @@ export const harEndretArbeidstid = (arbeidstid: ArbeidstidSøknadsdata | undefin
     return false;
 };
 
-export const harFjernetLovbestemtFerie = (ferie: LovbestemtFerieSøknadsdata | undefined): boolean => {
-    if (!ferie) {
-        return false;
-    }
-    return ferie.feriedagerMeta.datoerFjernet.length > 0;
-};
+export const harEndretLovbestemtFerie = (ferie: LovbestemtFerieSøknadsdata | undefined): boolean =>
+    ferie?.feriedagerMeta.erEndret === true;
