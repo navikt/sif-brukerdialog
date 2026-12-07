@@ -3,7 +3,7 @@ import { SøknadStepId } from '@app/types/SoknadStepId';
 import { BodyShort, Box, FormSummary, VStack } from '@navikt/ds-react';
 import type { pleiepengerSyktBarnSoknad } from '@sif/k9-brukerdialog-prosessering-api';
 import { useStepNavigation } from '@sif/soknad-app';
-import { dateFormatter, type ISODate, ISODurationToDecimalDuration } from '@sif/utils';
+import { dateFormatter, type ISODate } from '@sif/utils';
 import type { ReactNode } from 'react';
 
 export type Dto = Omit<pleiepengerSyktBarnSoknad.PleiepengerSyktBarnSøknadWritable, 'harBekreftetOpplysninger'>;
@@ -91,8 +91,3 @@ export const formatDato = (date: string | undefined) => (date ? dateFormatter.fu
 
 export const formatDatoKort = (date: string | undefined) =>
     date ? dateFormatter.dateShortMonthYear(date as ISODate) : '';
-
-export const formatVarighet = (duration: string | undefined) => {
-    const timer = duration ? ISODurationToDecimalDuration(duration) : undefined;
-    return timer === undefined ? duration : new Intl.NumberFormat('nb-NO').format(timer);
-};

@@ -1,6 +1,9 @@
 import { AppText, useAppIntl } from '@app/i18n';
 import { getAppEnv } from '@app/setup/appEnv';
-import { getStartdatoForNySomFrilanser, syncArbeidsgivere } from '@app/steps/arbeidssituasjon/arbeidssituasjonStegUtils';
+import {
+    getStartdatoForNySomFrilanser,
+    syncArbeidsgivere,
+} from '@app/steps/arbeidssituasjon/arbeidssituasjonStegUtils';
 import type { Søknadsdata } from '@app/types/Soknadsdata';
 import { SøknadStepId } from '@app/types/SoknadStepId';
 import { BodyShort, Heading, List } from '@navikt/ds-react';
@@ -20,7 +23,13 @@ const Tittel = ({ children }: { children: ReactNode }) => (
     </Heading>
 );
 
-const Normalarbeidstid = ({ arbeidsforhold, erAnsatt = true }: { arbeidsforhold: Arbeidsforhold; erAnsatt?: boolean }) => (
+const Normalarbeidstid = ({
+    arbeidsforhold,
+    erAnsatt = true,
+}: {
+    arbeidsforhold: Arbeidsforhold;
+    erAnsatt?: boolean;
+}) => (
     <AppText
         id={erAnsatt ? 'oppsummeringSteg.arbeidssituasjon.tid' : 'oppsummeringSteg.arbeidssituasjon.avsluttet.tid'}
         values={{ timer: ISODurationToDecimalDuration(arbeidsforhold.normalarbeidstid.timerPerUkeISnitt) }}
@@ -47,47 +56,49 @@ const Arbeidsgivere = ({ dto }: { dto: Dto }) => {
         );
     }
 
-    return dto.arbeidsgivere.map(({ navn, organisasjonsnummer, erAnsatt, arbeidsforhold, sluttetFørSøknadsperiode }) => (
-        <Answer
-            key={organisasjonsnummer}
-            label={
-                <Tittel>
-                    <AppText
-                        id="oppsummeringSteg.arbeidssituasjon.arbeidsgiver.tittel"
-                        values={{ navn, organisasjonsnummer }}
-                    />
-                </Tittel>
-            }>
-            <List>
-                <List.Item>
-                    <AppText
-                        id={
-                            erAnsatt
-                                ? 'oppsummeringSteg.arbeidssituasjon.arbeidsgiver.ansatt'
-                                : 'oppsummeringSteg.arbeidssituasjon.avsluttet.arbeidsgiver.ansatt'
-                        }
-                    />
-                </List.Item>
-                {arbeidsforhold && (
-                    <List.Item>
-                        <Normalarbeidstid arbeidsforhold={arbeidsforhold} erAnsatt={erAnsatt} />
-                    </List.Item>
-                )}
-                {spørOmSluttetISøknadsperiode && erAnsatt === false && (
+    return dto.arbeidsgivere.map(
+        ({ navn, organisasjonsnummer, erAnsatt, arbeidsforhold, sluttetFørSøknadsperiode }) => (
+            <Answer
+                key={organisasjonsnummer}
+                label={
+                    <Tittel>
+                        <AppText
+                            id="oppsummeringSteg.arbeidssituasjon.arbeidsgiver.tittel"
+                            values={{ navn, organisasjonsnummer }}
+                        />
+                    </Tittel>
+                }>
+                <List>
                     <List.Item>
                         <AppText
                             id={
-                                sluttetFørSøknadsperiode
-                                    ? 'oppsummeringSteg.arbeidssituasjon.avsluttet.sluttetFørSøknadsperiode'
-                                    : 'oppsummeringSteg.arbeidssituasjon.avsluttet.sluttetISøknadsperiode'
+                                erAnsatt
+                                    ? 'oppsummeringSteg.arbeidssituasjon.arbeidsgiver.ansatt'
+                                    : 'oppsummeringSteg.arbeidssituasjon.avsluttet.arbeidsgiver.ansatt'
                             }
-                            values={{ periodeFra: formatDato(dto.fraOgMed) }}
                         />
                     </List.Item>
-                )}
-            </List>
-        </Answer>
-    ));
+                    {arbeidsforhold && (
+                        <List.Item>
+                            <Normalarbeidstid arbeidsforhold={arbeidsforhold} erAnsatt={erAnsatt} />
+                        </List.Item>
+                    )}
+                    {spørOmSluttetISøknadsperiode && erAnsatt === false && (
+                        <List.Item>
+                            <AppText
+                                id={
+                                    sluttetFørSøknadsperiode
+                                        ? 'oppsummeringSteg.arbeidssituasjon.avsluttet.sluttetFørSøknadsperiode'
+                                        : 'oppsummeringSteg.arbeidssituasjon.avsluttet.sluttetISøknadsperiode'
+                                }
+                                values={{ periodeFra: formatDato(dto.fraOgMed) }}
+                            />
+                        </List.Item>
+                    )}
+                </List>
+            </Answer>
+        ),
+    );
 };
 
 const Fosterhjemsgodtgjørelse = ({ dto, søknadsdata }: { dto: Dto; søknadsdata: Søknadsdata }) => {
@@ -515,9 +526,7 @@ const Verneplikt = ({ harVærtEllerErVernepliktig }: { harVærtEllerErVerneplikt
     );
 
 export const ArbeidssituasjonOppsummering = ({ dto, søknadsdata }: { dto: Dto; søknadsdata: Søknadsdata }) => (
-    <Summary
-        title={<AppText id="oppsummeringSteg.arbeidssituasjon.header" />}
-        editStep={SøknadStepId.ARBEIDSSITUASJON}>
+    <Summary title={<AppText id="oppsummeringSteg.arbeidssituasjon.header" />} editStep={SøknadStepId.ARBEIDSSITUASJON}>
         <Arbeidsgivere dto={dto} />
         <Fosterhjemsgodtgjørelse dto={dto} søknadsdata={søknadsdata} />
         <Omsorgsstønad omsorgsstønad={dto.omsorgsstønad} />

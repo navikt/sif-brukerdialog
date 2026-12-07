@@ -18,9 +18,7 @@ describe('Validering av vedlegg', () => {
 
         expect(validateVedlegg([])).toBeUndefined();
         expect(validateVedlegg([file])).toBeUndefined();
-        expect(validateVedlegg([toUploadedFile({ ...vedlegg, size: vedlegg.size + 1 })])).toBe(
-            'maxTotalSizeExceeded',
-        );
+        expect(validateVedlegg([toUploadedFile({ ...vedlegg, size: vedlegg.size + 1 })])).toBe('maxTotalSizeExceeded');
         expect(
             validateVedlegg(Array.from({ length: 100 }, () => toUploadedFile({ ...vedlegg, size: 1 }))),
         ).toBeUndefined();

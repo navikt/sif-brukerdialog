@@ -37,7 +37,7 @@ Denne filen er en arbeidsliste for fase 11 (oppsummering og innsending) i `apps/
 | Omsorgstilbud og medlemskap (plan 5) | Gjort.                                                                                                                        |
 | Øvrige tekster, layout og innhold | Gjort. |
 | `VirksomhetSummary` mot v1 | Utsatt. Oppsummeringen er felles for flere apper og rettes i `@sif/soknad-forms` til slutt. |
-| Kodegjennomgang | Venter |
+| Kodegjennomgang | Punkt 24 til 26 er gjort. Punkt 22 venter på avklaring. |
 
 ## Plan for rettingene (en porsjon om gangen)
 
@@ -183,13 +183,13 @@ Playwright er ikke kjørt etter punkt 1.
 
 22. **Codegen.** `omitBaseZodDiscriminator` i `packages/tooling/codegen/codegenUtils.js` treffer også `zYtelse.and(...)` i 10 skjemaer i `k9-sak-innsyn-api` og `sif-innsyn-api`. Valideringen blir fortsatt riktig, men neste codegen gir endringer i API-er som ikke har noe med PSB å gjøre. Det er en endring på tvers av workspaces, som AGENTS.md krever at avklares først. Vurder å begrense regelen til `pleiepenger-sykt-barn-soknad`.
 23. **Struktur.** Løst i punkt 1. `OppsummeringSections.tsx` er delt opp i `parts/`, og alle filene er formatert med Prettier.
-24. **`omsorgstilbudToSoknadDTO`** ligger inne i `soknadsdataToSoknadDTO.ts`, mens de andre mapperne har egne filer. Ukedagsmappingen gjentas fem ganger.
-25. **Unødvendig logikk.**
-    - `onSubmit` sjekker `dto && kanSendeInn`, men `kanSendeInn` forutsetter allerede `dto`.
-    - `ArbeidIPeriodeTekst` har en `IKKE_BESVART`-gren som aldri nås.
+24. **`omsorgstilbudToSoknadDTO`.** Løst. Mapperen ligger i egen fil, og ukedagene bruker én felles hjelpefunksjon.
+25. **Unødvendig logikk.** Løst.
+    - `onSubmit` sjekker bare `kanSendeInn`.
+    - `ArbeidIPeriodeTekst` har ikke lenger `IKKE_BESVART`-grenen. `IKKE_BESVART` filtreres bort før komponenten brukes.
     - ~~Fødselsattestene beregnes både i steget og i `BarnOppsummering`.~~ Løst i punkt 1.
-    - `formatVarighet` har låst språket til `'nb-NO'`.
-26. **Tester.**
-    - `generatedSoknadZod.test.ts` tester generert kode fra app-workspacet. Flytt den til API- eller codegen-pakken eller fjern den. Den fjerde testen overlapper de to første.
-    - I `soknadsdataToSoknadDTO.test.ts` sjekker den andre testen seks ulike ting, og den tredje samler tre tilfeller. Del dem opp etter hva de tester.
-    - Både Playwright og enhetstesten sjekker hele forespørselen med `toStrictEqual`. Vurder om begge trengs.
+    - `formatVarighet` var ubrukt og er fjernet.
+26. **Tester.** Løst.
+    - `generatedSoknadZod.test.ts` er fjernet. Skjemavalideringen av hele DTO-en i `soknadsdataToSoknadDTO.test.ts` dekker de genererte skjemaene for ekte data. Den ubrukte fixturen `enkelSoknadDTO.ts` er også fjernet.
+    - Testene i `soknadsdataToSoknadDTO.test.ts` er delt opp med én regel per test. Faste dager i omsorgstilbudet har fått egen test.
+    - Både Playwright og enhetstesten sjekker fortsatt hele forespørselen. Enhetstesten sjekker mappingen fra søknadsdata, og Playwright sjekker hele kjeden fra skjema til forespørsel.

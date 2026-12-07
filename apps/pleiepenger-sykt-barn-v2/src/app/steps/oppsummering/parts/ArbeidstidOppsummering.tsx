@@ -38,7 +38,7 @@ const ArbeidIPeriodeTekst = ({ arbeid }: { arbeid: ArbeidIPeriode }) => {
             </List>
         );
     }
-    if (arbeid.type !== 'ARBEIDER_REDUSERT' || !redusertArbeid) {
+    if (!redusertArbeid) {
         return null;
     }
 

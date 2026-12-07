@@ -65,7 +65,7 @@ export const OppsummeringSteg = () => {
     const innsendingPågår = useSøknadInnsendingPågår();
 
     const onSubmit = (values: FormValues) => {
-        if (dto && kanSendeInn) {
+        if (kanSendeInn) {
             send({ ...dto, harBekreftetOpplysninger: values.bekrefterOpplysninger });
         }
     };

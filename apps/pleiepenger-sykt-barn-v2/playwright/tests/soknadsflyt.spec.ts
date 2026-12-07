@@ -106,7 +106,7 @@ test('går gjennom søknaden og sender hele payloaden', async ({ page }) => {
     await expect(page.getByRole('heading', { name: 'Oppsummering', exact: true })).toBeVisible();
     await expect(page.locator('button[type="submit"]')).toBeEnabled();
     await page.locator('button[type="submit"]').click();
-    await expect(page.getByText('Du må bekrefte opplysningene.', { exact: true })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Du må bekrefte opplysningene.', exact: true })).toBeVisible();
     await page
         .getByRole('checkbox', {
             name: 'Jeg bekrefter at opplysningene jeg har gitt er riktige, og at jeg ikke har holdt tilbake opplysninger som har betydning for min rett til pleiepenger.',

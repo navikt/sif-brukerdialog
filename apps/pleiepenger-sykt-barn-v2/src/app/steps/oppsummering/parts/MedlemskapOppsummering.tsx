@@ -24,8 +24,12 @@ const BostedListe = ({ bosteder }: { bosteder: pleiepengerSyktBarnSoknad.Bosted[
 );
 
 export const MedlemskapOppsummering = ({ dto }: { dto: Dto }) => {
-    const { harBoddIUtlandetSiste12Mnd, utenlandsoppholdSiste12Mnd, skalBoIUtlandetNeste12Mnd, utenlandsoppholdNeste12Mnd } =
-        dto.medlemskap;
+    const {
+        harBoddIUtlandetSiste12Mnd,
+        utenlandsoppholdSiste12Mnd,
+        skalBoIUtlandetNeste12Mnd,
+        utenlandsoppholdNeste12Mnd,
+    } = dto.medlemskap;
     return (
         <Summary title={<AppText id="oppsummeringSteg.medlemskap.header" />} editStep={SøknadStepId.MEDLEMSKAP}>
             <Answer label={<AppText id="oppsummeringSteg.medlemskap.utlandetSiste12.header" />}>

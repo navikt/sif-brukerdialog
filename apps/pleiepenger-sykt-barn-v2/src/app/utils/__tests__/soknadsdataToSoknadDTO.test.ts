@@ -51,8 +51,24 @@ const søknadsdata = (): Søknadsdata => ({
     [SøknadStepId.LEGEERKLÆRING]: { vedlegg: [] },
 });
 
-const somSendesInn = (data: ReturnType<typeof søknadsdataToSøknadDTO>) =>
-    JSON.parse(JSON.stringify(data)) as unknown;
+const somSendesInn = (data: unknown) => JSON.parse(JSON.stringify(data)) as unknown;
+
+const aktivArbeidsgiver = {
+    id: 'aktiv',
+    navn: 'Aktiv arbeidsgiver',
+    organisasjonsnummer: '999999999',
+    erAnsatt: true,
+    timerPerUke: 37.5,
+};
+
+const arbeidstid: Søknadsdata[SøknadStepId.ARBEIDSTID] = {
+    arbeidsgivere: [{ arbeidsgiverId: 'aktiv', arbeidIPeriode: { type: 'ARBEIDER_VANLIG' } }],
+};
+
+const nattevåkOgBeredskap: Søknadsdata[SøknadStepId.NATTEVÅK_OG_BEREDSKAP] = {
+    nattevåk: { harNattevåk: false },
+    beredskap: { beredskap: false },
+};
 
 describe('søknadsdataToSøknadDTO', () => {
     it('bygger hele payloaden fra en enkel søknad', () => {
@@ -97,17 +113,10 @@ describe('søknadsdataToSøknadDTO', () => {
         ).toBe(true);
     });
 
-    it('bevarer utledningsdata og mapper omsorgstilbud, arbeidstid og vedlegg', () => {
+    it('legger arbeidsgivere som ikke har sluttet før perioden i utledningsdata, som v1', () => {
         const data = søknadsdata();
-        const arbeidssituasjon = data[SøknadStepId.ARBEIDSSITUASJON]!;
-        arbeidssituasjon.arbeidsgivere = [
-            {
-                id: 'aktiv',
-                navn: 'Aktiv arbeidsgiver',
-                organisasjonsnummer: '999999999',
-                erAnsatt: true,
-                timerPerUke: 37.5,
-            },
+        data[SøknadStepId.ARBEIDSSITUASJON]!.arbeidsgivere = [
+            { ...aktivArbeidsgiver },
             {
                 id: 'avsluttet',
                 navn: 'Tidligere arbeidsgiver',
@@ -116,23 +125,71 @@ describe('søknadsdataToSøknadDTO', () => {
                 sluttetFørSøknadsperiode: true,
             },
         ];
-        data[SøknadStepId.ARBEIDSTID] = {
-            arbeidsgivere: [
-                { arbeidsgiverId: 'aktiv', arbeidIPeriode: { type: 'ARBEIDER_VANLIG' } },
+        data[SøknadStepId.ARBEIDSTID] = arbeidstid;
+
+        const dto = søknadsdataToSøknadDTO({ søker, søknadsdata: data, språk: 'nb' });
+
+        expect(JSON.parse(dto!.dataBruktTilUtledningAnnetData!)).toStrictEqual({
+            arbeidsforholdAvsluttetFørSøknadsperiode: [
+                { erAnsatt: false, sluttetFørSøknadsdato: true, navn: 'Aktiv arbeidsgiver', orgnr: '999999999' },
             ],
-        };
+        });
+    });
+
+    it('mapper normalarbeidstid og arbeid i perioden for arbeidsgiver', () => {
+        const data = søknadsdata();
+        data[SøknadStepId.ARBEIDSSITUASJON]!.arbeidsgivere = [{ ...aktivArbeidsgiver }];
+        data[SøknadStepId.ARBEIDSTID] = arbeidstid;
+
+        const dto = søknadsdataToSøknadDTO({ søker, søknadsdata: data, språk: 'nb' });
+
+        expect(dto?.arbeidsgivere[0].arbeidsforhold).toStrictEqual({
+            normalarbeidstid: { timerPerUkeISnitt: 'PT37H30M' },
+            arbeidIPeriode: { type: 'ARBEIDER_VANLIG' },
+        });
+    });
+
+    it('sender enkeltdager i omsorgstilbudet sortert på dato og uten dager med 0 tid', () => {
+        const data = søknadsdata();
         data[SøknadStepId.OMSORGSTILBUD] = {
             svarFortid: 'JA',
             erLiktHverUke: false,
             enkeltdager: {
+                [dateToISODate('2026-12-03')]: { hours: '1', minutes: '0' },
                 [dateToISODate('2026-12-02')]: { hours: '2', minutes: '30' },
                 [dateToISODate('2026-12-01')]: { hours: '0', minutes: '0' },
             },
         };
-        data[SøknadStepId.NATTEVÅK_OG_BEREDSKAP] = {
-            nattevåk: { harNattevåk: true, tilleggsinformasjon: 'Tillegg' },
-            beredskap: { beredskap: false },
+        data[SøknadStepId.NATTEVÅK_OG_BEREDSKAP] = nattevåkOgBeredskap;
+
+        const dto = søknadsdataToSøknadDTO({ søker, søknadsdata: data, språk: 'nb' });
+
+        expect(dto?.omsorgstilbud?.enkeltdager).toStrictEqual([
+            { dato: '2026-12-02', tid: 'PT2H30M' },
+            { dato: '2026-12-03', tid: 'PT1H0M' },
+        ]);
+    });
+
+    it('sender faste dager i omsorgstilbudet uten dager med 0 tid', () => {
+        const data = søknadsdata();
+        data[SøknadStepId.OMSORGSTILBUD] = {
+            svarFortid: 'JA',
+            erLiktHverUke: true,
+            fasteDager: { monday: { hours: '2', minutes: '30' }, tuesday: { hours: '0', minutes: '0' } },
         };
+        data[SøknadStepId.NATTEVÅK_OG_BEREDSKAP] = nattevåkOgBeredskap;
+
+        const dto = søknadsdataToSøknadDTO({ søker, søknadsdata: data, språk: 'nb' });
+
+        expect(somSendesInn(dto?.omsorgstilbud)).toStrictEqual({
+            erLiktHverUke: true,
+            svarFortid: 'JA',
+            ukedager: { mandag: 'PT2H30M' },
+        });
+    });
+
+    it('sender backendUrl for legeerklæringen', () => {
+        const data = søknadsdata();
         data[SøknadStepId.LEGEERKLÆRING] = {
             vedlegg: [
                 {
@@ -149,37 +206,7 @@ describe('søknadsdataToSøknadDTO', () => {
 
         const dto = søknadsdataToSøknadDTO({ søker, søknadsdata: data, språk: 'nb' });
 
-        expect(dto?.omsorgstilbud).toStrictEqual({
-            erLiktHverUke: false,
-            svarFortid: 'JA',
-            svarFremtid: undefined,
-            enkeltdager: [{ dato: '2026-12-02', tid: 'PT2H30M' }],
-        });
         expect(dto?.vedlegg).toStrictEqual(['https://api.test/vedlegg/legeerklaering-1']);
-        expect(dto?.dataBruktTilUtledningAnnetData).toBe(
-            JSON.stringify({
-                arbeidsforholdAvsluttetFørSøknadsperiode: [
-                    {
-                        erAnsatt: false,
-                        sluttetFørSøknadsdato: true,
-                        navn: 'Aktiv arbeidsgiver',
-                        orgnr: '999999999',
-                    },
-                ],
-            }),
-        );
-        expect(dto?.arbeidsgivere[0].arbeidsforhold).toStrictEqual({
-            normalarbeidstid: { timerPerUkeISnitt: 'PT37H30M' },
-            arbeidIPeriode: { type: 'ARBEIDER_VANLIG' },
-        });
-        expect(dto?.nattevåk).toStrictEqual({ harNattevåk: true, tilleggsinformasjon: 'Tillegg' });
-        expect(dto?.beredskap).toStrictEqual({ beredskap: false });
-        expect(
-            pleiepengerSyktBarnSoknad.zPleiepengerSyktBarnSøknad.safeParse({
-                ...dto,
-                harBekreftetOpplysninger: true,
-            }).success,
-        ).toBe(true);
     });
 
     it('returnerer undefined når et obligatorisk steg mangler', () => {
@@ -187,19 +214,19 @@ describe('søknadsdataToSøknadDTO', () => {
         delete data[SøknadStepId.MEDLEMSKAP];
 
         expect(søknadsdataToSøknadDTO({ søker, søknadsdata: data, språk: 'nb' })).toBeUndefined();
+    });
 
-        const manglerArbeidstid = søknadsdata();
-        manglerArbeidstid[SøknadStepId.ARBEIDSSITUASJON]!.arbeidsgivere.push({
-            id: 'aktiv',
-            navn: 'Arbeidsgiver',
-            organisasjonsnummer: '999999999',
-            erAnsatt: true,
-            timerPerUke: 37.5,
-        });
-        expect(søknadsdataToSøknadDTO({ søker, søknadsdata: manglerArbeidstid, språk: 'nb' })).toBeUndefined();
+    it('returnerer undefined når søker har arbeidsgiver uten svar på arbeidstid', () => {
+        const data = søknadsdata();
+        data[SøknadStepId.ARBEIDSSITUASJON]!.arbeidsgivere = [{ ...aktivArbeidsgiver }];
 
-        const manglerNattevåk = søknadsdata();
-        manglerNattevåk[SøknadStepId.OMSORGSTILBUD] = { svarFremtid: 'JA' };
-        expect(søknadsdataToSøknadDTO({ søker, søknadsdata: manglerNattevåk, språk: 'nb' })).toBeUndefined();
+        expect(søknadsdataToSøknadDTO({ søker, søknadsdata: data, språk: 'nb' })).toBeUndefined();
+    });
+
+    it('returnerer undefined når søker har omsorgstilbud uten svar på nattevåk og beredskap', () => {
+        const data = søknadsdata();
+        data[SøknadStepId.OMSORGSTILBUD] = { svarFremtid: 'JA' };
+
+        expect(søknadsdataToSøknadDTO({ søker, søknadsdata: data, språk: 'nb' })).toBeUndefined();
     });
 });

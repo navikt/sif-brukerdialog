@@ -69,26 +69,30 @@ const TidEnkeltdager = ({ dager }: { dager: pleiepengerSyktBarnSoknad.Enkeltdag[
                         {dateFormatter.MonthFullYear(dagerIMåned[0].dato as ISODate, locale)}
                     </Heading>
                     <VStack gap="space-24">
-                        {Object.entries(
-                            groupBy(dagerIMåned, ({ dato }) => `${getISOWeekNumber(dato as ISODate)}`),
-                        ).map(([uke, dagerIUke]) => (
-                            <div key={uke}>
-                                <Heading level="4" size="xsmall">
-                                    <AppText id="oppsummeringSteg.dagerMedTid.uke" values={{ uke }} />
-                                </Heading>
-                                <Box as="ol" marginBlock="space-0" paddingInline="space-0" style={{ listStyle: 'none' }}>
-                                    {dagerIUke.map((dag) => (
-                                        <li key={dag.dato}>
-                                            {dateFormatter.dayCompactDate(dag.dato as ISODate, locale)}:{' '}
-                                            <AppText
-                                                id="oppsummeringSteg.tid.full.hoursAndMinutes"
-                                                values={toTimerOgMinutter(dag.tid)}
-                                            />
-                                        </li>
-                                    ))}
-                                </Box>
-                            </div>
-                        ))}
+                        {Object.entries(groupBy(dagerIMåned, ({ dato }) => `${getISOWeekNumber(dato as ISODate)}`)).map(
+                            ([uke, dagerIUke]) => (
+                                <div key={uke}>
+                                    <Heading level="4" size="xsmall">
+                                        <AppText id="oppsummeringSteg.dagerMedTid.uke" values={{ uke }} />
+                                    </Heading>
+                                    <Box
+                                        as="ol"
+                                        marginBlock="space-0"
+                                        paddingInline="space-0"
+                                        style={{ listStyle: 'none' }}>
+                                        {dagerIUke.map((dag) => (
+                                            <li key={dag.dato}>
+                                                {dateFormatter.dayCompactDate(dag.dato as ISODate, locale)}:{' '}
+                                                <AppText
+                                                    id="oppsummeringSteg.tid.full.hoursAndMinutes"
+                                                    values={toTimerOgMinutter(dag.tid)}
+                                                />
+                                            </li>
+                                        ))}
+                                    </Box>
+                                </div>
+                            ),
+                        )}
                     </VStack>
                 </VStack>
             ))}

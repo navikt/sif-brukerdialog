@@ -1,16 +1,15 @@
 import type { Søker } from '@sif/api/k9-brukerdialog-prosessering';
 import type { pleiepengerSyktBarnSoknad } from '@sif/k9-brukerdialog-prosessering-api';
-import { durationIsZero, durationToISODuration } from '@sif/utils';
 
 import { skalViseArbeidstid } from '../steps/arbeidstid/arbeidstidStegUtils';
 import { skalViseNattevåkOgBeredskap } from '../steps/omsorgstilbud/omsorgstilbudStegUtils';
-import type { OmsorgstilbudSøknadsdata } from '../types/OmsorgstilbudSoknadsdata';
 import type { Søknadsdata } from '../types/Soknadsdata';
 import { SøknadStepId } from '../types/SoknadStepId';
 import { arbeidssituasjonToSoknadDTO } from './arbeidssituasjonToSoknadDTO';
 import { legeerklæringToSoknadDTO } from './legeerklæringToSoknadDTO';
 import { medlemskapToSoknadDTO } from './medlemskapToSoknadDTO';
 import { omBarnetToSøknadDTO } from './omBarnetToSoknadDTO';
+import { omsorgstilbudToSoknadDTO } from './omsorgstilbudToSoknadDTO';
 import { tidsromToSoknadDTO } from './tidsromToSoknadDTO';
 
 const API_DATA_VERSJON = 'Søknad-1.2.1';
@@ -29,60 +28,6 @@ type SøknadDTOUtenBekreftelse = Omit<
     'harBekreftetOpplysninger'
 >;
 
-const omsorgstilbudToSoknadDTO = (
-    data: OmsorgstilbudSøknadsdata,
-): pleiepengerSyktBarnSoknad.Omsorgstilbud => {
-    if (data.erLiktHverUke) {
-        const fasteDager = data.fasteDager;
-        return {
-            erLiktHverUke: true,
-            svarFortid: data.svarFortid,
-            svarFremtid: data.svarFremtid,
-            ukedager: fasteDager
-                ? {
-                      mandag:
-                          fasteDager.monday && !durationIsZero(fasteDager.monday)
-                              ? durationToISODuration(fasteDager.monday)
-                              : undefined,
-                      tirsdag:
-                          fasteDager.tuesday && !durationIsZero(fasteDager.tuesday)
-                              ? durationToISODuration(fasteDager.tuesday)
-                              : undefined,
-                      onsdag:
-                          fasteDager.wednesday && !durationIsZero(fasteDager.wednesday)
-                              ? durationToISODuration(fasteDager.wednesday)
-                              : undefined,
-                      torsdag:
-                          fasteDager.thursday && !durationIsZero(fasteDager.thursday)
-                              ? durationToISODuration(fasteDager.thursday)
-                              : undefined,
-                      fredag:
-                          fasteDager.friday && !durationIsZero(fasteDager.friday)
-                              ? durationToISODuration(fasteDager.friday)
-                              : undefined,
-                  }
-                : undefined,
-        };
-    }
-
-    if (data.erLiktHverUke === false) {
-        return {
-            erLiktHverUke: false,
-            svarFortid: data.svarFortid,
-            svarFremtid: data.svarFremtid,
-            enkeltdager: Object.entries(data.enkeltdager ?? {})
-                .filter(([, duration]) => !durationIsZero(duration))
-                .sort(([datoA], [datoB]) => datoA.localeCompare(datoB))
-                .map(([dato, duration]) => ({ dato, tid: durationToISODuration(duration) })),
-        };
-    }
-
-    return {
-        svarFortid: data.svarFortid,
-        svarFremtid: data.svarFremtid,
-    };
-};
-
 const getDataBruktTilUtledning = (søknadsdata: Søknadsdata): DataBruktTilUtledning => {
     const arbeidssituasjon = søknadsdata[SøknadStepId.ARBEIDSSITUASJON];
     if (!arbeidssituasjon) {
@@ -92,9 +37,7 @@ const getDataBruktTilUtledning = (søknadsdata: Søknadsdata): DataBruktTilUtled
     return {
         arbeidsforholdAvsluttetFørSøknadsperiode: arbeidssituasjon.arbeidsgivere
             // V1 beholder alle oppslåtte forhold unntatt forhold som uttrykkelig er avsluttet før perioden.
-            .filter(
-                (forhold) => !(forhold.erAnsatt === false && forhold.sluttetFørSøknadsperiode === true),
-            )
+            .filter((forhold) => !(forhold.erAnsatt === false && forhold.sluttetFørSøknadsperiode === true))
             .map((forhold) => ({
                 erAnsatt: false,
                 sluttetFørSøknadsdato: true,
@@ -110,11 +53,7 @@ interface Params {
     språk: 'nb' | 'nn';
 }
 
-export const søknadsdataToSøknadDTO = ({
-    søker,
-    søknadsdata,
-    språk,
-}: Params): SøknadDTOUtenBekreftelse | undefined => {
+export const søknadsdataToSøknadDTO = ({ søker, søknadsdata, språk }: Params): SøknadDTOUtenBekreftelse | undefined => {
     const omBarnet = søknadsdata[SøknadStepId.OPPLYSNINGER_OM_BARNET];
     const tidsrom = søknadsdata[SøknadStepId.TIDSROM];
     const arbeidssituasjon = søknadsdata[SøknadStepId.ARBEIDSSITUASJON];
@@ -140,11 +79,7 @@ export const søknadsdataToSøknadDTO = ({
         harForståttRettigheterOgPlikter: søknadsdata.harForståttRettigheterOgPlikter === true,
         ...omBarnetToSøknadDTO(omBarnet),
         ...tidsromToSoknadDTO(tidsrom, språk),
-        ...arbeidssituasjonToSoknadDTO(
-            arbeidssituasjon,
-            språk,
-            søknadsdata[SøknadStepId.ARBEIDSTID],
-        ),
+        ...arbeidssituasjonToSoknadDTO(arbeidssituasjon, språk, søknadsdata[SøknadStepId.ARBEIDSTID]),
         omsorgstilbud: omsorgstilbudToSoknadDTO(omsorgstilbud),
         nattevåk: nattevåkOgBeredskap?.nattevåk,
         beredskap: nattevåkOgBeredskap?.beredskap,
