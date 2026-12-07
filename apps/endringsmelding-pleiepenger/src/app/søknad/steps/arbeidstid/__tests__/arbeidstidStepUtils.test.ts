@@ -1,7 +1,9 @@
+import { getArbeidsukeFromEnkeltdagerIUken } from '@app/utils/getSakFromK9Sak';
+import { ISODateRangeToDateRange } from '@navikt/sif-common-utils';
 import { vi } from 'vitest';
 
-import { ArbeiderIPeriodenSvar } from '../../../../types';
-import { getArbeidstidSøknadsdataFromFormValues } from '../arbeidstidStepUtils';
+import { ArbeiderIPeriodenSvar, Arbeidsaktivitet } from '../../../../types';
+import { cleanupArbeidsaktivitetEndringer, getArbeidstidSøknadsdataFromFormValues } from '../arbeidstidStepUtils';
 
 vi.mock('@sif/env', () => {
     return {
@@ -94,6 +96,37 @@ describe('arbeidstidStepUtils', () => {
                 expect(arbg.endringer[isoDateRange]).toBeDefined();
                 expect(arbg.arbeiderIPerioden).toEqual(ArbeiderIPeriodenSvar.redusert);
             });
+        });
+    });
+
+    describe('cleanupArbeidsaktivitetEndringer', () => {
+        const ukeKey = '2026-12-21/2026-12-23';
+        const getArbeidsaktivitet = (faktiskTimer: [string, string, string]): Arbeidsaktivitet => {
+            const periode = ISODateRangeToDateRange(ukeKey);
+            const dag = (hours: string) => ({
+                normalt: { hours: '7', minutes: '30' },
+                faktisk: { hours, minutes: '0' },
+            });
+            const uke = getArbeidsukeFromEnkeltdagerIUken(periode, {
+                '2026-12-21': dag(faktiskTimer[0]),
+                '2026-12-22': dag(faktiskTimer[1]),
+                '2026-12-23': dag(faktiskTimer[2]),
+            });
+            return {
+                perioderMedArbeidstid: [{ ...periode, arbeidsuker: { [uke.isoDateRange]: uke } }],
+            } as Arbeidsaktivitet;
+        };
+
+        it('beholder endring med lik ukesum når arbeidstiden er fordelt ulikt på dagene', () => {
+            const endringer = { [ukeKey]: { timer: 3 } };
+            expect(cleanupArbeidsaktivitetEndringer(endringer, getArbeidsaktivitet(['3', '0', '0']))).toEqual(
+                endringer,
+            );
+        });
+
+        it('fjerner endring når hver dag allerede har samme arbeidstid', () => {
+            const endringer = { [ukeKey]: { timer: 3 } };
+            expect(cleanupArbeidsaktivitetEndringer(endringer, getArbeidsaktivitet(['1', '1', '1']))).toEqual({});
         });
     });
 });

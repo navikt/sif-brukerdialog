@@ -138,13 +138,16 @@ const getArbeidstidUkerItems = (
     return arbeidsukerFraSak ? slåSammenPerUke(items, arbeidsukerFraSak) : items;
 };
 
+/** Alle periodene må ha gyldig arbeidstid per dag, ellers kan én gyldig periode skjule en ugyldig */
 const erArbeidstidInfoGyldig = (perioderMap: ArbeidstidPeriodeApiDataMap): boolean => {
-    return Object.keys(perioderMap)
-        .map((key) => perioderMap[key])
-        .some((value) => {
+    const perioder = Object.values(perioderMap);
+    return (
+        perioder.length > 0 &&
+        perioder.every((value) => {
             const duration = ISODurationToDecimalDuration(value.faktiskArbeidTimerPerDag);
             return duration !== undefined && duration <= 24;
-        });
+        })
+    );
 };
 
 const erArbeidstidEndringerGyldig = (arbeidstid?: ArbeidstidApiData): boolean => {

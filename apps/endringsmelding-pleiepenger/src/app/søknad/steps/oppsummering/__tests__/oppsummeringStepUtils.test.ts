@@ -66,3 +66,31 @@ describe('oppsummeringStepUtils.getArbeidstidUkerItems', () => {
         expect(oppsummeringStepUtils.getArbeidstidUkerItems(perioder)).toHaveLength(2);
     });
 });
+
+describe('oppsummeringStepUtils.erArbeidstidEndringerGyldig', () => {
+    const periode = (faktiskArbeidTimerPerDag: string) => ({
+        jobberNormaltTimerPerDag: 'PT7H30M',
+        faktiskArbeidTimerPerDag,
+        _opprinneligNormaltPerDag: 'PT7H30M',
+    });
+
+    it('er ugyldig når én av periodene har mer enn 24 timer per dag', () => {
+        expect(
+            oppsummeringStepUtils.erArbeidstidEndringerGyldig({
+                arbeidstakerList: [
+                    {
+                        organisasjonsnummer: '123456789',
+                        organisasjonsnavn: 'Arbeidsgiver',
+                        _erUkjentArbeidsforhold: false,
+                        arbeidstidInfo: {
+                            perioder: {
+                                '2026-12-21/2026-12-21': periode('PT30H0M'),
+                                '2026-12-28/2026-12-30': periode('PT6H0M'),
+                            },
+                        },
+                    },
+                ],
+            }),
+        ).toBe(false);
+    });
+});
