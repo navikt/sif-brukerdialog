@@ -18,7 +18,6 @@ import {
 } from '@app/utils';
 import {
     dateFormatter,
-    dateRangeToISODateRange,
     getDatesInDateRange,
     isDateInDateRange,
     ISODateRange,
@@ -92,7 +91,10 @@ const getArbeidsukeListItemFromArbeidstidPeriodeApiData = (
     return arbeidsuke;
 };
 
-/** Perioder i samme uke vises som én uke, med opprinnelig arbeidstid fra k9 */
+/**
+ * Perioder i samme uke vises som én uke, med periode og opprinnelig arbeidstid fra k9, likt arbeidstidsteget.
+ * Perioden tar med feriedager, slik at uka bare er kort når pleiepengeperioden kutter den.
+ */
 const slåSammenPerUke = (items: ArbeidstidUkerItem[], arbeidsukerFraSak: ArbeidsukeMap): ArbeidstidUkerItem[] => {
     const uker = new Map<string, ArbeidstidUkerItem>();
     items.forEach((item) => {
@@ -105,17 +107,16 @@ const slåSammenPerUke = (items: ArbeidstidUkerItem[], arbeidsukerFraSak: Arbeid
         if (!eksisterende) {
             uker.set(uke.isoDateRange, {
                 ...item,
+                id: uke.isoDateRange,
+                isoDateRange: uke.isoDateRange,
+                periode: uke.periode,
+                erKortUke: erKortArbeidsuke(uke.periode),
                 opprinnelig: { normalt: uke.normalt.uke, faktisk: uke.faktisk?.uke },
             });
             return;
         }
-        const periode = { from: eksisterende.periode.from, to: item.periode.to };
         uker.set(uke.isoDateRange, {
             ...eksisterende,
-            id: dateRangeToISODateRange(periode),
-            isoDateRange: dateRangeToISODateRange(periode),
-            periode,
-            erKortUke: erKortArbeidsuke(periode),
             antallDagerMedArbeidstid: eksisterende.antallDagerMedArbeidstid + item.antallDagerMedArbeidstid,
             endret: {
                 faktisk: numberDurationAsDuration(

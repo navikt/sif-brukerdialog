@@ -44,12 +44,22 @@ describe('oppsummeringStepUtils.getArbeidstidUkerItems', () => {
         const items = oppsummeringStepUtils.getArbeidstidUkerItems(perioder, { [uke.isoDateRange]: uke });
 
         expect(items).toHaveLength(1);
-        expect(items[0].isoDateRange).toBe('2026-12-21/2026-12-25');
+        expect(items[0].isoDateRange).toBe('2026-12-21/2026-12-27');
         expect(items[0].opprinnelig).toEqual({
             normalt: { hours: '37', minutes: '30' },
             faktisk: { hours: '7', minutes: '30' },
         });
         expect(items[0].endret?.faktisk).toEqual({ hours: '20', minutes: '0' });
+    });
+
+    it('viser datoene for uka fra k9 og ikke kort uke når ferien ligger først i uka', () => {
+        const items = oppsummeringStepUtils.getArbeidstidUkerItems(
+            { '2026-12-22/2026-12-25': periodeData },
+            { [uke.isoDateRange]: uke },
+        );
+
+        expect(items[0].isoDateRange).toBe('2026-12-21/2026-12-27');
+        expect(items[0].erKortUke).toBe(false);
     });
 
     it('viser hver periode for seg når arbeidsforholdet ikke finnes i k9', () => {
