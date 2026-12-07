@@ -20,7 +20,7 @@ export const ApiErrorAlert = ({ error, detaljert }: Props) => {
                     <VStack gap="space-16">
                         <BodyShort>{error.message}</BodyShort>
                         {visDetaljerHvisSattEllerDev && (
-                            <ReadMore header="Vis flere detaljer (kun i dev)">
+                            <ReadMore header="Vis flere detaljer">
                                 <VStack gap="space-8">
                                     <BodyShort>Type: {error.type}</BodyShort>
                                     <BodyShort>Context: {error.context}</BodyShort>
