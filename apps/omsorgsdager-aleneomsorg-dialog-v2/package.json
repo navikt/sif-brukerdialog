@@ -45,6 +45,7 @@
     },
     "devDependencies": {
         "@axe-core/playwright": "4.14.1",
+        "@navikt/browserslist-config-public": "1.0.1",
         "@playwright/test": "1.65.2",
         "@sif/config": "workspace:*",
         "@sif/eslint-config": "workspace:*",
