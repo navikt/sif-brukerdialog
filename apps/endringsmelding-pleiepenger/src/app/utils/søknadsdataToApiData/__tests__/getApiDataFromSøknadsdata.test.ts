@@ -1,8 +1,3 @@
-import {
-    cleanupArbeidsaktivitetEndringer,
-    getArbeidstidSøknadsdataFromFormValues,
-    validateUkjentArbeidsaktivitetArbeidstid,
-} from '@app/søknad/steps/arbeidstid/arbeidstidStepUtils';
 import { FeriedagMap } from '@app/søknad/steps/lovbestemt-ferie/LovbestemtFerieStep';
 import {
     ArbeiderIPeriodenSvar,
@@ -170,74 +165,63 @@ describe('arbeidstid i uker med ferie', () => {
         },
     );
 
-    describe('ukjent arbeidsforhold', () => {
-        const mapUkjent = (ferie: FeriedagMap, ukeendringer = endringer[aktivitet.key].endringer) =>
-            mapTilApi(
-                {
-                    ...søknadsdata,
-                    lovbestemtFerie: ferieSøknadsdata(ferie),
-                    arbeidstid: getArbeidstidSøknadsdataFromFormValues({
-                        arbeidsaktivitet: {
-                            [aktivitet.key]: {
-                                endringer: ukeendringer,
-                                arbeiderIPerioden: ArbeiderIPeriodenSvar.redusert,
-                            },
+    it('beholder eksisterende fordeling for nye arbeidsforhold selv om uken har ferie', () => {
+        const api = mapTilApi(
+            {
+                ...søknadsdata,
+                arbeidstid: {
+                    arbeidsaktivitet: {
+                        [aktivitet.key]: {
+                            ...endringer[aktivitet.key],
+                            arbeiderIPerioden: ArbeiderIPeriodenSvar.redusert,
                         },
-                    }),
-                    ukjentArbeidsforhold: {
-                        arbeidsforhold: [
-                            {
-                                arbeidsgiverKey: aktivitet.key,
-                                erAnsatt: true,
-                                normalarbeidstid: { timerPerUke: { hours: '37', minutes: '30' } },
-                            },
-                        ],
                     },
                 },
-                {
-                    ...sak,
-                    arbeidsaktiviteter: { arbeidstakerAktiviteter: [] },
-                    arbeidsgivereIkkeISak: [arbeidsgiver],
+                ukjentArbeidsforhold: {
+                    arbeidsforhold: [
+                        {
+                            arbeidsgiverKey: aktivitet.key,
+                            erAnsatt: true,
+                            normalarbeidstid: { timerPerUke: { hours: '37', minutes: '30' } },
+                        },
+                    ],
                 },
-            ).ytelse.arbeidstid?.arbeidstakerList[0].arbeidstidInfo.perioder;
-
-        it('fordeler timene på dagene uten ferie og sender normalarbeidstid og 0 timer på feriedagene', () => {
-            expect(mapUkjent(feriedager)).toMatchObject({
-                '2026-12-21/2026-12-22': { jobberNormaltTimerPerDag: 'PT7H30M', faktiskArbeidTimerPerDag: 'PT0H0M' },
-                '2026-12-23/2026-12-25': { jobberNormaltTimerPerDag: 'PT7H30M', faktiskArbeidTimerPerDag: 'PT2H30M' },
-            });
-        });
-
-        it('sender normalarbeidstid og 0 timer fra skjemasvar uten ukeendringer når hele arbeidsuken er ferie', () => {
-            const perioder = mapUkjent(getFeriedagerMapFromPerioder([uke.periode], true, true), {});
-
-            expect(perioder).toEqual({
-                '2026-12-21/2026-12-25': expect.objectContaining({
-                    jobberNormaltTimerPerDag: 'PT7H30M',
-                    faktiskArbeidTimerPerDag: 'PT0H0M',
-                }),
-            });
-        });
-    });
-
-    it('beholder en endring som bare er lik opprinnelig ukesum når feriedagene telles med', () => {
-        expect(cleanupArbeidsaktivitetEndringer(endringer[aktivitet.key].endringer, aktivitet, feriedager)).toEqual(
-            endringer[aktivitet.key].endringer,
+            },
+            {
+                ...sak,
+                arbeidsaktiviteter: { arbeidstakerAktiviteter: [] },
+                arbeidsgivereIkkeISak: [arbeidsgiver],
+            },
         );
+
+        expect(api.ytelse.arbeidstid?.arbeidstakerList[0].arbeidstidInfo.perioder).toEqual({
+            '2026-12-21/2026-12-25': {
+                jobberNormaltTimerPerDag: 'PT7H30M',
+                faktiskArbeidTimerPerDag: 'PT1H30M',
+                _opprinneligNormaltPerDag: 'PT7H30M',
+                _opprinneligFaktiskPerDag: undefined,
+            },
+        });
     });
 
-    it('utelater arbeidstidsendringer og krav om timer når hele arbeidsuken er ferie', () => {
+    it('utelater arbeidstidsendringer når hele arbeidsuken er ferie', () => {
         const ferieHeleUken = getFeriedagerMapFromPerioder([uke.periode], true, true);
         const api = mapTilApi({ ...søknadsdata, lovbestemtFerie: ferieSøknadsdata(ferieHeleUken) });
 
         expect(api.ytelse.arbeidstid?.arbeidstakerList).toEqual([]);
-        expect(
-            validateUkjentArbeidsaktivitetArbeidstid(
-                { ...aktivitet, erUkjentArbeidsforhold: true },
-                {},
-                ArbeiderIPeriodenSvar.redusert,
-                ferieHeleUken,
-            ),
-        ).toBeUndefined();
+    });
+
+    it.each([true, false])('sender ikke arbeidstid når bare ferie endres til %s', (skalHaFerie) => {
+        const endretFerie = getFeriedagerMapFromPerioder(
+            [ISODateRangeToDateRange('2026-12-21/2026-12-22')],
+            skalHaFerie,
+            !skalHaFerie,
+        );
+        const api = mapTilApi({ ...søknadsdata, arbeidstid: undefined, lovbestemtFerie: ferieSøknadsdata(endretFerie) });
+
+        expect(api.ytelse.arbeidstid).toBeUndefined();
+        expect(api.ytelse.lovbestemtFerie?.perioder).toEqual({
+            '2026-12-21/2026-12-22': { skalHaFerie },
+        });
     });
 });

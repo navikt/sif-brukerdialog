@@ -68,6 +68,7 @@ const ArbeidsaktivitetContent = ({
 
     const erNyArbeidsgiver =
         arbeidsaktivitet.type === ArbeidsaktivitetType.arbeidstaker && arbeidsaktivitet.erUkjentArbeidsforhold;
+    const feriedagerForArbeidstid = erNyArbeidsgiver ? undefined : lovbestemtFerie?.feriedager;
     const arbeiderIPerioden = formValues?.arbeiderIPerioden;
     const mottarOmsorgsstønad = formValues?.mottarOmsorgsstønad;
 
@@ -80,6 +81,7 @@ const ArbeidsaktivitetContent = ({
                     periode.arbeidsuker,
                     endringer,
                     lovbestemtFerie,
+                    erNyArbeidsgiver,
                 )}
                 visEndringSomOpprinnelig={erNyArbeidsgiver}
                 triggerResetValgCounter={resetUkerTabellCounter}
@@ -87,7 +89,7 @@ const ArbeidsaktivitetContent = ({
                 onEndreUker={(uker: ArbeidstidUkerItem[]) => {
                     setArbeidsukerForEndring(
                         uker.map((uke) =>
-                            getArbeidsukeUtenFerie(periode.arbeidsuker[uke.isoDateRange], lovbestemtFerie?.feriedager),
+                            getArbeidsukeUtenFerie(periode.arbeidsuker[uke.isoDateRange], feriedagerForArbeidstid),
                         ),
                     );
                     setDialogErÅpen(true);
@@ -178,7 +180,6 @@ const ArbeidsaktivitetContent = ({
                                                 arbeidsaktivitet,
                                                 endringer,
                                                 arbeiderIPerioden,
-                                                lovbestemtFerie?.feriedager,
                                             )}>
                                             {perioder.length === 1 ? (
                                                 renderArbeidstidUker(perioder[0])
@@ -233,7 +234,6 @@ const ArbeidsaktivitetContent = ({
                                         ...nyeEndringer,
                                     },
                                     arbeidsaktivitet,
-                                    lovbestemtFerie?.feriedager,
                                 ),
                             );
                             setResetUkerTabellCounter(resetUkerTabellCounter + 1);

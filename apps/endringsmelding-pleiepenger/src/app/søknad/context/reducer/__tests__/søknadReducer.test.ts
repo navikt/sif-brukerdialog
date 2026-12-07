@@ -3,8 +3,6 @@ import { SøknadRoutes } from '@app/søknad/config/SøknadRoutes';
 import { getNesteSteg, getStegMedManglendeSvar } from '@app/søknad/config/søknadStepConfig';
 import { StepId } from '@app/søknad/config/StepId';
 import { ArbeiderIPeriodenSvar, SøknadContextState } from '@app/types';
-import { getFeriedagerMapFromPerioder, getFeriedagerMeta } from '@app/utils';
-import { ISODateRangeToDateRange } from '@navikt/sif-common-utils';
 import { describe, expect, it, vi } from 'vitest';
 
 import actionsCreator from '../../action/actionCreator';
@@ -104,10 +102,12 @@ describe('getStegMedManglendeSvar', () => {
 
     it('krever arbeidstid når nytt arbeidsforhold er ansatt uten svar på arbeid i perioden', () => {
         const søknadsdata = { ukjentArbeidsforhold, arbeidstid: { arbeidsaktivitet: {} } } as any;
-        const stegMedManglendeSvar = getStegMedManglendeSvar({ ...getState(), søknadsdata });
+        const stegMedManglendeSvar = getStegMedManglendeSvar(søknadsdata);
         const steg = [StepId.UKJENT_ARBEIDSFOHOLD, StepId.ARBEIDSTID, StepId.OPPSUMMERING];
 
-        expect(getNesteSteg(StepId.UKJENT_ARBEIDSFOHOLD, steg, steg, stegMedManglendeSvar)).toEqual(StepId.ARBEIDSTID);
+        expect(getNesteSteg(StepId.UKJENT_ARBEIDSFOHOLD, steg, steg, stegMedManglendeSvar)).toEqual(
+            StepId.ARBEIDSTID,
+        );
     });
 
     it('krever ingen steg når arbeid i perioden er besvart', () => {
@@ -115,79 +115,6 @@ describe('getStegMedManglendeSvar', () => {
             ukjentArbeidsforhold,
             arbeidstid: { arbeidsaktivitet: { a1: { arbeiderIPerioden: ArbeiderIPeriodenSvar.somVanlig } } },
         } as any;
-        expect(getStegMedManglendeSvar({ ...getState(), søknadsdata })).toEqual([]);
-    });
-
-    describe('nytt arbeidsforhold med redusert arbeid', () => {
-        const uke = '2026-12-21/2026-12-27';
-        const periode = ISODateRangeToDateRange(uke);
-        const getStateMedFerie = (ferieperiode: string | undefined, endringer = {}): SøknadContextState => {
-            const feriedager = getFeriedagerMapFromPerioder(
-                ferieperiode ? [ISODateRangeToDateRange(ferieperiode)] : [],
-                true,
-                false,
-            );
-            return {
-                ...getState(),
-                tillattEndringsperiode: periode,
-                sak: {
-                    ...getState().sak,
-                    søknadsperioder: [periode],
-                    arbeidsgivereIkkeISak: [
-                        { key: 'a1', navn: 'AG', organisasjonsnummer: '1', ansettelsesperioder: [periode] },
-                    ],
-                },
-                søknadsdata: {
-                    id: '1',
-                    ukjentArbeidsforhold: {
-                        arbeidsforhold: [
-                            {
-                                arbeidsgiverKey: 'a1',
-                                erAnsatt: true,
-                                normalarbeidstid: { timerPerUke: { hours: '37', minutes: '30' } },
-                            },
-                        ],
-                    },
-                    arbeidstid: {
-                        arbeidsaktivitet: { a1: { arbeiderIPerioden: ArbeiderIPeriodenSvar.redusert, endringer } },
-                    },
-                    lovbestemtFerie: { feriedager, feriedagerMeta: getFeriedagerMeta(feriedager) },
-                },
-            };
-        };
-
-        it('krever ikke timer når hele uken er ferie', () => {
-            expect(getStegMedManglendeSvar(getStateMedFerie('2026-12-21/2026-12-25'))).toEqual([]);
-        });
-
-        it('krever arbeidstid når ferien er fjernet og uken mangler timer', () => {
-            expect(getStegMedManglendeSvar(getStateMedFerie(undefined))).toEqual([StepId.ARBEIDSTID]);
-        });
-
-        it('krever arbeidstid når uken bare delvis er ferie og mangler timer', () => {
-            expect(getStegMedManglendeSvar(getStateMedFerie('2026-12-21/2026-12-24'))).toEqual([StepId.ARBEIDSTID]);
-        });
-
-        it('krever ikke arbeidstid når uken har timer', () => {
-            expect(getStegMedManglendeSvar(getStateMedFerie(undefined, { [uke]: { timer: 0 } }))).toEqual([]);
-        });
-
-        it('sender bruker fra ferie til arbeidstid i stedet for oppsummering når ferien fjernes', () => {
-            const steg = [StepId.LOVBESTEMT_FERIE, StepId.ARBEIDSTID, StepId.OPPSUMMERING];
-            const state = {
-                ...getStateMedFerie('2026-12-21/2026-12-25'),
-                søknadSteps: steg,
-                søknadStepsVedOppsummering: steg,
-            };
-            const utenFerie = getStateMedFerie(undefined).søknadsdata.lovbestemtFerie!;
-
-            const result = getSubmitResult(
-                state,
-                [actionsCreator.setSøknadLovbestemtFerie(utenFerie)],
-                StepId.LOVBESTEMT_FERIE,
-            );
-
-            expect(result.nextStep).toBe(StepId.ARBEIDSTID);
-        });
+        expect(getStegMedManglendeSvar(søknadsdata)).toEqual([]);
     });
 });

@@ -51,7 +51,7 @@ test('test', async ({ page }) => {
         '1 t. 30 m.Endret fra 22 t. 30 m.',
     );
     await expect(page.getByTestId('uke_5').getByTestId('arbeidstid-faktisk')).toContainText(
-        '2 t. 0 m.Endret fra 9 t. 0 m.',
+        '2 t. 0 m.Endret fra 22 t. 30 m.',
     );
     await expect(page.getByTestId('uke_7').getByTestId('arbeidstid-faktisk')).toContainText(
         '2 t. 0 m.Endret fra 15 t. 0 m.',

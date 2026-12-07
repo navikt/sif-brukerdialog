@@ -12,13 +12,17 @@ import actionsCreator, { SøknadContextAction } from '../søknad/context/action/
 import { søknadReducer } from '../søknad/context/reducer/søknadReducer';
 
 /** Neste steg må beregnes fra state etter submit, siden svarene kan legge til eller kreve nye steg */
-export const getSubmitResult = (state: SøknadContextState, submitActions: SøknadContextAction[], stepId: StepId) => {
+export const getSubmitResult = (
+    state: SøknadContextState,
+    submitActions: SøknadContextAction[],
+    stepId: StepId,
+) => {
     const stateAfterSubmit = submitActions.reduce(søknadReducer, state);
     const nextStep = getNesteSteg(
         stepId,
         stateAfterSubmit.søknadSteps,
         stateAfterSubmit.søknadStepsVedOppsummering,
-        getStegMedManglendeSvar(stateAfterSubmit),
+        getStegMedManglendeSvar(stateAfterSubmit.søknadsdata),
     );
 
     if (nextStep === undefined || nextStep === StepId.MELDING_SENDT) {
@@ -48,7 +52,7 @@ export const useOnValidSubmit = <T>(
         stepId,
         state.søknadSteps,
         state.søknadStepsVedOppsummering,
-        getStegMedManglendeSvar(state),
+        getStegMedManglendeSvar(state.søknadsdata),
     );
     const submitButtonLabel =
         state.søknadStepsVedOppsummering && nextStep === StepId.OPPSUMMERING ? text('step.oppdater') : undefined;

@@ -26,7 +26,6 @@ export const oppsummeringStepMessages_nb = {
         'Hvor mange timer jobber du normalt per uke hos {arbeidsgivernavn}?',
 
     'oppsummeringStep.nyttArbeidsforhold.tittel': 'Nytt arbeidsforhold',
-    'oppsummeringStep.nyttArbeidsforhold.bareFerie': 'Et nytt arbeidsforhold kan ikke bestå av kun feriedager.',
 
     'oppsummeringStep.arbeidstid.flereTimerEnnTilgjengelig':
         'Det er registrert flere timer enn det er tilgjengelig for en periode. Vennligst gå tilbake til steget for arbeidstid og korriger dette.',

@@ -1,19 +1,7 @@
-import {
-    ArbeiderIPeriodenSvar,
-    ArbeidsaktivitetType,
-    Arbeidsforhold,
-    SøknadContextState,
-    Søknadsdata,
-    ValgteEndringer,
-} from '@app/types';
-import {
-    getArbeidsaktiviteterForUkjenteArbeidsforhold,
-    harEndretArbeidstid,
-    harFjernetLovbestemtFerie,
-} from '@app/utils';
+import { Arbeidsforhold, Søknadsdata, ValgteEndringer } from '@app/types';
+import { harEndretArbeidstid, harFjernetLovbestemtFerie } from '@app/utils';
 import { SoknadApplicationType, SoknadStepsConfig, soknadStepUtils } from '@navikt/sif-common-soknad-ds';
 
-import { validateUkjentArbeidsaktivitetArbeidstid } from '../steps/arbeidstid/arbeidstidStepUtils';
 import { getSøknadStepRoute } from './SøknadRoutes';
 import { StepId } from './StepId';
 
@@ -65,47 +53,16 @@ export const getSøknadStepConfig = (søknadSteps: StepId[]): SoknadStepsConfig<
         getSøknadStepRoute(stepId),
     );
 
-const harUbesvartArbeidstidForNyttArbeidsforhold = ({
-    søknadsdata,
-    sak,
-    tillattEndringsperiode,
-}: Pick<SøknadContextState, 'søknadsdata' | 'sak' | 'tillattEndringsperiode'>): boolean => {
-    const { ukjentArbeidsforhold, arbeidstid, lovbestemtFerie } = søknadsdata;
-    const svarIPerioden = (ukjentArbeidsforhold?.arbeidsforhold || [])
-        .filter((a) => a.erAnsatt === true)
-        .map((a) => arbeidstid?.arbeidsaktivitet[a.arbeidsgiverKey]?.arbeiderIPerioden);
-
-    if (svarIPerioden.some((svar) => svar === undefined)) {
-        return true;
-    }
-    /** Bare redusert arbeid krever timer per uke. Uker som ikke lenger er bare ferie, må ha timer. */
-    if (!svarIPerioden.includes(ArbeiderIPeriodenSvar.redusert)) {
-        return false;
-    }
-    return getArbeidsaktiviteterForUkjenteArbeidsforhold(
-        sak.søknadsperioder,
-        sak.arbeidsgivereIkkeISak,
-        arbeidstid?.arbeidsaktivitet ?? {},
-        tillattEndringsperiode,
-        ukjentArbeidsforhold,
-    ).some((aktivitet) => {
-        const svar = arbeidstid?.arbeidsaktivitet[aktivitet.key];
-        return (
-            aktivitet.type === ArbeidsaktivitetType.arbeidstaker &&
-            validateUkjentArbeidsaktivitetArbeidstid(
-                aktivitet,
-                svar?.endringer,
-                svar?.arbeiderIPerioden,
-                lovbestemtFerie?.feriedager,
-            ) !== undefined
-        );
-    });
+const harUbesvartArbeidstidForNyttArbeidsforhold = (søknadsdata?: Søknadsdata): boolean => {
+    const { ukjentArbeidsforhold, arbeidstid } = søknadsdata || {};
+    return (ukjentArbeidsforhold?.arbeidsforhold || []).some(
+        (a) => a.erAnsatt === true && !arbeidstid?.arbeidsaktivitet[a.arbeidsgiverKey]?.arbeiderIPerioden,
+    );
 };
 
 /** Steg som mangler svar bruker må gi før meldingen kan sendes inn */
-export const getStegMedManglendeSvar = (
-    state: Pick<SøknadContextState, 'søknadsdata' | 'sak' | 'tillattEndringsperiode'>,
-): StepId[] => (harUbesvartArbeidstidForNyttArbeidsforhold(state) ? [StepId.ARBEIDSTID] : []);
+export const getStegMedManglendeSvar = (søknadsdata?: Søknadsdata): StepId[] =>
+    harUbesvartArbeidstidForNyttArbeidsforhold(søknadsdata) ? [StepId.ARBEIDSTID] : [];
 
 /**
  * Har bruker vært på oppsummeringen, sendes hen tilbake dit med mindre det har kommet til
