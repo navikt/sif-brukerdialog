@@ -27,7 +27,7 @@ export const MIN_ANTALL_DAGER_FOR_FAST_PLAN = 7;
 export type OmsorgstilbudPeriodeType = 'fortid' | 'fremtid' | 'fortidOgFremtid';
 
 export const getOmsorgstilbudPeriodeType = (
-    { fraOgMed, tilOgMed }: TidsromSøknadsdata,
+    { fraOgMed, tilOgMed }: Pick<TidsromSøknadsdata, 'fraOgMed' | 'tilOgMed'>,
     dagensDato: string,
 ): OmsorgstilbudPeriodeType => {
     if (fraOgMed >= dagensDato) {

@@ -31,7 +31,10 @@ Denne filen er en arbeidsliste for fase 11 (oppsummering og innsending) i `apps/
 | 1. Grunnmur og enkle seksjoner | Gjort. Se «Gjort i punkt 1» under planen. |
 | 2. Vedleggs-URL fra `backendUrl` | Gjort. Mapperne er tilbakestilt, `vi.mock` er fjernet fra `soknadsdataToSoknadDTO.test.ts`, og migreringsloggen er oppdatert. |
 | 3. API-validering | Gjort. Se «Gjort i API-valideringen» under planen. |
-| Tekster, layout og innhold | Ikke startet |
+| Arbeidssituasjon (plan 3) | Gjort. Se «Gjort i punkt 3 til 5» under planen. |
+| Arbeid i perioden (plan 4) | Gjort. |
+| Omsorgstilbud og medlemskap (plan 5) | Gjort. |
+| Øvrige tekster, layout og innhold | Ikke startet |
 | Kodegjennomgang | Venter |
 
 ## Plan for rettingene (en porsjon om gangen)
@@ -47,6 +50,14 @@ Denne filen er en arbeidsliste for fase 11 (oppsummering og innsending) i `apps/
 3. **Arbeidssituasjon.** Arbeidsgivere, frilans med oppdrag, selvstendig, opptjening og næring i utlandet, verneplikt, omsorgsstønad og fosterhjem.
 4. **Arbeid i perioden.** Timer og minutter, ukevisning og honorar-variantene.
 5. **Omsorgstilbud og medlemskap.** Disse er de tyngste delene, fordi visningen må porteres fra legacy-pakkene.
+
+### Gjort i punkt 3 til 5
+
+- Arbeidssituasjon, arbeid i perioden, omsorgstilbud og medlemskap viser det samme som v1, med v1-tekstene på bokmål og nynorsk. Dette dekker avvik 6 til 11, 14, 16 og 20.
+- Frilansoppdragene ligger ikke i søknadsdataene. Oppsummeringen henter dem med samme spørring som arbeidssituasjonssteget, så svaret kommer fra cachen.
+- Honorar-variantene i arbeid i perioden er ikke tatt med. v1 setter aldri `gjelderHonorar`, så tekstene vises aldri der heller.
+- Avvik: selvstendig næringsdrivende bruker `VirksomhetSummary` fra `@sif/soknad-forms`. Tekstene og formatet er ikke sjekket mot v1 `VirksomhetFormSummaryAnswers`.
+- Visningen av faste dager og enkeltdager er portert lokalt til `OmsorgstilbudOppsummering.tsx`, fordi v2 ikke kan importere fra legacy-pakkene.
 
 ### Gjort i API-valideringen
 

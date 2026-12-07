@@ -92,7 +92,7 @@ export const OppsummeringSteg = () => {
                             <TidsromOppsummering dto={dto} />
                             <ArbeidssituasjonOppsummering dto={dto} søknadsdata={søknadsdata} />
                             <ArbeidstidOppsummering dto={dto} />
-                            <OmsorgstilbudOppsummering dto={dto} søknadsdata={søknadsdata} />
+                            <OmsorgstilbudOppsummering dto={dto} />
                             <NattevåkOgBeredskapOppsummering søknadsdata={søknadsdata} />
                             <MedlemskapOppsummering dto={dto} />
                             <LegeerklæringOppsummering
