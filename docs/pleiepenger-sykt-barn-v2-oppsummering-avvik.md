@@ -4,6 +4,7 @@ Denne filen er en arbeidsliste for fase 11 (oppsummering og innsending) i `apps/
 
 ## Beslutninger fra utvikleren
 
+- Oppførselen skal følge v2-prinsippene og være lik på tvers av v2-appene. Bare innholdet hentes fra v1.
 - Alle tekster i oppsummeringen skal være ordrett like i v1 og v2, på både bokmål og nynorsk. v2 skal ikke ha nye tekster. Trengs en tekst som ikke finnes i v1, skal utvikleren vurdere den først.
 - Layout og innhold som mangler, skal rettes slik at oppsummeringen blir lik v1.
 - API-valideringen fra v1 skal inn i v2 (se punkt 3).
@@ -16,37 +17,38 @@ Denne filen er en arbeidsliste for fase 11 (oppsummering og innsending) i `apps/
 - v1-oppsummering: `apps/pleiepenger-sykt-barn/src/app/søknad/oppsummering-step/**`. Tekster ligger i `i18n/nb.ts` og `i18n/nn.ts`, og de globale tekstene i `apps/pleiepenger-sykt-barn/src/app/i18n/nb.ts` og `nn.ts`.
 - v1-validering: `apps/pleiepenger-sykt-barn/src/app/validation/apiValuesValidation.ts` og `oppsummering-step/api-validation-summary/ApiValidationSummary.tsx`.
 - Legacy-komponenter som v1 bruker: `MedlemskapSummary`, `VirksomhetFormSummaryAnswers` og tekstene `@forms.utenlandsopphold.*` i `packages/legacy/sif-common-forms-ds`. `TidEnkeltdager`, `TidFasteDager`, `DagerMedTidListe`, `JaNeiSvar`, `FødselsnummerSvar` og `SummaryList` ligger i `packages/legacy/*`.
-  - v2 kan ikke importere fra `packages/legacy`. Det som mangler i `packages/core`, må porteres lokalt i appen.
+    - v2 kan ikke importere fra `packages/legacy`. Det som mangler i `packages/core`, må porteres lokalt i appen.
 - v2-oppsummering:
-  - Steget: `apps/pleiepenger-sykt-barn-v2/src/app/steps/OppsummeringSteg.tsx`.
-  - Seksjonene: `src/app/steps/oppsummering/parts/`, én fil per seksjon.
-  - Tekstene: `src/app/steps/oppsummering/i18n/nb.ts` og `nn.ts`.
-  - DTO-mappingen: `src/app/utils/soknadsdataToSoknadDTO.ts`.
+    - Steget: `apps/pleiepenger-sykt-barn-v2/src/app/steps/OppsummeringSteg.tsx`.
+    - Seksjonene: `src/app/steps/oppsummering/parts/`, én fil per seksjon.
+    - Tekstene: `src/app/steps/oppsummering/i18n/nb.ts` og `nn.ts`.
+    - DTO-mappingen: `src/app/utils/soknadsdataToSoknadDTO.ts`.
 - v2-referanse: `apps/omsorgspengesoknad-v2/src/app/steps/oppsummering/` og skillen `sif-soknad-oppsummering`.
 
 ## Status
 
-| Punkt | Status |
-| --- | --- |
-| 1. Grunnmur og enkle seksjoner | Gjort. Se «Gjort i punkt 1» under planen. |
-| 2. Vedleggs-URL fra `backendUrl` | Gjort. Mapperne er tilbakestilt, `vi.mock` er fjernet fra `soknadsdataToSoknadDTO.test.ts`, og migreringsloggen er oppdatert. |
-| 3. API-validering | Gjort. Se «Gjort i API-valideringen» under planen. |
-| Arbeidssituasjon (plan 3) | Gjort. Se «Gjort i punkt 3 til 5» under planen. |
-| Arbeid i perioden (plan 4) | Gjort. |
-| Omsorgstilbud og medlemskap (plan 5) | Gjort. |
-| Øvrige tekster, layout og innhold | Ikke startet |
+| Punkt                                | Status                                                                                                                        |
+| ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
+| 1. Grunnmur og enkle seksjoner       | Gjort. Se «Gjort i punkt 1» under planen.                                                                                     |
+| 2. Vedleggs-URL fra `backendUrl`     | Gjort. Mapperne er tilbakestilt, `vi.mock` er fjernet fra `soknadsdataToSoknadDTO.test.ts`, og migreringsloggen er oppdatert. |
+| 3. API-validering                    | Gjort. Se «Gjort i API-valideringen» under planen.                                                                            |
+| Arbeidssituasjon (plan 3)            | Gjort. Se «Gjort i punkt 3 til 5» under planen.                                                                               |
+| Arbeid i perioden (plan 4)           | Gjort.                                                                                                                        |
+| Omsorgstilbud og medlemskap (plan 5) | Gjort.                                                                                                                        |
+| Øvrige tekster, layout og innhold | Gjort. |
+| `VirksomhetSummary` mot v1 | Utsatt. Oppsummeringen er felles for flere apper og rettes i `@sif/soknad-forms` til slutt. |
 | Kodegjennomgang | Venter |
 
 ## Plan for rettingene (en porsjon om gangen)
 
 1. **Grunnmur og enkle seksjoner.**
-   - Del `OppsummeringSections.tsx` opp i `steps/oppsummering/parts/`, med én fil per seksjon slik v1 er delt opp.
-   - Flytt over søker, barn, tidsrom med utenlandsopphold, legeerklæring og nattevåk/beredskap med v1-tekstene.
-   - Infoteksten skal stå i `Guide`.
-   - Varselet om manglende vedlegg og feilen ved innsending skal vises slik v1 gjør det.
+    - Del `OppsummeringSections.tsx` opp i `steps/oppsummering/parts/`, med én fil per seksjon slik v1 er delt opp.
+    - Flytt over søker, barn, tidsrom med utenlandsopphold, legeerklæring og nattevåk/beredskap med v1-tekstene.
+    - Infoteksten skal stå i `Guide`.
+    - Varselet om manglende vedlegg og feilen ved innsending skal vises slik v1 gjør det.
 2. **API-validering.**
-   - Lag `validateSøknadDTO` med tester og `ApiValidationSummary`.
-   - Send-knappen skal skjules eller sperres slik som i v1.
+    - Lag `validateSøknadDTO` med tester og `ApiValidationSummary`.
+    - Send-knappen skal skjules eller sperres slik som i v1.
 3. **Arbeidssituasjon.** Arbeidsgivere, frilans med oppdrag, selvstendig, opptjening og næring i utlandet, verneplikt, omsorgsstønad og fosterhjem.
 4. **Arbeid i perioden.** Timer og minutter, ukevisning og honorar-variantene.
 5. **Omsorgstilbud og medlemskap.** Disse er de tyngste delene, fordi visningen må porteres fra legacy-pakkene.
@@ -76,32 +78,32 @@ Denne filen er en arbeidsliste for fase 11 (oppsummering og innsending) i `apps/
 
 ### Avvik fra v1 etter punkt 1
 
-- Innsendingsfeilen er hardkodet på bokmål, fordi v1 ikke hadde nynorsk. Utvikleren må avgjøre om den skal få nynorsk.
-- Utenlandsoppholdet bruker de eksisterende `@sifSoknadForms.utenlandsopphold.*`-tekstene. På nynorsk står «Periode(r) barnet er innlagd» med stor P, mens v1 hadde liten p.
-- Fødselsattest viser én tom-tekst («Ingen fødselsattest er lastet opp»). v1 viste i tillegg standardteksten fra vedleggslista.
-- Når DTO eller barnedata mangler, vises bare «Det oppstod en feil - api-data mangler». Skjemaet, avkrysningen og send-knappen vises ikke.
+- Innsendingsfeilen har fått tekstnøkler under `oppsummeringSteg.innsendingFeilet.*`. Bokmål er ordrett fra v1, og nynorsk er et forslag som utvikleren må godkjenne. Teksten om tilbakeknappen viser til «fortsett»-knappen, men knappen heter «Neste steg» i v2.
+- Utenlandsoppholdet bruker de eksisterende `@sifSoknadForms.utenlandsopphold.*`-tekstene. På nynorsk står «Periode(r) barnet er innlagd» med stor P, mens v1 hadde liten p. Godtatt av utvikleren.
+- Fødselsattest viser én tom-tekst («Ingen fødselsattest er lastet opp»). v1 viste i tillegg standardteksten fra vedleggslista. Godtatt av utvikleren.
+- Når DTO eller barnedata mangler, følger steget v2-mønsteret fra omsorgspengesoknad-v2: skjemaet vises, `SifInfoCard` viser `feil.tittel` og `feil.innhold`, og innsending er sperret. v1 viste bare «Det oppstod en feil - api-data mangler».
 - Varselet om manglende vedlegg ble først vist også ved API-valideringsfeil. Dette er rettet i API-valideringen.
 - Avvik 17 sier `D. MMMM YYYY` for utenlandsopphold. v1 bruker det for søknadsperioden, men `D. MMM YYYY` for opphold, ferie og innleggelsesperioder. v2 følger v1-koden.
 
 ### Kjent problem i testene
 
-16 tester i arbeidssituasjon, arbeidstid og tidsrom feiler med «Could not find required `intl` object» i `useSifValidate`. Appen bruker `react-intl` 12.2.2 og `sif-rhf` bruker 12.2.3, så det lastes to instanser. Problemet har ikke med oppsummeringen å gjøre. Playwright er ikke kjørt etter punkt 1.
+Playwright er ikke kjørt etter punkt 1.
 
 ## Avvik i data
 
 1. **Utledningsdata.** v2 viderefører en feil fra v1 med vilje. Arbeidsgivere som ikke har sluttet før søknadsperioden, havner i `arbeidsforholdAvsluttetFørSøknadsperiode` med `erAnsatt:false, sluttetFørSøknadsdato:true`.
-   - v2 sender `[]` der v1 sendte `undefined`.
-   - v2 sender `{}` når arbeidssituasjonen mangler.
+    - v2 sender `[]` der v1 sendte `undefined`.
+    - v2 sender `{}` når arbeidssituasjonen mangler.
 2. **Vedleggs-URL.** Gjort. Se statustabellen.
 3. **API-validering.** Gjort, med avvikene beskrevet under «Gjort i API-valideringen». v1 stopper innsendingen i disse tilfellene (`validateApiValues`):
-   - søknaden gjelder bare lørdag og/eller søndag (`søkerKunHelgedager`)
-   - omsorgstilbudet er ugyldig: faste dager er 0 timer eller over 37,5 timer, eller listen over enkeltdager er tom
-   - tilleggsinformasjonen om nattevåk eller beredskap er over 1 000 tegn
-   - næringsinntekten eller `varigEndring.inntektEtterEndring` er over 10 000 000
-   - vedlegg eller fødselsattest i API-dataene avviker fra skjemaverdiene
-     - Utelatt i v2 etter avklaring med utvikleren. DTO og visning kommer fra samme søknadsdata.
-   - Ved feil viser v1 `ErrorSummary` med tittelen `apiValidationError.tittel`, feilmeldingen, `navigasjonTilStegInfo` og lenken «Gå til "{stegtittel}"». Send-knappen er skjult.
-   - v2 sperret tidligere innsendingen når selve vedleggskontrollen feilet (`isError`). Dette er fjernet i punkt 1, i tråd med v1 og vedleggsskillen.
+    - søknaden gjelder bare lørdag og/eller søndag (`søkerKunHelgedager`)
+    - omsorgstilbudet er ugyldig: faste dager er 0 timer eller over 37,5 timer, eller listen over enkeltdager er tom
+    - tilleggsinformasjonen om nattevåk eller beredskap er over 1 000 tegn
+    - næringsinntekten eller `varigEndring.inntektEtterEndring` er over 10 000 000
+    - vedlegg eller fødselsattest i API-dataene avviker fra skjemaverdiene
+        - Utelatt i v2 etter avklaring med utvikleren. DTO og visning kommer fra samme søknadsdata.
+    - Ved feil viser v1 `ErrorSummary` med tittelen `apiValidationError.tittel`, feilmeldingen, `navigasjonTilStegInfo` og lenken «Gå til "{stegtittel}"». Send-knappen er skjult.
+    - v2 sperret tidligere innsendingen når selve vedleggskontrollen feilet (`isError`). Dette er fjernet i punkt 1, i tråd med v1 og vedleggsskillen.
 
 ## Avvik i tekster
 
@@ -110,13 +112,13 @@ Denne filen er en arbeidsliste for fase 11 (oppsummering og innsending) i `apps/
 6. **Arbeidsgiver.** v1 har én `Answer` per arbeidsgiver med tittelen «{navn} (organisasjonsnummer {organisasjonsnummer})». v2 har overskriften «Arbeidsgivere» og deretter «navn (orgnr)».
 7. **Normalarbeidstid.** v1 skriver «Jobbet normalt …» (`avsluttet.tid`) når `erAnsatt` er `false`. v2 skriver alltid «Jobber normalt …». v1 viser sluttet-tekstene bare når feature-togglen `spørOmSluttetISøknadsperiode` er på.
 8. **Opptjening i utlandet, utenlandsk næring og verneplikt.**
-   - v1 bruker hele setninger: «Har (ikke) jobbet …», «Utøvde (ikke) verneplikt …».
-   - v1 viser per element «Periode: {periode}» og «Jobbet i {landnavn} som {hva} hos {hvor}».
-   - v2 viser Ja/Nei eller en enkel liste.
-   - Ledeteksten i v2 er «Jobb i annet EØS-land». I v1 er den «Jobbet i annet EØS-land», og nynorsk-versjonen er også feil.
+    - v1 bruker hele setninger: «Har (ikke) jobbet …», «Utøvde (ikke) verneplikt …».
+    - v1 viser per element «Periode: {periode}» og «Jobbet i {landnavn} som {hva} hos {hvor}».
+    - v2 viser Ja/Nei eller en enkel liste.
+    - Ledeteksten i v2 er «Jobb i annet EØS-land». I v1 er den «Jobbet i annet EØS-land», og nynorsk-versjonen er også feil.
 9. **Omsorgsstønad.**
-   - v1 har flertallsform for timer: «{timer, plural, one {# time} other {# timer}}». v2 viser bare tallet.
-   - v2 mangler «Starter {startdato}» og «Slutter {sluttdato}».
+    - v1 har flertallsform for timer: «{timer, plural, one {# time} other {# timer}}». v2 viser bare tallet.
+    - v2 mangler «Starter {startdato}» og «Slutter {sluttdato}».
 10. **Fosterhjem.** v2 mangler disse elementene fra v1:
     - hele eller deler av perioden
     - start- og sluttdato
@@ -147,7 +149,14 @@ Denne filen er en arbeidsliste for fase 11 (oppsummering og innsending) i `apps/
     - v2 mangler normalarbeidstid når brukeren ikke er frilanser.
 15. **Selvstendig.**
     - v1 viser en liste med «Er selvstendig næringsdrivende», «Har flere virksomheter» eller «Har 1 virksomhet», normalarbeidstid og «Næringsvirksomhet som du har lagt inn:» med detaljene. v2 mangler dette.
-    - Sjekk at `VirksomhetSummary` i `@sif/soknad-forms` har de samme tekstene som v1 `VirksomhetFormSummaryAnswers`.
+    - Sjekk at `VirksomhetSummary` i `@sif/soknad-forms` har de samme tekstene som v1 `VirksomhetFormSummaryAnswers`. Forskjeller funnet ved første gjennomgang:
+      - v1 bruker `FormSummary.Answer` per felt. v2 bruker løse linjer og overskrifter med `level="2"`.
+      - v1 viser organisasjonsnummer som eget felt. v2 viser det som «(org.nr. …)» etter landet.
+      - v1 viser næringsinntekten alltid når den finnes. v2 viser den bare for nyoppstartede virksomheter.
+      - Yrkesaktiv: v1 viser «Ja, ble yrkesaktiv {dato}». v2 viser Ja/Nei og datoen under spørsmålsteksten.
+      - Varig endring: v1 har egne ledetekster («Dato for varig endring», «Næringsinntekt etter endring», «Beskrivelse av endring») og viser beskrivelsen som sitat. v2 bruker spørsmålstekstene fra skjemaet.
+      - Regnskapsfører: v1 viser «Ja, {navn}, telefon {telefon}». v2 viser «{navn}, tlf. {telefon}».
+      - Beløp: v1 bruker `TallSvar`, v2 bruker `toLocaleString()`.
 16. **Omsorgstilbud.**
     - v1 viser «Nei» når omsorgstilbudet mangler.
     - Ledeteksten skal være `fremtid.spm.kunFremtid` når søknaden bare gjelder fremtiden, og `fast.header.fortid` når den bare gjelder fortiden.

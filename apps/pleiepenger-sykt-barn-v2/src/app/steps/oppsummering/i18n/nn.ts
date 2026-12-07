@@ -164,7 +164,8 @@ export const oppsummeringStegMessages_nn: Record<keyof typeof oppsummeringStegMe
         'Det er ein feil med {antall, plural, one {dokumentet} other {nokre dokument}} som er lasta opp. {antall, plural, one {Dette} other {Desse}} må du lasta opp på nytt.',
     'oppsummeringSteg.bekrefterOpplysninger.label':
         'Eg stadfestar at opplysningane eg har gjeve er riktige, og at eg ikkje har halde tilbake opplysningar som har tydning for retten min til pleiepengar.',
-    'oppsummeringSteg.apiDataMangler': 'Det oppstod en feil - api-data mangler',
+    'oppsummeringSteg.feil.tittel': 'Søknaden kan ikkje sendast inn',
+    'oppsummeringSteg.feil.innhold': 'Det manglar opplysningar i søknaden. Gå tilbake og fyll inn manglande felt.',
     'oppsummeringSteg.validering.tittel': 'Her har det skjedd ein feil',
     'oppsummeringSteg.validering.navigasjonTilStegInfo':
         'Ver venleg å gå tilbake og sjekk informasjonen du har fylt ut. Når du har gjort det, trykkjer du på "Fortset"-knappen for å gå vidare.',
@@ -179,4 +180,35 @@ export const oppsummeringStegMessages_nn: Record<keyof typeof oppsummeringStegMe
     'oppsummeringSteg.validering.arbeidssituasjon.sn.forHøyInntekt':
         'Oops, no ser me at inntekta du har oppgjeve for verksemda di er for høg.',
     'oppsummeringForm.validation.bekrefterOpplysninger.notChecked': 'Du må stadfeste opplysningane.',
+    'oppsummeringSteg.innsendingFeilet.generell':
+        'Oops, noko gjekk gale - ver venleg og prøv på nytt. Viss feilen held fram, kan du prøve på nytt om litt.',
+    'oppsummeringSteg.innsendingFeilet.ugyldigeTegn': 'Tekst med ugyldige teikn: {tegn}',
+    'oppsummeringSteg.innsendingFeilet.regnskapsførerTlf.feil':
+        'Telefonnummeret til rekneskapsføraren din inneheld ugyldige teikn.',
+    'oppsummeringSteg.innsendingFeilet.regnskapsførerTlf.årsak':
+        'Dette kan skje viss du kopierer telefonnummeret frå ein annan stad og limer det inn i søknaden, då kan det kome med teikn som ikkje er ein del av telefonnummeret.',
+    'oppsummeringSteg.innsendingFeilet.regnskapsførerTlf.løsning':
+        'Gå tilbake til steg 3 i søknaden, og skriv inn telefonnummeret utan å kopiere det frå ein annan stad.',
+    'oppsummeringSteg.innsendingFeilet.regnskapsførerNavn.feil':
+        'Namnet til rekneskapsføraren din inneheld ugyldige teikn.',
+    'oppsummeringSteg.innsendingFeilet.regnskapsførerNavn.årsak':
+        'Dette kan skje viss du kopierer teksten frå ein annan stad og limer han inn i søknaden, då kan det kome med teikn som ikkje er ein del av namnet.',
+    'oppsummeringSteg.innsendingFeilet.regnskapsførerNavn.løsning':
+        'Gå tilbake til steg 3 i søknaden, og skriv inn namnet utan å kopiere det frå ein annan stad.',
+    'oppsummeringSteg.innsendingFeilet.endringBegrunnelse.feil':
+        'Informasjonen om kva som har endra seg i verksemda di, inneheld ugyldige teikn.',
+    'oppsummeringSteg.innsendingFeilet.endringBegrunnelse.årsak':
+        'Dette kan skje viss du kopierer teksten frå ein annan stad og limer han inn i søknaden, då kan det kome med teikn som ikkje er gyldige.',
+    'oppsummeringSteg.innsendingFeilet.endringBegrunnelse.løsning':
+        'Gå tilbake til steg 3 i søknaden, og kontroller feltet, eventuelt skriv inn informasjonen på nytt.',
+    'oppsummeringSteg.innsendingFeilet.ugyldig.intro': 'Søknaden din inneheld ugyldig informasjon.',
+    'oppsummeringSteg.innsendingFeilet.ugyldig.tegn':
+        'Når du sjølv skriv inn tekst i eit felt i søknaden, kan nokre teikn vere ugyldige ut frå informasjonen me ber om. ' +
+        'Dette skjer vanlegvis viss du kopierer og limer inn tekst frå andre stader, då kan det kome med teikn som ikkje høyrer til teksten. Du fiksar dette ved å skrive inn teksten på nytt, utan å kopiere han frå ein annan stad.',
+    'oppsummeringSteg.innsendingFeilet.ugyldig.tilbakeknapp':
+        'Viss du har brukt tilbakeknappen i nettlesaren, kan du ha gitt svar som ikkje let seg kombinere. ' +
+        'Du fiksar dette ved å gå tilbake i søknaden og bruke den blå "fortset"-knappen gjennom dei ulike stega i søknaden. Då får du ei feilmelding viss svara dine ikkje let seg kombinere, og kan rette opp feilen.',
+    'oppsummeringSteg.innsendingFeilet.ugyldig.kontakt':
+        'Viss du har sjekka dette og framleis ikkje kjem vidare, ber me deg kontakte oss på {telefon} for vidare rettleiing.',
+    'oppsummeringSteg.innsendingFeilet.teknisk.tittel': 'Detaljert info (teknisk)',
 };

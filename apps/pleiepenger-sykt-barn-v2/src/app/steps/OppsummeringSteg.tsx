@@ -2,6 +2,7 @@ import { useAppContext } from '@app/context/AppContext';
 import { AppText, useAppIntl } from '@app/i18n';
 import type { Søknadsdata } from '@app/types/Soknadsdata';
 import { SøknadStepId } from '@app/types/SoknadStepId';
+import { BodyLong, Heading, VStack } from '@navikt/ds-react';
 import { useManglendeVedlegg } from '@sif/api/k9-brukerdialog-prosessering';
 import { createSifFormComponents, useSifValidate } from '@sif/rhf';
 import { SøknadStep, SøknadStepForm, useSendSøknad, useSøknadInnsendingPågår, useSøknadsdata } from '@sif/soknad-app';
@@ -52,7 +53,12 @@ export const OppsummeringSteg = () => {
     const vedleggIder = [...fødselsattester, ...legeerklæring].map((vedlegg) => vedlegg.id);
     const { data: manglendeVedleggIder = [], isFetching: sjekkerVedlegg } = useManglendeVedlegg(vedleggIder);
     const harManglendeVedlegg = manglendeVedleggIder.length > 0;
-    const kanSendeInn = dto !== undefined && !harApiValidationErrors && !sjekkerVedlegg && !harManglendeVedlegg;
+    const kanSendeInn =
+        dto !== undefined &&
+        omBarnet !== undefined &&
+        !harApiValidationErrors &&
+        !sjekkerVedlegg &&
+        !harManglendeVedlegg;
 
     const methods = useForm<FormValues>();
     const { sendSøknad: send, sendSøknadError } = useSendSøknad(sendSøknad);
@@ -69,55 +75,65 @@ export const OppsummeringSteg = () => {
             <FormLayout.Guide>
                 <AppText id="oppsummeringSteg.info" />
             </FormLayout.Guide>
-            {!dto || !omBarnet ? (
-                <SifInfoCard variant="error">
-                    <AppText id="oppsummeringSteg.apiDataMangler" />
-                </SifInfoCard>
-            ) : (
-                <SøknadStepForm
-                    stepId={stepId}
-                    methods={methods}
-                    onSubmit={onSubmit}
-                    isFinalSubmit={true}
-                    submitDisabled={!kanSendeInn}>
-                    <FormLayout.Content>
-                        <ApiValidationSummary errors={apiValidationErrors} />
-                        <FormLayout.Summary>
-                            <SøkerOppsummering søker={søker} />
-                            <BarnOppsummering
-                                dto={dto}
-                                omBarnet={omBarnet}
-                                manglendeVedleggIder={manglendeVedleggIder}
-                            />
-                            <TidsromOppsummering dto={dto} />
-                            <ArbeidssituasjonOppsummering dto={dto} søknadsdata={søknadsdata} />
-                            <ArbeidstidOppsummering dto={dto} />
-                            <OmsorgstilbudOppsummering dto={dto} />
-                            <NattevåkOgBeredskapOppsummering søknadsdata={søknadsdata} />
-                            <MedlemskapOppsummering dto={dto} />
-                            <LegeerklæringOppsummering
-                                vedlegg={legeerklæring}
-                                manglendeVedleggIder={manglendeVedleggIder}
-                            />
-                        </FormLayout.Summary>
-                        <Checkbox
-                            name={FormFields.bekrefterOpplysninger}
-                            disabled={innsendingPågår}
-                            validate={validateField(FormFields.bekrefterOpplysninger, getCheckedValidator())}>
-                            <AppText id="oppsummeringSteg.bekrefterOpplysninger.label" />
-                        </Checkbox>
-                        <AriaLiveRegion visible={!harApiValidationErrors && harManglendeVedlegg} politeness="polite">
-                            <SifAlert variant="error">
-                                <AppText
-                                    id="oppsummeringSteg.vedlegg.feil"
-                                    values={{ antall: manglendeVedleggIder.length }}
+            <SøknadStepForm
+                stepId={stepId}
+                methods={methods}
+                onSubmit={onSubmit}
+                isFinalSubmit={true}
+                submitDisabled={!kanSendeInn}>
+                <FormLayout.Content>
+                    {(!dto || !omBarnet) && (
+                        <SifInfoCard variant="error">
+                            <VStack gap="space-8">
+                                <Heading level="2" size="small">
+                                    <AppText id="oppsummeringSteg.feil.tittel" />
+                                </Heading>
+                                <BodyLong>
+                                    <AppText id="oppsummeringSteg.feil.innhold" />
+                                </BodyLong>
+                            </VStack>
+                        </SifInfoCard>
+                    )}
+                    {dto && omBarnet && (
+                        <>
+                            <ApiValidationSummary errors={apiValidationErrors} />
+                            <FormLayout.Summary>
+                                <SøkerOppsummering søker={søker} />
+                                <BarnOppsummering
+                                    dto={dto}
+                                    omBarnet={omBarnet}
+                                    manglendeVedleggIder={manglendeVedleggIder}
                                 />
-                            </SifAlert>
-                        </AriaLiveRegion>
-                        {sendSøknadError && <InnsendingFeiletAlert error={sendSøknadError} />}
-                    </FormLayout.Content>
-                </SøknadStepForm>
-            )}
+                                <TidsromOppsummering dto={dto} />
+                                <ArbeidssituasjonOppsummering dto={dto} søknadsdata={søknadsdata} />
+                                <ArbeidstidOppsummering dto={dto} />
+                                <OmsorgstilbudOppsummering dto={dto} />
+                                <NattevåkOgBeredskapOppsummering søknadsdata={søknadsdata} />
+                                <MedlemskapOppsummering dto={dto} />
+                                <LegeerklæringOppsummering
+                                    vedlegg={legeerklæring}
+                                    manglendeVedleggIder={manglendeVedleggIder}
+                                />
+                            </FormLayout.Summary>
+                        </>
+                    )}
+                    <Checkbox
+                        name={FormFields.bekrefterOpplysninger}
+                        disabled={innsendingPågår}
+                        validate={validateField(FormFields.bekrefterOpplysninger, getCheckedValidator())}>
+                        <AppText id="oppsummeringSteg.bekrefterOpplysninger.label" />
+                    </Checkbox>
+                    <AriaLiveRegion visible={!harApiValidationErrors && harManglendeVedlegg} politeness="polite">
+                        <SifAlert variant="error">
+                            <AppText
+                                id="oppsummeringSteg.vedlegg.feil"
+                                values={{ antall: manglendeVedleggIder.length }}
+                            />
+                        </SifAlert>
+                    </AriaLiveRegion>
+                    {sendSøknadError && <InnsendingFeiletAlert error={sendSøknadError} />}
+                </FormLayout.Content>
+            </SøknadStepForm>
         </SøknadStep>
     );
 };
