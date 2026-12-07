@@ -1,4 +1,4 @@
-import { AppText, useAppIntl } from '@app/i18n';
+import { AppText } from '@app/i18n';
 import { getAppEnv } from '@app/setup/appEnv';
 import type { ArbeidssituasjonSøknadsdata } from '@app/types/ArbeidssituasjonSoknadsdata';
 import { SøknadStepId } from '@app/types/SoknadStepId';
@@ -31,19 +31,19 @@ export const ArbeidssituasjonSteg = () => {
 };
 
 const ArbeidssituasjonStegContent = ({ fraOgMed, tilOgMed }: { fraOgMed: ISODate; tilOgMed: ISODate }) => {
-    const { text } = useAppIntl();
     const arbeidsgivereQuery = useArbeidsgivere(fraOgMed, tilOgMed, {
         inkluderAlleAnsettelsesperioder: true,
         frilansoppdrag: true,
     });
     const env = getAppEnv();
     const visSluttetISøknadsperioden = env.SIF_PUBLIC_FEATURE_VIS_SPM_SLUTTET_I_PERIODE === 'on';
+    const visNormalarbeidstidForIkkeFrilanser = env.SIF_PUBLIC_FEATURE_NORMALARBEIDST_IKKE_FRILANSER === 'on';
 
     const harSynkronisert = useRef(false);
     const { methods, onSubmit } = useSøknadStepForm<ArbeidssituasjonSøknadsdata, ArbeidssituasjonFormValues>({
         stepId,
         toFormValues: toArbeidssituasjonFormValues,
-        toSøknadsdata: (values) => toArbeidssituasjonSøknadsdata(values),
+        toSøknadsdata: (values) => toArbeidssituasjonSøknadsdata(values, visNormalarbeidstidForIkkeFrilanser),
     });
 
     useEffect(() => {
@@ -76,7 +76,7 @@ const ArbeidssituasjonStegContent = ({ fraOgMed, tilOgMed }: { fraOgMed: ISODate
             <SøknadStepForm stepId={stepId} methods={methods} onSubmit={onSubmit} submitDisabled={isLoading}>
                 {isLoading ? (
                     <Box paddingBlock="space-32">
-                        <Loader size="3xlarge" title={text('arbeidssituasjon.laster')} />
+                        <Loader size="3xlarge" />
                     </Box>
                 ) : (
                     <FormLayout.Content>
@@ -99,7 +99,7 @@ const ArbeidssituasjonStegContent = ({ fraOgMed, tilOgMed }: { fraOgMed: ISODate
                         <FrilansSeksjon
                             fraOgMed={fraOgMed}
                             tilOgMed={tilOgMed}
-                            normalarbeidstidForIkkeFrilanser={false}
+                            normalarbeidstidForIkkeFrilanser={visNormalarbeidstidForIkkeFrilanser}
                         />
                         <SelvstendigSeksjon fraOgMed={fraOgMed} tilOgMed={tilOgMed} />
                         <UtlandSeksjon />

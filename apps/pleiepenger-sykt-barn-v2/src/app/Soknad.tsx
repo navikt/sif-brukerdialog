@@ -1,4 +1,5 @@
 import { useAppContext } from '@app/context/AppContext';
+import { getAppEnv } from '@app/setup/appEnv';
 import { APP_YTELSE, MELLOMLAGRING_VERSJON } from '@app/setup/constants';
 import { søknadStepConfig, søknadStepOrder } from '@app/setup/soknadStepConfig';
 import { SøknadStepId } from '@app/types/SoknadStepId';
@@ -25,7 +26,14 @@ import {
 export const Søknad = () => {
     const { text } = useAppIntl();
     const { barn } = useAppContext();
-    const formValuesToSøknadsdata = useMemo(() => createFormValuesToSøknadsdata(barn), [barn]);
+    const formValuesToSøknadsdata = useMemo(
+        () =>
+            createFormValuesToSøknadsdata(barn, {
+                visNormalarbeidstidForIkkeFrilanser:
+                    getAppEnv().SIF_PUBLIC_FEATURE_NORMALARBEIDST_IKKE_FRILANSER === 'on',
+            }),
+        [barn],
+    );
     const location = useLocation();
 
     if (location.pathname.includes('skyra/test')) {

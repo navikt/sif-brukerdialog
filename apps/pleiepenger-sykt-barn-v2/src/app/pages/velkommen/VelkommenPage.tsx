@@ -3,6 +3,8 @@ import { useAppIntl } from '@app/i18n';
 import { BodyLong, VStack } from '@navikt/ds-react';
 import { SøknadVelkommenPage } from '@sif/soknad-app';
 
+import { OmSøknaden } from './om-søknaden/OmSøknaden';
+
 export const VelkommenPage = () => {
     const { text } = useAppIntl();
     const { søker } = useAppContext();
@@ -19,7 +21,8 @@ export const VelkommenPage = () => {
                         <BodyLong>{text('page.velkommen.guide.tekst.2')}</BodyLong>
                     </VStack>
                 ),
-            }}
-        />
+            }}>
+            <OmSøknaden />
+        </SøknadVelkommenPage>
     );
 };

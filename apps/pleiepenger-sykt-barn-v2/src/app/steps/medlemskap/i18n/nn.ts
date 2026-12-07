@@ -1,6 +1,8 @@
 import { medlemskapMessages_nb } from './nb';
 
 export const medlemskapMessages_nn: Record<keyof typeof medlemskapMessages_nb, string> = {
+    '@sifSoknadForms.medlemskapForm.veileder':
+        'Medlemskap i folketrygda er nøkkelen til rettar frå Nav. Om du bur eller jobbar i Noreg, er du vanlegvis medlem. Du kan lese meir om medlemskap på <Lenke>nav.no</Lenke>.',
     '@sifSoknadForms.medlemskapForm.utenlandsopphold.leggTil': 'Legg til nytt utanlandsopphald',
     '@sifSoknadForms.medlemskapForm.validation.harBoddUtenforNorgeSiste12Mnd.yesOrNoIsUnanswered':
         'Du må svare ja eller nei på om du har budd i utlandet i heile eller delar av dei siste 12 månadane.',

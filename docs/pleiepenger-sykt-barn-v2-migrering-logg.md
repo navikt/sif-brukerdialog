@@ -350,6 +350,41 @@ Den egne valideringstesten for genererte skjemaer er senere fjernet. Mapperteste
 
 Etter rettingene i [arbeidslista for oppsummeringen](pleiepenger-sykt-barn-v2-oppsummering-avvik.md) passerer `pnpm lint:tsc`, `pnpm lint:eslint` og `pnpm test`. Brukeren kjørte Playwright 7. desember 2026, og alle scenarier passerte.
 
+## Fase 12: Sluttverifisering
+
+### Tekstgjennomgang
+
+Tekstene i nb og nn er sammenlignet på verdi mellom v1 og v2, inkludert tekster fra rammeverket. V1 er fasit for innholdet.
+
+Rettet i v2:
+
+- Velkomstsiden manglet «Om søknaden», «Om hvordan melde fra om endringer» og personopplysninger. Innholdet er portet med v1-tekstene ordrett. Lenken til endringsmeldingen er lagt i appens egen lenkefil.
+- Veiledningen i medlemskap kommer fra rammeverket. Den nynorske teksten avvek fra v1, så appen overstyrer nøkkelen med v1-ordlyden.
+- 35 valideringstekster i arbeidssituasjon er fjernet. De brukte feilkoder eller feltstier som ingen validator gir, og hadde generiske tekster uten kilde i v1.
+- Lastetittelen «Henter arbeidsgivere» er fjernet. V1 viste lasteindikatoren uten tittel.
+
+Bevisste avvik og v1-tekster som ikke er tatt med:
+
+- Skrivefeil er rettet i v2: «variere», «må vite» og «minutter».
+- 39 v1-tekster er ikke i bruk i v1.
+- Noen v1-tekster finnes i kode, men vises aldri. Det gjelder honorartekstene i oppsummeringen av arbeidstid (`gjelderHonorar` blir aldri satt) og infoteksten om flere barn i omsorgstilbud (komponenten blir aldri brukt). Det gjelder også titlene for EØS-land i oppsummeringen, der v1 bruker andre nøkler, som v2 har.
+- V1 sammenligner vedleggslister som er bygd fra de samme skjemadataene. V2 lagrer bare opplastede vedlegg og sjekker mot backend at de finnes, med v1-teksten `vedleggMangler`.
+- Varselet om bare helgedager i omsorgstilbud vises ikke. V2 stopper slike perioder i tidsrom-steget og i oppsummeringen.
+- Ansvar og samtykke, sidetitler, feilsider, kalender og enkeltdagsdialog eies av rammeverket.
+
+### Verifisering
+
+Kjørt i `apps/pleiepenger-sykt-barn-v2`:
+
+| Kommando            | Resultat             |
+| ------------------- | -------------------- |
+| `pnpm check:types`  | Bestått              |
+| `pnpm lint:eslint`  | Bestått              |
+| `pnpm test`         | Bestått, 102 tester  |
+| `pnpm build`        | Bestått              |
+
+Playwright for velkomstsiden er ikke kjørt.
+
 ## Kartlagte v1-kilder
 
 Stier nedenfor er relative til `apps/pleiepenger-sykt-barn/src/app/søknad/`.

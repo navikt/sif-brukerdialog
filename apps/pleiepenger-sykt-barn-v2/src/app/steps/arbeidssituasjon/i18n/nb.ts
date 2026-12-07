@@ -1,6 +1,5 @@
 /* eslint-disable max-len */
 export const arbeidssituasjonMessages_nb = {
-    'arbeidssituasjon.laster': 'Henter arbeidsgivere',
     'steg.arbeidssituasjon.tittel': 'Arbeidsgivere',
     'steg.arbeidssituasjon.veileder.ingenArbeidsgiverFunnet':
         'Vi har ikke funnet noen arbeidsgivere registrert på deg i AA-registeret.',
@@ -76,70 +75,26 @@ export const arbeidssituasjonMessages_nb = {
     'omsorgsstønad.sluttdato': 'Sluttdato:',
     'fosterhjemsgodtgjørelse.startdato': 'Startdato:',
     'fosterhjemsgodtgjørelse.sluttdato': 'Sluttdato:',
-    'arbeidssituasjonForm.validation.erAnsatt.yesOrNoIsUnanswered': 'Du må svare på spørsmålet.',
-    'arbeidssituasjonForm.validation.erAnsatt.påkrevd': 'Du må svare på spørsmålet.',
-    'arbeidssituasjonForm.validation.sluttetFørSøknadsperiode.yesOrNoIsUnanswered': 'Du må svare på spørsmålet.',
-    'arbeidssituasjonForm.validation.timerPerUke.påkrevd': 'Du må oppgi antall timer.',
-    'arbeidssituasjonForm.validation.timerPerUke.ugyldigTall': 'Oppgi et tall mellom 0,1 og 100.',
     'arbeidssituasjonForm.validation.omsorgsstønad.mottarOmsorgsstønad.yesOrNoIsUnanswered':
         'Du må svare ja eller nei på om du mottar omsorgsstønad.',
-    'arbeidssituasjonForm.validation.omsorgsstønad.antallTimer.påkrevd': 'Du må oppgi antall timer.',
-    'arbeidssituasjonForm.validation.omsorgsstønad.antallTimer.ugyldigTall': 'Oppgi et tall mellom 0,1 og 100.',
-    'arbeidssituasjonForm.validation.omsorgsstønad.mottarOmsorgsstønadIHelePerioden.yesOrNoIsUnanswered':
-        'Du må svare på spørsmålet.',
-    'arbeidssituasjonForm.validation.omsorgsstønad.starterUndeveis.yesOrNoIsUnanswered': 'Du må svare på spørsmålet.',
-    'arbeidssituasjonForm.validation.omsorgsstønad.slutterUnderveis.yesOrNoIsUnanswered': 'Du må svare på spørsmålet.',
-    'arbeidssituasjonForm.validation.omsorgsstønad.slutterUnderveis.starterOgSlutterNei':
-        'Minst ett av svarene må være ja.',
-    'arbeidssituasjonForm.validation.omsorgsstønad.startdato.påkrevd': 'Du må oppgi startdato.',
-    'arbeidssituasjonForm.validation.omsorgsstønad.startdato.ugyldigDato': 'Datoen må være innenfor søknadsperioden.',
-    'arbeidssituasjonForm.validation.omsorgsstønad.sluttdato.påkrevd': 'Du må oppgi sluttdato.',
-    'arbeidssituasjonForm.validation.omsorgsstønad.sluttdato.ugyldigDato': 'Datoen må være innenfor søknadsperioden.',
     'arbeidssituasjonForm.validation.fosterhjemsgodtgjørelse.mottarFosterhjemsgodtgjørelse.yesOrNoIsUnanswered':
         'Du må svare ja eller nei på om du mottar fosterhjemsgodtgjørelse.',
-    'arbeidssituasjonForm.validation.fosterhjemsgodtgjørelse.erFrikjøptFraJobb.yesOrNoIsUnanswered':
-        'Du må svare på spørsmålet.',
-    'arbeidssituasjonForm.validation.fosterhjemsgodtgjørelse.frikjøptBeskrivelse.påkrevd': 'Du må beskrive frikjøpet.',
-    'arbeidssituasjonForm.validation.fosterhjemsgodtgjørelse.mottarFosterhjemsgodtgjørelseIHelePerioden.yesOrNoIsUnanswered':
-        'Du må svare på spørsmålet.',
-    'arbeidssituasjonForm.validation.fosterhjemsgodtgjørelse.starterUndeveis.yesOrNoIsUnanswered':
-        'Du må svare på spørsmålet.',
-    'arbeidssituasjonForm.validation.fosterhjemsgodtgjørelse.slutterUnderveis.yesOrNoIsUnanswered':
-        'Du må svare på spørsmålet.',
-    'arbeidssituasjonForm.validation.fosterhjemsgodtgjørelse.slutterUnderveis.starterOgSlutterNei':
-        'Minst ett av svarene må være ja.',
-    'arbeidssituasjonForm.validation.fosterhjemsgodtgjørelse.startdato.påkrevd': 'Du må oppgi startdato.',
-    'arbeidssituasjonForm.validation.fosterhjemsgodtgjørelse.startdato.ugyldigDato':
-        'Datoen må være innenfor søknadsperioden.',
-    'arbeidssituasjonForm.validation.fosterhjemsgodtgjørelse.sluttdato.påkrevd': 'Du må oppgi sluttdato.',
-    'arbeidssituasjonForm.validation.fosterhjemsgodtgjørelse.sluttdato.ugyldigDato':
-        'Datoen må være innenfor søknadsperioden.',
     'arbeidssituasjonForm.validation.frilans.harHattInntektSomFrilanser.yesOrNoIsUnanswered':
         'Du må svare ja eller nei på om du jobber som frilanser, eller om du mottar honorar.',
-    'arbeidssituasjonForm.validation.frilans.frilanstype.påkrevd': 'Du må velge hvilken inntekt du har.',
     'arbeidssituasjonForm.validation.frilans.misterHonorar.yesOrNoIsUnanswered':
         'Du må svare ja eller nei på om du mister honorar i perioden du søker for.',
     'arbeidssituasjonForm.validation.frilans.startetFørSisteTreHeleMåneder.yesOrNoIsUnanswered':
         'Du må svare ja eller nei på om du startet som frilanser før {dato}.',
-    'arbeidssituasjonForm.validation.frilans.startdato.påkrevd': 'Du må oppgi startdato.',
     'arbeidssituasjonForm.validation.frilans.erFortsattFrilanser.yesOrNoIsUnanswered':
         'Du må svare ja eller nei på om du fortsatt jobber som frilanser.',
-    'arbeidssituasjonForm.validation.frilans.sluttdato.påkrevd': 'Du må oppgi sluttdato.',
-    'arbeidssituasjonForm.validation.frilans.timerPerUke.påkrevd': 'Du må oppgi antall timer.',
-    'arbeidssituasjonForm.validation.frilans.timerPerUke.ugyldigTall': 'Oppgi et tall mellom 0,1 og 100.',
     'arbeidssituasjonForm.validation.selvstendig.harHattInntektSomSN.yesOrNoIsUnanswered':
         'Du må svare ja eller nei på om du er selvstendig næringsdrivende i perioden du søker for.',
     'arbeidssituasjonForm.validation.selvstendig.harFlereVirksomheter.yesOrNoIsUnanswered':
         'Du må svare ja eller nei på om du har flere enn én virksomhet som er aktiv.',
-    'arbeidssituasjonForm.validation.selvstendig.virksomhet.påkrevd': 'Du må legge inn virksomheten.',
-    'arbeidssituasjonForm.validation.selvstendig.timerPerUke.påkrevd': 'Du må oppgi antall timer.',
-    'arbeidssituasjonForm.validation.selvstendig.timerPerUke.ugyldigTall': 'Oppgi et tall mellom 0,1 og 100.',
     'arbeidssituasjonForm.validation.harOpptjeningUtland.yesOrNoIsUnanswered':
         'Du må svare ja eller nei på om du har jobbet som arbeidstaker eller frilanser i et annet EØS-land i løpet av de 3 siste månedene før første dag med pleiepenger.',
-    'arbeidssituasjonForm.validation.opptjeningUtland.listePåkrevd': 'Du må registrere jobb i utlandet.',
     'arbeidssituasjonForm.validation.harUtenlandskNæring.yesOrNoIsUnanswered':
         'Du må svare ja eller nei på om du har jobbet som selvstendig næringsdrivende i et annet EØS-land i løpet av de 3 siste årene før perioden du søker om.',
-    'arbeidssituasjonForm.validation.utenlandskNæring.listePåkrevd': 'Du må registrere næringsvirksomheten.',
     'arbeidssituasjonForm.validation.harVærtEllerErVernepliktig.yesOrNoIsUnanswered':
         'Du må svare ja eller nei på om du utøvde verneplikt på tidspunktet du søker pleiepenger fra.',
 

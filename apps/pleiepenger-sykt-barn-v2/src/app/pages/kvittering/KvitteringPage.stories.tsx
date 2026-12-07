@@ -4,11 +4,11 @@ import { MemoryRouter } from 'react-router-dom';
 
 import { getDevAppSettings } from '../../../../mock/devAppSettings';
 import { applicationIntlMessages } from '../../i18n';
-import { KvitteringPage } from './KvitteringPage';
+import { KvitteringPageContent } from './KvitteringPage';
 
-const meta: Meta<typeof KvitteringPage> = {
+const meta: Meta<typeof KvitteringPageContent> = {
     title: 'Pages/KvitteringPage',
-    component: KvitteringPage,
+    component: KvitteringPageContent,
     decorators: [
         (Story) => {
             if (!document.getElementById('nav:appSettings')) {
@@ -31,4 +31,10 @@ const meta: Meta<typeof KvitteringPage> = {
 
 export default meta;
 
-export const Default: StoryObj<typeof KvitteringPage> = {};
+export const MedArbeidsgivere: StoryObj<typeof KvitteringPageContent> = {
+    args: { visArbeidsgiverinfo: true },
+};
+
+export const UtenArbeidsgivere: StoryObj<typeof KvitteringPageContent> = {
+    args: { visArbeidsgiverinfo: false },
+};

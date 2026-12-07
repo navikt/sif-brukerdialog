@@ -16,12 +16,14 @@ let initialValues: ArbeidssituasjonFormValues;
 let methods: UseFormReturn<ArbeidssituasjonFormValues>;
 let arbeidsgivere: Arbeidsgivere;
 let visSluttetISøknadsperioden: boolean;
+let visNormalarbeidstidForIkkeFrilanser: boolean;
 let hentingFeilet: boolean;
 const commit = vi.fn();
 
 vi.mock('@app/setup/appEnv', () => ({
     getAppEnv: () => ({
         SIF_PUBLIC_FEATURE_VIS_SPM_SLUTTET_I_PERIODE: visSluttetISøknadsperioden ? 'on' : 'off',
+        SIF_PUBLIC_FEATURE_NORMALARBEIDST_IKKE_FRILANSER: visNormalarbeidstidForIkkeFrilanser ? 'on' : 'off',
     }),
 }));
 
@@ -87,6 +89,7 @@ describe('spørsmålsflyten i arbeidssituasjon', () => {
         };
         arbeidsgivere = { organisasjoner: [] };
         visSluttetISøknadsperioden = true;
+        visNormalarbeidstidForIkkeFrilanser = false;
         hentingFeilet = false;
         container = document.createElement('div');
         document.body.appendChild(container);
@@ -141,6 +144,24 @@ describe('spørsmålsflyten i arbeidssituasjon', () => {
         expect(input('ansatt_arbeidsforhold.0.timerPerUke')).not.toBeNull();
         expect(container.textContent).toContain(applicationIntlMessages.nb['arbeidsforhold.ikkeAnsatt.info']);
     });
+
+    it.each([true, false])(
+        'spør om normalarbeidstid for frilansoppdrag hos ikke-frilanser bare når togglen er på (%s)',
+        async (togglePå) => {
+            visNormalarbeidstidForIkkeFrilanser = togglePå;
+            arbeidsgivere = { organisasjoner: [], frilansoppdrag: [{ type: 'x', organisasjonsnummer: '999', navn: 'Oppdrag' }] };
+            initialValues.frilans = { harHattInntektSomFrilanser: YesOrNo.NO, timerPerUke: '5' };
+            await renderSteg();
+            expect(input('frilans.timerPerUke') !== null).toBe(togglePå);
+
+            await act(() =>
+                container
+                    .querySelector('form')!
+                    .dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })),
+            );
+            expect(commit.mock.calls[0][0].frilans.timerPerUke).toBe(togglePå ? 5 : undefined);
+        },
+    );
 
     it('venter på antall virksomheter før registrering og viser veiledning ved flere', async () => {
         initialValues.selvstendig = { harHattInntektSomSN: YesOrNo.YES };

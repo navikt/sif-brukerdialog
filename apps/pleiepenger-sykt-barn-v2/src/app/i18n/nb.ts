@@ -1,3 +1,5 @@
+import { kvitteringPageMessages_nb } from '../pages/kvittering/i18n/nb';
+import { velkommenPageMessages_nb } from '../pages/velkommen/i18n/nb';
 import { arbeidssituasjonMessages_nb } from '../steps/arbeidssituasjon/i18n/nb';
 import { arbeidstidMessages_nb } from '../steps/arbeidstid/i18n/nb';
 import { legeerklæringStegMessages_nb } from '../steps/legeerklæring/i18n/nb';
@@ -9,6 +11,8 @@ import { oppsummeringStegMessages_nb } from '../steps/oppsummering/i18n/nb';
 import { tidsromMessages_nb } from '../steps/tidsrom/i18n/nb';
 
 export const appMessages_nb = {
+    ...kvitteringPageMessages_nb,
+    ...velkommenPageMessages_nb,
     ...arbeidssituasjonMessages_nb,
     ...arbeidstidMessages_nb,
     ...legeerklæringStegMessages_nb,
@@ -19,8 +23,6 @@ export const appMessages_nb = {
     ...oppsummeringStegMessages_nb,
     ...tidsromMessages_nb,
     'application.title': 'Søknad om pleiepenger for sykt barn',
-    'kvittering.documentTitle': 'Vi har mottatt søknaden din',
-    'kvittering.title': 'Vi har mottatt søknaden din om pleiepenger for sykt barn',
     'page.velkommen.guide.ingress': 'Velkommen til søknad om pleiepenger for sykt barn.',
     'page.velkommen.guide.tekst.1':
         'Denne søknaden er for deg som må være borte fra jobb for å ta vare på et barn, eller en person over 18 år, som på grunn av sykdom trenger pleie og omsorg hele tiden.',

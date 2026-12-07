@@ -17,6 +17,7 @@ export const getDevAppSettings = (): AppEnv => ({
     SIF_PUBLIC_USE_ANALYTICS: 'false',
     SIF_PUBLIC_FEATURE_NYNORSK: 'on',
     SIF_PUBLIC_FEATURE_VIS_SPM_SLUTTET_I_PERIODE: 'off',
+    SIF_PUBLIC_FEATURE_NORMALARBEIDST_IKKE_FRILANSER: 'on',
 
     K9_BRUKERDIALOG_PROSESSERING_API_URL: '#',
     K9_BRUKERDIALOG_PROSESSERING_API_SCOPE: 'dev-gcp:dusseldorf:k9-brukerdialog-prosessering',

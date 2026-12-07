@@ -2,7 +2,7 @@
 
 ## Status
 
-Fase 1 til 11 er ferdig og verifisert, inkludert Playwright.
+Fase 1 til 11 er ferdig og verifisert, inkludert Playwright. Fase 12 er i gang.
 
 | Fase | Område                         | Status         |
 | ---- | ------------------------------ | -------------- |
@@ -17,7 +17,7 @@ Fase 1 til 11 er ferdig og verifisert, inkludert Playwright.
 | 9    | Medlemskap                     | Ferdig         |
 | 10   | Legeerklæring og vedlegg       | Ferdig         |
 | 11   | Oppsummering og innsending     | Ferdig         |
-| 12   | Sluttverifisering              | Ikke startet   |
+| 12   | Sluttverifisering              | Pågår          |
 
 Historikk, valideringsresultater og beslutninger fra ferdige faser ligger i [migreringsloggen](pleiepenger-sykt-barn-v2-migrering-logg.md).
 
@@ -114,6 +114,29 @@ Verifisert med Playwright 7. desember 2026.
 6. Vurder og fjern unødvendige appspesifikke komponenter og v1-hjelpere.
 7. Kjør `pnpm check:types`, `pnpm lint:eslint`, `pnpm test` og `pnpm build`.
 8. Brukeren kjører Playwright.
+
+### Status 7. desember 2026
+
+Ferdig:
+
+- Togglen `SIF_PUBLIC_FEATURE_NORMALARBEIDST_IKKE_FRILANSER` er koblet inn som i v1, på i dev og av i prod. Tidligere sendte steget alltid `false`. Steg-testen dekker begge verdiene.
+- Kvitteringen har nå innholdet fra v1, med nb- og nn-tekst ordrett: arbeidsgiverinfo, «Dine pleiepenger» med lenke og Skyra. Arbeidsgiverinfoen vises på samme vilkår som i v1: minst én arbeidsgiver har arbeidsforhold og sluttet ikke før søknadsperioden. Knappen «Tilbake til forsiden» fra `SøknadKvitteringPage` finnes ikke i v1 og er fjernet. Siden følger mønsteret i `omsorgspengesoknad-v2`.
+- Stegrekkefølgen og betingede steg er like v1.
+- Avvikene mellom nb/nn-tekst i v1 og v2 er gått gjennom. Se loggen for detaljer.
+  - Velkomstsiden har fått «Om søknaden», endringsinformasjon og personopplysninger fra v1.
+  - Veiledningen i medlemskap bruker v1-ordlyden også på nynorsk.
+  - Oppdiktede og døde valideringstekster i arbeidssituasjon er fjernet.
+  - Alle tekster som bare finnes i v2, har en sporbar kilde.
+  - De gjenværende v1-tekstene som mangler, er ubrukte i v1, kan ikke vises i v2 eller eies av rammeverket.
+- Ingen legacy-importer i `src`, `package.json` eller CSS (punkt 4).
+- Dockerfile er lik referanseappen bortsett fra app og scope (punkt 5).
+- `pnpm check:types`, `pnpm lint:eslint`, `pnpm test` og `pnpm build` er grønne (punkt 7).
+
+Gjenstår:
+
+- Punkt 2, 3 og 6 over.
+- Avklare om `Dockerfile.dockerignore` skal beholdes. Referanseappen har den ikke, men `omsorgsdager-aleneomsorg-dialog-v2` har den.
+- Brukeren kjører Playwright for velkomstsiden og for kvitteringen med og uten arbeidsgiver.
 
 ## Sperrer og hovedrisiko
 

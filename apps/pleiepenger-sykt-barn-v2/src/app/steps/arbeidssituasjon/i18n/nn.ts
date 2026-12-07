@@ -3,7 +3,6 @@ import { arbeidssituasjonMessages_nb } from './nb';
 
 export const arbeidssituasjonMessages_nn: Record<keyof typeof arbeidssituasjonMessages_nb, string> = {
     ...arbeidssituasjonMessages_nb,
-    'arbeidssituasjon.laster': 'Hentar arbeidsgjevarar',
     'steg.arbeidssituasjon.tittel': 'Arbeidsgjevarar',
     'steg.arbeidssituasjon.veileder.ingenArbeidsgiverFunnet':
         'Me har ikkje funne nokon arbeidsgjevarar registrert på deg i AA-registeret.',

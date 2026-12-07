@@ -1,4 +1,6 @@
 export const medlemskapMessages_nb = {
+    '@sifSoknadForms.medlemskapForm.veileder':
+        'Medlemskap i folketrygden er nøkkelen til rettigheter fra Nav. Hvis du bor eller jobber i Norge er du vanligvis medlem. Du kan lese mer om medlemskap på <Lenke>nav.no</Lenke>.',
     '@sifSoknadForms.medlemskapForm.utenlandsopphold.leggTil': 'Legg til nytt utenlandsopphold',
     '@sifSoknadForms.medlemskapForm.validation.harBoddUtenforNorgeSiste12Mnd.yesOrNoIsUnanswered':
         'Du må svare ja eller nei på om du har bodd i utlandet i hele eller deler av de siste 12 månedene.',
