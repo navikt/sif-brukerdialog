@@ -20,53 +20,53 @@ export type AndreLivsoppholdsytelserVarselVariant = (typeof ANDRE_LIVSOPPHOLDSYT
 /** Tekster som kommer fra backend */
 const andreLivsoppholdsytelserOppgaveTekster = {
     MOTTAR_ARBEIDSAVKLARINGSPENGER:
-        'Vi har fått opplysninger om at du i perioden {periode} mottar arbeidsavklaringspenger. Du kan ikke få aktivitetspenger samtidig som du mottar arbeidsavklaringspenger.',
+        '[EKSEMPELTEKST (riktig tekst kommer fra backend)] Vi har fått opplysninger om at du i perioden {periode} mottar arbeidsavklaringspenger. Du kan ikke få aktivitetspenger samtidig som du mottar arbeidsavklaringspenger.',
     MOTTAR_TILTAKSPENGER:
-        'Vi har fått opplysninger om at du i perioden {periode} mottar tiltakspenger. Du kan ikke få aktivitetspenger samtidig som du mottar tiltakspenger.',
+        '[EKSEMPELTEKST (riktig tekst kommer fra backend)] Vi har fått opplysninger om at du i perioden {periode} mottar tiltakspenger. Du kan ikke få aktivitetspenger samtidig som du mottar tiltakspenger.',
     MOTTAR_KVALIFISERINGSSTØNAD:
-        'Vi har fått opplysninger om at du i perioden {periode} mottar kvalifiseringsstønad. Du kan ikke få aktivitetspenger samtidig som du mottar kvalifiseringsstønad.',
+        '[EKSEMPELTEKST (riktig tekst kommer fra backend)] Vi har fått opplysninger om at du i perioden {periode} mottar kvalifiseringsstønad. Du kan ikke få aktivitetspenger samtidig som du mottar kvalifiseringsstønad.',
     MOTTAR_DAGPENGER:
-        'Vi har fått opplysninger om at du i perioden {periode} mottar dagpenger. Du kan ikke få aktivitetspenger samtidig som du mottar dagpenger.',
+        '[EKSEMPELTEKST (riktig tekst kommer fra backend)] Vi har fått opplysninger om at du i perioden {periode} mottar dagpenger. Du kan ikke få aktivitetspenger samtidig som du mottar dagpenger.',
     MOTTAR_FORELDREPENGER:
-        'Vi har fått opplysninger om at du i perioden {periode} mottar foreldrepenger. Du kan ikke få aktivitetspenger samtidig som du mottar foreldrepenger.',
+        '[EKSEMPELTEKST (riktig tekst kommer fra backend)] Vi har fått opplysninger om at du i perioden {periode} mottar foreldrepenger. Du kan ikke få aktivitetspenger samtidig som du mottar foreldrepenger.',
     MOTTAR_SVANGERSKAPSPENGER:
-        'Vi har fått opplysninger om at du i perioden {periode} mottar svangerskapspenger. Du kan ikke få aktivitetspenger samtidig som du mottar svangerskapspenger.',
+        '[EKSEMPELTEKST (riktig tekst kommer fra backend)] Vi har fått opplysninger om at du i perioden {periode} mottar svangerskapspenger. Du kan ikke få aktivitetspenger samtidig som du mottar svangerskapspenger.',
     MOTTAR_UFØRETRYGD:
-        'Vi har fått opplysninger om at du i perioden {periode} mottar uføretrygd. Du kan ikke få aktivitetspenger samtidig som du mottar uføretrygd.',
+        '[EKSEMPELTEKST (riktig tekst kommer fra backend)] Vi har fått opplysninger om at du i perioden {periode} mottar uføretrygd. Du kan ikke få aktivitetspenger samtidig som du mottar uføretrygd.',
     MOTTAR_INTRODUKSJONSSTØNAD:
-        'Vi har fått opplysninger om at du i perioden {periode} mottar introduksjonsstønad. Du kan ikke få aktivitetspenger samtidig som du mottar introduksjonsstønad.',
+        '[EKSEMPELTEKST (riktig tekst kommer fra backend)] Vi har fått opplysninger om at du i perioden {periode} mottar introduksjonsstønad. Du kan ikke få aktivitetspenger samtidig som du mottar introduksjonsstønad.',
     MOTTAR_BARNEPENSJON:
-        'Vi har fått opplysninger om at du i perioden {periode} mottar barnepensjon. Du kan ikke få aktivitetspenger samtidig som du mottar barnepensjon.',
+        '[EKSEMPELTEKST (riktig tekst kommer fra backend)] Vi har fått opplysninger om at du i perioden {periode} mottar barnepensjon. Du kan ikke få aktivitetspenger samtidig som du mottar barnepensjon.',
     MOTTAR_ANNEN_YTELSE:
-        'Vi har fått opplysninger om at du i perioden {periode} mottar en annen livsoppholdsytelse. Du kan ikke få aktivitetspenger samtidig som du mottar denne ytelsen.',
+        '[EKSEMPELTEKST (riktig tekst kommer fra backend)] Vi har fått opplysninger om at du i perioden {periode} mottar en annen livsoppholdsytelse. Du kan ikke få aktivitetspenger samtidig som du mottar denne ytelsen.',
     UDEFINERT:
-        'Vi har fått opplysninger om at du i perioden {periode} mottar en livsoppholdsytelse. Du kan ikke få aktivitetspenger samtidig som du mottar denne ytelsen.',
+        '[EKSEMPELTEKST (riktig tekst kommer fra backend)] Vi har fått opplysninger om at du i perioden {periode} mottar en livsoppholdsytelse. Du kan ikke få aktivitetspenger samtidig som du mottar denne ytelsen.',
 } satisfies Record<AndreLivsoppholdsytelserIkkeOppfyltÅrsak, string>;
 
 /** Tekster som kommer fra backend */
 const andreLivsoppholdsytelserOpphørOppgaveTekster = {
     MOTTAR_ARBEIDSAVKLARINGSPENGER:
-        'Vi har fått opplysninger om at du fra {fom} mottar arbeidsavklaringspenger. Du kan ikke få aktivitetspenger samtidig som du mottar arbeidsavklaringspenger.',
+        '[EKSEMPELTEKST (riktig tekst kommer fra backend)] Vi har fått opplysninger om at du fra {fom} mottar arbeidsavklaringspenger. Du kan ikke få aktivitetspenger samtidig som du mottar arbeidsavklaringspenger.',
     MOTTAR_TILTAKSPENGER:
-        'Vi har fått opplysninger om at du fra {fom} mottar tiltakspenger. Du kan ikke få aktivitetspenger samtidig som du mottar tiltakspenger.',
+        '[EKSEMPELTEKST (riktig tekst kommer fra backend)] Vi har fått opplysninger om at du fra {fom} mottar tiltakspenger. Du kan ikke få aktivitetspenger samtidig som du mottar tiltakspenger.',
     MOTTAR_KVALIFISERINGSSTØNAD:
-        'Vi har fått opplysninger om at du fra {fom} mottar kvalifiseringsstønad. Du kan ikke få aktivitetspenger samtidig som du mottar kvalifiseringsstønad.',
+        '[EKSEMPELTEKST (riktig tekst kommer fra backend)] Vi har fått opplysninger om at du fra {fom} mottar kvalifiseringsstønad. Du kan ikke få aktivitetspenger samtidig som du mottar kvalifiseringsstønad.',
     MOTTAR_DAGPENGER:
-        'Vi har fått opplysninger om at du fra {fom} mottar dagpenger. Du kan ikke få aktivitetspenger samtidig som du mottar dagpenger.',
+        '[EKSEMPELTEKST (riktig tekst kommer fra backend)] Vi har fått opplysninger om at du fra {fom} mottar dagpenger. Du kan ikke få aktivitetspenger samtidig som du mottar dagpenger.',
     MOTTAR_FORELDREPENGER:
-        'Vi har fått opplysninger om at du fra {fom} mottar foreldrepenger. Du kan ikke få aktivitetspenger samtidig som du mottar foreldrepenger.',
+        '[EKSEMPELTEKST (riktig tekst kommer fra backend)] Vi har fått opplysninger om at du fra {fom} mottar foreldrepenger. Du kan ikke få aktivitetspenger samtidig som du mottar foreldrepenger.',
     MOTTAR_SVANGERSKAPSPENGER:
-        'Vi har fått opplysninger om at du fra {fom} mottar svangerskapspenger. Du kan ikke få aktivitetspenger samtidig som du mottar svangerskapspenger.',
+        '[EKSEMPELTEKST (riktig tekst kommer fra backend)] Vi har fått opplysninger om at du fra {fom} mottar svangerskapspenger. Du kan ikke få aktivitetspenger samtidig som du mottar svangerskapspenger.',
     MOTTAR_UFØRETRYGD:
-        'Vi har fått opplysninger om at du fra {fom} mottar uføretrygd. Du kan ikke få aktivitetspenger samtidig som du mottar uføretrygd.',
+        '[EKSEMPELTEKST (riktig tekst kommer fra backend)] Vi har fått opplysninger om at du fra {fom} mottar uføretrygd. Du kan ikke få aktivitetspenger samtidig som du mottar uføretrygd.',
     MOTTAR_INTRODUKSJONSSTØNAD:
-        'Vi har fått opplysninger om at du fra {fom} mottar introduksjonsstønad. Du kan ikke få aktivitetspenger samtidig som du mottar introduksjonsstønad.',
+        '[EKSEMPELTEKST (riktig tekst kommer fra backend)] Vi har fått opplysninger om at du fra {fom} mottar introduksjonsstønad. Du kan ikke få aktivitetspenger samtidig som du mottar introduksjonsstønad.',
     MOTTAR_BARNEPENSJON:
-        'Vi har fått opplysninger om at du fra {fom} mottar barnepensjon. Du kan ikke få aktivitetspenger samtidig som du mottar barnepensjon.',
+        '[EKSEMPELTEKST (riktig tekst kommer fra backend)] Vi har fått opplysninger om at du fra {fom} mottar barnepensjon. Du kan ikke få aktivitetspenger samtidig som du mottar barnepensjon.',
     MOTTAR_ANNEN_YTELSE:
-        'Vi har fått opplysninger om at du fra {fom} mottar en annen livsoppholdsytelse. Du kan ikke få aktivitetspenger samtidig som du mottar denne ytelsen.',
+        '[EKSEMPELTEKST (riktig tekst kommer fra backend)] Vi har fått opplysninger om at du fra {fom} mottar en annen livsoppholdsytelse. Du kan ikke få aktivitetspenger samtidig som du mottar denne ytelsen.',
     UDEFINERT:
-        'Vi har fått opplysninger om at du fra {fom} mottar en livsoppholdsytelse. Du kan ikke få aktivitetspenger samtidig som du mottar denne ytelsen.',
+        '[EKSEMPELTEKST (riktig tekst kommer fra backend)] Vi har fått opplysninger om at du fra {fom} mottar en livsoppholdsytelse. Du kan ikke få aktivitetspenger samtidig som du mottar denne ytelsen.',
 } satisfies Record<AndreLivsoppholdsytelserIkkeOppfyltÅrsak, string>;
 
 /**
