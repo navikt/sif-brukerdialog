@@ -67,6 +67,14 @@ export const ungInnsyn_messages_nb = {
     '@ungInnsyn.lovlenke.folketrygdloven_25_13_tredje_ledd': '§ 25-13 tredje ledd i folketrygdloven (lovdata.no)',
     '@ungInnsyn.lovlenke.forskriftAktivitetspenger_2':
         '§ 2 i forskrift om forsøk med aktivitetspenger for unge (forsøket Et enklere Nav), Trondheim kommune, Trøndelag (lovdata.no)',
+    '@ungInnsyn.lovlenke.forskriftAktivitetspenger_4':
+        '§ 4 i forskrift om forsøk med aktivitetspenger for unge (forsøket Et enklere Nav), Trondheim kommune, Trøndelag (lovdata.no)',
+    '@ungInnsyn.lovlenke.forskriftAktivitetspenger_6':
+        '§ 6 i forskrift om forsøk med aktivitetspenger for unge (forsøket Et enklere Nav), Trondheim kommune, Trøndelag (lovdata.no)',
+    '@ungInnsyn.lovlenke.forskriftAktivitetspenger_8':
+        '§ 8 i forskrift om forsøk med aktivitetspenger for unge (forsøket Et enklere Nav), Trondheim kommune, Trøndelag (lovdata.no)',
+    '@ungInnsyn.lovlenke.forskriftAktivitetspenger_14':
+        '§ 14 i forskrift om forsøk med aktivitetspenger for unge (forsøket Et enklere Nav), Trondheim kommune, Trøndelag (lovdata.no)',
 
     /** OppgaveMessages */
     '@ungInnsyn.oppgavestatus.LØST': 'Løst',
