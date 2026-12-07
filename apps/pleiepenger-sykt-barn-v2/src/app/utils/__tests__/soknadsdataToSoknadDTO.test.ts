@@ -113,6 +113,54 @@ describe('søknadsdataToSøknadDTO', () => {
         ).toBe(true);
     });
 
+    it.each([
+        {
+            variant: 'hele perioden og frikjøpt',
+            omsorgsstønad: { mottarOmsorgsstønad: true, mottarHelePerioden: true, antallTimerIUken: 10 },
+            fosterhjemsgodtgjørelse: {
+                mottarFosterhjemsgodtgjørelse: true,
+                erFrikjøptFraJobb: true,
+                frikjøptBeskrivelse: 'Frikjøpt fra arbeid hele perioden.',
+            },
+        },
+        {
+            variant: 'deler av perioden og ikke frikjøpt',
+            omsorgsstønad: {
+                mottarOmsorgsstønad: true,
+                mottarHelePerioden: false,
+                antallTimerIUken: 10,
+                startdato: dateToISODate('2026-12-02'),
+                sluttdato: dateToISODate('2026-12-08'),
+            },
+            fosterhjemsgodtgjørelse: {
+                mottarFosterhjemsgodtgjørelse: true,
+                erFrikjøptFraJobb: false,
+                mottarHelePerioden: false,
+                startdato: dateToISODate('2026-12-02'),
+                sluttdato: dateToISODate('2026-12-08'),
+            },
+        },
+    ])(
+        'gir gyldig søknad mot API-skjemaet med omsorgsstønad og fosterhjemsgodtgjørelse for $variant',
+        ({ omsorgsstønad, fosterhjemsgodtgjørelse }) => {
+            const data = søknadsdata();
+            data[SøknadStepId.ARBEIDSSITUASJON] = {
+                ...data[SøknadStepId.ARBEIDSSITUASJON]!,
+                omsorgsstønad,
+                fosterhjemsgodtgjørelse,
+            };
+
+            const dto = søknadsdataToSøknadDTO({ søker, søknadsdata: data, språk: 'nb' });
+
+            expect(
+                pleiepengerSyktBarnSoknad.zPleiepengerSyktBarnSøknad.safeParse({
+                    ...dto,
+                    harBekreftetOpplysninger: true,
+                }).success,
+            ).toBe(true);
+        },
+    );
+
     it('legger arbeidsgivere som ikke har sluttet før perioden i utledningsdata, som v1', () => {
         const data = søknadsdata();
         data[SøknadStepId.ARBEIDSSITUASJON]!.arbeidsgivere = [

@@ -312,7 +312,7 @@ Brukeren har kjørt `pnpm --dir apps/pleiepenger-sykt-barn-v2 pw:run` etter endr
 
 ## Fase 11: Oppsummering og innsending
 
-Status: implementert 7. desember 2026. Venter på at brukeren kjører Playwright.
+Status: ferdig og verifisert med Playwright 7. desember 2026.
 
 Resultat:
 
@@ -320,9 +320,9 @@ Resultat:
 - Hver seksjon har redigeringslenke til riktig steg.
 - En samlet mapper bygger hele `PleiepengerSyktBarnSøknadWritable` fra søknadsdata. Obligatoriske og betingede steg må være fullstendige.
 - `dataBruktTilUtledningAnnetData` beholder v1-formatet og lagrer brukerens arbeidsforholdsvalg.
-- Vedleggs-URL-er hentes fra `backendUrl`, som lagres ved opplasting. Innsending sperres mens vedlegg kontrolleres, når vedlegg mangler og når kontrollen feiler.
+- Vedleggs-URL-er hentes fra `backendUrl`, som lagres ved opplasting. Innsending sperres mens vedlegg kontrolleres og når vedlegg mangler. En feilet kontroll sperrer ikke, som i v1.
 - Innsendingen bruker `useSendSøknad` og generert `PleiepengerSyktBarnController`.
-- API-02 er rettet i felles codegen-postprosessering. Avledede Zod-skjema utelater diskriminatoren fra basisskjemaet før variantens literal valideres.
+- API-02 er rettet i codegen-postprosesseringen til `k9-brukerdialog-prosessering-api`, avgrenset til PSB-søknaden. Avledede Zod-skjema utelater diskriminatoren fra basisskjemaet før variantens literal valideres.
 - Playwright-scenariet bekrefter at manglende samtykke gir valideringsfeil, fanger innsendingen, validerer hele request-bodyen og forventer kvittering.
 
 ### Verifisering
@@ -346,9 +346,9 @@ Kjørt i `packages/api/k9-brukerdialog-prosessering-api`:
 | `pnpm lint:tsc`                                                          | Bestått  |
 | `pnpm lint:eslint`                                                       | Bestått  |
 
-Valideringstesten dekker gyldige og ugyldige diskriminatorer, påkrevde variantfelt og to komplette payload-scenarioer.
+Den egne valideringstesten for genererte skjemaer er senere fjernet. Mappertestene validerer hele payloaden mot generert Zod-schema, også for alle varianter av omsorgsstønad og fosterhjemsgodtgjørelse.
 
-Playwright er oppdatert, men ikke kjørt. Brukeren må kjøre `pnpm --dir apps/pleiepenger-sykt-barn-v2 pw:run`.
+Etter rettingene i [arbeidslista for oppsummeringen](pleiepenger-sykt-barn-v2-oppsummering-avvik.md) passerer `pnpm lint:tsc`, `pnpm lint:eslint` og `pnpm test`. Brukeren kjørte Playwright 7. desember 2026, og alle scenarier passerte.
 
 ## Kartlagte v1-kilder
 

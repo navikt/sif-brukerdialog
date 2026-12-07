@@ -37,7 +37,7 @@ Denne filen er en arbeidsliste for fase 11 (oppsummering og innsending) i `apps/
 | Omsorgstilbud og medlemskap (plan 5) | Gjort.                                                                                                                        |
 | Øvrige tekster, layout og innhold | Gjort. |
 | `VirksomhetSummary` mot v1 | Utsatt. Oppsummeringen er felles for flere apper og rettes i `@sif/soknad-forms` til slutt. |
-| Kodegjennomgang | Punkt 24 til 26 er gjort. Punkt 22 venter på avklaring. |
+| Kodegjennomgang | Gjort. |
 
 ## Plan for rettingene (en porsjon om gangen)
 
@@ -85,9 +85,9 @@ Denne filen er en arbeidsliste for fase 11 (oppsummering og innsending) i `apps/
 - Varselet om manglende vedlegg ble først vist også ved API-valideringsfeil. Dette er rettet i API-valideringen.
 - Avvik 17 sier `D. MMMM YYYY` for utenlandsopphold. v1 bruker det for søknadsperioden, men `D. MMM YYYY` for opphold, ferie og innleggelsesperioder. v2 følger v1-koden.
 
-### Kjent problem i testene
+### Playwright
 
-Playwright er ikke kjørt etter punkt 1.
+Playwright er kjørt 7. desember 2026, og alle scenarier passerer.
 
 ## Avvik i data
 
@@ -181,7 +181,7 @@ Playwright er ikke kjørt etter punkt 1.
 
 ## Kodegjennomgang (tas etter rettingene)
 
-22. **Codegen.** `omitBaseZodDiscriminator` i `packages/tooling/codegen/codegenUtils.js` treffer også `zYtelse.and(...)` i 10 skjemaer i `k9-sak-innsyn-api` og `sif-innsyn-api`. Valideringen blir fortsatt riktig, men neste codegen gir endringer i API-er som ikke har noe med PSB å gjøre. Det er en endring på tvers av workspaces, som AGENTS.md krever at avklares først. Vurder å begrense regelen til `pleiepenger-sykt-barn-soknad`.
+22. **Codegen.** Løst. `omitBaseZodDiscriminator` er flyttet fra de felles reglene i `@sif/codegen` til postprosesseringen i `k9-brukerdialog-prosessering-api`, og gjelder bare `pleiepenger-sykt-barn-soknad/zod.gen.ts`. Andre API-er påvirkes ikke ved neste codegen.
 23. **Struktur.** Løst i punkt 1. `OppsummeringSections.tsx` er delt opp i `parts/`, og alle filene er formatert med Prettier.
 24. **`omsorgstilbudToSoknadDTO`.** Løst. Mapperen ligger i egen fil, og ukedagene bruker én felles hjelpefunksjon.
 25. **Unødvendig logikk.** Løst.
@@ -190,6 +190,6 @@ Playwright er ikke kjørt etter punkt 1.
     - ~~Fødselsattestene beregnes både i steget og i `BarnOppsummering`.~~ Løst i punkt 1.
     - `formatVarighet` var ubrukt og er fjernet.
 26. **Tester.** Løst.
-    - `generatedSoknadZod.test.ts` er fjernet. Skjemavalideringen av hele DTO-en i `soknadsdataToSoknadDTO.test.ts` dekker de genererte skjemaene for ekte data. Den ubrukte fixturen `enkelSoknadDTO.ts` er også fjernet.
+    - `generatedSoknadZod.test.ts` er fjernet. Mappertestene validerer hele DTO-en mot det genererte skjemaet, også for alle varianter av omsorgsstønad og fosterhjemsgodtgjørelse. Den ubrukte fixturen `enkelSoknadDTO.ts` er også fjernet.
     - Testene i `soknadsdataToSoknadDTO.test.ts` er delt opp med én regel per test. Faste dager i omsorgstilbudet har fått egen test.
     - Både Playwright og enhetstesten sjekker fortsatt hele forespørselen. Enhetstesten sjekker mappingen fra søknadsdata, og Playwright sjekker hele kjeden fra skjema til forespørsel.

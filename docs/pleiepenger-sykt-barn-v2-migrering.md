@@ -2,7 +2,7 @@
 
 ## Status
 
-Fase 1 til 10 er ferdig og verifisert, inkludert Playwright. Fase 11 er implementert og venter på at brukeren kjører Playwright.
+Fase 1 til 11 er ferdig og verifisert, inkludert Playwright.
 
 | Fase | Område                         | Status         |
 | ---- | ------------------------------ | -------------- |
@@ -16,7 +16,7 @@ Fase 1 til 10 er ferdig og verifisert, inkludert Playwright. Fase 11 er implemen
 | 8    | Nattevåk og beredskap          | Ferdig         |
 | 9    | Medlemskap                     | Ferdig         |
 | 10   | Legeerklæring og vedlegg       | Ferdig         |
-| 11   | Oppsummering og innsending     | Implementert   |
+| 11   | Oppsummering og innsending     | Ferdig         |
 | 12   | Sluttverifisering              | Ikke startet   |
 
 Historikk, valideringsresultater og beslutninger fra ferdige faser ligger i [migreringsloggen](pleiepenger-sykt-barn-v2-migrering-logg.md).
@@ -100,7 +100,9 @@ Verifisert med Playwright 4. desember 2026.
 
 Implementasjon og verifisering er dokumentert i [migreringsloggen](pleiepenger-sykt-barn-v2-migrering-logg.md#fase-11-oppsummering-og-innsending).
 
-Oppsummeringen bruker `FormSummary`, viser alle søknadsdata og sender generert `PleiepengerSyktBarnSøknadWritable` gjennom `useSendSøknad`. Playwright-scenariet fanger og validerer hele request-bodyen. Brukeren må kjøre Playwright før fasen markeres som ferdig og verifisert.
+Oppsummeringen bruker `FormSummary`, viser alle søknadsdata og sender generert `PleiepengerSyktBarnSøknadWritable` gjennom `useSendSøknad`. Playwright-scenariet fanger og validerer hele request-bodyen. Avvikene mot v1 og kodegjennomgangen er dokumentert i [arbeidslista for oppsummeringen](pleiepenger-sykt-barn-v2-oppsummering-avvik.md).
+
+Verifisert med Playwright 7. desember 2026.
 
 ## Fase 12: Sluttverifisering
 
@@ -117,9 +119,9 @@ Oppsummeringen bruker `FormSummary`, viser alle søknadsdata og sender generert 
 
 | ID     | Status              | Problem                                                                                 | Neste handling                                                                                               |
 | ------ | ------------------- | --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| API-02 | Uavklart            | TypeScript-typene og Zod-schemaene krever ulike verdier for enkelte diskriminatorer.    | Avklar API/codegen før hele payloaden valideres med generert Zod-schema. Ikke endre genererte filer manuelt. |
+| API-02 | Løst                | TypeScript-typene og Zod-schemaene krever ulike verdier for enkelte diskriminatorer.    | Rettet i codegen-postprosesseringen for PSB-søknaden, se punkt 22 i [arbeidslista](pleiepenger-sykt-barn-v2-oppsummering-avvik.md). |
 | AV-02  | Løst                | Nattevåk og beredskap inngikk foreløpig alltid.                                         | `isIncluded` følger ja-svar i fortid eller fremtid for omsorgstilbud.                                        |
-| OBS-01 | Beslutning gjenstår | V1 kan ta med pågående arbeidsforhold i data for forhold avsluttet før søknadsperioden. | Avklar riktig utledning før dataen implementeres.                                                            |
+| OBS-01 | Løst                | V1 kan ta med pågående arbeidsforhold i data for forhold avsluttet før søknadsperioden. | V2 viderefører v1-utledningen med vilje. Enhetstesten låser oppførselen.                                     |
 
 Andre hovedrisikoer:
 
