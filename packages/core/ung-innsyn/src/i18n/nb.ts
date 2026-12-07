@@ -73,6 +73,8 @@ export const ungInnsyn_messages_nb = {
         '§ 6 i forskrift om forsøk med aktivitetspenger for unge (forsøket Et enklere Nav), Trondheim kommune, Trøndelag (lovdata.no)',
     '@ungInnsyn.lovlenke.forskriftAktivitetspenger_8':
         '§ 8 i forskrift om forsøk med aktivitetspenger for unge (forsøket Et enklere Nav), Trondheim kommune, Trøndelag (lovdata.no)',
+    '@ungInnsyn.lovlenke.forskriftAktivitetspenger_14':
+        '§ 14 i forskrift om forsøk med aktivitetspenger for unge (forsøket Et enklere Nav), Trondheim kommune, Trøndelag (lovdata.no)',
 
     /** OppgaveMessages */
     '@ungInnsyn.oppgavestatus.LØST': 'Løst',

@@ -38,6 +38,10 @@ const forskriftAktivitetspenger8_aktivitet: Lovlenke = {
     url: 'https://lovdata.no/dokument/LF/forskrift/2026-09-27-1944/KAPITTEL_2#%C2%A78',
     tekstKey: '@ungInnsyn.lovlenke.forskriftAktivitetspenger_8',
 };
+const forskriftAktivitetspenger14_inntekt: Lovlenke = {
+    url: 'https://lovdata.no/dokument/LF/forskrift/2026-09-27-1944/KAPITTEL_2#%C2%A714',
+    tekstKey: '@ungInnsyn.lovlenke.forskriftAktivitetspenger_14',
+};
 
 const upy = [arbeidsmarkedsloven13, forskriftUpy11];
 
@@ -47,8 +51,14 @@ export const OPPGAVE_LOVVERK: Record<OppgaveType, Partial<Record<OppgaveYtelsety
     BEKREFT_ENDRET_SLUTTDATO: { UNGDOMSYTELSE: upy },
     BEKREFT_ENDRET_PERIODE: { UNGDOMSYTELSE: upy },
     BEKREFT_OPPHOR_VED_MAKSDATO: { UNGDOMSYTELSE: upy },
-    BEKREFT_AVVIK_REGISTERINNTEKT: { UNGDOMSYTELSE: upy, AKTIVITETSPENGER: [folketrygdloven25_13] },
-    RAPPORTER_INNTEKT: { UNGDOMSYTELSE: upy, AKTIVITETSPENGER: [folketrygdloven25_13] },
+    BEKREFT_AVVIK_REGISTERINNTEKT: {
+        UNGDOMSYTELSE: upy,
+        AKTIVITETSPENGER: [folketrygdloven25_13, forskriftAktivitetspenger14_inntekt],
+    },
+    RAPPORTER_INNTEKT: {
+        UNGDOMSYTELSE: upy,
+        AKTIVITETSPENGER: [folketrygdloven25_13, forskriftAktivitetspenger14_inntekt],
+    },
     SØK_YTELSE: { UNGDOMSYTELSE: upy },
     BEKREFT_BOSTED: { AKTIVITETSPENGER: [folketrygdloven25_13, forskriftAktivitetspenger2_bosted] },
     BEKREFT_ANDRE_LIVSOPPHOLDSYTELSER: {
