@@ -6,12 +6,18 @@ registries:
     url: https://npm.pkg.github.com
     token: ${{secrets.READER_TOKEN}}
     scope: "@navikt"
+  nais-npm:
+    type: npm-registry
+    url: https://npm.pkg.github.com
+    token: ${{secrets.READER_TOKEN}}
+    scope: "@nais"
 
 updates:
   - package-ecosystem: npm
     directory: "/"
     registries:
       - github-npm
+      - nais-npm
     schedule:
       interval: daily
     cooldown:

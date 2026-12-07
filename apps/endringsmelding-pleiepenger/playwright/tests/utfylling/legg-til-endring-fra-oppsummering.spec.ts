@@ -9,15 +9,14 @@ test('Legge til endring i omsorgstilbud fra oppsummeringen', async ({ page }) =>
     /** Velkommen - velger kun ferie */
     await page.getByTestId('endreLovbestemtFerie').check();
     await page.getByLabel('Jeg bekrefter at jeg har').check();
-    await page.getByTestId('typedFormikForm-submitButton').click();
+    await page.getByRole('main').getByTestId('typedFormikForm-submitButton').click();
 
     /** Ferie - går videre uten endringer */
     await expect(page).toHaveTitle('Ferie i pleiepengeperioden - Endringsmelding for pleiepenger sykt barn');
-    await page.getByTestId('typedFormikForm-submitButton').click();
+    await page.getByRole('main').getByTestId('typedFormikForm-submitButton').click();
 
     /** Oppsummering - omsorgstilbud er ikke valgt, men kan legges til */
-    await expect(page.getByRole('heading', { name: 'Endringer i omsorgstilbud' })).toBeVisible();
-    await expect(page.getByText('Det er ikke registrert noen endringer i omsorgstilbud')).toBeVisible();
+    await expect(page.getByText('Endre omsorgstilbud')).toBeVisible();
 
     const mellomlagringMedOmsorgstilbud = page.waitForRequest(
         (request) =>
@@ -25,7 +24,7 @@ test('Legge til endring i omsorgstilbud fra oppsummeringen', async ({ page }) =>
             request.method() !== 'GET' &&
             request.postDataJSON()?.valgteEndringer?.tilsynsordning === true,
     );
-    await page.getByRole('button', { name: 'Endre tid i omsorgstilbud' }).click();
+    await page.getByRole('link', { name: 'Endre omsorgstilbud' }).click();
     await mellomlagringMedOmsorgstilbud;
 
     /** Omsorgstilbud - steget er lagt til og kan fylles ut */
@@ -38,15 +37,32 @@ test('Legge til endring i omsorgstilbud fra oppsummeringen', async ({ page }) =>
     await page.getByRole('button', { name: 'fredag 24' }).click();
     await page.getByRole('group', { name: 'Mandager' }).getByLabel('Timer').fill('1');
     await page.getByRole('button', { name: 'Ok' }).click();
-    await page.getByTestId('typedFormikForm-submitButton').click();
+    await page.getByRole('main').getByTestId('typedFormikForm-submitButton').click();
 
     /** Oppsummering - endringen i omsorgstilbud vises, og ferie er fortsatt med */
+    await expect(page.getByText('Omsorgstilbud').nth(2)).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Februar 2023' })).toBeVisible();
     await expect(
-        page.getByText('Endringer i omsorgstilbudfebruar 2023 - 3 dager endretVis merDatoEndret'),
+        page
+            .getByTestId('calendar-grid-date-2023-02-06')
+            .locator('div')
+            .filter({ hasText: /^1 t\. 0 m\.$/ }),
     ).toBeVisible();
-    await expect(page.getByText('Det er ikke registrert noen endringer i ferie')).toBeVisible();
+    await expect(
+        page
+            .getByTestId('calendar-grid-date-2023-02-13')
+            .locator('div')
+            .filter({ hasText: /^1 t\. 0 m\.$/ }),
+    ).toBeVisible();
+    await expect(
+        page
+            .getByTestId('calendar-grid-date-2023-02-20')
+            .locator('div')
+            .filter({ hasText: /^1 t\. 0 m\.$/ }),
+    ).toBeVisible();
+    await expect(page.getByText('Endre ferie')).toBeVisible();
 
     await page.getByText('Jeg bekrefter at').click();
-    await page.getByTestId('typedFormikForm-submitButton').click();
+    await page.getByRole('main').getByTestId('typedFormikForm-submitButton').click();
     await expect(page.getByRole('heading', { name: 'Melding om endring er lagt til saken din' })).toBeVisible();
 });

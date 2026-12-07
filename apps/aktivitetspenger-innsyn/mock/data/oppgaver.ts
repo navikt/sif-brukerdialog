@@ -344,12 +344,12 @@ const getBekreftBistandOppgaveDto = (): BrukerdialogOppgaveDto => ({
     oppgavetype: OppgaveType.BEKREFT_BISTAND,
     oppgavetypeData: {
         type: 'BISTAND',
-        ikkeOppfyltÅrsak: BistandsvilkårIkkeOppfyltÅrsak.IKKE_14A_VEDTAK,
+        ikkeOppfyltÅrsak: BistandsvilkårIkkeOppfyltÅrsak.KOMMET_I_ARBEID,
         kilde: BistandsavklaringKildeType.NAV,
         fom: getForrigeMånedFom(),
         tom: getForrigeMånedTom(),
         varseltekst: mockVarseltekster.getBistandOppgaveVarseltekst(
-            BistandsvilkårIkkeOppfyltÅrsak.IKKE_14A_VEDTAK,
+            BistandsvilkårIkkeOppfyltÅrsak.KOMMET_I_ARBEID,
             getForrigeMånedFom(),
             getForrigeMånedTom(),
         ),

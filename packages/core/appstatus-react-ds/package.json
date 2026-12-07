@@ -13,21 +13,21 @@
         "lint:tsc": "tsc --noEmit"
     },
     "dependencies": {
-        "@navikt/aksel-icons": "8.23.2",
+        "@navikt/aksel-icons": "8.24.0",
         "@portabletext/react": "8.0.2",
         "@sanity/client": "8.17.0",
         "@sif/hooks": "workspace:*",
         "@sif/utils": "workspace:*"
     },
     "devDependencies": {
-        "@navikt/ds-css": "8.23.2",
-        "@navikt/ds-react": "8.23.2",
+        "@navikt/ds-css": "8.24.0",
+        "@navikt/ds-react": "8.24.0",
         "@sif/config": "workspace:*",
         "@sif/eslint-config": "workspace:*",
         "@types/node": "26.6.11",
         "@types/react": "19.3.3",
         "@types/react-dom": "19.3.0",
-        "eslint": "10.15.0",
+        "eslint": "10.16.0",
         "postcss": "^8.5.34",
         "prop-types": "15.8.1",
         "react": "19.3.1",

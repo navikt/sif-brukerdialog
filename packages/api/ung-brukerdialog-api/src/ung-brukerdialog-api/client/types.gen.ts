@@ -21,6 +21,14 @@ export enum AktivitetsavklaringKildeType {
 
 export enum AktivitetsvilkåretIkkeOppfyltÅrsak {
     /**
+     * FRAVÆR_FRA_PLANLAGT_AKTIVITET
+     */
+    FRAVÆR_FRA_PLANLAGT_AKTIVITET = 'FRAVÆR_FRA_PLANLAGT_AKTIVITET',
+    /**
+     * AVSTÅR_FRA_TILBUD_OM_ARBEID_UTEN_RIMELIG_GRUNN
+     */
+    AVSTÅR_FRA_TILBUD_OM_ARBEID_UTEN_RIMELIG_GRUNN = 'AVSTÅR_FRA_TILBUD_OM_ARBEID_UTEN_RIMELIG_GRUNN',
+    /**
      * ANNET
      */
     ANNET = 'ANNET',
@@ -198,10 +206,6 @@ export enum BistandsavklaringKildeType {
 }
 
 export enum BistandsvilkårIkkeOppfyltÅrsak {
-    /**
-     * IKKE_14A_VEDTAK
-     */
-    IKKE_14A_VEDTAK = 'IKKE_14A_VEDTAK',
     /**
      * KOMMET_I_UTDANNING
      */

@@ -1,3 +1,4 @@
+import NavBrowserTargets from '@navikt/browserslist-config-public/vite';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { resolve } from 'path';
@@ -11,6 +12,7 @@ const basePath = '/familie/sykdom-i-familien/soknad/omsorgsdager-aleneomsorg/';
 export default defineConfig({
     mode: 'msw',
     plugins: [
+        NavBrowserTargets(),
         tailwindcss(),
         react({ include: '**/*.{tsx}' }),
         checker({ typescript: true }),

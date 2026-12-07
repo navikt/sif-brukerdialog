@@ -7,7 +7,7 @@
         "build": "esbuild src/index.ts --bundle --platform=node --outfile=dist/index.js --format=cjs"
     },
     "dependencies": {
-        "@nais/apm": "0.7.3",
+        "@nais/apm": "0.7.5",
         "@navikt/nav-dekoratoren-moduler": "4.6.1",
         "@navikt/oasis": "4.2.3",
         "@sif/env": "workspace:*",
@@ -25,7 +25,7 @@
         "@types/express": "5.0.6",
         "@types/morgan": "1.9.10",
         "@types/node": "26.6.11",
-        "axios": "1.21.1",
+        "axios": "1.22.0",
         "esbuild": "0.28.2",
         "prettier": "3.10.1",
         "typescript": "6.0.3",

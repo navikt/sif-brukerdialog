@@ -12,6 +12,7 @@ export type ScenarioType =
     | 'flere-saker'
     | 'ingen-sak'
     | 'arbeidsaktivitet-uten-arbeidsgiver'
+    | 'uten-arbeidsforhold'
     | 'barn-mangler-identitetsnummer'
     | 'en-arbeidsgiver-to-ansettelser-samme-uke-med-opphold'
     | 'en-arbeidsgiver-to-ansettelser-samme-uke-uten-opphold'
@@ -38,6 +39,10 @@ export const scenarioer: Scenario[] = [
     {
         name: 'Én arbeidsgiver - en periode',
         value: 'en-arbeidsgiver-en-periode',
+    },
+    {
+        name: 'Uten arbeidsforhold',
+        value: 'uten-arbeidsforhold',
     },
     {
         name: 'Én arbeidsgiver - to perioder',
