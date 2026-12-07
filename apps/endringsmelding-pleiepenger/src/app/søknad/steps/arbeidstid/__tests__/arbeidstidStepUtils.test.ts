@@ -2,7 +2,7 @@ import { getArbeidsukeFromEnkeltdagerIUken } from '@app/utils/getSakFromK9Sak';
 import { ISODateRangeToDateRange } from '@navikt/sif-common-utils';
 import { vi } from 'vitest';
 
-import { ArbeiderIPeriodenSvar, Arbeidsaktivitet } from '../../../../types';
+import { ArbeiderIPeriodenSvar, Arbeidsaktivitet, ArbeidsaktivitetType } from '../../../../types';
 import { cleanupArbeidsaktivitetEndringer, getArbeidstidSøknadsdataFromFormValues } from '../arbeidstidStepUtils';
 
 vi.mock('@sif/env', () => {
@@ -127,6 +127,16 @@ describe('arbeidstidStepUtils', () => {
             expect(cleanupArbeidsaktivitetEndringer(endringer, getArbeidsaktivitet(['1', '1', '1']))).toEqual(
                 endringer,
             );
+        });
+
+        it('beholder alle endringer for nytt arbeidsforhold, også 0 timer', () => {
+            const endringer = { [ukeKey]: { timer: 0 } };
+            const nyttArbeidsforhold = {
+                ...getArbeidsaktivitet(['0', '0', '0']),
+                type: ArbeidsaktivitetType.arbeidstaker,
+                erUkjentArbeidsforhold: true,
+            } as Arbeidsaktivitet;
+            expect(cleanupArbeidsaktivitetEndringer(endringer, nyttArbeidsforhold)).toEqual(endringer);
         });
     });
 });

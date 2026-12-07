@@ -80,12 +80,18 @@ const erEndringLikOpprinnelig = (endring: ArbeidstidEndring, arbeidsuke: Arbeids
     return durationsAreEqual(endretUke, numberDurationAsDuration(durationUtils.summarizeDurations(faktiskPerDag)));
 };
 
-/** Fjerner endringer som gir samme arbeidstid som opprinnelig på dagene uten ferie */
+/**
+ * Fjerner endringer som gir samme arbeidstid som opprinnelig på dagene uten ferie.
+ * Nye arbeidsforhold har ingen opprinnelig arbeidstid fra sak, så alle endringer beholdes.
+ */
 export const cleanupArbeidsaktivitetEndringer = (
     endringer: ArbeidstidEndringMap,
     arbeidsaktivitet: Arbeidsaktivitet,
     feriedager?: FeriedagMap,
 ): ArbeidstidEndringMap => {
+    if (arbeidsaktivitet.type === ArbeidsaktivitetType.arbeidstaker && arbeidsaktivitet.erUkjentArbeidsforhold) {
+        return endringer;
+    }
     const arbeidsuker = getArbeidsukerIArbeidsaktivitet(arbeidsaktivitet, feriedager);
     const cleanedEndringer: ArbeidstidEndringMap = {};
     Object.keys(endringer).forEach((key) => {
