@@ -3311,8 +3311,8 @@ importers:
         specifier: 7.92.0
         version: 7.92.0(@types/react@19.3.3)(react@19.3.1)
       react-intl:
-        specifier: 12.2.2
-        version: 12.2.2(@types/react@19.3.3)(react@19.3.1)
+        specifier: 12.2.3
+        version: 12.2.3(@types/react@19.3.3)(react@19.3.1)
       react-loading-skeleton:
         specifier: 3.5.0
         version: 3.5.0(react@19.3.1)
@@ -8461,6 +8461,17 @@ packages:
       react-dom: '>=17.0.0'
       react-router: '>=6.0.0'
       react-router-dom: '>=6.0.0'
+    peerDependenciesMeta:
+      '@grafana/faro-react':
+        optional: true
+      react:
+        optional: true
+      react-dom:
+        optional: true
+      react-router:
+        optional: true
+      react-router-dom:
+        optional: true
 
   '@nais/apm@0.7.5':
     resolution: {integrity: sha512-i/0LtKfDJOPlP8EsLIx5VdaLtFRGRBpJcOdLzy3BWeXB0Nfg/7xthZ53ry8HhE6LyIHdhJSmGQi43fDazR7x6Q==, tarball: https://npm.pkg.github.com/download/@nais/apm/0.7.5/8428bee9feb78c3f946cfa6f5bcd2530af0594f5}
@@ -8523,6 +8534,9 @@ packages:
       '@types/react': ^17.0.30 || ^18 || ^19
       react: ^17 || ^18 || ^19
       react-dom: ^17 || ^18 || ^19
+    peerDependenciesMeta:
+      '@types/react':
+        optional: true
 
   '@navikt/ds-react@8.24.0':
     resolution: {integrity: sha512-WHdw1SmYVKZxZzI7ybVszk/DcQn4lDSVqNQ5n94I2fY2ewCzpZUDgEzjtG82kSVdi6Eoe/CNYCmYbL7evYQLCw==, tarball: https://npm.pkg.github.com/download/@navikt/ds-react/8.24.0/ab253d5e8c337ed7eb30a24a66339204b15dc825}
@@ -14658,12 +14672,6 @@ packages:
       typescript:
         optional: true
 
-  react-intl@12.2.2:
-    resolution: {integrity: sha512-98Cf56W6JvChOHLdqgPi5PenkptaBh364rDbt/bUAHSAdFTVTrwvYYyVUvAxI0IoHTFwtQgHhMuMoYYY7LRdRg==}
-    peerDependencies:
-      '@types/react': '>=18.0.0'
-      react: '>=18.0.0'
-
   react-intl@12.2.3:
     resolution: {integrity: sha512-I/92NzqT4xrBe78r/cRfAjYnaMMI76bI9vriMu3ZOFQUg32bttsQKvbQHuu4cJ7xWK60WAngv/irnx5boDTA3g==}
     peerDependencies:
@@ -18166,6 +18174,7 @@ snapshots:
       react-router-dom: 7.18.7(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
     transitivePeerDependencies:
       - supports-color
+    optional: true
 
   '@grafana/faro-web-sdk@2.12.1':
     dependencies:
@@ -18210,6 +18219,7 @@ snapshots:
       '@opentelemetry/semantic-conventions': 1.45.0
     transitivePeerDependencies:
       - supports-color
+    optional: true
 
   '@grafana/rrdom@2.0.0-grafana.3':
     dependencies:
@@ -18866,12 +18876,13 @@ snapshots:
 
   '@nais/apm@0.7.3(@grafana/faro-react@2.10.0(react-dom@19.3.1(react@19.3.1))(react-router-dom@7.18.7(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-router@7.18.7(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react-router-dom@7.18.7(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-router@7.18.7(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)':
     dependencies:
-      '@grafana/faro-react': 2.10.0(react-dom@19.3.1(react@19.3.1))(react-router-dom@7.18.7(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-router@7.18.7(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
       '@grafana/faro-web-sdk': 2.12.1
       '@grafana/faro-web-tracing': 2.12.1
       '@grafana/rrweb': 2.0.0-grafana.2
       '@grafana/rrweb-snapshot': 2.0.0-grafana.2
       fflate: 0.8.3
+    optionalDependencies:
+      '@grafana/faro-react': 2.10.0(react-dom@19.3.1(react@19.3.1))(react-router-dom@7.18.7(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-router@7.18.7(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
       react-router: 7.18.7(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -18930,11 +18941,12 @@ snapshots:
       '@floating-ui/react-dom': 2.1.9(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@navikt/aksel-icons': 8.24.0
       '@navikt/ds-tokens': 8.24.0
-      '@types/react': 19.3.3
       date-fns: 4.4.0
       react: 19.3.1
       react-day-picker: 10.0.2(@types/react@19.3.3)(react@19.3.1)
       react-dom: 19.3.1(react@19.3.1)
+    optionalDependencies:
+      '@types/react': 19.3.3
 
   '@navikt/ds-react@8.24.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
@@ -19167,6 +19179,7 @@ snapshots:
       '@opentelemetry/otlp-exporter-base': 0.223.2(@opentelemetry/api@1.9.1)
       '@opentelemetry/otlp-transformer': 0.223.2(@opentelemetry/api@1.9.1)
       '@opentelemetry/sdk-trace': 2.12.1(@opentelemetry/api@1.9.1)
+    optional: true
 
   '@opentelemetry/instrumentation-fetch@0.222.0(@opentelemetry/api@1.9.1)':
     dependencies:
@@ -19187,6 +19200,7 @@ snapshots:
       '@opentelemetry/web-common': 0.223.2(@opentelemetry/api@1.9.1)
     transitivePeerDependencies:
       - supports-color
+    optional: true
 
   '@opentelemetry/instrumentation-xml-http-request@0.222.0(@opentelemetry/api@1.9.1)':
     dependencies:
@@ -19207,6 +19221,7 @@ snapshots:
       '@opentelemetry/web-common': 0.223.2(@opentelemetry/api@1.9.1)
     transitivePeerDependencies:
       - supports-color
+    optional: true
 
   '@opentelemetry/instrumentation@0.222.0(@opentelemetry/api@1.9.1)':
     dependencies:
@@ -19225,6 +19240,7 @@ snapshots:
       require-in-the-middle: 8.0.1
     transitivePeerDependencies:
       - supports-color
+    optional: true
 
   '@opentelemetry/otlp-exporter-base@0.222.0(@opentelemetry/api@1.9.1)':
     dependencies:
@@ -19237,6 +19253,7 @@ snapshots:
       '@opentelemetry/api': 1.9.1
       '@opentelemetry/core': 2.12.1(@opentelemetry/api@1.9.1)
       '@opentelemetry/otlp-transformer': 0.223.2(@opentelemetry/api@1.9.1)
+    optional: true
 
   '@opentelemetry/otlp-transformer@0.222.0(@opentelemetry/api@1.9.1)':
     dependencies:
@@ -19360,6 +19377,7 @@ snapshots:
       '@opentelemetry/api': 1.9.1
       '@opentelemetry/core': 2.12.1(@opentelemetry/api@1.9.1)
       '@opentelemetry/semantic-conventions': 1.45.0
+    optional: true
 
   '@oxc-parser/binding-android-arm-eabi@0.127.0':
     optional: true
@@ -25828,14 +25846,6 @@ snapshots:
     optionalDependencies:
       react-dom: 19.3.1(react@19.3.1)
       typescript: 6.0.3
-
-  react-intl@12.2.2(@types/react@19.3.3)(react@19.3.1):
-    dependencies:
-      '@formatjs/icu-messageformat-parser': 3.5.23
-      '@formatjs/intl': 6.2.1
-      '@types/react': 19.3.3
-      intl-messageformat: 12.2.1
-      react: 19.3.1
 
   react-intl@12.2.3(@types/react@19.3.3)(react@19.3.1):
     dependencies:

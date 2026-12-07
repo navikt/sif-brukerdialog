@@ -44,7 +44,7 @@
         "react": "19.3.1",
         "react-dom": "19.3.1",
         "react-hook-form": "7.92.0",
-        "react-intl": "12.2.2",
+        "react-intl": "12.2.3",
         "react-loading-skeleton": "3.5.0",
         "react-router-dom": "7.18.7",
         "zod": "4.6.7"

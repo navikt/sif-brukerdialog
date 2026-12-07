@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-test('velger barn og går gjennom øvrige steg uten å tillate innsending', async ({ page }) => {
+test('går gjennom søknaden og sender hele payloaden', async ({ page }) => {
     await page.goto('/');
     await page.getByRole('checkbox').check();
     await page.locator('button[type="submit"]').click();
@@ -104,7 +104,110 @@ test('velger barn og går gjennom øvrige steg uten å tillate innsending', asyn
     await page.locator('button[type="submit"]').click();
 
     await expect(page.getByRole('heading', { name: 'Oppsummering', exact: true })).toBeVisible();
-    await expect(page.locator('button[type="submit"]')).toBeDisabled();
+    await expect(page.locator('button[type="submit"]')).toBeEnabled();
+    await page.locator('button[type="submit"]').click();
+    await expect(page.getByText('Du må bekrefte opplysningene.', { exact: true })).toBeVisible();
+    await page
+        .getByRole('checkbox', {
+            name: 'Jeg bekrefter at opplysningene jeg har gitt er riktige, og at jeg ikke har holdt tilbake opplysninger som har betydning for min rett til pleiepenger.',
+            exact: true,
+        })
+        .check();
+
+    const requestPromise = page.waitForRequest(
+        (request) =>
+            request.method() === 'POST' && request.url().endsWith('/pleiepenger-sykt-barn/innsending'),
+    );
+    await page.locator('button[type="submit"]').click();
+    const request = await requestPromise;
+
+    expect(request.postDataJSON()).toStrictEqual({
+        apiDataVersjon: 'Søknad-1.2.1',
+        søkerNorskIdent: '02068599258',
+        språk: 'nb',
+        harForståttRettigheterOgPlikter: true,
+        barn: {
+            aktørId: '2811762539343',
+            fødselsdato: '2019-06-08',
+            navn: 'Alfa Testesen',
+        },
+        fødselsattestVedleggUrls: [],
+        fraOgMed: '2026-06-01',
+        tilOgMed: '2026-06-10',
+        utenlandsoppholdIPerioden: {
+            skalOppholdeSegIUtlandetIPerioden: false,
+            opphold: [],
+        },
+        ferieuttakIPerioden: {
+            skalTaUtFerieIPerioden: false,
+            ferieuttak: [],
+        },
+        arbeidsgivere: [
+            {
+                navn: 'SNILL TORPEDO',
+                organisasjonsnummer: '123456789',
+                erAnsatt: true,
+                arbeidsforhold: {
+                    normalarbeidstid: { timerPerUkeISnitt: 'PT37H30M' },
+                    arbeidIPeriode: { type: 'ARBEIDER_IKKE' },
+                },
+            },
+        ],
+        frilans: {
+            harInntektSomFrilanser: false,
+        },
+        selvstendigNæringsdrivende: {
+            harInntektSomSelvstendig: false,
+        },
+        omsorgsstønad: {
+            type: 'OmsorgsstønadMottarIkke',
+            mottarOmsorgsstønad: false,
+        },
+        fosterhjemgodtgjørelse: {
+            type: 'FosterhjemsgodtgjørelseMottarIkke',
+            mottarFosterhjemsgodtgjørelse: false,
+        },
+        opptjeningIUtlandet: [],
+        utenlandskNæring: [],
+        omsorgstilbud: {
+            erLiktHverUke: false,
+            svarFremtid: 'JA',
+            enkeltdager: [
+                { dato: '2026-06-01', tid: 'PT2H30M' },
+                { dato: '2026-06-02', tid: 'PT2H30M' },
+                { dato: '2026-06-03', tid: 'PT2H30M' },
+                { dato: '2026-06-04', tid: 'PT2H30M' },
+                { dato: '2026-06-05', tid: 'PT2H30M' },
+            ],
+        },
+        nattevåk: {
+            harNattevåk: false,
+        },
+        beredskap: {
+            beredskap: false,
+        },
+        medlemskap: {
+            harBoddIUtlandetSiste12Mnd: false,
+            skalBoIUtlandetNeste12Mnd: false,
+            utenlandsoppholdSiste12Mnd: [],
+            utenlandsoppholdNeste12Mnd: [],
+        },
+        vedlegg: [],
+        dataBruktTilUtledningAnnetData: JSON.stringify({
+            arbeidsforholdAvsluttetFørSøknadsperiode: [
+                {
+                    erAnsatt: false,
+                    sluttetFørSøknadsdato: true,
+                    navn: 'SNILL TORPEDO',
+                    orgnr: '123456789',
+                },
+            ],
+        }),
+        harBekreftetOpplysninger: true,
+    });
+    await expect(
+        page.getByRole('heading', { name: 'Vi har mottatt søknaden din om pleiepenger for sykt barn', exact: true }),
+    ).toBeVisible();
 });
 
 test('gjenopptar på neste steg etter reload', async ({ page }) => {

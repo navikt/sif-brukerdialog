@@ -138,6 +138,19 @@ const PATTERNS = {
         replacement: 'vedlegg: z.instanceof(Blob)',
         description: 'vedlegg z.string() fixed to z.instanceof(Blob)',
     },
+
+    /**
+     * Hey API genererer allOf-varianter med en type-literalen som intersection mot
+     * basisskjemaets type-enum. Discriminatoren i basisskjemaet må utelates for
+     * at variantens literal skal kunne validere.
+     */
+    omitBaseZodDiscriminator: {
+        pattern:
+            /export const \S+ = z\S+\.and\(\s*z\.object\(\{[\s\S]*?type: z\.literal\('[^']+'\),[\s\S]*?\}\),\s*\);/g,
+        replacement: (match) => match.replace('.and(', '.omit({ type: true }).and('),
+        filePattern: /zod\.gen\.ts$/,
+        description: 'base discriminator omitted from generated Zod intersections',
+    },
 };
 
 export function fixGeneratedCode(globPath, extraPatterns = {}) {

@@ -1,23 +1,123 @@
+import { useAppContext } from '@app/context/AppContext';
+import { AppText, useAppIntl } from '@app/i18n';
+import type { Søknadsdata } from '@app/types/Soknadsdata';
 import { SøknadStepId } from '@app/types/SoknadStepId';
-import { SøknadStep, SøknadStepForm } from '@sif/soknad-app';
-import { FormLayout } from '@sif/soknad-ui/components';
+import { useManglendeVedlegg } from '@sif/api/k9-brukerdialog-prosessering';
+import { createSifFormComponents, useSifValidate } from '@sif/rhf';
+import { SøknadStep, SøknadStepForm, useSendSøknad, useSøknadInnsendingPågår, useSøknadsdata } from '@sif/soknad-app';
+import { AriaLiveRegion, FormLayout, SifAlert, SifInfoCard } from '@sif/soknad-ui/components';
+import { useSkyraReloader } from '@sif/surveys';
+import { getCheckedValidator } from '@sif/validation';
 import { useForm } from 'react-hook-form';
 
-type OppsummeringFormValues = Record<string, never>;
+import { sendSøknad } from '../api/sendSoknad';
+import { søknadsdataToSøknadDTO } from '../utils/soknadsdataToSoknadDTO';
+import { ApiValidationSummary } from './oppsummering/parts/ApiValidationSummary';
+import { ArbeidssituasjonOppsummering } from './oppsummering/parts/ArbeidssituasjonOppsummering';
+import { ArbeidstidOppsummering } from './oppsummering/parts/ArbeidstidOppsummering';
+import { BarnOppsummering } from './oppsummering/parts/BarnOppsummering';
+import { InnsendingFeiletAlert } from './oppsummering/parts/InnsendingFeiletAlert';
+import { LegeerklæringOppsummering } from './oppsummering/parts/LegeerklæringOppsummering';
+import { MedlemskapOppsummering } from './oppsummering/parts/MedlemskapOppsummering';
+import { NattevåkOgBeredskapOppsummering } from './oppsummering/parts/NattevåkOgBeredskapOppsummering';
+import { OmsorgstilbudOppsummering } from './oppsummering/parts/OmsorgstilbudOppsummering';
+import { SøkerOppsummering } from './oppsummering/parts/SøkerOppsummering';
+import { TidsromOppsummering } from './oppsummering/parts/TidsromOppsummering';
+import { validateSøknadDTO } from './oppsummering/validateSoknadDTO';
+
+enum FormFields {
+    bekrefterOpplysninger = 'bekrefterOpplysninger',
+}
+
+interface FormValues {
+    [FormFields.bekrefterOpplysninger]: boolean;
+}
+
+const { Checkbox } = createSifFormComponents<FormValues>();
 
 export const OppsummeringSteg = () => {
-    const methods = useForm<OppsummeringFormValues>();
+    useSkyraReloader();
+    const stepId = SøknadStepId.OPPSUMMERING;
+    const { søker } = useAppContext();
+    const søknadsdata = useSøknadsdata<Søknadsdata>();
+    const { locale } = useAppIntl();
+    const { validateField } = useSifValidate('oppsummeringForm');
+
+    const dto = søknadsdataToSøknadDTO({ søker, søknadsdata, språk: locale });
+    const apiValidationErrors = dto ? validateSøknadDTO(dto) : [];
+    const harApiValidationErrors = apiValidationErrors.length > 0;
+    const omBarnet = søknadsdata[SøknadStepId.OPPLYSNINGER_OM_BARNET];
+    const fødselsattester = omBarnet?.type === 'annetBarnUtenFnr' ? omBarnet.fødselsattest : [];
+    const legeerklæring = søknadsdata[SøknadStepId.LEGEERKLÆRING]?.vedlegg ?? [];
+    const vedleggIder = [...fødselsattester, ...legeerklæring].map((vedlegg) => vedlegg.id);
+    const { data: manglendeVedleggIder = [], isFetching: sjekkerVedlegg } = useManglendeVedlegg(vedleggIder);
+    const harManglendeVedlegg = manglendeVedleggIder.length > 0;
+    const kanSendeInn = dto !== undefined && !harApiValidationErrors && !sjekkerVedlegg && !harManglendeVedlegg;
+
+    const methods = useForm<FormValues>();
+    const { sendSøknad: send, sendSøknadError } = useSendSøknad(sendSøknad);
+    const innsendingPågår = useSøknadInnsendingPågår();
+
+    const onSubmit = (values: FormValues) => {
+        if (dto && kanSendeInn) {
+            send({ ...dto, harBekreftetOpplysninger: values.bekrefterOpplysninger });
+        }
+    };
 
     return (
-        <SøknadStep stepId={SøknadStepId.OPPSUMMERING}>
-            <SøknadStepForm
-                stepId={SøknadStepId.OPPSUMMERING}
-                methods={methods}
-                onSubmit={() => undefined}
-                isFinalSubmit={true}
-                submitDisabled={true}>
-                <FormLayout.Summary>{null}</FormLayout.Summary>
-            </SøknadStepForm>
+        <SøknadStep stepId={stepId}>
+            <FormLayout.Guide>
+                <AppText id="oppsummeringSteg.info" />
+            </FormLayout.Guide>
+            {!dto || !omBarnet ? (
+                <SifInfoCard variant="error">
+                    <AppText id="oppsummeringSteg.apiDataMangler" />
+                </SifInfoCard>
+            ) : (
+                <SøknadStepForm
+                    stepId={stepId}
+                    methods={methods}
+                    onSubmit={onSubmit}
+                    isFinalSubmit={true}
+                    submitDisabled={!kanSendeInn}>
+                    <FormLayout.Content>
+                        <ApiValidationSummary errors={apiValidationErrors} />
+                        <FormLayout.Summary>
+                            <SøkerOppsummering søker={søker} />
+                            <BarnOppsummering
+                                dto={dto}
+                                omBarnet={omBarnet}
+                                manglendeVedleggIder={manglendeVedleggIder}
+                            />
+                            <TidsromOppsummering dto={dto} />
+                            <ArbeidssituasjonOppsummering dto={dto} søknadsdata={søknadsdata} />
+                            <ArbeidstidOppsummering dto={dto} />
+                            <OmsorgstilbudOppsummering dto={dto} søknadsdata={søknadsdata} />
+                            <NattevåkOgBeredskapOppsummering søknadsdata={søknadsdata} />
+                            <MedlemskapOppsummering dto={dto} />
+                            <LegeerklæringOppsummering
+                                vedlegg={legeerklæring}
+                                manglendeVedleggIder={manglendeVedleggIder}
+                            />
+                        </FormLayout.Summary>
+                        <Checkbox
+                            name={FormFields.bekrefterOpplysninger}
+                            disabled={innsendingPågår}
+                            validate={validateField(FormFields.bekrefterOpplysninger, getCheckedValidator())}>
+                            <AppText id="oppsummeringSteg.bekrefterOpplysninger.label" />
+                        </Checkbox>
+                        <AriaLiveRegion visible={!harApiValidationErrors && harManglendeVedlegg} politeness="polite">
+                            <SifAlert variant="error">
+                                <AppText
+                                    id="oppsummeringSteg.vedlegg.feil"
+                                    values={{ antall: manglendeVedleggIder.length }}
+                                />
+                            </SifAlert>
+                        </AriaLiveRegion>
+                        {sendSøknadError && <InnsendingFeiletAlert error={sendSøknadError} />}
+                    </FormLayout.Content>
+                </SøknadStepForm>
+            )}
         </SøknadStep>
     );
 };

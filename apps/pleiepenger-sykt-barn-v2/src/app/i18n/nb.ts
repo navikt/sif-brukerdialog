@@ -5,6 +5,7 @@ import { medlemskapMessages_nb } from '../steps/medlemskap/i18n/nb';
 import { nattevåkOgBeredskapMessages_nb } from '../steps/nattevåk-og-beredskap/i18n/nb';
 import { omsorgstilbudMessages_nb } from '../steps/omsorgstilbud/i18n/nb';
 import { omBarnetMessages_nb } from '../steps/opplysninger-om-barnet/i18n/nb';
+import { oppsummeringStegMessages_nb } from '../steps/oppsummering/i18n/nb';
 import { tidsromMessages_nb } from '../steps/tidsrom/i18n/nb';
 
 export const appMessages_nb = {
@@ -15,6 +16,7 @@ export const appMessages_nb = {
     ...nattevåkOgBeredskapMessages_nb,
     ...omBarnetMessages_nb,
     ...omsorgstilbudMessages_nb,
+    ...oppsummeringStegMessages_nb,
     ...tidsromMessages_nb,
     'application.title': 'Søknad om pleiepenger for sykt barn',
     'kvittering.documentTitle': 'Vi har mottatt søknaden din',

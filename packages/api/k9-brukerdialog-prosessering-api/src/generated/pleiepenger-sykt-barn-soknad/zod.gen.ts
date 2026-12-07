@@ -275,7 +275,7 @@ export const zFosterhjemgodtgjørelse = z.object({
     type: z.enum(['MOTTAR_IKKE', 'MOTTAR_FRIKJØPT', 'MOTTAR_I_DELER_AV_PERIODEN', 'MOTTAR_I_HELE_PERIODEN']),
 });
 
-export const zFosterhjemsgodtgjørelseFrikjøpt = zFosterhjemgodtgjørelse.and(
+export const zFosterhjemsgodtgjørelseFrikjøpt = zFosterhjemgodtgjørelse.omit({ type: true }).and(
     z.object({
         erFrikjøptFraJobb: z.boolean(),
         frikjøptBeskrivelse: z.string(),
@@ -283,7 +283,7 @@ export const zFosterhjemsgodtgjørelseFrikjøpt = zFosterhjemgodtgjørelse.and(
     }),
 );
 
-export const zFosterhjemsgodtgjørelseIkkeFrikjøpt = zFosterhjemgodtgjørelse.and(
+export const zFosterhjemsgodtgjørelseIkkeFrikjøpt = zFosterhjemgodtgjørelse.omit({ type: true }).and(
     z.object({
         erFrikjøptFraJobb: z.boolean(),
         sluttdato: z.iso.date().nullish(),
@@ -292,7 +292,7 @@ export const zFosterhjemsgodtgjørelseIkkeFrikjøpt = zFosterhjemgodtgjørelse.a
     }),
 );
 
-export const zFosterhjemsgodtgjørelseMottarIkke = zFosterhjemgodtgjørelse.and(
+export const zFosterhjemsgodtgjørelseMottarIkke = zFosterhjemgodtgjørelse.omit({ type: true }).and(
     z.object({
         type: z.literal('FosterhjemsgodtgjørelseMottarIkke'),
     }),
@@ -303,7 +303,7 @@ export const zOmsorgsstønad = z.object({
     type: z.enum(['MOTTAR_IKKE', 'MOTTAR_I_DELER_AV_PERIODEN', 'MOTTAR_I_HELE_PERIODEN']),
 });
 
-export const zOmsorgsstønadMottarDelerAvPerioden = zOmsorgsstønad.and(
+export const zOmsorgsstønadMottarDelerAvPerioden = zOmsorgsstønad.omit({ type: true }).and(
     z.object({
         antallTimerIUken: z.string(),
         sluttdato: z.iso.date().nullish(),
@@ -312,14 +312,14 @@ export const zOmsorgsstønadMottarDelerAvPerioden = zOmsorgsstønad.and(
     }),
 );
 
-export const zOmsorgsstønadMottarHelePerioden = zOmsorgsstønad.and(
+export const zOmsorgsstønadMottarHelePerioden = zOmsorgsstønad.omit({ type: true }).and(
     z.object({
         antallTimerIUken: z.string(),
         type: z.literal('OmsorgsstønadMottarHelePerioden'),
     }),
 );
 
-export const zOmsorgsstønadMottarIkke = zOmsorgsstønad.and(
+export const zOmsorgsstønadMottarIkke = zOmsorgsstønad.omit({ type: true }).and(
     z.object({
         type: z.literal('OmsorgsstønadMottarIkke'),
     }),

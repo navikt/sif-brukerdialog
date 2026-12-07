@@ -310,6 +310,46 @@ Etter endringene bestod 10 berørte enhetstester, typesjekk og ESLint i appen og
 
 Brukeren har kjørt `pnpm --dir apps/pleiepenger-sykt-barn-v2 pw:run` etter endringene. Alle tester passerte.
 
+## Fase 11: Oppsummering og innsending
+
+Status: implementert 7. desember 2026. Venter på at brukeren kjører Playwright.
+
+Resultat:
+
+- Oppsummeringen viser søker, barn, tidsrom, arbeidssituasjon, arbeidstid, omsorgstilbud, nattevåk, beredskap, medlemskap og legeerklæring.
+- Hver seksjon har redigeringslenke til riktig steg.
+- En samlet mapper bygger hele `PleiepengerSyktBarnSøknadWritable` fra søknadsdata. Obligatoriske og betingede steg må være fullstendige.
+- `dataBruktTilUtledningAnnetData` beholder v1-formatet og lagrer brukerens arbeidsforholdsvalg.
+- Vedleggs-URL-er hentes fra `backendUrl`, som lagres ved opplasting. Innsending sperres mens vedlegg kontrolleres, når vedlegg mangler og når kontrollen feiler.
+- Innsendingen bruker `useSendSøknad` og generert `PleiepengerSyktBarnController`.
+- API-02 er rettet i felles codegen-postprosessering. Avledede Zod-skjema utelater diskriminatoren fra basisskjemaet før variantens literal valideres.
+- Playwright-scenariet bekrefter at manglende samtykke gir valideringsfeil, fanger innsendingen, validerer hele request-bodyen og forventer kvittering.
+
+### Verifisering
+
+Kjørt i `apps/pleiepenger-sykt-barn-v2`:
+
+| Kommando                                                                | Resultat                                      |
+| ----------------------------------------------------------------------- | --------------------------------------------- |
+| `pnpm check:types`                                                      | Bestått                                       |
+| `pnpm lint:eslint`                                                      | Bestått                                       |
+| `pnpm exec eslint playwright`                                           | Bestått                                       |
+| `pnpm exec vitest run` for de to nye payload-testfilene                 | 7 tester bestått                              |
+| `pnpm build`                                                            | Bestått, med advarsel om store chunks         |
+| `pnpm test`                                                             | 72 bestått, 16 eksisterende `IntlProvider`-feil |
+
+Kjørt i `packages/api/k9-brukerdialog-prosessering-api`:
+
+| Kommando                                                                 | Resultat |
+| ------------------------------------------------------------------------ | -------- |
+| `pnpm gen-types:pleiepenger-sykt-barn-soknad && pnpm fix-regex`          | Bestått  |
+| `pnpm lint:tsc`                                                          | Bestått  |
+| `pnpm lint:eslint`                                                       | Bestått  |
+
+Valideringstesten dekker gyldige og ugyldige diskriminatorer, påkrevde variantfelt og to komplette payload-scenarioer.
+
+Playwright er oppdatert, men ikke kjørt. Brukeren må kjøre `pnpm --dir apps/pleiepenger-sykt-barn-v2 pw:run`.
+
 ## Kartlagte v1-kilder
 
 Stier nedenfor er relative til `apps/pleiepenger-sykt-barn/src/app/søknad/`.

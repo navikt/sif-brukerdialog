@@ -2,7 +2,7 @@
 
 ## Status
 
-Fase 1 til 10 er ferdig og verifisert, inkludert Playwright. Neste implementeringsoppgave er fase 11: oppsummering og innsending.
+Fase 1 til 10 er ferdig og verifisert, inkludert Playwright. Fase 11 er implementert og venter på at brukeren kjører Playwright.
 
 | Fase | Område                         | Status         |
 | ---- | ------------------------------ | -------------- |
@@ -16,7 +16,7 @@ Fase 1 til 10 er ferdig og verifisert, inkludert Playwright. Neste implementerin
 | 8    | Nattevåk og beredskap          | Ferdig         |
 | 9    | Medlemskap                     | Ferdig         |
 | 10   | Legeerklæring og vedlegg       | Ferdig         |
-| 11   | Oppsummering og innsending     | Neste          |
+| 11   | Oppsummering og innsending     | Implementert   |
 | 12   | Sluttverifisering              | Ikke startet   |
 
 Historikk, valideringsresultater og beslutninger fra ferdige faser ligger i [migreringsloggen](pleiepenger-sykt-barn-v2-migrering-logg.md).
@@ -98,11 +98,9 @@ Verifisert med Playwright 4. desember 2026.
 
 ## Fase 11: Oppsummering og innsending
 
-Bygg oppsummering med `FormSummary`, hele søknadsdataen og bekreftelse før sending.
+Implementasjon og verifisering er dokumentert i [migreringsloggen](pleiepenger-sykt-barn-v2-migrering-logg.md#fase-11-oppsummering-og-innsending).
 
-Bruk `useSendSøknad` og send generert `PleiepengerSyktBarnSøknad`. Løs API-validering i et så tidlig steg som mulig uten å endre synlig feilflyt.
-
-Test hele request body for flere representative scenarioer. Oppdater minst ett Playwright-scenario som fanger og validerer innsending.
+Oppsummeringen bruker `FormSummary`, viser alle søknadsdata og sender generert `PleiepengerSyktBarnSøknadWritable` gjennom `useSendSøknad`. Playwright-scenariet fanger og validerer hele request-bodyen. Brukeren må kjøre Playwright før fasen markeres som ferdig og verifisert.
 
 ## Fase 12: Sluttverifisering
 
