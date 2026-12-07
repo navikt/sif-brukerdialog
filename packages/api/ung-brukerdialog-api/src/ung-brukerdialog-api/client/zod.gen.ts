@@ -4,7 +4,12 @@ import * as z from 'zod';
 
 export const zAktivitetsavklaringKildeType = z.enum(['BRUKER', 'NAV', 'ANNET']);
 
-export const zAktivitetsvilkåretIkkeOppfyltÅrsak = z.enum(['ANNET', 'UDEFINERT']);
+export const zAktivitetsvilkåretIkkeOppfyltÅrsak = z.enum([
+    'FRAVÆR_FRA_PLANLAGT_AKTIVITET',
+    'AVSTÅR_FRA_TILBUD_OM_ARBEID_UTEN_RIMELIG_GRUNN',
+    'ANNET',
+    'UDEFINERT',
+]);
 
 export const zAndreLivsoppholdsytelserAvklaringKildeType = z.enum(['BRUKER', 'NAV', 'ANNET']);
 
@@ -117,13 +122,7 @@ export const zBekreftOpphorVedMaksdatoOppgavetypeDataDto = z.object({
 
 export const zBistandsavklaringKildeType = z.enum(['BRUKER', 'NAV', 'ANNET']);
 
-export const zBistandsvilkårIkkeOppfyltÅrsak = z.enum([
-    'IKKE_14A_VEDTAK',
-    'KOMMET_I_UTDANNING',
-    'KOMMET_I_ARBEID',
-    'ANNET',
-    'UDEFINERT',
-]);
+export const zBistandsvilkårIkkeOppfyltÅrsak = z.enum(['KOMMET_I_UTDANNING', 'KOMMET_I_ARBEID', 'ANNET', 'UDEFINERT']);
 
 export const zBekreftBistandOppgavetypeDataDto = z.object({
     fom: z.iso.date(),
