@@ -42,7 +42,7 @@ Migreringen skjer ett funksjonelt steg om gangen. Hvert steg skal være testet f
 
 Implementasjon, review-funn og verifisering er dokumentert i [migreringsloggen](pleiepenger-sykt-barn-v2-migrering-logg.md#fase-4-tidsrom).
 
-Verifisert med Playwright 4. desember 2026. Konsistens ved endring av søknadsperioden må fortsatt vurderes når etterfølgende steg implementeres.
+Verifisert med Playwright 4. desember 2026. Endres søknadsperioden, må brukeren gå gjennom stegene etter tidsrom på nytt. `StepRouteGuard` i rammeverket slipper ikke brukeren forbi `resumeStepId`, heller ikke med browser forward. Der ryddes data som ligger utenfor den nye perioden.
 
 ## Fase 5: Arbeidssituasjon
 

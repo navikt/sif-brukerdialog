@@ -166,7 +166,7 @@ export const oppsummeringStegMessages_nb = {
     'oppsummeringSteg.feil.innhold': 'Det mangler opplysninger i søknaden. Gå tilbake og fyll inn manglende felt.',
     'oppsummeringSteg.validering.tittel': 'Her har det skjedd en feil',
     'oppsummeringSteg.validering.navigasjonTilStegInfo':
-        'Vennligst gå tilbake og sjekk informasjonen du har fylt ut. Når du har gjort det, trykker du på "Fortsett"-knappen for å gå videre.',
+        'Vennligst gå tilbake og sjekk informasjonen du har fylt ut. Når du har gjort det, trykker du på "Neste steg"-knappen for å gå videre.',
     'oppsummeringSteg.validering.navigasjonTilStegGåTil': 'Gå til',
     'oppsummeringSteg.validering.tidsromKunHelg':
         'Oops, noe gikk galt med perioden du søker for. Du kan kun få utbetalt pleiepenger for hverdager. Det utbetales ikke pleiepenger for lørdag eller søndag selv om du har hatt fravær fra jobb for å pleie barn. Du kan derfor ikke søke pleiepenger kun for lørdag og/eller søndag.',
@@ -205,7 +205,7 @@ export const oppsummeringStegMessages_nb = {
         'Dette skjer vanligvis hvis du kopierer og limer inn tekst fra andre steder, da kan det komme med tegn som ikke hører til teksten. Du fikser dette ved å skrive inn teksten på ny, uten å kopiere den fra et annet sted.',
     'oppsummeringSteg.innsendingFeilet.ugyldig.tilbakeknapp':
         'Hvis du har brukt tilbakeknappen i nettleseren, kan du ha gitt svar som ikke lar seg kombinere. ' +
-        'Du fikser dette ved å gå tilbake i søknaden og bruke den blå "fortsett"-knappen gjennom de ulike stegene i søknaden. Da vil du få en feilmelding hvis svarene dine ikke lar seg kombinere, og kan rette opp feilen.',
+        'Du fikser dette ved å gå tilbake i søknaden og bruke den blå "Neste steg"-knappen gjennom de ulike stegene i søknaden. Da vil du få en feilmelding hvis svarene dine ikke lar seg kombinere, og kan rette opp feilen.',
     'oppsummeringSteg.innsendingFeilet.ugyldig.kontakt':
         'Hvis du har sjekket dette, og fortsatt ikke kommer videre, ber vi deg kontakte oss på {telefon} for videre veiledning.',
     'oppsummeringSteg.innsendingFeilet.teknisk.tittel': 'Detaljert info (teknisk)',

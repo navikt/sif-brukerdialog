@@ -168,7 +168,7 @@ export const oppsummeringStegMessages_nn: Record<keyof typeof oppsummeringStegMe
     'oppsummeringSteg.feil.innhold': 'Det manglar opplysningar i søknaden. Gå tilbake og fyll inn manglande felt.',
     'oppsummeringSteg.validering.tittel': 'Her har det skjedd ein feil',
     'oppsummeringSteg.validering.navigasjonTilStegInfo':
-        'Ver venleg å gå tilbake og sjekk informasjonen du har fylt ut. Når du har gjort det, trykkjer du på "Fortset"-knappen for å gå vidare.',
+        'Ver venleg å gå tilbake og sjekk informasjonen du har fylt ut. Når du har gjort det, trykkjer du på "Neste steg"-knappen for å gå vidare.',
     'oppsummeringSteg.validering.navigasjonTilStegGåTil': 'Gå til',
     'oppsummeringSteg.validering.tidsromKunHelg':
         'Oops, noko gjekk gale med perioden du søkjer for. Du kan kun få utbetalt pleiepengar for kvardagar. Det blir ikkje utbetalt pleiepengar for laurdag eller sundag sjølv om du har hatt fråvær frå jobb for å pleie barn. Du kan difor ikkje søkje pleiepengar kun for laurdag og/eller sundag.',
@@ -207,7 +207,7 @@ export const oppsummeringStegMessages_nn: Record<keyof typeof oppsummeringStegMe
         'Dette skjer vanlegvis viss du kopierer og limer inn tekst frå andre stader, då kan det kome med teikn som ikkje høyrer til teksten. Du fiksar dette ved å skrive inn teksten på nytt, utan å kopiere han frå ein annan stad.',
     'oppsummeringSteg.innsendingFeilet.ugyldig.tilbakeknapp':
         'Viss du har brukt tilbakeknappen i nettlesaren, kan du ha gitt svar som ikkje let seg kombinere. ' +
-        'Du fiksar dette ved å gå tilbake i søknaden og bruke den blå "fortset"-knappen gjennom dei ulike stega i søknaden. Då får du ei feilmelding viss svara dine ikkje let seg kombinere, og kan rette opp feilen.',
+        'Du fiksar dette ved å gå tilbake i søknaden og bruke den blå "Neste steg"-knappen gjennom dei ulike stega i søknaden. Då får du ei feilmelding viss svara dine ikkje let seg kombinere, og kan rette opp feilen.',
     'oppsummeringSteg.innsendingFeilet.ugyldig.kontakt':
         'Viss du har sjekka dette og framleis ikkje kjem vidare, ber me deg kontakte oss på {telefon} for vidare rettleiing.',
     'oppsummeringSteg.innsendingFeilet.teknisk.tittel': 'Detaljert info (teknisk)',

@@ -78,7 +78,7 @@ Denne filen er en arbeidsliste for fase 11 (oppsummering og innsending) i `apps/
 
 ### Avvik fra v1 etter punkt 1
 
-- Innsendingsfeilen har fått tekstnøkler under `oppsummeringSteg.innsendingFeilet.*`. Bokmål er ordrett fra v1, og nynorsk er et forslag som utvikleren må godkjenne. Teksten om tilbakeknappen viser til «fortsett»-knappen, men knappen heter «Neste steg» i v2.
+- Innsendingsfeilen har fått tekstnøkler under `oppsummeringSteg.innsendingFeilet.*`. Bokmål er ordrett fra v1, og utvikleren har godkjent nynorsk. Teksten om tilbakeknappen og `validering.navigasjonTilStegInfo` viser til «Neste steg»-knappen i v2, ikke til «fortsett»-knappen i v1.
 - Utenlandsoppholdet bruker de eksisterende `@sifSoknadForms.utenlandsopphold.*`-tekstene. På nynorsk står «Periode(r) barnet er innlagd» med stor P, mens v1 hadde liten p. Godtatt av utvikleren.
 - Fødselsattest viser én tom-tekst («Ingen fødselsattest er lastet opp»). v1 viste i tillegg standardteksten fra vedleggslista. Godtatt av utvikleren.
 - Når DTO eller barnedata mangler, følger steget v2-mønsteret fra omsorgspengesoknad-v2: skjemaet vises, `SifInfoCard` viser `feil.tittel` og `feil.innhold`, og innsending er sperret. v1 viste bare «Det oppstod en feil - api-data mangler».

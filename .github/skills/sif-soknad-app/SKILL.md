@@ -72,7 +72,9 @@ Referanseimplementasjoner: `apps/aktivitetspenger-soknad` og `apps/omsorgspenges
 - Settes til `stepOrder[0]` ved `startSøknad()`
 - Avanseres til neste steg etter hver `commitState()`
 - Er `undefined` hvis siste steg er committet (ingen neste steg)
-- React Router styrer navigasjon uavhengig av denne verdien
+- Settes til forrige steg ved «Forrige steg»
+- `StepRouteGuard` slipper ikke brukeren forbi `resumeStepId`. Etter at et tidligere steg er sendt inn på nytt, må brukeren gjennom alle stegene etter det, også når hen bruker browser forward.
+- React Router styrer ellers navigasjonen uavhengig av denne verdien
 
 Lokale parametere som betyr "steget som vises nå" heter fortsatt `currentStepId` (f.eks. i `useCheckConsistency`, `checkConsistencyForSteps`, `stepUtils.getPreviousNextStep`).
 
@@ -449,6 +451,7 @@ export const formValuesToSøknadsdata: FormValuesToSøknadsdata = (stepId, formV
 | Inkonsistensvarsler sperrer submit                                  | Mappingen avviker fra eller mangler for et committet steg                                 | Følg mappingkontrakten i `sif-soknad-setup`                                    |
 | Kvitteringssiden vises ikke                                          | `useSøknadSendt` navigerte selv, før `søknadSendt` var satt i storen                      | `SøknadProvider` synker URL mot `søknadSendt` i en effekt — rekkefølgen er løst |
 | Navigerer til feil steg etter back+re-submit                         | `resumeStepId` peker på et steg lenger frem                                               | `commitState` bruker alltid `includedSteps[fromIndex + 1]` — løst             |
+| Browser forward når oppsummeringen etter re-submit av tidligere steg | Guarden sjekket bare at tidligere steg var fullført                                       | `StepRouteGuard` redirecter til `resumeStepId` for steg etter den — løst      |
 | Velkommensiden blinker ved reload med mellomlagring                  | `children` ble rendret før init + navigate                                                | `SøknadProvider` holder `children` tilbake til `isInitialized = true` — løst    |
 | Bruker sendes til velkommensiden i stedet for riktig steg ved reload | `init(blob)` uten påfølgende `navigate`                                                   | `SøknadProvider` navigerer automatisk til `resumeStepId` etter init — løst      |
 | Browser-back viser velkommensiden selv om søknaden kan gjenopptas    | Routeren reagerer ikke på at URL-en går tilbake til `/`                                   | `SøknadProvider` redirecter fra `/` til `resumeStepId` etter initialisering     |
