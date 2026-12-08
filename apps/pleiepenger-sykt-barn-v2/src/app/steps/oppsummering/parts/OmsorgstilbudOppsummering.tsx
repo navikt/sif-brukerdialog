@@ -2,13 +2,13 @@ import { AppMessageKeys, AppText, useAppIntl } from '@app/i18n';
 import { getOmsorgstilbudPeriodeType } from '@app/steps/omsorgstilbud/omsorgstilbudStegUtils';
 import { SøknadStepId } from '@app/types/SoknadStepId';
 import { Accordion, Box, List, VStack } from '@navikt/ds-react';
-import type { pleiepengerSyktBarnSoknad } from '@sif/k9-brukerdialog-prosessering-api';
 import { TidsbrukKalender } from '@sif/soknad-ui';
 import {
     DateDurationMap,
     dateFormatter,
     DateRange,
     dateRangeUtils,
+    dateToISODate,
     getDagensDatoIOslo,
     getDatesInMonth,
     isDateInDateRange,
@@ -18,7 +18,12 @@ import {
 } from '@sif/utils';
 
 import { Answer, Dto, Summary } from './common';
-const ukedagKeys: Record<keyof pleiepengerSyktBarnSoknad.PlanUkedager, AppMessageKeys> = {
+
+type Omsorgstilbud = NonNullable<Dto['omsorgstilbud']>;
+type Enkeltdag = NonNullable<Omsorgstilbud['enkeltdager']>[number];
+type PlanUkedager = NonNullable<Omsorgstilbud['ukedager']>;
+
+const ukedagKeys: Record<keyof PlanUkedager, AppMessageKeys> = {
     mandag: 'oppsummeringSteg.mandag.caps',
     tirsdag: 'oppsummeringSteg.tirsdag.caps',
     onsdag: 'oppsummeringSteg.onsdag.caps',
@@ -37,7 +42,7 @@ const groupBy = <T,>(items: T[], getKey: (item: T) => string) =>
         return grupper;
     }, {});
 
-const TidFasteDager = ({ ukedager }: { ukedager: pleiepengerSyktBarnSoknad.PlanUkedager }) => {
+const TidFasteDager = ({ ukedager }: { ukedager: PlanUkedager }) => {
     const { text } = useAppIntl();
     const dager = (Object.keys(ukedagKeys) as Array<keyof typeof ukedagKeys>).filter(
         (dag) => ukedager[dag] !== undefined,
@@ -62,7 +67,7 @@ const TidFasteDager = ({ ukedager }: { ukedager: pleiepengerSyktBarnSoknad.PlanU
 const getDatoerUtenforPeriode = (måned: ISODate, periode?: DateRange): ISODate[] | undefined =>
     periode ? getDatesInMonth(måned, true).filter((dato) => !isDateInDateRange(dato, periode)) : undefined;
 
-const TidEnkeltdager = ({ dager, periode }: { dager: pleiepengerSyktBarnSoknad.Enkeltdag[]; periode: DateRange }) => {
+const TidEnkeltdager = ({ dager, periode }: { dager: Enkeltdag[]; periode: DateRange }) => {
     const { locale } = useAppIntl();
     if (dager.length === 0) {
         return <AppText id="oppsummeringSteg.dagerMedTid.ingenDagerRegistrert" />;
@@ -73,12 +78,13 @@ const TidEnkeltdager = ({ dager, periode }: { dager: pleiepengerSyktBarnSoknad.E
         <VStack gap="space-24">
             <Accordion>
                 {Object.entries(måneder).map(([måned, dagerIMåned]) => {
-                    const månedISO = måned as ISODate;
+                    const månedISO = dateToISODate(`${måned}-01`);
                     const månedDateRange = dateRangeUtils.getMonthDateRange(månedISO);
                     const utilgjengeligeDatoer = getDatoerUtenforPeriode(månedISO, periode);
-                    const dagerMedTid: DateDurationMap = Object.fromEntries(
-                        dagerIMåned.map((dag) => [dag.dato, ISODurationToDuration(dag.tid)]),
-                    ) as DateDurationMap;
+                    const dagerMedTid = dagerIMåned.reduce<DateDurationMap>((result, dag) => {
+                        result[dag.dato] = ISODurationToDuration(dag.tid);
+                        return result;
+                    }, {});
 
                     return (
                         <Accordion.Item key={måned}>
@@ -86,7 +92,7 @@ const TidEnkeltdager = ({ dager, periode }: { dager: pleiepengerSyktBarnSoknad.E
                                 <AppText
                                     id="oppsummeringSteg.dagerMedTidAccordion.header"
                                     values={{
-                                        måned: dateFormatter.MonthFullYear(dagerIMåned[0].dato as ISODate, locale),
+                                        måned: dateFormatter.MonthFullYear(dagerIMåned[0].dato, locale),
                                         antallDager: dagerIMåned.length,
                                     }}
                                 />
@@ -110,7 +116,7 @@ const TidEnkeltdager = ({ dager, periode }: { dager: pleiepengerSyktBarnSoknad.E
 
 export const OmsorgstilbudOppsummering = ({ dto }: { dto: Dto }) => {
     const omsorgstilbud = dto.omsorgstilbud;
-    const periode = { fraOgMed: dto.fraOgMed as ISODate, tilOgMed: dto.tilOgMed as ISODate };
+    const periode = { fraOgMed: dto.fraOgMed, tilOgMed: dto.tilOgMed };
     const periodeType = getOmsorgstilbudPeriodeType(periode, getDagensDatoIOslo());
     const visFortid = periodeType !== 'fremtid';
     const visFremtid = periodeType !== 'fortid';

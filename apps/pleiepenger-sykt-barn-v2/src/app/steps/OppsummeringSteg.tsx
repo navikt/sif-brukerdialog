@@ -13,10 +13,9 @@ import {
     useSøknadsdata,
     useStepNavigation,
 } from '@sif/soknad-app';
-import { MedlemskapSummary, type MedlemskapSummaryData } from '@sif/soknad-forms';
+import { MedlemskapSummary } from '@sif/soknad-forms';
 import { AriaLiveRegion, FormLayout, SifAlert, SifInfoCard } from '@sif/soknad-ui/components';
 import { useSkyraReloader } from '@sif/surveys';
-import { dateToISODate } from '@sif/utils';
 import { getCheckedValidator } from '@sif/validation';
 import { useForm } from 'react-hook-form';
 
@@ -26,7 +25,6 @@ import { ApiValidationSummary } from './oppsummering/parts/ApiValidationSummary'
 import { ArbeidssituasjonOppsummering } from './oppsummering/parts/ArbeidssituasjonOppsummering';
 import { ArbeidstidOppsummering } from './oppsummering/parts/ArbeidstidOppsummering';
 import { BarnOppsummering } from './oppsummering/parts/BarnOppsummering';
-import type { Dto } from './oppsummering/parts/common';
 import { InnsendingFeiletAlert } from './oppsummering/parts/InnsendingFeiletAlert';
 import { LegeerklæringOppsummering } from './oppsummering/parts/LegeerklæringOppsummering';
 import { NattevåkOgBeredskapOppsummering } from './oppsummering/parts/NattevåkOgBeredskapOppsummering';
@@ -43,24 +41,6 @@ interface FormValues {
 }
 
 const { Checkbox } = createSifFormComponents<FormValues>();
-
-const toMedlemskapSummaryData = (medlemskap: Dto['medlemskap']): MedlemskapSummaryData => ({
-    ...medlemskap,
-    utenlandsoppholdSiste12Mnd: medlemskap.utenlandsoppholdSiste12Mnd.map(
-        ({ fraOgMed, tilOgMed, ...opphold }) => ({
-            ...opphold,
-            fraOgMed: dateToISODate(fraOgMed),
-            tilOgMed: dateToISODate(tilOgMed),
-        }),
-    ),
-    utenlandsoppholdNeste12Mnd: medlemskap.utenlandsoppholdNeste12Mnd.map(
-        ({ fraOgMed, tilOgMed, ...opphold }) => ({
-            ...opphold,
-            fraOgMed: dateToISODate(fraOgMed),
-            tilOgMed: dateToISODate(tilOgMed),
-        }),
-    ),
-});
 
 export const OppsummeringSteg = () => {
     useSkyraReloader();
@@ -137,7 +117,7 @@ export const OppsummeringSteg = () => {
                                 <OmsorgstilbudOppsummering dto={dto} />
                                 <NattevåkOgBeredskapOppsummering søknadsdata={søknadsdata} />
                                 <MedlemskapSummary
-                                    medlemskap={toMedlemskapSummaryData(dto.medlemskap)}
+                                    medlemskap={dto.medlemskap}
                                     onEdit={() => navigateToStep(SøknadStepId.MEDLEMSKAP)}
                                 />
                                 <LegeerklæringOppsummering

@@ -230,7 +230,7 @@ const Omsorgsstønad = ({ omsorgsstønad }: { omsorgsstønad: Dto['omsorgsstøna
 
 /** Frilansoppdrag er ikke en del av søknadsdata. Henter dem med samme spørring som arbeidssituasjonssteget. */
 const useFrilansoppdrag = (dto: Dto) => {
-    const { data } = useArbeidsgivere(dto.fraOgMed as ISODate, dto.tilOgMed as ISODate, {
+    const { data } = useArbeidsgivere(dto.fraOgMed, dto.tilOgMed, {
         inkluderAlleAnsettelsesperioder: true,
         frilansoppdrag: true,
     });
@@ -303,7 +303,7 @@ const Frilans = ({ dto }: { dto: Dto }) => {
                         <AppText
                             id="oppsummeringSteg.arbeidssituasjon.frilans.startetFørSisteTreHeleMåneder"
                             values={{
-                                opptjeningStartdato: formatDato(getStartdatoForNySomFrilanser(dto.fraOgMed as ISODate)),
+                                opptjeningStartdato: formatDato(getStartdatoForNySomFrilanser(dto.fraOgMed)),
                             }}
                         />
                     </List.Item>
@@ -434,7 +434,7 @@ const OpptjeningIUtlandet = ({ opptjeninger }: { opptjeninger: Dto['opptjeningIU
     );
 };
 
-const formatDatoCompact = (dato: string) => dateFormatter.compact(dato as ISODate);
+const formatDatoCompact = (dato: ISODate) => dateFormatter.compact(dato);
 
 const UtenlandskNæring = ({ næringer }: { næringer: Dto['utenlandskNæring'] }) => {
     const { text } = useAppIntl();

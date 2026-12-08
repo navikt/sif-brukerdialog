@@ -10,10 +10,16 @@ export interface ApiValidationError {
     messageKey: AppMessageKeys;
 }
 
-type ValidationData = Pick<
-    pleiepengerSyktBarnSoknad.PleiepengerSyktBarnSøknadWritable,
-    'fraOgMed' | 'tilOgMed' | 'omsorgstilbud' | 'nattevåk' | 'beredskap' | 'selvstendigNæringsdrivende'
->;
+type ValidationData = Omit<
+    Pick<
+        pleiepengerSyktBarnSoknad.PleiepengerSyktBarnSøknadWritable,
+        'fraOgMed' | 'tilOgMed' | 'omsorgstilbud' | 'nattevåk' | 'beredskap' | 'selvstendigNæringsdrivende'
+    >,
+    'fraOgMed' | 'tilOgMed'
+> & {
+    fraOgMed: ISODate;
+    tilOgMed: ISODate;
+};
 
 const isOmsorgstilbudValid = (omsorgstilbud: pleiepengerSyktBarnSoknad.Omsorgstilbud): boolean => {
     if (omsorgstilbud.erLiktHverUke) {
@@ -32,7 +38,7 @@ const isOmsorgstilbudValid = (omsorgstilbud: pleiepengerSyktBarnSoknad.Omsorgsti
 export const validateSøknadDTO = (dto: ValidationData): ApiValidationError[] => {
     const errors: ApiValidationError[] = [];
 
-    if (søkerKunHelgedager(dto.fraOgMed as ISODate, dto.tilOgMed as ISODate)) {
+    if (søkerKunHelgedager(dto.fraOgMed, dto.tilOgMed)) {
         errors.push({
             stepId: SøknadStepId.TIDSROM,
             messageKey: 'oppsummeringSteg.validering.tidsromKunHelg',

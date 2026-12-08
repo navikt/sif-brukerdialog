@@ -1,11 +1,11 @@
 import type { OmsorgstilbudSøknadsdata } from '@app/types/OmsorgstilbudSoknadsdata';
 import type { pleiepengerSyktBarnSoknad } from '@sif/k9-brukerdialog-prosessering-api';
-import { type Duration, durationIsZero, durationToISODuration } from '@sif/utils';
+import { dateToISODate, type Duration, durationIsZero, durationToISODuration } from '@sif/utils';
 
 const toTid = (duration?: Duration) =>
     duration && !durationIsZero(duration) ? durationToISODuration(duration) : undefined;
 
-export const omsorgstilbudToSoknadDTO = (data: OmsorgstilbudSøknadsdata): pleiepengerSyktBarnSoknad.Omsorgstilbud => {
+export const omsorgstilbudToSoknadDTO = (data: OmsorgstilbudSøknadsdata) => {
     const { svarFortid, svarFremtid, fasteDager } = data;
 
     if (data.erLiktHverUke) {
@@ -22,7 +22,7 @@ export const omsorgstilbudToSoknadDTO = (data: OmsorgstilbudSøknadsdata): pleie
                       fredag: toTid(fasteDager.friday),
                   }
                 : undefined,
-        };
+        } satisfies pleiepengerSyktBarnSoknad.Omsorgstilbud;
     }
 
     if (data.erLiktHverUke === false) {
@@ -33,9 +33,9 @@ export const omsorgstilbudToSoknadDTO = (data: OmsorgstilbudSøknadsdata): pleie
             enkeltdager: Object.entries(data.enkeltdager ?? {})
                 .filter(([, duration]) => !durationIsZero(duration))
                 .sort(([datoA], [datoB]) => datoA.localeCompare(datoB))
-                .map(([dato, duration]) => ({ dato, tid: durationToISODuration(duration) })),
-        };
+                .map(([dato, duration]) => ({ dato: dateToISODate(dato), tid: durationToISODuration(duration) })),
+        } satisfies pleiepengerSyktBarnSoknad.Omsorgstilbud;
     }
 
-    return { svarFortid, svarFremtid };
+    return { svarFortid, svarFremtid } satisfies pleiepengerSyktBarnSoknad.Omsorgstilbud;
 };

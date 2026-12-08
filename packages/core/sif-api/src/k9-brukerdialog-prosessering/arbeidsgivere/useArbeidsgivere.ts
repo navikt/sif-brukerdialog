@@ -1,3 +1,4 @@
+import type { ISODate } from '@sif/utils';
 import { useQuery } from '@tanstack/react-query';
 
 import { sifApiQueryKeys } from '../../queryKeys';
@@ -14,8 +15,8 @@ import { hentArbeidsgivere } from './arbeidsgivereApi';
  * - Ingen refetch på focus/mount/reconnect
  */
 export const useArbeidsgivere = (
-    fraOgMed: string,
-    tilOgMed: string,
+    fraOgMed: ISODate,
+    tilOgMed: ISODate,
     options?: {
         inkluderAlleAnsettelsesperioder?: boolean;
         frilansoppdrag?: boolean;

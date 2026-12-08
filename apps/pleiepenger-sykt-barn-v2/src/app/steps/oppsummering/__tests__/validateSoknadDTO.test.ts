@@ -1,12 +1,13 @@
 import { SøknadStepId } from '@app/types/SoknadStepId';
 import type { pleiepengerSyktBarnSoknad } from '@sif/k9-brukerdialog-prosessering-api';
+import { dateToISODate } from '@sif/utils';
 import { describe, expect, it } from 'vitest';
 
 import { validateSøknadDTO } from '../validateSoknadDTO';
 
 const gyldigeData: Parameters<typeof validateSøknadDTO>[0] = {
-    fraOgMed: '2026-12-01',
-    tilOgMed: '2026-12-10',
+    fraOgMed: dateToISODate('2026-12-01'),
+    tilOgMed: dateToISODate('2026-12-10'),
     selvstendigNæringsdrivende: { harInntektSomSelvstendig: false },
 };
 
@@ -29,9 +30,13 @@ describe('validateSøknadDTO', () => {
     });
 
     it('avviser periode med bare helgedager', () => {
-        expect(stepIds({ ...gyldigeData, fraOgMed: '2026-12-05', tilOgMed: '2026-12-06' })).toEqual([
-            SøknadStepId.TIDSROM,
-        ]);
+        expect(
+            stepIds({
+                ...gyldigeData,
+                fraOgMed: dateToISODate('2026-12-05'),
+                tilOgMed: dateToISODate('2026-12-06'),
+            }),
+        ).toEqual([SøknadStepId.TIDSROM]);
     });
 
     it('avviser omsorgstilbud med over 37,5 timer i uka', () => {

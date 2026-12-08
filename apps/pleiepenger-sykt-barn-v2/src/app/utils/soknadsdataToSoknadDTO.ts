@@ -53,7 +53,7 @@ interface Params {
     språk: 'nb' | 'nn';
 }
 
-export const søknadsdataToSøknadDTO = ({ søker, søknadsdata, språk }: Params): SøknadDTOUtenBekreftelse | undefined => {
+export const søknadsdataToSøknadDTO = ({ søker, søknadsdata, språk }: Params) => {
     const omBarnet = søknadsdata[SøknadStepId.OPPLYSNINGER_OM_BARNET];
     const tidsrom = søknadsdata[SøknadStepId.TIDSROM];
     const arbeidssituasjon = søknadsdata[SøknadStepId.ARBEIDSSITUASJON];
@@ -86,5 +86,5 @@ export const søknadsdataToSøknadDTO = ({ søker, søknadsdata, språk }: Param
         ...medlemskapToSoknadDTO(medlemskap),
         ...legeerklæringToSoknadDTO(legeerklæring),
         dataBruktTilUtledningAnnetData: JSON.stringify(getDataBruktTilUtledning(søknadsdata)),
-    };
+    } satisfies SøknadDTOUtenBekreftelse;
 };

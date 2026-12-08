@@ -28,7 +28,7 @@ export type OmsorgstilbudPeriodeType = 'fortid' | 'fremtid' | 'fortidOgFremtid';
 
 export const getOmsorgstilbudPeriodeType = (
     { fraOgMed, tilOgMed }: Pick<TidsromSøknadsdata, 'fraOgMed' | 'tilOgMed'>,
-    dagensDato: string,
+    dagensDato: ISODate,
 ): OmsorgstilbudPeriodeType => {
     if (fraOgMed >= dagensDato) {
         return 'fremtid';

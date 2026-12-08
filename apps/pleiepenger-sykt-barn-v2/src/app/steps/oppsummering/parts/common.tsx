@@ -1,11 +1,11 @@
 import { SøknadStepId } from '@app/types/SoknadStepId';
+import type { søknadsdataToSøknadDTO } from '@app/utils/soknadsdataToSoknadDTO';
 import { BodyShort, Box, FormSummary, VStack } from '@navikt/ds-react';
-import type { pleiepengerSyktBarnSoknad } from '@sif/k9-brukerdialog-prosessering-api';
 import { useStepNavigation } from '@sif/soknad-app';
 import { dateFormatter, type ISODate } from '@sif/utils';
 import type { ReactNode } from 'react';
 
-export type Dto = Omit<pleiepengerSyktBarnSoknad.PleiepengerSyktBarnSøknadWritable, 'harBekreftetOpplysninger'>;
+export type Dto = NonNullable<ReturnType<typeof søknadsdataToSøknadDTO>>;
 
 const EditLink = ({ stepId }: { stepId: SøknadStepId }) => {
     const { navigateToStep } = useStepNavigation();
@@ -82,7 +82,7 @@ export const FødselsnummerSvar = ({ fødselsnummer }: { fødselsnummer: string 
     </>
 );
 
-export const formatDato = (date: string | undefined) => (date ? dateFormatter.full(date as ISODate) : '');
+export const formatDato = (date: ISODate | undefined) => (date ? dateFormatter.full(date) : '');
 
-export const formatDatoKort = (date: string | undefined) =>
-    date ? dateFormatter.dateShortMonthYear(date as ISODate) : '';
+export const formatDatoKort = (date: ISODate | undefined) =>
+    date ? dateFormatter.dateShortMonthYear(date) : '';

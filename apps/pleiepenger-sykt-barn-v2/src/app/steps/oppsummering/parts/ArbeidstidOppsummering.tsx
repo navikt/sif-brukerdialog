@@ -1,12 +1,11 @@
 import { type AppIntlShape, AppText, useAppIntl } from '@app/i18n';
 import { SøknadStepId } from '@app/types/SoknadStepId';
 import { List } from '@navikt/ds-react';
-import type { pleiepengerSyktBarnSoknad } from '@sif/k9-brukerdialog-prosessering-api';
-import { getISOWeekNumber, type ISODate, ISODurationToNumberDuration } from '@sif/utils';
+import { getISOWeekNumber, ISODurationToNumberDuration } from '@sif/utils';
 
 import { Answer, type Dto, Summary } from './common';
 
-type ArbeidIPeriode = pleiepengerSyktBarnSoknad.ArbeidIPeriode;
+type ArbeidIPeriode = Exclude<Dto['arbeidsgivere'][number]['arbeidsforhold'], undefined>['arbeidIPeriode'];
 
 export const formatTimerOgMinutter = ({ text }: AppIntlShape, isoDuration: string): string => {
     const { hours: timer = 0, minutes: minutter = 0 } = ISODurationToNumberDuration(isoDuration) ?? {};
@@ -68,7 +67,7 @@ const ArbeidIPeriodeTekst = ({ arbeid }: { arbeid: ArbeidIPeriode }) => {
                                 <AppText
                                     id="oppsummeringSteg.arbeidIPeriode.arbeiderIPerioden.ulikeUker.timer.uke"
                                     values={{
-                                        ukenummer: getISOWeekNumber(uke.periode.fraOgMed as ISODate),
+                                        ukenummer: getISOWeekNumber(uke.periode.fraOgMed),
                                         timer: formatTimerOgMinutter(appIntl, uke.timer),
                                     }}
                                 />

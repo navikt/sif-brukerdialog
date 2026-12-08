@@ -30,10 +30,10 @@ export const søkerKunHelgedager = (fraOgMed?: ISODate, tilOgMed?: ISODate): boo
         return false;
     }
     if (fraOgMed === tilOgMed) {
-        return getISOWeekdayFromISODate(fraOgMed as ISODate) > 5;
+        return getISOWeekdayFromISODate(fraOgMed) > 5;
     }
-    const fraUkedag = getISOWeekdayFromISODate(fraOgMed as ISODate);
-    const tilUkedag = getISOWeekdayFromISODate(tilOgMed as ISODate);
+    const fraUkedag = getISOWeekdayFromISODate(fraOgMed);
+    const tilUkedag = getISOWeekdayFromISODate(tilOgMed);
     return (
         fraUkedag === 6 && tilUkedag === 7 && dayjs(ISODateToDate(tilOgMed)).diff(ISODateToDate(fraOgMed), 'day') === 1
     );

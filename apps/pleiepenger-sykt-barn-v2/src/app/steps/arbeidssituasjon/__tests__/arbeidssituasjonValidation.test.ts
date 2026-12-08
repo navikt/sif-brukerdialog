@@ -31,7 +31,7 @@ describe('validering av arbeidssituasjon som i v1', () => {
     });
 
     it('tillater frilansslutt etter søknadsperioden, men ikke før start eller etter søknadsdato', () => {
-        const validate = getFrilansSluttdatoValidator(fra, dateToISODate('2026-06-30'), '2026-03-01');
+        const validate = getFrilansSluttdatoValidator(fra, dateToISODate('2026-06-30'), dateToISODate('2026-03-01'));
         expect(validate('2026-06-20')).toBeUndefined();
         expect(validate('2026-02-28')).toBe('dateIsBeforeMin');
         expect(validate('2026-05-31')).toBe('sluttetFørSøknadsperiode');
@@ -39,10 +39,12 @@ describe('validering av arbeidssituasjon som i v1', () => {
     });
 
     it('krever ordnede stønadsdatoer innenfor søknadsperioden', () => {
-        expect(getStønadsdatoValidator(fra, til, 'startdato', '2026-06-05')('2026-06-06')).toBe(
+        expect(getStønadsdatoValidator(fra, til, 'startdato', dateToISODate('2026-06-05'))('2026-06-06')).toBe(
             'startetEtterSluttDato',
         );
-        expect(getStønadsdatoValidator(fra, til, 'sluttdato', '2026-06-06')('2026-06-05')).toBe('sluttetFørStartDato');
+        expect(getStønadsdatoValidator(fra, til, 'sluttdato', dateToISODate('2026-06-06'))('2026-06-05')).toBe(
+            'sluttetFørStartDato',
+        );
         expect(getStønadsdatoValidator(fra, til, 'startdato')('2026-05-31')).toBe('dateIsBeforeMin');
         expect(getStønadsdatoValidator(fra, til, 'sluttdato')('2026-06-11')).toBe('dateIsAfterMax');
         expect(validateSlutterUnderveis(YesOrNo.NO, YesOrNo.NO)).toBe('starter_slutter_undeveis_nei');

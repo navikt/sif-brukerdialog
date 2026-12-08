@@ -108,9 +108,15 @@ describe('omsorgstilbudStegUtils', () => {
     });
 
     it('finner spørsmålene som gjelder for perioden', () => {
-        expect(getOmsorgstilbudPeriodeType(tidsrom('2026-11-01', '2026-11-30'), '2026-12-01')).toBe('fortid');
-        expect(getOmsorgstilbudPeriodeType(tidsrom('2026-12-01', '2026-12-31'), '2026-12-01')).toBe('fremtid');
-        expect(getOmsorgstilbudPeriodeType(tidsrom('2026-11-15', '2026-12-15'), '2026-12-01')).toBe('fortidOgFremtid');
+        expect(getOmsorgstilbudPeriodeType(tidsrom('2026-11-01', '2026-11-30'), dateToISODate('2026-12-01'))).toBe(
+            'fortid',
+        );
+        expect(getOmsorgstilbudPeriodeType(tidsrom('2026-12-01', '2026-12-31'), dateToISODate('2026-12-01'))).toBe(
+            'fremtid',
+        );
+        expect(
+            getOmsorgstilbudPeriodeType(tidsrom('2026-11-15', '2026-12-15'), dateToISODate('2026-12-01')),
+        ).toBe('fortidOgFremtid');
     });
 
     it('rydder svar som ikke gjelder for perioden eller omsorgstilbudet', () => {

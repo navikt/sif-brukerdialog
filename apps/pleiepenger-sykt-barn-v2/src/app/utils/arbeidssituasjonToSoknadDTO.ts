@@ -18,9 +18,9 @@ type ArbeidssituasjonDTO = Pick<
 const toDuration = (timer?: number) =>
     timer === undefined ? undefined : durationToISODuration(decimalDurationToDuration(timer));
 
-const toArbeidIPeriode = (arbeid?: ArbeidIPeriodeSøknadsdata): pleiepengerSyktBarnSoknad.ArbeidIPeriode => {
+const toArbeidIPeriode = (arbeid?: ArbeidIPeriodeSøknadsdata) => {
     if (!arbeid || arbeid.type !== 'ARBEIDER_REDUSERT') {
-        return { type: arbeid?.type ?? 'IKKE_BESVART' };
+        return { type: arbeid?.type ?? 'IKKE_BESVART' } satisfies pleiepengerSyktBarnSoknad.ArbeidIPeriode;
     }
     if (arbeid.redusertArbeid.type === 'TIMER_I_SNITT_PER_UKE') {
         return {
@@ -29,7 +29,7 @@ const toArbeidIPeriode = (arbeid?: ArbeidIPeriodeSøknadsdata): pleiepengerSyktB
                 type: 'TIMER_I_SNITT_PER_UKE',
                 timerPerUke: toDuration(arbeid.redusertArbeid.timerISnittPerUke)!,
             },
-        };
+        } satisfies pleiepengerSyktBarnSoknad.ArbeidIPeriode;
     }
     return {
         type: 'ARBEIDER_REDUSERT',
@@ -40,7 +40,7 @@ const toArbeidIPeriode = (arbeid?: ArbeidIPeriodeSøknadsdata): pleiepengerSyktB
                 timer: toDuration(timer)!,
             })),
         },
-    };
+    } satisfies pleiepengerSyktBarnSoknad.ArbeidIPeriode;
 };
 
 const toArbeidsforhold = (timer?: number, arbeidIPeriode?: ArbeidIPeriodeSøknadsdata) =>
@@ -55,7 +55,7 @@ export const arbeidssituasjonToSoknadDTO = (
     data: ArbeidssituasjonSøknadsdata,
     locale: 'nb' | 'nn',
     arbeidstid?: ArbeidstidSøknadsdata,
-): ArbeidssituasjonDTO => {
+) => {
     const omsorgsstønad = !data.omsorgsstønad.mottarOmsorgsstønad
         ? ({
               type: 'OmsorgsstønadMottarIkke',
@@ -184,5 +184,5 @@ export const arbeidssituasjonToSoknadDTO = (
             organisasjonsnummer: næring.identifikasjonsnummer,
         })),
         harVærtEllerErVernepliktig: data.harVærtEllerErVernepliktig,
-    };
+    } satisfies ArbeidssituasjonDTO;
 };

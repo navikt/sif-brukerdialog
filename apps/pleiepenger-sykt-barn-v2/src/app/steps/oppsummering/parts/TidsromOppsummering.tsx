@@ -1,12 +1,15 @@
 import { AppText } from '@app/i18n';
 import { SøknadStepId } from '@app/types/SoknadStepId';
 import { FormSummary, List } from '@navikt/ds-react';
-import type { pleiepengerSyktBarnSoknad } from '@sif/k9-brukerdialog-prosessering-api';
 import { JaNeiSvar } from '@sif/soknad-ui/components';
 
 import { Answer, type Dto, formatDato, formatDatoKort, Summary } from './common';
 
-const Utenlandsopphold = ({ opphold }: { opphold: pleiepengerSyktBarnSoknad.Utenlandsopphold }) => {
+const Utenlandsopphold = ({
+    opphold,
+}: {
+    opphold: Dto['utenlandsoppholdIPerioden']['opphold'][number];
+}) => {
     const land = opphold.landnavn;
     return (
         <FormSummary.Answers>

@@ -30,7 +30,7 @@ export const getFrilansStartdatoValidator = (fraOgMed: ISODate, tilOgMed: ISODat
     getISODateValidator({ required: true, min: getStartdatoForNySomFrilanser(fraOgMed), max: tilOgMed });
 
 export const getFrilansSluttdatoValidator =
-    (fraOgMed: ISODate, søknadsdato: ISODate, startdato?: string) => (value: string | undefined) => {
+    (fraOgMed: ISODate, søknadsdato: ISODate, startdato?: ISODate) => (value: string | undefined) => {
         const error = getISODateValidator({
             required: true,
             min: parseDatePickerValueToISODate(startdato),
@@ -44,7 +44,7 @@ export const getFrilansSluttdatoValidator =
     };
 
 export const getStønadsdatoValidator =
-    (fraOgMed: ISODate, tilOgMed: ISODate, felt: 'startdato' | 'sluttdato', annenDato?: string) =>
+    (fraOgMed: ISODate, tilOgMed: ISODate, felt: 'startdato' | 'sluttdato', annenDato?: ISODate) =>
     (value: string | undefined) => {
         const error = getISODateValidator({ required: true, min: fraOgMed, max: tilOgMed })(value);
         if (error) {
