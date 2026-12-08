@@ -1,5 +1,4 @@
-import { debounce } from '@navikt/ds-react';
-import { RefObject, useEffect, useLayoutEffect, useState } from 'react';
+import { RefObject, useLayoutEffect, useState } from 'react';
 
 interface Range {
     min: number;
@@ -13,16 +12,18 @@ export const useElementWidthIsWithinRange = (ref: RefObject<HTMLElement | null>,
     const [width, setWidth] = useState<number>();
 
     useLayoutEffect(() => {
-        setWidth(ref.current?.getBoundingClientRect().width);
-    }, [ref]);
+        const element = ref.current;
+        if (!element) {
+            return;
+        }
 
-    useEffect(() => {
-        const handleResize = debounce(() => setWidth(ref.current?.getBoundingClientRect().width));
-        window.addEventListener('resize', handleResize);
-        return () => {
-            handleResize.clear();
-            window.removeEventListener('resize', handleResize);
-        };
+        const updateWidth = () => setWidth(element.getBoundingClientRect().width);
+        updateWidth();
+
+        const observer = new ResizeObserver(updateWidth);
+        observer.observe(element);
+
+        return () => observer.disconnect();
     }, [ref]);
 
     return isWidthInRange(width, range);

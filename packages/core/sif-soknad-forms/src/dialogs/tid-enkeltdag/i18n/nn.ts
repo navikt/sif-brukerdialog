@@ -26,10 +26,8 @@ export const tidEnkeltdagMessages_nn: Record<keyof typeof tidEnkeltdagMessages_n
     '@sifSoknadForms.tidEnkeltdag.validation.tid.minutesAreInvalid': 'Talet på minutt er ikkje eit gyldig tal.',
     '@sifSoknadForms.tidEnkeltdag.validation.tid.minutesAreNegative':
         'Talet på minutt kan ikkje vere eit negativt tal.',
-    '@sifSoknadForms.tidEnkeltdag.validation.tid.tooManyHours':
-        'Talet på timar og minutt kan ikkje overstige {maksTimer} timar og {maksMinutter} minutt.',
-    '@sifSoknadForms.tidEnkeltdag.validation.tid.tooManyMinutes':
-        'Talet på timar og minutt kan ikkje overstige {maksTimer} timar og {maksMinutter} minutt.',
+    '@sifSoknadForms.tidEnkeltdag.validation.tid.tooManyHours': 'Talet på timar kan ikkje overstige 24 timar.',
+    '@sifSoknadForms.tidEnkeltdag.validation.tid.tooManyMinutes': 'Tal på minutt kan ikkje overstige 59 minutt.',
     '@sifSoknadForms.tidEnkeltdag.validation.tid.durationIsTooLong':
         'Talet på timar og minutt kan ikkje overstige {maksTimer} timar og {maksMinutter} minutt.',
     '@sifSoknadForms.tidEnkeltdag.validation.tid.durationIsTooShort':

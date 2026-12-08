@@ -14,6 +14,7 @@ type KalenderDag = {
     tid?: Duration;
     prosent?: number;
     tidOpprinnelig?: Duration;
+    prosentOpprinnelig?: number;
 };
 
 export interface TidsbrukKalenderProps {
@@ -46,7 +47,7 @@ const getKalenderdager = (
         kalenderdager[dato as ISODate] = {
             ...kalenderdager[dato as ISODate],
             tidOpprinnelig,
-            prosent: tidOpprinnelig.percentage,
+            prosentOpprinnelig: tidOpprinnelig.percentage,
         };
     });
     return kalenderdager;
@@ -99,15 +100,14 @@ export const TidsbrukKalender = ({
                         dato={dato}
                         tid={dag.tid ? ensureDuration(dag.tid) : undefined}
                         prosent={dag.prosent}
+                        prosentOpprinnelig={dag.prosentOpprinnelig}
                         tidRenderer={tidRenderer}
                         opprinneligTidRenderer={opprinneligTidRenderer}
                         tidOpprinnelig={dag.tidOpprinnelig}
                         visOpprinneligTid={visOpprinneligTid}
                         footerRenderer={footerRenderer}
                     />
-                ) : (
-                    null
-                );
+                ) : null;
             }}
         />
     );
