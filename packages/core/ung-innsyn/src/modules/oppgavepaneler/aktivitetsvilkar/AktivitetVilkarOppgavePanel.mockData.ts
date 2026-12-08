@@ -15,7 +15,7 @@ export const AKTIVITET_KILDE_SCENARIO_OPTIONS = Object.values(Aktivitetsavklarin
 
 /** Varselteksten kommer ferdig formulert fra backend (bekreft_aktivitet.hbs, opphør). */
 const mockVarseltekst =
-    'Vi har fått opplysninger om at du fra 30. november 2026 ikke lenger er i aktivitet. Du må være i aktivitet for å få aktivitetspenger.';
+    '[EKSEMPELTEKST (riktig tekst kommer fra backend)] Vi har fått opplysninger om at du fra 30. november 2026 ikke lenger er i aktivitet. Du må være i aktivitet for å få aktivitetspenger.';
 
 export const lagAktivitetOppgaveMedÅrsak = (
     base: AktivitetVilkårOppgave,

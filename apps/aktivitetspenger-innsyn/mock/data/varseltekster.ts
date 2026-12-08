@@ -72,7 +72,10 @@ const getBistandOppgaveVarseltekst = (årsak: BistandsvilkårIkkeOppfyltÅrsak, 
         ? `Det betyr at du i perioden ${dateFormatter.full(fom)} til ${dateFormatter.full(tom)} ikke får aktivitetspenger.`
         : `Det betyr at du fra ${dateFormatter.full(fom)} ikke lenger får aktivitetspenger.`;
     switch (årsak) {
-        case BistandsvilkårIkkeOppfyltÅrsak.IKKE_14A_VEDTAK: {
+        case BistandsvilkårIkkeOppfyltÅrsak.UDEFINERT: {
+            return `[Årsak: udefinert]`;
+        }
+        case BistandsvilkårIkkeOppfyltÅrsak.ANNET: {
             const tidsrom = tom
                 ? `i perioden ${dateFormatter.full(fom)} til ${dateFormatter.full(tom)} ikke har`
                 : `fra ${dateFormatter.full(fom)} ikke lenger har`;

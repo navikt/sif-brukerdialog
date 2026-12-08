@@ -19,7 +19,7 @@
         "@navikt/sif-common-api": "workspace:*"
     },
     "devDependencies": {
-        "@formatjs/intl-pluralrules": "7.2.0",
+        "@formatjs/intl-pluralrules": "7.2.1",
         "@navikt/aksel-icons": "8.24.0",
         "@navikt/ds-css": "8.24.0",
         "@navikt/ds-react": "8.24.0",
