@@ -103,6 +103,9 @@ For hver dialog som porteres:
 - Bruk `crypto.randomUUID()` for nye elementer.
 - Bruk aktiv locale fra `sifIntl.locale` (via `useSifSoknadFormsIntl()`) når displaydata bygges, f.eks. `getCountryName(landkode, sifIntl.locale)`.
 - Ikke hardkod `'nb'` i mapper-funksjoner som bygger brukervendt tekst.
+- Nullstill betingede felt til ubesvart og rydd tilhørende data når spørsmålet de tilhører skjules.
+- Gjenopprett bare svar som fortsatt er relevante for domeneverdien. Skjulte `YesOrNo`-verdier skal ikke bli lagret som eksplisitt ja eller nei.
+- Test overgangen der et tidligere skjult felt blir synlig igjen. Et eksempel er at «er barnet innlagt?» skal være ubesvart etter at «er barnet med?» endres fra nei til ja.
 
 #### Datohåndtering i dialoger
 
