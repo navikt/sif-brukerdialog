@@ -1,5 +1,6 @@
 import { Button, Dialog } from '@navikt/ds-react';
 import { ISODate } from '@sif/utils';
+import { ReactNode } from 'react';
 
 import { SifSoknadFormsText } from '../../i18n';
 import { BostedUtland } from '.';
@@ -10,6 +11,7 @@ interface Props {
     maxDate?: ISODate;
     bosted?: BostedUtland;
     alleBosteder?: BostedUtland[];
+    title?: ReactNode;
     isOpen?: boolean;
     onCancel: () => void;
     onValidSubmit: (bosted: BostedUtland) => void;
@@ -21,6 +23,7 @@ export const BostedUtlandFormDialog = ({
     maxDate,
     bosted,
     alleBosteder,
+    title,
     onValidSubmit,
     onCancel,
 }: Props) => {
@@ -40,7 +43,7 @@ export const BostedUtlandFormDialog = ({
             <Dialog.Popup closeOnOutsideClick={false}>
                 <Dialog.Header>
                     <Dialog.Title>
-                        <SifSoknadFormsText id="@sifSoknadForms.bostedUtland.dialog.tittel" />
+                        {title ?? <SifSoknadFormsText id="@sifSoknadForms.bostedUtland.dialog.tittel" />}
                     </Dialog.Title>
                 </Dialog.Header>
                 <Dialog.Body>

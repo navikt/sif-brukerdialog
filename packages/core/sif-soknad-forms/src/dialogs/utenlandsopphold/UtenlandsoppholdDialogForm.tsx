@@ -48,8 +48,8 @@ type UtenlandsoppholdFormValues = {
     [UtenlandsoppholdFormFields.fom]: string;
     [UtenlandsoppholdFormFields.tom]: string;
     [UtenlandsoppholdFormFields.landkode]: string;
-    [UtenlandsoppholdFormFields.erSammenMedBarnet]: string;
-    [UtenlandsoppholdFormFields.erBarnetInnlagt]: string;
+    [UtenlandsoppholdFormFields.erSammenMedBarnet]: YesOrNo;
+    [UtenlandsoppholdFormFields.erBarnetInnlagt]: YesOrNo;
     [UtenlandsoppholdFormFields.barnInnlagtPerioder]: DateTidsperiode[];
     [UtenlandsoppholdFormFields.årsak]: string;
 };
@@ -57,7 +57,7 @@ type UtenlandsoppholdFormValues = {
 const { DateRangePicker, CountrySelect, YesOrNoQuestion, RadioGroup } =
     createSifFormComponents<UtenlandsoppholdFormValues>();
 
-const oppholdToFormValues = (
+export const oppholdToFormValues = (
     opphold: Utenlandsopphold,
     variant: UtenlandsoppholdVariant,
 ): UtenlandsoppholdFormValues => {
@@ -90,16 +90,23 @@ const oppholdToFormValues = (
         return {
             ...base,
             erSammenMedBarnet,
-            erBarnetInnlagt: opphold.erBarnetInnlagt ? YesOrNo.YES : YesOrNo.NO,
-            barnInnlagtPerioder,
-            årsak: opphold.årsak || '',
+            erBarnetInnlagt:
+                erSammenMedBarnet === YesOrNo.YES
+                    ? opphold.erBarnetInnlagt === true
+                        ? YesOrNo.YES
+                        : opphold.erBarnetInnlagt === false
+                          ? YesOrNo.NO
+                          : YesOrNo.UNANSWERED
+                    : YesOrNo.UNANSWERED,
+            barnInnlagtPerioder: erSammenMedBarnet === YesOrNo.YES ? barnInnlagtPerioder : [],
+            årsak: erSammenMedBarnet === YesOrNo.YES ? opphold.årsak || '' : '',
         };
     }
 
     return base;
 };
 
-const formValuesToUtenlandsopphold = (
+export const formValuesToUtenlandsopphold = (
     values: UtenlandsoppholdFormValues,
     variant: UtenlandsoppholdVariant,
     id?: string,
@@ -137,7 +144,10 @@ const formValuesToUtenlandsopphold = (
         };
     }
 
-    const erBarnetInnlagt = values.erBarnetInnlagt === YesOrNo.YES;
+    const erBarnetInnlagt =
+        erSammenMedBarnet && values.erBarnetInnlagt !== YesOrNo.UNANSWERED
+            ? values.erBarnetInnlagt === YesOrNo.YES
+            : undefined;
     const barnInnlagtPerioder: UtenlandsoppholdInnlagtPeriode[] = erBarnetInnlagt
         ? values.barnInnlagtPerioder.map((p) => ({ id: p.id, fom: p.fom, tom: p.tom }))
         : [];

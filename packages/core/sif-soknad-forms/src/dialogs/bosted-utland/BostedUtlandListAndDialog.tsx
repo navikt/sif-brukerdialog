@@ -12,6 +12,7 @@ interface Props {
     bosteder?: BostedUtland[];
     addButtonLabel: ReactNode;
     addButtonId?: string;
+    dialogTitle?: ReactNode;
     onChange: (bosteder: BostedUtland[]) => void;
 }
 
@@ -21,6 +22,7 @@ export const BostedUtlandListAndDialog = ({
     bosteder,
     addButtonLabel,
     addButtonId,
+    dialogTitle,
     onChange,
 }: Props) => {
     return (
@@ -39,6 +41,7 @@ export const BostedUtlandListAndDialog = ({
                     maxDate={maxDate}
                     bosted={item}
                     alleBosteder={allItems}
+                    title={dialogTitle}
                     isOpen={isOpen}
                     onValidSubmit={onSubmit}
                     onCancel={onCancel}

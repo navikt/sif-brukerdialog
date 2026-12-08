@@ -2,10 +2,6 @@
 export type OppsummeringStegMessageKeys = keyof typeof oppsummeringStegMessages_nb;
 
 export const oppsummeringStegMessages_nb = {
-    'oppsummeringSteg.søker.header': 'Om deg',
-    'oppsummeringSteg.søker.navn': 'Navn',
-    'oppsummeringSteg.søker.fnr': 'Fødselsnummer',
-
     'oppsummeringSteg.barnet.header': 'Om barnet',
     'oppsummeringSteg.barnet.navn': 'Navn',
     'oppsummeringSteg.barnet.fødselsdato': 'Fødselsdato',

@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { sifApiQueryKeys } from '../../queryKeys';
 import { ApiError } from '../../shared/errorHandlers';
 import { RegistrertBarn } from './RegistrertBarn';
-import { hentRegistrerteBarn } from './registrerteBarnApi';
+import { hentRegistrerteBarn, RegistrerteBarnOptions } from './registrerteBarnApi';
 
 /**
  * Hook for å hente informasjon om registrerte barn fra k9-brukerdialog-prosessering-api
@@ -13,10 +13,10 @@ import { hentRegistrerteBarn } from './registrerteBarnApi';
  * - gcTime: Infinity - Holder data i cache til appen lukkes
  * - Ingen refetch på focus/mount/reconnect
  */
-export const useRegistrerteBarn = (enabled = true) => {
+export const useRegistrerteBarn = (enabled = true, { fjernTvetydigeBarn = false }: RegistrerteBarnOptions = {}) => {
     return useQuery<RegistrertBarn[], ApiError>({
-        queryKey: sifApiQueryKeys.barn,
-        queryFn: hentRegistrerteBarn,
+        queryKey: [...sifApiQueryKeys.barn, { fjernTvetydigeBarn }],
+        queryFn: () => hentRegistrerteBarn({ fjernTvetydigeBarn }),
         enabled,
         staleTime: Infinity, // Data er alltid fresh - endrer seg sjelden
         retry: 1,

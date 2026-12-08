@@ -8,7 +8,9 @@ import dayjs from 'dayjs';
 import { ANNET_BARN, OmBarnetFormValues } from './types';
 
 export const toOmBarnetFormValues = (søknadsdata: OmBarnetSøknadsdata | undefined): Partial<OmBarnetFormValues> => {
-    if (!søknadsdata) return {};
+    if (!søknadsdata) {
+        return {};
+    }
 
     const felles = {
         sammeAdresse: søknadsdata.sammeAdresse,
@@ -45,7 +47,9 @@ export const toOmBarnetSøknadsdata = (
 ): OmBarnetSøknadsdata | undefined => {
     const { barnetSøknadenGjelder, sammeAdresse, kroniskEllerFunksjonshemming } = data;
 
-    if (!sammeAdresse || !kroniskEllerFunksjonshemming) return undefined;
+    if (!sammeAdresse || !kroniskEllerFunksjonshemming) {
+        return undefined;
+    }
 
     const erKronisk = kroniskEllerFunksjonshemming === YesOrNo.YES;
     const høyereRisikoForFravær =
@@ -54,7 +58,9 @@ export const toOmBarnetSøknadsdata = (
 
     if (barnetSøknadenGjelder === ANNET_BARN || registrerteBarn.length === 0) {
         const { barnetsFødselsnummer, barnetsFødselsdato, barnetsNavn, søkersRelasjonTilBarnet } = data;
-        if (!barnetsFødselsnummer || !barnetsFødselsdato || !barnetsNavn || !søkersRelasjonTilBarnet) return undefined;
+        if (!barnetsFødselsnummer || !barnetsFødselsdato || !barnetsNavn || !søkersRelasjonTilBarnet) {
+            return undefined;
+        }
         return {
             type: 'annetBarn',
             barnetsFødselsnummer,
@@ -69,7 +75,9 @@ export const toOmBarnetSøknadsdata = (
     }
 
     const barn = registrerteBarn.find((b) => b.aktørId === barnetSøknadenGjelder);
-    if (!barn || !sammeAdresse) return undefined;
+    if (!barn || !sammeAdresse) {
+        return undefined;
+    }
 
     return {
         type: 'registrertBarn',

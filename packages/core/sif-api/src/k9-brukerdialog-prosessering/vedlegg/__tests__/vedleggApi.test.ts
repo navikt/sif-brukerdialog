@@ -73,6 +73,18 @@ describe('finnesVedlegg', () => {
         expect(finnesVedleggMock).toHaveBeenCalledWith({ body: { vedleggIder: ['a', 'b'] } });
     });
 
+    it('sjekker flere enn 20 vedlegg i separate kall og samler resultatene', async () => {
+        const vedleggIder = Array.from({ length: 21 }, (_, i) => `vedlegg-${i}`);
+        const data = vedleggIder.map((vedleggId, i) => ({ vedleggId, finnes: i !== 20 }));
+        finnesVedleggMock.mockResolvedValueOnce({ data: data.slice(0, 20) });
+        finnesVedleggMock.mockResolvedValueOnce({ data: data.slice(20) });
+
+        await expect(finnesVedlegg(vedleggIder)).resolves.toEqual(data);
+        expect(finnesVedleggMock).toHaveBeenCalledTimes(2);
+        expect(finnesVedleggMock).toHaveBeenNthCalledWith(1, { body: { vedleggIder: vedleggIder.slice(0, 20) } });
+        expect(finnesVedleggMock).toHaveBeenNthCalledWith(2, { body: { vedleggIder: vedleggIder.slice(20) } });
+    });
+
     it('kaster ApiError når kallet feiler', async () => {
         finnesVedleggMock.mockRejectedValueOnce(responseError(500));
 

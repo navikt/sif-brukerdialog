@@ -72,7 +72,9 @@ Referanseimplementasjoner: `apps/aktivitetspenger-soknad` og `apps/omsorgspenges
 - Settes til `stepOrder[0]` ved `startSøknad()`
 - Avanseres til neste steg etter hver `commitState()`
 - Er `undefined` hvis siste steg er committet (ingen neste steg)
-- React Router styrer navigasjon uavhengig av denne verdien
+- Settes til forrige steg ved «Forrige steg»
+- `StepRouteGuard` slipper ikke brukeren forbi `resumeStepId`. Etter at et tidligere steg er sendt inn på nytt, må brukeren gjennom alle stegene etter det, også når hen bruker browser forward.
+- React Router styrer ellers navigasjonen uavhengig av denne verdien
 
 Lokale parametere som betyr "steget som vises nå" heter fortsatt `currentStepId` (f.eks. i `useCheckConsistency`, `checkConsistencyForSteps`, `stepUtils.getPreviousNextStep`).
 
@@ -370,12 +372,14 @@ Ved oppstart forkastes blob-en også hvis `versjon` er ulik, `resumeStepId` ikke
 
 1. Oppdater `søknadsdata[stepId] = data`
 2. Beregn hvilke steg som nå er inkludert (`isIncluded`)
-3. Slett `søknadsdata` for steg som falt ut
+3. Slett `søknadsdata` og `persistedFormValues` for alle steg som ikke er inkludert
 4. Reberegn `includedSteps` med `isCompleted`-flag
 5. `resumeStepId = includedSteps[fromIndex + 1]?.stepId` (alltid neste i sekvens)
-6. Returner `{ newResumeStepId, newRoute }` (ingen side-effekter i storen)
+6. Returner `{ newResumeStepId, newRoute, excludedStepIds }` (ingen side-effekter i storen)
 
-`useStepData.commit()` håndterer side-effektene etter: rydder draft-verdier for det committede steget, beholder persisterte verdier for andre steg, lagrer mellomlagring og navigerer.
+`useStepData.commit()` håndterer side-effektene etter: rydder draft-verdier for det committede steget og for `excludedStepIds`, beholder persisterte verdier for andre inkluderte steg, lagrer mellomlagring og navigerer.
+
+`useCheckConsistency` sjekker bare inkluderte steg (`includedSteps`), ikke hele `stepOrder`.
 
 ---
 
@@ -447,6 +451,7 @@ export const formValuesToSøknadsdata: FormValuesToSøknadsdata = (stepId, formV
 | Inkonsistensvarsler sperrer submit                                  | Mappingen avviker fra eller mangler for et committet steg                                 | Følg mappingkontrakten i `sif-soknad-setup`                                    |
 | Kvitteringssiden vises ikke                                          | `useSøknadSendt` navigerte selv, før `søknadSendt` var satt i storen                      | `SøknadProvider` synker URL mot `søknadSendt` i en effekt — rekkefølgen er løst |
 | Navigerer til feil steg etter back+re-submit                         | `resumeStepId` peker på et steg lenger frem                                               | `commitState` bruker alltid `includedSteps[fromIndex + 1]` — løst             |
+| Browser forward når oppsummeringen etter re-submit av tidligere steg | Guarden sjekket bare at tidligere steg var fullført                                       | `StepRouteGuard` redirecter til `resumeStepId` for steg etter den — løst      |
 | Velkommensiden blinker ved reload med mellomlagring                  | `children` ble rendret før init + navigate                                                | `SøknadProvider` holder `children` tilbake til `isInitialized = true` — løst    |
 | Bruker sendes til velkommensiden i stedet for riktig steg ved reload | `init(blob)` uten påfølgende `navigate`                                                   | `SøknadProvider` navigerer automatisk til `resumeStepId` etter init — løst      |
 | Browser-back viser velkommensiden selv om søknaden kan gjenopptas    | Routeren reagerer ikke på at URL-en går tilbake til `/`                                   | `SøknadProvider` redirecter fra `/` til `resumeStepId` etter initialisering     |
@@ -456,3 +461,4 @@ export const formValuesToSøknadsdata: FormValuesToSøknadsdata = (stepId, formV
 | Unhandled rejection ved feilet innsending                            | `mutateAsync` uten `try/catch` — RHF `handleSubmit` re-kaster, `SifForm` fanger ikke      | Bruk `mutate`, og render mutasjonens `error`-state                            |
 | Bruker rekker å klikke «Send inn» to ganger                          | `onSøknadSendt` lagt i per-kall-`mutate(data, { onSuccess })` — kjører etter `success`    | Legg `onSuccess: onSøknadSendt` i mutasjonsoppsettet; da holder `isPending`   |
 | Søknaden sendes to ganger etter «Forrige» under treg innsending      | Ny mutasjonsobserver på oppsummeringen arver ikke `isPending` fra første innsending       | Løst: sperren leser `SØKNAD_INNSENDING_MUTATION_KEY` fra `QueryClient`        |
+| Konsistensvarsel for steg som har falt ut av søknaden                | Utkast og persisterte verdier ble liggende etter at stegets søknadsdata var slettet       | Løst: `commitState` og `commit()` rydder alle tre lag; sjekken bruker `includedSteps` |

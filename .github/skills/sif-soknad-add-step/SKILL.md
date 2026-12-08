@@ -73,6 +73,24 @@ Steget eier rekkefølge, grupper, overskrifter, synlighet og meldinger utenfor f
 
 Betingete spørsmål skal også ligge i egne filer, én fil per skjemaelement. Steget (eller en gruppekomponent) eier `watch`, `clearErrors` og vilkåret for visning.
 
+### Store steg med flere seksjoner
+
+Regelen om én fil per skjemaelement gjelder små steg. Når et steg har flere seksjoner og mange avhengige spørsmål, gir den mange små filer med gjentatt `watch` og props, og flyten blir vanskelig å følge. Del da opp etter det brukeren ser:
+
+```
+<prefix>/
+  <Prefix>Steg.tsx      ← veileder og seksjonene i rekkefølge
+  seksjoner/            ← én fil per FormLayout.Section, eier overskrift, intro og spørsmålene sine
+  spørsmål/             ← spørsmålsgrupper som gjenbrukes eller har egen logikk
+  info/                 ← lange statiske tekster eller tekster som brukes flere steder
+```
+
+- En seksjonsfil eier overskriften, introteksten og spørsmålene sine. Korte intro- og veiledertekster som bare brukes ett sted, skal ligge inline og ikke i egne filer.
+- Skill ut i `spørsmål/` bare når gruppen brukes flere steder eller har egen logikk som ellers skjuler flyten i seksjonen. En slik gruppe kan inneholde `FormLayout.Questions` og `FormLayout.Panel`.
+- Bruk ett navnemønster: `*Seksjon` for seksjoner og `*Spørsmål` for grupper. Ikke bruk `Part` eller `parts/`.
+
+Referanse: `apps/pleiepenger-sykt-barn-v2/src/app/steps/arbeidssituasjon`.
+
 Bruker steget noe fra `@sif/soknad-forms` eller `@sif/validation`, skal pakken stå direkte i appens `package.json`.
 
 ### Steg 1 — Bestem navnekonvensjoner

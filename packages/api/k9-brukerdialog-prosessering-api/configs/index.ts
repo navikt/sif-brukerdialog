@@ -1,6 +1,6 @@
 import { defineConfig, type UserConfig } from '@hey-api/openapi-ts';
 
-import { createSchemaNameResolver } from '@sif/codegen';
+import { createIsoDateResolvers, createSchemaNameResolver } from '@sif/codegen';
 
 interface ConfigOptions {
     /** API docs path segment, e.g. 'ettersendelse' or '' for root */
@@ -13,6 +13,7 @@ interface ConfigOptions {
 
 export const createOpenApiConfig = (options: ConfigOptions): UserConfig => {
     const specFile = options.apiDocsPath ? `${options.apiDocsPath}.json` : 'default.json';
+    const isoDateResolvers = createIsoDateResolvers();
 
     return {
         input: `./specs/${specFile}`,
@@ -32,6 +33,7 @@ export const createOpenApiConfig = (options: ConfigOptions): UserConfig => {
             {
                 name: '@hey-api/typescript',
                 enums: 'typescript',
+                '~resolvers': isoDateResolvers.typescript,
             },
             {
                 name: '@hey-api/sdk',
@@ -44,7 +46,7 @@ export const createOpenApiConfig = (options: ConfigOptions): UserConfig => {
                 baseUrl: '',
                 exportFromIndex: true,
             },
-            { name: 'zod', exportFromIndex: true },
+            { name: 'zod', exportFromIndex: true, '~resolvers': isoDateResolvers.zod },
         ],
     };
 };

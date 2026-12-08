@@ -66,6 +66,8 @@ Bruk `FormLayout`-komponentene etter den semantiske rollen deres:
 
 En spørsmålsfil skal bare inneholde selve spørsmålet: feltbinding, label, validering og feltets beskrivelse. Den skal ikke inneholde overskrift, `FormLayout.Questions`, `FormLayout.Section`, stegflyt eller meldinger som hører til gruppen. Steget eier dette. Et nytt betinget spørsmål skal ligge i en egen fil, og steget eier `watch`, `clearErrors` og vilkåret for visning.
 
+Er steget delt opp i `seksjoner/` og `spørsmål/` (store steg med flere seksjoner), legger du det nye spørsmålet inline i seksjonen eller gruppen det hører til. Lag ikke en egen fil med mindre spørsmålet gjenbrukes eller har egen logikk. Se «Store steg med flere seksjoner» i `sif-soknad-add-step`.
+
 ---
 
 ## Paneler fra @sif/soknad-forms
