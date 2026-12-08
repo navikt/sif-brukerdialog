@@ -150,12 +150,6 @@ export const oppsummeringStegMessages_nb = {
     'oppsummeringSteg.nattevåk.beskrivelse':
         'Beskrivelse av hvordan barnets sykdom gir et pleie- eller tilsynsbehov om nettene',
     'oppsummeringSteg.beredskap.beskrivelse': 'Beskrivelse av hvordan barnets sykdom gjør at du må være i beredskap',
-    'oppsummeringSteg.medlemskap.header': 'Medlemskap i folketrygden',
-    'oppsummeringSteg.medlemskap.utlandetSiste12.header': 'Har bodd i utlandet i de siste 12 månedene',
-    'oppsummeringSteg.medlemskap.utlandetNeste12.header': 'Skal bo i utlandet i de neste 12 månedene',
-    'oppsummeringSteg.medlemskap.utlandetSiste12.liste.header': 'Utenlandsopphold siste 12 måneder',
-    'oppsummeringSteg.medlemskap.utlandetNeste12.liste.header': 'Utenlandsopphold neste 12 måneder',
-    'oppsummeringSteg.medlemskap.tidsperiode': '{fraOgMed} - {tilOgMed}: {landnavn}',
     'oppsummeringSteg.legeerklæring.header': 'Legeerklæring',
     'oppsummeringSteg.vedlegg.lastetOpp': 'Dokumenter lastet opp',
     'oppsummeringSteg.vedlegg.feil':

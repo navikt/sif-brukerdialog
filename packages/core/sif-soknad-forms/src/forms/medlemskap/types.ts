@@ -8,3 +8,17 @@ export interface MedlemskapFormValues {
     skalBoUtenforNorgeNeste12Mnd?: YesOrNo;
     utenlandsoppholdNeste12Mnd?: BostedUtland[];
 }
+
+export interface MedlemskapSummaryUtenlandsopphold {
+    fraOgMed: string;
+    tilOgMed: string;
+    landkode: string;
+    landnavn: string;
+}
+
+export interface MedlemskapSummaryData {
+    harBoddIUtlandetSiste12Mnd?: boolean;
+    utenlandsoppholdSiste12Mnd: MedlemskapSummaryUtenlandsopphold[];
+    skalBoIUtlandetNeste12Mnd?: boolean;
+    utenlandsoppholdNeste12Mnd: MedlemskapSummaryUtenlandsopphold[];
+}

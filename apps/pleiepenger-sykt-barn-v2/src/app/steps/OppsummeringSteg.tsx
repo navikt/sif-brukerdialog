@@ -5,7 +5,15 @@ import { SøknadStepId } from '@app/types/SoknadStepId';
 import { BodyLong, Heading, VStack } from '@navikt/ds-react';
 import { useManglendeVedlegg } from '@sif/api/k9-brukerdialog-prosessering';
 import { createSifFormComponents, useSifValidate } from '@sif/rhf';
-import { SøknadStep, SøknadStepForm, useSendSøknad, useSøknadInnsendingPågår, useSøknadsdata } from '@sif/soknad-app';
+import {
+    SøknadStep,
+    SøknadStepForm,
+    useSendSøknad,
+    useSøknadInnsendingPågår,
+    useSøknadsdata,
+    useStepNavigation,
+} from '@sif/soknad-app';
+import { MedlemskapSummary } from '@sif/soknad-forms';
 import { AriaLiveRegion, FormLayout, SifAlert, SifInfoCard } from '@sif/soknad-ui/components';
 import { useSkyraReloader } from '@sif/surveys';
 import { getCheckedValidator } from '@sif/validation';
@@ -19,7 +27,6 @@ import { ArbeidstidOppsummering } from './oppsummering/parts/ArbeidstidOppsummer
 import { BarnOppsummering } from './oppsummering/parts/BarnOppsummering';
 import { InnsendingFeiletAlert } from './oppsummering/parts/InnsendingFeiletAlert';
 import { LegeerklæringOppsummering } from './oppsummering/parts/LegeerklæringOppsummering';
-import { MedlemskapOppsummering } from './oppsummering/parts/MedlemskapOppsummering';
 import { NattevåkOgBeredskapOppsummering } from './oppsummering/parts/NattevåkOgBeredskapOppsummering';
 import { OmsorgstilbudOppsummering } from './oppsummering/parts/OmsorgstilbudOppsummering';
 import { SøkerOppsummering } from './oppsummering/parts/SøkerOppsummering';
@@ -41,6 +48,7 @@ export const OppsummeringSteg = () => {
     const { søker } = useAppContext();
     const søknadsdata = useSøknadsdata<Søknadsdata>();
     const { locale } = useAppIntl();
+    const { navigateToStep } = useStepNavigation();
     const { validateField } = useSifValidate('oppsummeringForm');
 
     const dto = søknadsdataToSøknadDTO({ søker, søknadsdata, språk: locale });
@@ -108,7 +116,10 @@ export const OppsummeringSteg = () => {
                                 <ArbeidstidOppsummering dto={dto} />
                                 <OmsorgstilbudOppsummering dto={dto} />
                                 <NattevåkOgBeredskapOppsummering søknadsdata={søknadsdata} />
-                                <MedlemskapOppsummering dto={dto} />
+                                <MedlemskapSummary
+                                    medlemskap={dto.medlemskap}
+                                    onEdit={() => navigateToStep(SøknadStepId.MEDLEMSKAP)}
+                                />
                                 <LegeerklæringOppsummering
                                     vedlegg={legeerklæring}
                                     manglendeVedleggIder={manglendeVedleggIder}

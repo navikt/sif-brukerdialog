@@ -153,12 +153,6 @@ export const oppsummeringStegMessages_nn: Record<keyof typeof oppsummeringStegMe
     'oppsummeringSteg.nattevåk.beskrivelse':
         'Skildring av korleis barnet sin sjukdom gjev eit pleie- eller tilsynsbehov om nettene',
     'oppsummeringSteg.beredskap.beskrivelse': 'Skildring av korleis barnet sin sjukdom gjer at du må vere i beredskap',
-    'oppsummeringSteg.medlemskap.header': 'Medlemskap i folketrygda',
-    'oppsummeringSteg.medlemskap.utlandetSiste12.header': 'Har budd i utlandet i dei siste 12 månadane',
-    'oppsummeringSteg.medlemskap.utlandetNeste12.header': 'Skal bu i utlandet i dei neste 12 månadane',
-    'oppsummeringSteg.medlemskap.utlandetSiste12.liste.header': 'Utanlandsopphald siste 12 månadar',
-    'oppsummeringSteg.medlemskap.utlandetNeste12.liste.header': 'Utanlandsopphald neste 12 månadar',
-    'oppsummeringSteg.medlemskap.tidsperiode': '{fraOgMed} - {tilOgMed}: {landnavn}',
     'oppsummeringSteg.legeerklæring.header': 'Legeerklæring',
     'oppsummeringSteg.vedlegg.lastetOpp': 'Dokument er lasta opp',
     'oppsummeringSteg.vedlegg.feil':
