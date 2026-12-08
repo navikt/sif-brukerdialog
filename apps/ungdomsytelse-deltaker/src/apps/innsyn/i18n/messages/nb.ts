@@ -183,7 +183,7 @@ export const innsynMessages_nb = {
     'uttalelseForm.submitButtonLabel': 'Send inn svaret ditt',
     'uttalelseForm.cancelButtonLabel': 'Avbryt',
     'uttalelseForm.defaultDescription':
-        'Du må ikke oppgi sensitiv informasjon (personopplysninger) om deg selv eller andre, for eksempel helseopplysninger.',
+        'Vær forsiktig med å oppgi sensitiv informasjon (personopplysninger) her. Skriv bare det som er nødvendig for å forklare det du vil fortelle Nav, og ikke oppgi sensitive opplysninger om andre.',
 
     'uttalelseForm.validation.harTilbakemelding.yesOrNoIsUnanswered': 'Du må svare på om du har en tilbakemelding.',
     'uttalelseForm.validation.uttalelse.stringHasNoValue': 'Du må fylle ut tilbakemeldingsfeltet.',
