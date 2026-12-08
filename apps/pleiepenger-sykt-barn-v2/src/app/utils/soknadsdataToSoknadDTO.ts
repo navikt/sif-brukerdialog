@@ -1,5 +1,4 @@
 import type { Søker } from '@sif/api/k9-brukerdialog-prosessering';
-import type { pleiepengerSyktBarnSoknad } from '@sif/k9-brukerdialog-prosessering-api';
 
 import { skalViseArbeidstid } from '../steps/arbeidstid/arbeidstidStegUtils';
 import { skalViseNattevåkOgBeredskap } from '../steps/omsorgstilbud/omsorgstilbudStegUtils';
@@ -11,7 +10,6 @@ import { medlemskapToSoknadDTO } from './medlemskapToSoknadDTO';
 import { omBarnetToSøknadDTO } from './omBarnetToSoknadDTO';
 import { omsorgstilbudToSoknadDTO } from './omsorgstilbudToSoknadDTO';
 import { tidsromToSoknadDTO } from './tidsromToSoknadDTO';
-
 const API_DATA_VERSJON = 'Søknad-1.2.1';
 
 interface DataBruktTilUtledning {
@@ -22,11 +20,6 @@ interface DataBruktTilUtledning {
         orgnr?: string;
     }>;
 }
-
-type SøknadDTOUtenBekreftelse = Omit<
-    pleiepengerSyktBarnSoknad.PleiepengerSyktBarnSøknadWritable,
-    'harBekreftetOpplysninger'
->;
 
 const getDataBruktTilUtledning = (søknadsdata: Søknadsdata): DataBruktTilUtledning => {
     const arbeidssituasjon = søknadsdata[SøknadStepId.ARBEIDSSITUASJON];
@@ -86,5 +79,5 @@ export const søknadsdataToSøknadDTO = ({ søker, søknadsdata, språk }: Param
         ...medlemskapToSoknadDTO(medlemskap),
         ...legeerklæringToSoknadDTO(legeerklæring),
         dataBruktTilUtledningAnnetData: JSON.stringify(getDataBruktTilUtledning(søknadsdata)),
-    } satisfies SøknadDTOUtenBekreftelse;
+    };
 };

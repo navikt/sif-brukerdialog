@@ -1,6 +1,5 @@
 import type { OmsorgstilbudSøknadsdata } from '@app/types/OmsorgstilbudSoknadsdata';
-import type { pleiepengerSyktBarnSoknad } from '@sif/k9-brukerdialog-prosessering-api';
-import { dateToISODate, type Duration, durationIsZero, durationToISODuration } from '@sif/utils';
+import { dateToISODate, Duration, durationIsZero, durationToISODuration } from '@sif/utils';
 
 const toTid = (duration?: Duration) =>
     duration && !durationIsZero(duration) ? durationToISODuration(duration) : undefined;
@@ -22,7 +21,7 @@ export const omsorgstilbudToSoknadDTO = (data: OmsorgstilbudSøknadsdata) => {
                       fredag: toTid(fasteDager.friday),
                   }
                 : undefined,
-        } satisfies pleiepengerSyktBarnSoknad.Omsorgstilbud;
+        };
     }
 
     if (data.erLiktHverUke === false) {
@@ -34,8 +33,8 @@ export const omsorgstilbudToSoknadDTO = (data: OmsorgstilbudSøknadsdata) => {
                 .filter(([, duration]) => !durationIsZero(duration))
                 .sort(([datoA], [datoB]) => datoA.localeCompare(datoB))
                 .map(([dato, duration]) => ({ dato: dateToISODate(dato), tid: durationToISODuration(duration) })),
-        } satisfies pleiepengerSyktBarnSoknad.Omsorgstilbud;
+        };
     }
 
-    return { svarFortid, svarFremtid } satisfies pleiepengerSyktBarnSoknad.Omsorgstilbud;
+    return { svarFortid, svarFremtid };
 };
