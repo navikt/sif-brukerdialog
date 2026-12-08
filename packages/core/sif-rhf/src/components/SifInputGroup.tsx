@@ -13,7 +13,12 @@ export function SifInputGroup<T extends FieldValues>({ name, id, children, ...re
     const error = getFieldState(name, formState).error?.message;
 
     return (
-        <Fieldset {...rest} id={id || String(name)} error={error} tabIndex={id ? -1 : undefined}>
+        <Fieldset
+            errorPropagation={false}
+            {...rest}
+            id={id || String(name)}
+            error={error}
+            tabIndex={id ? -1 : undefined}>
             {children}
         </Fieldset>
     );
