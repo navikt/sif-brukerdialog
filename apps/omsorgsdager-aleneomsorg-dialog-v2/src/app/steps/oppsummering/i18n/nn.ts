@@ -1,9 +1,6 @@
 import { oppsummeringStegMessages_nb } from './nb';
 
 export const oppsummeringStegMessages_nn: Record<keyof typeof oppsummeringStegMessages_nb, string> = {
-    'oppsummeringSteg.søker.header': 'Om deg',
-    'oppsummeringSteg.søker.navn': 'Namn',
-    'oppsummeringSteg.søker.fnr': 'Fødselsnummer',
     'oppsummeringSteg.barn.tittel': 'Barn du er åleine om omsorga for',
     'oppsummeringSteg.barn.tidspunkt': 'Tidspunkt for åleineomsorg: {dato}',
     'oppsummeringSteg.barn.tidspunkt.tidligere': 'Du vart åleine om omsorga for over 2 år sidan.',

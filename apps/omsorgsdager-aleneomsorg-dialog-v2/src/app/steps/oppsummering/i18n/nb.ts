@@ -1,7 +1,4 @@
 export const oppsummeringStegMessages_nb = {
-    'oppsummeringSteg.søker.header': 'Om deg',
-    'oppsummeringSteg.søker.navn': 'Navn',
-    'oppsummeringSteg.søker.fnr': 'Fødselsnummer',
     'oppsummeringSteg.barn.tittel': 'Barn du er alene om omsorgen for',
     'oppsummeringSteg.barn.tidspunkt': 'Tidspunkt for aleneomsorg: {dato}',
     'oppsummeringSteg.barn.tidspunkt.tidligere': 'Du ble alene om omsorgen for over 2 år siden.',

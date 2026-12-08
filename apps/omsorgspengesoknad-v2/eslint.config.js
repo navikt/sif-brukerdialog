@@ -5,6 +5,9 @@ import storybook from 'eslint-plugin-storybook';
 export default [
     ...commonConfig,
     {
+        rules: {
+            curly: ['error', 'all'],
+        },
         languageOptions: {
             parserOptions: {
                 tsconfigRootDir: import.meta.dirname,
