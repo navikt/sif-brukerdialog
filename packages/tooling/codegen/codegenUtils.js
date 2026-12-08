@@ -69,6 +69,31 @@ export function createSchemaNameResolver(specLabel) {
     };
 }
 
+export function createIsoDateResolvers(typeModule = '@sif/utils') {
+    return {
+        typescript: {
+            string: (ctx) => {
+                if (ctx.schema.format !== 'date') {
+                    return undefined;
+                }
+                return ctx.$.type(ctx.plugin.symbolOnce('ISODate', { external: typeModule, kind: 'type' }));
+            },
+        },
+        zod: {
+            string: (ctx) => {
+                if (ctx.schema.format !== 'date') {
+                    return undefined;
+                }
+                const isoDateType = ctx.plugin.symbolOnce('ISODate', { external: typeModule, kind: 'type' });
+                return ctx.nodes
+                    .format(ctx)
+                    .attr('transform')
+                    .call(ctx.$.func().param('value').do(ctx.$('value').as(isoDateType).return()));
+            },
+        },
+    };
+}
+
 const PATTERNS = {
     removeZodRegex: {
         pattern: /\.regex\([^)]*\)/g,

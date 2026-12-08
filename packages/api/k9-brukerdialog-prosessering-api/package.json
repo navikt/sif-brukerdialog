@@ -34,7 +34,8 @@
         "lint:tsc": "tsc --noEmit"
     },
     "dependencies": {
-        "@sif/api-client": "workspace:*"
+        "@sif/api-client": "workspace:*",
+        "@sif/utils": "workspace:*"
     },
     "devDependencies": {
         "@hey-api/openapi-ts": "0.98.2",

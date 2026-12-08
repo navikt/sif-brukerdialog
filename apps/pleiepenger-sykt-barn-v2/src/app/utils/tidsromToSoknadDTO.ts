@@ -1,7 +1,6 @@
 import { TidsromSøknadsdata } from '@app/types/TidsromSoknadsdata';
 import type { pleiepengerSyktBarnSoknad } from '@sif/k9-brukerdialog-prosessering-api';
 import { getCountryName } from '@sif/utils';
-
 type TidsromDTO = Pick<
     pleiepengerSyktBarnSoknad.PleiepengerSyktBarnSøknad,
     'fraOgMed' | 'tilOgMed' | 'utenlandsoppholdIPerioden' | 'ferieuttakIPerioden'

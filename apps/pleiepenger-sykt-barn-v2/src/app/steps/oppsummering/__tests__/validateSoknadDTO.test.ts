@@ -13,13 +13,13 @@ const gyldigeData: Parameters<typeof validateSøknadDTO>[0] = {
 
 const virksomhet: pleiepengerSyktBarnSoknad.VirksomhetWritable = {
     erNyoppstartet: false,
-    fraOgMed: '2020-01-01',
+    fraOgMed: dateToISODate('2020-01-01'),
     harFlereAktiveVirksomheter: false,
     navnPåVirksomheten: 'Testvirksomhet',
     næringstype: 'ANNEN',
     registrertINorge: true,
     næringsinntekt: 10_000_001,
-    varigEndring: { dato: '2026-01-01', inntektEtterEndring: 10_000_001 },
+    varigEndring: { dato: dateToISODate('2026-01-01'), inntektEtterEndring: 10_000_001 },
 };
 
 const stepIds = (data: Parameters<typeof validateSøknadDTO>[0]) => validateSøknadDTO(data).map((error) => error.stepId);

@@ -22,7 +22,9 @@ export const søknadsdataToSøknadDTO = ({
     const samværsavtale =
         søknadsdata[SøknadStepId.DELT_BOSTED]?.samværsavtale.map((vedlegg) => vedlegg.backendUrl) ?? [];
 
-    if (!omBarnet) return undefined;
+    if (!omBarnet) {
+        return undefined;
+    }
 
     let barn: SøknadApiData['barn'];
     let relasjonTilBarnet: SøknadApiData['relasjonTilBarnet'];
@@ -38,7 +40,7 @@ export const søknadsdataToSøknadDTO = ({
         barn = {
             navn: omBarnet.barnetsNavn,
             norskIdentifikator: omBarnet.barnetsFødselsnummer,
-            fødselsdato: omBarnet.barnetsFødselsdato,
+            fødselsdato: dateToISODate(omBarnet.barnetsFødselsdato),
         };
         relasjonTilBarnet = omBarnet.søkersRelasjonTilBarnet;
     }
