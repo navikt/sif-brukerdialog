@@ -13,6 +13,7 @@ interface Props {
     tid?: Duration;
     prosent?: number;
     tidOpprinnelig?: Duration;
+    prosentOpprinnelig?: number;
     visOpprinneligTid?: boolean;
     tidRenderer?: TidRenderer;
     opprinneligTidRenderer?: TidRenderer;
@@ -33,24 +34,31 @@ export const TidsbrukKalenderDag = ({
     prosent,
     tid,
     tidOpprinnelig,
+    prosentOpprinnelig,
     visOpprinneligTid,
     tidRenderer,
     opprinneligTidRenderer,
     footerRenderer,
 }: Props) => {
-    const renderTid = (duration: Duration) =>
-        tidRenderer ? tidRenderer({ tid: duration, dato, prosent }) : <TidText tid={duration} />;
+    const renderTid = (duration: Duration, prosentTid = prosent) =>
+        tidRenderer ? tidRenderer({ tid: duration, dato, prosent: prosentTid }) : <TidText tid={duration} />;
 
     const renderOpprinneligTid = (duration: Duration) =>
-        opprinneligTidRenderer ? opprinneligTidRenderer({ tid: duration, dato, prosent }) : <TidText tid={duration} />;
+        opprinneligTidRenderer
+            ? opprinneligTidRenderer({ tid: duration, dato, prosent: prosentOpprinnelig })
+            : <TidText tid={duration} />;
 
     if (!tid) {
         return tidOpprinnelig ? (
-            <span className={durationIsGreatherThanZero(tidOpprinnelig) ? 'tidsbrukKalenderDag__harTid' : undefined}>
-                <BodyShort size="small" className="tidsbrukKalenderDag__tid">
-                    {renderTid(tidOpprinnelig)}
-                </BodyShort>
-            </span>
+            <>
+                <span
+                    className={durationIsGreatherThanZero(tidOpprinnelig) ? 'tidsbrukKalenderDag__harTid' : undefined}>
+                    <BodyShort size="small" className="tidsbrukKalenderDag__tid">
+                        {renderTid(tidOpprinnelig, prosentOpprinnelig)}
+                    </BodyShort>
+                </span>
+                {footerRenderer?.(dato)}
+            </>
         ) : null;
     }
 

@@ -24,10 +24,8 @@ export const tidEnkeltdagMessages_nb = {
     '@sifSoknadForms.tidEnkeltdag.validation.tid.minutesAreInvalid': 'Antall minutter er ikke et gyldig tall.',
     '@sifSoknadForms.tidEnkeltdag.validation.tid.minutesAreNegative':
         'Antall minutter kan ikke være et negativt tall.',
-    '@sifSoknadForms.tidEnkeltdag.validation.tid.tooManyHours':
-        'Antall timer og minutter kan ikke overstige {maksTimer} timer og {maksMinutter} minutter.',
-    '@sifSoknadForms.tidEnkeltdag.validation.tid.tooManyMinutes':
-        'Antall timer og minutter kan ikke overstige {maksTimer} timer og {maksMinutter} minutter.',
+    '@sifSoknadForms.tidEnkeltdag.validation.tid.tooManyHours': 'Antall timer kan ikke overstige 24 timer.',
+    '@sifSoknadForms.tidEnkeltdag.validation.tid.tooManyMinutes': 'Antall minutter kan ikke overstige 59 minutter.',
     '@sifSoknadForms.tidEnkeltdag.validation.tid.durationIsTooLong':
         'Antall timer og minutter kan ikke overstige {maksTimer} timer og {maksMinutter} minutter.',
     '@sifSoknadForms.tidEnkeltdag.validation.tid.durationIsTooShort':
