@@ -5,7 +5,6 @@ import {
     standardProfilMedKontonummer,
 } from '@sif/api/mock-data';
 import { TilgjengeligSøknadType } from '@sif/ung-brukerdialog-api';
-import { dateToISODate } from '@sif/utils';
 import dayjs from 'dayjs';
 
 import { ScenarioData, ScenarioType } from './types';
@@ -106,7 +105,7 @@ const søker30ÅrEllerEldreScenarioData: ScenarioData = {
     ...standardProfilMedKontonummer,
     søker: {
         ...standardProfilMedKontonummer.søker,
-        fødselsdato: dateToISODate(dayjs().subtract(31, 'year')),
+        fødselsdato: dayjs().subtract(31, 'year').format('YYYY-MM-DD') as ScenarioData['søker']['fødselsdato'],
     },
     tilgjengeligSøknad: kanSøkeFørstegang,
     mellomlagring: undefined,
