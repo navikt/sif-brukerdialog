@@ -8,8 +8,7 @@ export const oppsummeringStegMessages_nn: Record<keyof typeof oppsummeringStegMe
         'Eg stadfestar at opplysningane eg har gjeve er riktige, og at eg ikkje har halde tilbake opplysningar som har tyding for retten min til omsorgsdagar.',
     'oppsummeringSteg.sendSøknad': 'Send søknad',
     'oppsummeringSteg.feil.tittel': 'Det oppstod ein feil ved visinga av sida.',
-    'oppsummeringSteg.feil.innhold':
-        'Dersom feilen varer ved, kan du prøve å starte på nytt med eit tomt skjema.',
+    'oppsummeringSteg.feil.innhold': 'Dersom feilen varer ved, kan du prøve å starte på nytt med eit tomt skjema.',
     'oppsummeringSteg.feil.startPåNytt': 'Start på nytt',
     'oppsummeringForm.validation.bekrefterOpplysninger.notChecked':
         'Du må stadfeste at opplysningane du har gjeve er riktige.',

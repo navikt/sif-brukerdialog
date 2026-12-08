@@ -16,9 +16,7 @@ const { CheckboxGroup } = createSifFormComponents<OmOmsorgenForBarnFormValues>()
 export const HarAleneomsorgForSpørsmål = ({ barn }: Props) => {
     const { text } = useAppIntl();
     const { validateField } = useSifValidate('omOmsorgenForBarnForm');
-    const options = getBarnOptions(barn, (dato, navn) =>
-        text('steg.omOmsorgenForBarn.form.fødtNavn', { dato, navn }),
-    );
+    const options = getBarnOptions(barn, (dato, navn) => text('steg.omOmsorgenForBarn.form.fødtNavn', { dato, navn }));
 
     return (
         <CheckboxGroup

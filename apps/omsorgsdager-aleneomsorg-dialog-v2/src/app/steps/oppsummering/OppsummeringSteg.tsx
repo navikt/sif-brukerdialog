@@ -19,10 +19,7 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 
 import { BarnOppsummering } from './BarnOppsummering';
-import {
-    BekrefterOpplysningerSpørsmål,
-    type OppsummeringFormValues,
-} from './spørsmål/BekrefterOpplysningerSpørsmål';
+import { BekrefterOpplysningerSpørsmål, type OppsummeringFormValues } from './spørsmål/BekrefterOpplysningerSpørsmål';
 
 export const OppsummeringSteg = () => {
     const { søker, registrerteBarn } = useAppContext();
