@@ -1,20 +1,19 @@
 import { AppText, useAppIntl } from '@app/i18n';
 import type { OmBarnetSøknadsdata } from '@app/types/OmBarnetSoknadsdata';
 import { SøknadStepId } from '@app/types/SoknadStepId';
+import type { SøknadDTO } from '@app/utils/soknadsdataToSoknadDTO';
 import { FormSummary } from '@navikt/ds-react';
 import { useStepNavigation } from '@sif/soknad-app';
 import { FritekstSvar, VedleggSummaryList } from '@sif/soknad-ui/components';
 import { dateFormatter, formatName } from '@sif/utils';
 
-import { type Dto } from './common';
-
 interface Props {
-    dto: Dto;
+    dto: SøknadDTO;
     omBarnet: OmBarnetSøknadsdata;
     manglendeVedleggIder: string[];
 }
 
-const RelasjonTilBarnet = ({ dto }: { dto: Dto }) => (
+const RelasjonTilBarnet = ({ dto }: { dto: SøknadDTO }) => (
     <FormSummary.Answer>
         <FormSummary.Label>
             <AppText id="oppsummeringSteg.barnet.relasjon" />

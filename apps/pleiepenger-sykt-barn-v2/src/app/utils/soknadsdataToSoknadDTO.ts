@@ -12,6 +12,8 @@ import { omsorgstilbudToSoknadDTO } from './omsorgstilbudToSoknadDTO';
 import { tidsromToSoknadDTO } from './tidsromToSoknadDTO';
 const API_DATA_VERSJON = 'Søknad-1.2.1';
 
+export type SøknadDTO = NonNullable<ReturnType<typeof søknadsdataToSøknadDTO>>;
+
 interface DataBruktTilUtledning {
     arbeidsforholdAvsluttetFørSøknadsperiode?: Array<{
         erAnsatt: false;

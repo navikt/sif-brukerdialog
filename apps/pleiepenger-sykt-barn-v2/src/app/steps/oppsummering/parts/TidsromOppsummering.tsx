@@ -1,13 +1,12 @@
 import { AppText } from '@app/i18n';
 import { SøknadStepId } from '@app/types/SoknadStepId';
+import type { SøknadDTO } from '@app/utils/soknadsdataToSoknadDTO';
 import { FormSummary, List } from '@navikt/ds-react';
 import { useStepNavigation } from '@sif/soknad-app';
 import { JaNeiSvar } from '@sif/soknad-ui/components';
 import { dateFormatter } from '@sif/utils';
 
-import { type Dto } from './common';
-
-const Utenlandsopphold = ({ opphold }: { opphold: Dto['utenlandsoppholdIPerioden']['opphold'][number] }) => {
+const Utenlandsopphold = ({ opphold }: { opphold: SøknadDTO['utenlandsoppholdIPerioden']['opphold'][number] }) => {
     const land = opphold.landnavn;
     return (
         <FormSummary.Answers>
@@ -65,7 +64,7 @@ const Utenlandsopphold = ({ opphold }: { opphold: Dto['utenlandsoppholdIPerioden
     );
 };
 
-export const TidsromOppsummering = ({ dto }: { dto: Dto }) => {
+export const TidsromOppsummering = ({ dto }: { dto: SøknadDTO }) => {
     const { navigateToStep } = useStepNavigation();
     return (
         <FormSummary>

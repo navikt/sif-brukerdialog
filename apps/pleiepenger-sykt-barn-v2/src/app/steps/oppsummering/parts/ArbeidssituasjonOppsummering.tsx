@@ -6,7 +6,8 @@ import {
 } from '@app/steps/arbeidssituasjon/arbeidssituasjonStegUtils';
 import type { Søknadsdata } from '@app/types/Soknadsdata';
 import { SøknadStepId } from '@app/types/SoknadStepId';
-import { BodyShort, FormSummary,Heading, List } from '@navikt/ds-react';
+import type { SøknadDTO } from '@app/utils/soknadsdataToSoknadDTO';
+import { BodyShort, Box, FormSummary, Heading, List, VStack } from '@navikt/ds-react';
 import { useArbeidsgivere } from '@sif/api/k9-brukerdialog-prosessering';
 import type { pleiepengerSyktBarnSoknad } from '@sif/k9-brukerdialog-prosessering-api';
 import { useStepNavigation } from '@sif/soknad-app';
@@ -14,8 +15,6 @@ import { VirksomhetSummary } from '@sif/soknad-forms';
 import { FritekstSvar } from '@sif/soknad-ui/components';
 import { dateFormatter, ISODurationToDecimalDuration } from '@sif/utils';
 import type { ReactNode } from 'react';
-
-import { Blokk, Blokker, type Dto } from './common';
 
 type Arbeidsforhold = pleiepengerSyktBarnSoknad.Arbeidsforhold;
 
@@ -38,7 +37,20 @@ const Normalarbeidstid = ({
     />
 );
 
-const Arbeidsgivere = ({ dto }: { dto: Dto }) => {
+const Blokker = ({ children }: { children: ReactNode }) => (
+    <VStack gap="space-8" marginBlock="space-8 space-0">
+        {children}
+    </VStack>
+);
+
+const Blokk = ({ tittel, children }: { tittel?: ReactNode; children: ReactNode }) => (
+    <Box background="neutral-soft" borderRadius="8" paddingBlock="space-8" paddingInline="space-12">
+        {tittel && <BodyShort weight="semibold">{tittel}</BodyShort>}
+        <BodyShort as="div">{children}</BodyShort>
+    </Box>
+);
+
+const Arbeidsgivere = ({ dto }: { dto: SøknadDTO }) => {
     const spørOmSluttetISøknadsperiode = getAppEnv().SIF_PUBLIC_FEATURE_VIS_SPM_SLUTTET_I_PERIODE === 'on';
 
     if (dto.arbeidsgivere.length === 0) {
@@ -106,7 +118,7 @@ const Arbeidsgivere = ({ dto }: { dto: Dto }) => {
     );
 };
 
-const Fosterhjemsgodtgjørelse = ({ dto, søknadsdata }: { dto: Dto; søknadsdata: Søknadsdata }) => {
+const Fosterhjemsgodtgjørelse = ({ dto, søknadsdata }: { dto: SøknadDTO; søknadsdata: Søknadsdata }) => {
     const fosterhjem = dto.fosterhjemgodtgjørelse;
     const mottarHelePerioden = søknadsdata[SøknadStepId.ARBEIDSSITUASJON]?.fosterhjemsgodtgjørelse.mottarHelePerioden;
     return (
@@ -179,7 +191,7 @@ const Fosterhjemsgodtgjørelse = ({ dto, søknadsdata }: { dto: Dto; søknadsdat
     );
 };
 
-const Omsorgsstønad = ({ omsorgsstønad }: { omsorgsstønad: Dto['omsorgsstønad'] }) => (
+const Omsorgsstønad = ({ omsorgsstønad }: { omsorgsstønad: SøknadDTO['omsorgsstønad'] }) => (
     <FormSummary.Answer>
         <FormSummary.Label>
             <Tittel>
@@ -238,7 +250,7 @@ const Omsorgsstønad = ({ omsorgsstønad }: { omsorgsstønad: Dto['omsorgsstøna
 );
 
 /** Frilansoppdrag er ikke en del av søknadsdata. Henter dem med samme spørring som arbeidssituasjonssteget. */
-const useFrilansoppdrag = (dto: Dto) => {
+const useFrilansoppdrag = (dto: SøknadDTO) => {
     const { data } = useArbeidsgivere(dto.fraOgMed, dto.tilOgMed, {
         inkluderAlleAnsettelsesperioder: true,
         frilansoppdrag: true,
@@ -246,7 +258,7 @@ const useFrilansoppdrag = (dto: Dto) => {
     return data ? syncArbeidsgivere(data).frilansoppdrag : [];
 };
 
-const Frilans = ({ dto }: { dto: Dto }) => {
+const Frilans = ({ dto }: { dto: SøknadDTO }) => {
     const { frilans } = dto;
     const frilansoppdrag = useFrilansoppdrag(dto);
     const label = (
@@ -358,7 +370,7 @@ const Frilans = ({ dto }: { dto: Dto }) => {
     );
 };
 
-const Selvstendig = ({ dto, søknadsdata }: { dto: Dto; søknadsdata: Søknadsdata }) => {
+const Selvstendig = ({ dto, søknadsdata }: { dto: SøknadDTO; søknadsdata: Søknadsdata }) => {
     const { text } = useAppIntl();
     const { harInntektSomSelvstendig, arbeidsforhold } = dto.selvstendigNæringsdrivende;
     const selvstendig = søknadsdata[SøknadStepId.ARBEIDSSITUASJON]?.selvstendig;
@@ -410,7 +422,7 @@ const Selvstendig = ({ dto, søknadsdata }: { dto: Dto; søknadsdata: Søknadsda
     );
 };
 
-const OpptjeningIUtlandet = ({ opptjeninger }: { opptjeninger: Dto['opptjeningIUtlandet'] }) => {
+const OpptjeningIUtlandet = ({ opptjeninger }: { opptjeninger: SøknadDTO['opptjeningIUtlandet'] }) => {
     const { text } = useAppIntl();
     return (
         <FormSummary.Answer>
@@ -464,7 +476,7 @@ const OpptjeningIUtlandet = ({ opptjeninger }: { opptjeninger: Dto['opptjeningIU
     );
 };
 
-const UtenlandskNæring = ({ næringer }: { næringer: Dto['utenlandskNæring'] }) => {
+const UtenlandskNæring = ({ næringer }: { næringer: SøknadDTO['utenlandskNæring'] }) => {
     const { text } = useAppIntl();
     return (
         <FormSummary.Answer>
@@ -560,7 +572,7 @@ const Verneplikt = ({ harVærtEllerErVernepliktig }: { harVærtEllerErVerneplikt
         </FormSummary.Answer>
     );
 
-export const ArbeidssituasjonOppsummering = ({ dto, søknadsdata }: { dto: Dto; søknadsdata: Søknadsdata }) => {
+export const ArbeidssituasjonOppsummering = ({ dto, søknadsdata }: { dto: SøknadDTO; søknadsdata: Søknadsdata }) => {
     const { navigateToStep } = useStepNavigation();
     return (
         <FormSummary>

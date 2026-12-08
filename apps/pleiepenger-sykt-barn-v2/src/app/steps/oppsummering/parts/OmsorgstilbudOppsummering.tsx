@@ -1,6 +1,7 @@
 import { AppMessageKeys, AppText, useAppIntl } from '@app/i18n';
 import { getOmsorgstilbudPeriodeType } from '@app/steps/omsorgstilbud/omsorgstilbudStegUtils';
 import { SøknadStepId } from '@app/types/SoknadStepId';
+import type { SøknadDTO } from '@app/utils/soknadsdataToSoknadDTO';
 import { Accordion, Box, FormSummary,List, VStack } from '@navikt/ds-react';
 import { useStepNavigation } from '@sif/soknad-app';
 import { TidsbrukKalender } from '@sif/soknad-ui';
@@ -18,9 +19,7 @@ import {
     ISODurationToNumberDuration,
 } from '@sif/utils';
 
-import { Dto } from './common';
-
-type Omsorgstilbud = NonNullable<Dto['omsorgstilbud']>;
+type Omsorgstilbud = NonNullable<SøknadDTO['omsorgstilbud']>;
 type Enkeltdag = NonNullable<Omsorgstilbud['enkeltdager']>[number];
 type PlanUkedager = NonNullable<Omsorgstilbud['ukedager']>;
 
@@ -115,7 +114,7 @@ const TidEnkeltdager = ({ dager, periode }: { dager: Enkeltdag[]; periode: DateR
     );
 };
 
-export const OmsorgstilbudOppsummering = ({ dto }: { dto: Dto }) => {
+export const OmsorgstilbudOppsummering = ({ dto }: { dto: SøknadDTO }) => {
     const { navigateToStep } = useStepNavigation();
     const omsorgstilbud = dto.omsorgstilbud;
     const periode = { fraOgMed: dto.fraOgMed, tilOgMed: dto.tilOgMed };
