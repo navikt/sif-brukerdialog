@@ -25,7 +25,6 @@ import { OmsorgstilbudOppsummering } from './oppsummering/parts/OmsorgstilbudOpp
 import { SøkerOppsummering } from './oppsummering/parts/SøkerOppsummering';
 import { TidsromOppsummering } from './oppsummering/parts/TidsromOppsummering';
 import { validateSøknadDTO } from './oppsummering/validateSoknadDTO';
-
 enum FormFields {
     bekrefterOpplysninger = 'bekrefterOpplysninger',
 }

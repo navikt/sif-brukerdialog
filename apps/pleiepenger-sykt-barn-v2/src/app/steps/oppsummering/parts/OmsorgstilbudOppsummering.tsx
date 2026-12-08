@@ -1,18 +1,23 @@
-import { type AppMessageKeys, AppText, useAppIntl } from '@app/i18n';
+import { AppMessageKeys, AppText, useAppIntl } from '@app/i18n';
 import { getOmsorgstilbudPeriodeType } from '@app/steps/omsorgstilbud/omsorgstilbudStegUtils';
 import { SøknadStepId } from '@app/types/SoknadStepId';
-import { Box, Heading, List, VStack } from '@navikt/ds-react';
+import { Accordion, Box, List, VStack } from '@navikt/ds-react';
 import type { pleiepengerSyktBarnSoknad } from '@sif/k9-brukerdialog-prosessering-api';
+import { TidsbrukKalender } from '@sif/soknad-ui';
 import {
+    DateDurationMap,
     dateFormatter,
+    DateRange,
+    dateRangeUtils,
     getDagensDatoIOslo,
-    getISOWeekNumber,
-    type ISODate,
+    getDatesInMonth,
+    isDateInDateRange,
+    ISODate,
+    ISODurationToDuration,
     ISODurationToNumberDuration,
 } from '@sif/utils';
 
-import { Answer, type Dto, Summary } from './common';
-
+import { Answer, Dto, Summary } from './common';
 const ukedagKeys: Record<keyof pleiepengerSyktBarnSoknad.PlanUkedager, AppMessageKeys> = {
     mandag: 'oppsummeringSteg.mandag.caps',
     tirsdag: 'oppsummeringSteg.tirsdag.caps',
@@ -54,7 +59,10 @@ const TidFasteDager = ({ ukedager }: { ukedager: pleiepengerSyktBarnSoknad.PlanU
     );
 };
 
-const TidEnkeltdager = ({ dager }: { dager: pleiepengerSyktBarnSoknad.Enkeltdag[] }) => {
+const getDatoerUtenforPeriode = (måned: ISODate, periode?: DateRange): ISODate[] | undefined =>
+    periode ? getDatesInMonth(måned, true).filter((dato) => !isDateInDateRange(dato, periode)) : undefined;
+
+const TidEnkeltdager = ({ dager, periode }: { dager: pleiepengerSyktBarnSoknad.Enkeltdag[]; periode: DateRange }) => {
     const { locale } = useAppIntl();
     if (dager.length === 0) {
         return <AppText id="oppsummeringSteg.dagerMedTid.ingenDagerRegistrert" />;
@@ -63,49 +71,47 @@ const TidEnkeltdager = ({ dager }: { dager: pleiepengerSyktBarnSoknad.Enkeltdag[
     const måneder = groupBy(sorterteDager, ({ dato }) => dato.substring(0, 7));
     return (
         <VStack gap="space-24">
-            {Object.entries(måneder).map(([måned, dagerIMåned]) => (
-                <VStack gap="space-8" key={måned}>
-                    <Heading level="3" size="xsmall">
-                        {dateFormatter.MonthFullYear(dagerIMåned[0].dato as ISODate, locale)}
-                    </Heading>
-                    <VStack gap="space-24">
-                        {Object.entries(groupBy(dagerIMåned, ({ dato }) => `${getISOWeekNumber(dato as ISODate)}`)).map(
-                            ([uke, dagerIUke]) => (
-                                <div key={uke}>
-                                    <Heading level="4" size="xsmall">
-                                        <AppText id="oppsummeringSteg.dagerMedTid.uke" values={{ uke }} />
-                                    </Heading>
-                                    <Box
-                                        as="ol"
-                                        marginBlock="space-0"
-                                        paddingInline="space-0"
-                                        style={{ listStyle: 'none' }}>
-                                        {dagerIUke.map((dag) => (
-                                            <li key={dag.dato}>
-                                                {dateFormatter.dayCompactDate(dag.dato as ISODate, locale)}:{' '}
-                                                <AppText
-                                                    id="oppsummeringSteg.tid.full.hoursAndMinutes"
-                                                    values={toTimerOgMinutter(dag.tid)}
-                                                />
-                                            </li>
-                                        ))}
-                                    </Box>
-                                </div>
-                            ),
-                        )}
-                    </VStack>
-                </VStack>
-            ))}
+            <Accordion>
+                {Object.entries(måneder).map(([måned, dagerIMåned]) => {
+                    const månedISO = måned as ISODate;
+                    const månedDateRange = dateRangeUtils.getMonthDateRange(månedISO);
+                    const utilgjengeligeDatoer = getDatoerUtenforPeriode(månedISO, periode);
+                    const dagerMedTid: DateDurationMap = Object.fromEntries(
+                        dagerIMåned.map((dag) => [dag.dato, ISODurationToDuration(dag.tid)]),
+                    ) as DateDurationMap;
+
+                    return (
+                        <Accordion.Item key={måned}>
+                            <Accordion.Header>
+                                <AppText
+                                    id="oppsummeringSteg.dagerMedTidAccordion.header"
+                                    values={{
+                                        måned: dateFormatter.MonthFullYear(dagerIMåned[0].dato as ISODate, locale),
+                                        antallDager: dagerIMåned.length,
+                                    }}
+                                />
+                            </Accordion.Header>
+                            <Accordion.Content>
+                                <TidsbrukKalender
+                                    måned={månedDateRange}
+                                    dagerMedTid={dagerMedTid}
+                                    skjulTommeDagerIListe={true}
+                                    skjulUkerMedKunUtilgjengeligeDager={true}
+                                    utilgjengeligeDatoer={utilgjengeligeDatoer}
+                                />
+                            </Accordion.Content>
+                        </Accordion.Item>
+                    );
+                })}
+            </Accordion>
         </VStack>
     );
 };
 
 export const OmsorgstilbudOppsummering = ({ dto }: { dto: Dto }) => {
     const omsorgstilbud = dto.omsorgstilbud;
-    const periodeType = getOmsorgstilbudPeriodeType(
-        { fraOgMed: dto.fraOgMed as ISODate, tilOgMed: dto.tilOgMed as ISODate },
-        getDagensDatoIOslo(),
-    );
+    const periode = { fraOgMed: dto.fraOgMed as ISODate, tilOgMed: dto.tilOgMed as ISODate };
+    const periodeType = getOmsorgstilbudPeriodeType(periode, getDagensDatoIOslo());
     const visFortid = periodeType !== 'fremtid';
     const visFremtid = periodeType !== 'fortid';
     const fremtidSpm =
@@ -157,7 +163,10 @@ export const OmsorgstilbudOppsummering = ({ dto }: { dto: Dto }) => {
                     {omsorgstilbud.enkeltdager && (
                         <Answer label={<AppText id="oppsummeringSteg.omsorgstilbud.enkeltdager.header" />}>
                             <Box marginBlock="space-24 space-0">
-                                <TidEnkeltdager dager={omsorgstilbud.enkeltdager} />
+                                <TidEnkeltdager
+                                    dager={omsorgstilbud.enkeltdager}
+                                    periode={{ from: periode.fraOgMed, to: periode.tilOgMed }}
+                                />
                             </Box>
                         </Answer>
                     )}

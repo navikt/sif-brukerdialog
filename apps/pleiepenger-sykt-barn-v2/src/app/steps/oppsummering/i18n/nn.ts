@@ -133,6 +133,9 @@ export const oppsummeringStegMessages_nn: Record<keyof typeof oppsummeringStegMe
     'oppsummeringSteg.fredag.caps': 'Fredag',
     'oppsummeringSteg.dagerMedTid.uke': 'Veke {uke}',
     'oppsummeringSteg.dagerMedTid.ingenDagerRegistrert': 'Ingen dagar registrerte',
+    'oppsummeringSteg.dagerMedTidAccordion.header':
+        '{måned} – {antallDager} {antallDager, plural, one {dag} other {dagar}} i omsorgstilbod',
+
     'oppsummeringSteg.omsorgstilbud.header': 'Omsorgstilbod i søknadsperioden',
     'oppsummeringSteg.omsorgstilbud.fortid.spm':
         'Har barnet vore fast og regelmessig på skolen, i barnehagen eller i andre omsorgstilbod?',

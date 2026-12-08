@@ -131,6 +131,8 @@ export const oppsummeringStegMessages_nb = {
     'oppsummeringSteg.fredag.caps': 'Fredag',
     'oppsummeringSteg.dagerMedTid.uke': 'Uke {uke}',
     'oppsummeringSteg.dagerMedTid.ingenDagerRegistrert': 'Ingen dager registrert',
+    'oppsummeringSteg.dagerMedTidAccordion.header':
+        '{måned} – {antallDager} {antallDager, plural, one {dag} other {dager}} i omsorgstilbud.',
     'oppsummeringSteg.omsorgstilbud.header': 'Omsorgstilbud i søknadsperioden',
     'oppsummeringSteg.omsorgstilbud.fortid.spm':
         'Har barnet vært fast og regelmessig på skolen, i barnehagen eller i andre omsorgstilbud?',
