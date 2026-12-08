@@ -16,6 +16,8 @@ interface Props {
  * - Redirecter til initialPath hvis resumeStepId ikke er satt
  * - Redirecter til resumeStepId hvis URL-en peker på et ikke-inkludert steg
  * - Redirecter til første uferdige steg hvis bruker prøver å hoppe over uferdige steg
+ * - Redirecter til resumeStepId hvis bruker prøver å gå forbi steget som skal fylles ut nå,
+ *   f.eks. med browser forward etter å ha sendt inn et tidligere steg på nytt
  */
 export const StepRouteGuard = ({
     steps,
@@ -51,6 +53,11 @@ export const StepRouteGuard = ({
     const firstIncompleteStep = steps.slice(0, stepIndex).find((s) => !s.completed);
     if (firstIncompleteStep) {
         return <Navigate to={buildStepPath(basePath, firstIncompleteStep.stepRoute)} replace />;
+    }
+
+    const resumeStep = steps.find((s) => s.stepId === resumeStepId);
+    if (resumeStep && stepIndex > steps.indexOf(resumeStep)) {
+        return <Navigate to={buildStepPath(basePath, resumeStep.stepRoute)} replace />;
     }
 
     return <Outlet />;

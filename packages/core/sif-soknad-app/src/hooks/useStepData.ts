@@ -64,13 +64,16 @@ export function useStepData<TCommitted = unknown, TDraft = Record<string, unknow
     const commit = useCallback(
         async (data: TCommitted): Promise<void> => {
             // Trinn 1–6: oppdater state i storen
-            const { newRoute } = store.getState().commitState(stepId, data);
+            const { newRoute, excludedStepIds } = store.getState().commitState(stepId, data);
 
             // Marker at unmount-handleren ikke skal lagre draft-verdier for dette steget,
             // og fjern eventuelt lagrede draft-verdier fra context
             markSkipNextUnmountSaveForStep(stepId);
             clearFormValuesForStep(stepId);
             store.getState().clearPersistedFormValues(stepId);
+
+            // Storen har ryddet sine lag for steg som falt ut. Utkast i context må ryddes her.
+            excludedStepIds.forEach(clearFormValuesForStep);
 
             // Lagre mellomlagring (fire-and-forget)
             const storeState = store.getState();

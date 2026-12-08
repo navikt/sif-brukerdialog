@@ -104,4 +104,24 @@ describe('StepRouteGuard', () => {
         renderGuard('/soknad/oppsummering', { steps: stepsAllComplete, resumeStepId: 'oppsummering' });
         expect(screen.getByTestId('location').textContent).toBe('/soknad/oppsummering');
     });
+
+    it('redirecter til resumeStepId når bruker går forbi steget som skal fylles ut', () => {
+        const stepsAllComplete: IncludedStep[] = [
+            { stepId: 'start', stepRoute: 'start', completed: true },
+            { stepId: 'barn', stepRoute: 'barn', completed: true },
+            { stepId: 'oppsummering', stepRoute: 'oppsummering', completed: false },
+        ];
+        renderGuard('/soknad/oppsummering', { steps: stepsAllComplete, resumeStepId: 'barn' });
+        expect(screen.getByTestId('location').textContent).toBe('/soknad/barn');
+    });
+
+    it('rendrer outlet for tidligere steg enn resumeStepId', () => {
+        const stepsAllComplete: IncludedStep[] = [
+            { stepId: 'start', stepRoute: 'start', completed: true },
+            { stepId: 'barn', stepRoute: 'barn', completed: true },
+            { stepId: 'oppsummering', stepRoute: 'oppsummering', completed: false },
+        ];
+        renderGuard('/soknad/start', { steps: stepsAllComplete, resumeStepId: 'oppsummering' });
+        expect(screen.getByTestId('location').textContent).toBe('/soknad/start');
+    });
 });
