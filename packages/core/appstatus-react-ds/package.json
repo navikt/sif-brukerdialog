@@ -15,7 +15,7 @@
     "dependencies": {
         "@navikt/aksel-icons": "8.24.0",
         "@portabletext/react": "8.0.2",
-        "@sanity/client": "8.17.0",
+        "@sanity/client": "8.18.0",
         "@sif/hooks": "workspace:*",
         "@sif/utils": "workspace:*"
     },
