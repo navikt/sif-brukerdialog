@@ -99,7 +99,6 @@ describe('søknadsdataToSøknadDTO', () => {
         const dto = søknadsdataToSøknadDTO({ søker, søknadsdata: søknadsdata(), språk: 'nb' });
 
         expect(somSendesInn(dto)).toStrictEqual({
-            apiDataVersjon: 'Søknad-1.2.1',
             søkerNorskIdent: '00000000000',
             språk: 'nb',
             harForståttRettigheterOgPlikter: true,

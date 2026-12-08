@@ -125,7 +125,6 @@ test('går gjennom søknaden og sender hele payloaden', async ({ page }) => {
     const request = await requestPromise;
 
     expect(request.postDataJSON()).toStrictEqual({
-        apiDataVersjon: 'Søknad-1.2.1',
         søkerNorskIdent: '02068599258',
         språk: 'nb',
         harForståttRettigheterOgPlikter: true,

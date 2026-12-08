@@ -10,7 +10,6 @@ import { medlemskapToSoknadDTO } from './medlemskapToSoknadDTO';
 import { omBarnetToSøknadDTO } from './omBarnetToSoknadDTO';
 import { omsorgstilbudToSoknadDTO } from './omsorgstilbudToSoknadDTO';
 import { tidsromToSoknadDTO } from './tidsromToSoknadDTO';
-const API_DATA_VERSJON = 'Søknad-1.2.1';
 
 export type SøknadDTO = NonNullable<ReturnType<typeof søknadsdataToSøknadDTO>>;
 
@@ -68,7 +67,6 @@ export const søknadsdataToSøknadDTO = ({ søker, søknadsdata, språk }: Param
     }
 
     return {
-        apiDataVersjon: API_DATA_VERSJON,
         søkerNorskIdent: søker.fødselsnummer,
         språk,
         harForståttRettigheterOgPlikter: søknadsdata.harForståttRettigheterOgPlikter === true,
