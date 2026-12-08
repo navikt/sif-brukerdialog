@@ -1,4 +1,5 @@
 import { Page } from '@navikt/ds-react';
+import { dateToISODate } from '@sif/utils';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
 import { MedlemskapSummary } from './MedlemskapSummary';
@@ -48,8 +49,8 @@ export const MedBlandetSvar: Story = {
             harBoddIUtlandetSiste12Mnd: true,
             utenlandsoppholdSiste12Mnd: [
                 {
-                    fraOgMed: '2025-08-01',
-                    tilOgMed: '2025-09-15',
+                    fraOgMed: dateToISODate('2025-08-01'),
+                    tilOgMed: dateToISODate('2025-09-15'),
                     landkode: 'SWE',
                     landnavn: 'Sverige',
                 },
@@ -66,8 +67,8 @@ export const MedOppholdBeggePerioder: Story = {
             harBoddIUtlandetSiste12Mnd: true,
             utenlandsoppholdSiste12Mnd: [
                 {
-                    fraOgMed: '2025-08-01',
-                    tilOgMed: '2025-09-15',
+                    fraOgMed: dateToISODate('2025-08-01'),
+                    tilOgMed: dateToISODate('2025-09-15'),
                     landkode: 'SWE',
                     landnavn: 'Sverige',
                 },
@@ -75,8 +76,8 @@ export const MedOppholdBeggePerioder: Story = {
             skalBoIUtlandetNeste12Mnd: true,
             utenlandsoppholdNeste12Mnd: [
                 {
-                    fraOgMed: '2027-01-05',
-                    tilOgMed: '2027-03-20',
+                    fraOgMed: dateToISODate('2027-01-05'),
+                    tilOgMed: dateToISODate('2027-03-20'),
                     landkode: 'DNK',
                     landnavn: 'Danmark',
                 },

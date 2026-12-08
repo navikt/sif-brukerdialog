@@ -1,6 +1,6 @@
 import { FormSummary, List } from '@navikt/ds-react';
 import { JaNeiSvar } from '@sif/soknad-ui/components';
-import { dateFormatter, ISODate } from '@sif/utils';
+import { dateFormatter } from '@sif/utils';
 
 import { SifSoknadFormsText } from '../../i18n';
 import { MedlemskapSummaryData, MedlemskapSummaryUtenlandsopphold } from './types';
@@ -17,8 +17,8 @@ const UtenlandsoppholdListe = ({ opphold }: { opphold: MedlemskapSummaryUtenland
                 <SifSoknadFormsText
                     id="@sifSoknadForms.medlemskapForm.summary.tidsperiode"
                     values={{
-                        fraOgMed: dateFormatter.compact(fraOgMed as ISODate),
-                        tilOgMed: dateFormatter.compact(tilOgMed as ISODate),
+                        fraOgMed: dateFormatter.compact(fraOgMed),
+                        tilOgMed: dateFormatter.compact(tilOgMed),
                         landnavn,
                     }}
                 />

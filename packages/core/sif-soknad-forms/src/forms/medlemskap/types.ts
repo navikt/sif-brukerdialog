@@ -1,4 +1,5 @@
 import { YesOrNo } from '@sif/rhf';
+import type { ISODate } from '@sif/utils';
 
 import { BostedUtland } from '../../dialogs/bosted-utland';
 
@@ -10,8 +11,8 @@ export interface MedlemskapFormValues {
 }
 
 export interface MedlemskapSummaryUtenlandsopphold {
-    fraOgMed: string;
-    tilOgMed: string;
+    fraOgMed: ISODate;
+    tilOgMed: ISODate;
     landkode: string;
     landnavn: string;
 }

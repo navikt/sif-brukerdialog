@@ -1,4 +1,5 @@
 import { sifSoknadUiMessages } from '@sif/soknad-ui/i18n';
+import { dateToISODate } from '@sif/utils';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { IntlProvider } from 'react-intl';
 import { describe, expect, it } from 'vitest';
@@ -21,8 +22,8 @@ describe('MedlemskapSummary', () => {
             harBoddIUtlandetSiste12Mnd: true,
             utenlandsoppholdSiste12Mnd: [
                 {
-                    fraOgMed: '2025-01-01',
-                    tilOgMed: '2025-02-01',
+                    fraOgMed: dateToISODate('2025-01-01'),
+                    tilOgMed: dateToISODate('2025-02-01'),
                     landkode: 'SWE',
                     landnavn: 'Sverige',
                 },
@@ -30,8 +31,8 @@ describe('MedlemskapSummary', () => {
             skalBoIUtlandetNeste12Mnd: true,
             utenlandsoppholdNeste12Mnd: [
                 {
-                    fraOgMed: '2026-12-01',
-                    tilOgMed: '2027-01-01',
+                    fraOgMed: dateToISODate('2026-12-01'),
+                    tilOgMed: dateToISODate('2027-01-01'),
                     landkode: 'DNK',
                     landnavn: 'Danmark',
                 },
@@ -49,8 +50,8 @@ describe('MedlemskapSummary', () => {
             harBoddIUtlandetSiste12Mnd: false,
             utenlandsoppholdSiste12Mnd: [
                 {
-                    fraOgMed: '2025-01-01',
-                    tilOgMed: '2025-02-01',
+                    fraOgMed: dateToISODate('2025-01-01'),
+                    tilOgMed: dateToISODate('2025-02-01'),
                     landkode: 'SWE',
                     landnavn: 'Sverige',
                 },
@@ -58,8 +59,8 @@ describe('MedlemskapSummary', () => {
             skalBoIUtlandetNeste12Mnd: false,
             utenlandsoppholdNeste12Mnd: [
                 {
-                    fraOgMed: '2026-12-01',
-                    tilOgMed: '2027-01-01',
+                    fraOgMed: dateToISODate('2026-12-01'),
+                    tilOgMed: dateToISODate('2027-01-01'),
                     landkode: 'DNK',
                     landnavn: 'Danmark',
                 },
