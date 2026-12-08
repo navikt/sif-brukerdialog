@@ -1,0 +1,178 @@
+.calendarGrid__allWeekDisabledContent {
+    display: none;
+    font-weight: normal;
+}
+
+.calendarGrid__day {
+    display: block;
+    min-height: 4rem;
+    position: relative;
+    margin: 2px;
+    border-radius: 0.125rem;
+    border: 1px solid var(--ax-border-neutral-subtle);
+}
+
+.calendarGrid__day--outsideMonth {
+    border: none;
+    background-color: transparent;
+}
+
+.calendarGrid__day--disabled {
+    background-color: var(--ax-bg-neutral-soft);
+    border-color: var(--ax-bg-neutral-soft);
+}
+
+.calendarGrid__day--disabled .calendarGrid__date__short,
+.calendarGrid__day--disabled .calendarGrid__date__full {
+    text-decoration: line-through;
+}
+
+.calendarGrid__day--button {
+    background-color: var(--ax-bg-default);
+    padding: 0;
+    color: inherit;
+    border: 1px solid var(--ax-border-neutral-subtle);
+    cursor: pointer;
+}
+
+.calendarGrid__date {
+    font-size: 0.8rem;
+    position: absolute;
+    top: 0;
+    right: 0.25rem;
+    text-align: right;
+    opacity: 0.75;
+}
+
+.calendarGrid__weekNum {
+    font-weight: bold;
+}
+
+.calendarGrid__dayHeader {
+    padding: 0.5rem;
+    margin-right: 1px;
+    margin-top: 1rem;
+    font-weight: bold;
+}
+
+.calendarGrid__dayHeader--week {
+    padding-left: 0;
+}
+
+/* Rutenett */
+
+.calendarGrid--grid {
+    display: grid;
+    grid-template-columns: 2rem repeat(5, 1fr);
+    width: 100%;
+    padding-bottom: 0.5rem;
+}
+
+.calendarGrid--grid > * {
+    align-items: flex-start;
+    display: flex;
+    justify-content: left;
+    padding: 0.5rem;
+}
+
+.calendarGrid--grid > *:not(:first-child)::before {
+    content: '';
+    display: inline-block;
+    height: 0;
+    padding-bottom: 20%;
+}
+
+.calendarGrid--grid .calendarGrid__day__content {
+    align-self: center;
+    width: 100%;
+}
+
+.calendarGrid--grid .calendarGrid__weekNum_label,
+.calendarGrid--grid .calendarGrid__date__full {
+    display: none;
+}
+
+.calendarGrid--grid .calendarGrid__weekNum {
+    align-self: flex-start;
+    justify-self: center;
+    font-weight: normal;
+    padding: 0;
+    margin-top: 0.2rem;
+    font-size: 0.8rem;
+}
+
+.calendarGrid--grid .calendarGrid__dayHeader {
+    padding: 0 0.5rem 0.5rem 0.5rem;
+    margin-bottom: 0.5rem;
+    justify-self: center;
+    text-overflow: ellipsis;
+}
+
+.calendarGrid--grid .calendarGrid__dayHeader--week {
+    padding-left: 0;
+}
+
+/* Liste */
+
+.calendarGrid--list {
+    display: grid;
+    grid-template-columns: repeat(1, 1fr);
+}
+
+.calendarGrid--list .calendarGrid__allWeekDisabledContent {
+    display: initial;
+}
+
+.calendarGrid--list .calendarGrid__dayHeader,
+.calendarGrid--list .calendarGrid__day--disabled,
+.calendarGrid--list .calendarGrid__day--outsideMonth,
+.calendarGrid--list .calendarGrid__date__short {
+    display: none;
+}
+
+.calendarGrid--list .calendarGrid__day {
+    padding: 0.25rem 0.5rem;
+    min-height: 0;
+    display: flex;
+    width: 100%;
+    align-items: center;
+}
+
+.calendarGrid--list .calendarGrid__day + .calendarGrid__weekNum {
+    margin-top: 1rem;
+}
+
+.calendarGrid--list .calendarGrid__weekNum_label {
+    display: inline;
+    padding-right: 0.25rem;
+}
+
+.calendarGrid--list .calendarGrid__weekNum {
+    display: block;
+    align-self: flex-start;
+    justify-self: flex-start;
+    font-weight: bold;
+    margin: 1rem 0 0.5rem 0;
+    font-size: 1rem;
+}
+
+.calendarGrid--list .calendarGrid__date {
+    position: relative;
+    text-align: left;
+    font-size: 1rem;
+    flex: 1 1 80%;
+    padding: 0.5rem 0;
+    right: initial;
+}
+
+.calendarGrid--list .calendarGrid__date__full {
+    display: block;
+}
+
+.calendarGrid--list .calendarGrid__date__full::first-letter {
+    text-transform: uppercase;
+}
+
+.calendarGrid--list.calendarGrid--hideEmptyContentInListMode .calendarGrid__weekNum--empty {
+    display: none;
+}
