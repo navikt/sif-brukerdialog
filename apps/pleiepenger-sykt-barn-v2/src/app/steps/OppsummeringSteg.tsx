@@ -116,12 +116,14 @@ export const OppsummeringSteg = () => {
                             </FormLayout.Summary>
                         </>
                     )}
-                    <Checkbox
-                        name={FormFields.bekrefterOpplysninger}
-                        disabled={innsendingPågår}
-                        validate={validateField(FormFields.bekrefterOpplysninger, getCheckedValidator())}>
-                        <AppText id="oppsummeringSteg.bekrefterOpplysninger.label" />
-                    </Checkbox>
+                    <VStack gap="space-4">
+                        <Checkbox
+                            name={FormFields.bekrefterOpplysninger}
+                            disabled={innsendingPågår}
+                            validate={validateField(FormFields.bekrefterOpplysninger, getCheckedValidator())}>
+                            <AppText id="oppsummeringSteg.bekrefterOpplysninger.label" />
+                        </Checkbox>
+                    </VStack>
                     <AriaLiveRegion visible={!harApiValidationErrors && harManglendeVedlegg} politeness="polite">
                         <SifAlert variant="error">
                             <AppText
