@@ -1,9 +1,10 @@
 import { type AppIntlShape, AppText, useAppIntl } from '@app/i18n';
 import { SøknadStepId } from '@app/types/SoknadStepId';
-import { List } from '@navikt/ds-react';
+import { FormSummary,List } from '@navikt/ds-react';
+import { useStepNavigation } from '@sif/soknad-app';
 import { getISOWeekNumber, ISODurationToNumberDuration } from '@sif/utils';
 
-import { Answer, type Dto, Summary } from './common';
+import { type Dto } from './common';
 
 type ArbeidIPeriode = Exclude<Dto['arbeidsgivere'][number]['arbeidsforhold'], undefined>['arbeidIPeriode'];
 
@@ -81,6 +82,7 @@ const ArbeidIPeriodeTekst = ({ arbeid }: { arbeid: ArbeidIPeriode }) => {
 };
 
 export const ArbeidstidOppsummering = ({ dto }: { dto: Dto }) => {
+    const { navigateToStep } = useStepNavigation();
     const { text } = useAppIntl();
     const { frilans, selvstendigNæringsdrivende } = dto;
     // Som i v1: frilans vises ikke når søker bare mottar honorar og ikke mister det
@@ -114,12 +116,31 @@ export const ArbeidstidOppsummering = ({ dto }: { dto: Dto }) => {
     }
 
     return (
-        <Summary title={<AppText id="oppsummeringSteg.arbeidIPeriode.header" />} editStep={SøknadStepId.ARBEIDSTID}>
-            {alleArbeidsforhold.map((forhold) => (
-                <Answer label={forhold.tittel} key={forhold.tittel}>
-                    <ArbeidIPeriodeTekst arbeid={forhold.arbeid} />
-                </Answer>
-            ))}
-        </Summary>
+        <FormSummary>
+            <FormSummary.Header>
+                <FormSummary.Heading level="2">
+                    <AppText id="oppsummeringSteg.arbeidIPeriode.header" />
+                </FormSummary.Heading>
+            </FormSummary.Header>
+            <FormSummary.Answers>
+                {alleArbeidsforhold.map((forhold) => (
+                    <FormSummary.Answer key={forhold.tittel}>
+                        <FormSummary.Label>{forhold.tittel}</FormSummary.Label>
+                        <FormSummary.Value>
+                            <ArbeidIPeriodeTekst arbeid={forhold.arbeid} />
+                        </FormSummary.Value>
+                    </FormSummary.Answer>
+                ))}
+            </FormSummary.Answers>
+            <FormSummary.Footer>
+                <FormSummary.EditLink
+                    href="#"
+                    onClick={(evt) => {
+                        evt.preventDefault();
+                        navigateToStep(SøknadStepId.ARBEIDSTID);
+                    }}
+                />
+            </FormSummary.Footer>
+        </FormSummary>
     );
 };

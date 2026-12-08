@@ -1,10 +1,12 @@
 import { AppText, useAppIntl } from '@app/i18n';
 import type { OmBarnetSøknadsdata } from '@app/types/OmBarnetSoknadsdata';
 import { SøknadStepId } from '@app/types/SoknadStepId';
-import { VedleggSummaryList } from '@sif/soknad-ui/components';
+import { FormSummary } from '@navikt/ds-react';
+import { useStepNavigation } from '@sif/soknad-app';
+import { FritekstSvar, VedleggSummaryList } from '@sif/soknad-ui/components';
 import { dateFormatter, formatName } from '@sif/utils';
 
-import { Answer, type Dto, Sitat, Summary } from './common';
+import { type Dto } from './common';
 
 interface Props {
     dto: Dto;
@@ -13,64 +15,119 @@ interface Props {
 }
 
 const RelasjonTilBarnet = ({ dto }: { dto: Dto }) => (
-    <Answer label={<AppText id="oppsummeringSteg.barnet.relasjon" />}>
-        {dto.barnRelasjon && dto.barnRelasjon !== 'ANNET' && (
-            <AppText id={`oppsummeringSteg.barnet.relasjon.${dto.barnRelasjon}`} />
-        )}
-        {dto.barnRelasjon === 'ANNET' && (
-            <>
-                <AppText id="oppsummeringSteg.barnet.relasjonBeskrivelse" />
-                <Sitat>{dto.barnRelasjonBeskrivelse}</Sitat>
-            </>
-        )}
-    </Answer>
+    <FormSummary.Answer>
+        <FormSummary.Label>
+            <AppText id="oppsummeringSteg.barnet.relasjon" />
+        </FormSummary.Label>
+        <FormSummary.Value>
+            {dto.barnRelasjon && dto.barnRelasjon !== 'ANNET' && (
+                <AppText id={`oppsummeringSteg.barnet.relasjon.${dto.barnRelasjon}`} />
+            )}
+            {dto.barnRelasjon === 'ANNET' && (
+                <>
+                    <AppText id="oppsummeringSteg.barnet.relasjonBeskrivelse" />
+                    <FritekstSvar>{dto.barnRelasjonBeskrivelse}</FritekstSvar>
+                </>
+            )}
+        </FormSummary.Value>
+    </FormSummary.Answer>
 );
 
 export const BarnOppsummering = ({ dto, omBarnet, manglendeVedleggIder }: Props) => {
+    const { navigateToStep } = useStepNavigation();
     const { text } = useAppIntl();
     return (
-        <Summary title={<AppText id="oppsummeringSteg.barnet.header" />} editStep={SøknadStepId.OPPLYSNINGER_OM_BARNET}>
-            {omBarnet.type === 'registrertBarn' ? (
-                <>
-                    <Answer label={<AppText id="oppsummeringSteg.barnet.navn" />}>
-                        {formatName(omBarnet.registrertBarn)}
-                    </Answer>
-                    <Answer label={<AppText id="oppsummeringSteg.barnet.fødselsdato" />}>
-                        {dateFormatter.compact(omBarnet.registrertBarn.fødselsdato)}
-                    </Answer>
-                </>
-            ) : (
-                <>
-                    {omBarnet.type === 'annetBarnUtenFnr' ? (
-                        <Answer label={<AppText id="oppsummeringSteg.barnet.fødselsdato" />}>
-                            {dateFormatter.compact(omBarnet.barnetsFødselsdato)}
-                        </Answer>
-                    ) : (
-                        <Answer label={<AppText id="oppsummeringSteg.barnet.fnr" />}>
-                            {omBarnet.barnetsFødselsnummer}
-                        </Answer>
-                    )}
-                    <Answer label={<AppText id="oppsummeringSteg.barnet.navn" />}>{omBarnet.barnetsNavn}</Answer>
-                    {omBarnet.type === 'annetBarnUtenFnr' && (
-                        <Answer label={<AppText id="oppsummeringSteg.barnet.barnetHarIkkeFnr" />}>
-                            <AppText id={`oppsummeringSteg.barnet.årsak.${omBarnet.årsakManglerIdentitetsnummer}`} />
-                        </Answer>
-                    )}
-                    {omBarnet.type === 'annetBarnUtenFnr' &&
-                        omBarnet.årsakManglerIdentitetsnummer === 'BARNET_BOR_I_UTLANDET' && (
-                            <Answer label={<AppText id="oppsummeringSteg.barnet.fødselsattest" />}>
-                                <div data-testid="oppsummering-omBarn-fødselsattest">
-                                    <VedleggSummaryList
-                                        vedlegg={omBarnet.fødselsattest}
-                                        manglendeVedleggIder={manglendeVedleggIder}
-                                        emptyListText={text('oppsummeringSteg.barnet.ingenFødselsattest')}
-                                    />
-                                </div>
-                            </Answer>
+        <FormSummary>
+            <FormSummary.Header>
+                <FormSummary.Heading level="2">
+                    <AppText id="oppsummeringSteg.barnet.header" />
+                </FormSummary.Heading>
+            </FormSummary.Header>
+            <FormSummary.Answers>
+                {omBarnet.type === 'registrertBarn' ? (
+                    <>
+                        <FormSummary.Answer>
+                            <FormSummary.Label>
+                                <AppText id="oppsummeringSteg.barnet.navn" />
+                            </FormSummary.Label>
+                            <FormSummary.Value>{formatName(omBarnet.registrertBarn)}</FormSummary.Value>
+                        </FormSummary.Answer>
+                        <FormSummary.Answer>
+                            <FormSummary.Label>
+                                <AppText id="oppsummeringSteg.barnet.fødselsdato" />
+                            </FormSummary.Label>
+                            <FormSummary.Value>
+                                {dateFormatter.compact(omBarnet.registrertBarn.fødselsdato)}
+                            </FormSummary.Value>
+                        </FormSummary.Answer>
+                    </>
+                ) : (
+                    <>
+                        {omBarnet.type === 'annetBarnUtenFnr' ? (
+                            <FormSummary.Answer>
+                                <FormSummary.Label>
+                                    <AppText id="oppsummeringSteg.barnet.fødselsdato" />
+                                </FormSummary.Label>
+                                <FormSummary.Value>
+                                    {dateFormatter.compact(omBarnet.barnetsFødselsdato)}
+                                </FormSummary.Value>
+                            </FormSummary.Answer>
+                        ) : (
+                            <FormSummary.Answer>
+                                <FormSummary.Label>
+                                    <AppText id="oppsummeringSteg.barnet.fnr" />
+                                </FormSummary.Label>
+                                <FormSummary.Value>{omBarnet.barnetsFødselsnummer}</FormSummary.Value>
+                            </FormSummary.Answer>
                         )}
-                    <RelasjonTilBarnet dto={dto} />
-                </>
-            )}
-        </Summary>
+                        <FormSummary.Answer>
+                            <FormSummary.Label>
+                                <AppText id="oppsummeringSteg.barnet.navn" />
+                            </FormSummary.Label>
+                            <FormSummary.Value>{omBarnet.barnetsNavn}</FormSummary.Value>
+                        </FormSummary.Answer>
+                        {omBarnet.type === 'annetBarnUtenFnr' && (
+                            <FormSummary.Answer>
+                                <FormSummary.Label>
+                                    <AppText id="oppsummeringSteg.barnet.barnetHarIkkeFnr" />
+                                </FormSummary.Label>
+                                <FormSummary.Value>
+                                    <AppText
+                                        id={`oppsummeringSteg.barnet.årsak.${omBarnet.årsakManglerIdentitetsnummer}`}
+                                    />
+                                </FormSummary.Value>
+                            </FormSummary.Answer>
+                        )}
+                        {omBarnet.type === 'annetBarnUtenFnr' &&
+                            omBarnet.årsakManglerIdentitetsnummer === 'BARNET_BOR_I_UTLANDET' && (
+                                <FormSummary.Answer>
+                                    <FormSummary.Label>
+                                        <AppText id="oppsummeringSteg.barnet.fødselsattest" />
+                                    </FormSummary.Label>
+                                    <FormSummary.Value>
+                                        <div data-testid="oppsummering-omBarn-fødselsattest">
+                                            <VedleggSummaryList
+                                                vedlegg={omBarnet.fødselsattest}
+                                                manglendeVedleggIder={manglendeVedleggIder}
+                                                emptyListText={text('oppsummeringSteg.barnet.ingenFødselsattest')}
+                                            />
+                                        </div>
+                                    </FormSummary.Value>
+                                </FormSummary.Answer>
+                            )}
+                        <RelasjonTilBarnet dto={dto} />
+                    </>
+                )}
+            </FormSummary.Answers>
+            <FormSummary.Footer>
+                <FormSummary.EditLink
+                    href="#"
+                    onClick={(evt) => {
+                        evt.preventDefault();
+                        navigateToStep(SøknadStepId.OPPLYSNINGER_OM_BARNET);
+                    }}
+                />
+            </FormSummary.Footer>
+        </FormSummary>
     );
 };

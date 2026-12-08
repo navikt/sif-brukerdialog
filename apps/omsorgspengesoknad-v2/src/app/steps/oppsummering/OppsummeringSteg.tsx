@@ -3,7 +3,7 @@ import { AppText, useAppIntl } from '@app/i18n';
 import { Søknadsdata } from '@app/types/Soknadsdata';
 import { SøknadStepId } from '@app/types/SoknadStepId';
 import { BodyLong, FormSummary, Heading, InlineMessage, VStack } from '@navikt/ds-react';
-import { Søker, useManglendeVedlegg } from '@sif/api/k9-brukerdialog-prosessering';
+import { useManglendeVedlegg } from '@sif/api/k9-brukerdialog-prosessering';
 import { createSifFormComponents, useSifValidate } from '@sif/rhf';
 import {
     SøknadStep,
@@ -14,9 +14,16 @@ import {
     useStepNavigation,
 } from '@sif/soknad-app';
 import { PersistedVedlegg } from '@sif/soknad-forms';
-import { FormLayout, SifInfoCard, VedleggSummaryList } from '@sif/soknad-ui/components';
+import {
+    FødselsnummerSvar,
+    FormLayout,
+    FritekstSvar,
+    SifInfoCard,
+    SøkerOppsummering,
+    VedleggSummaryList,
+} from '@sif/soknad-ui/components';
 import { useSkyraReloader } from '@sif/surveys';
-import { dateFormatter, formatName, ISODate } from '@sif/utils';
+import { dateFormatter, ISODate } from '@sif/utils';
 import { getCheckedValidator } from '@sif/validation';
 import { useForm } from 'react-hook-form';
 
@@ -95,7 +102,7 @@ export const OppsummeringSteg = () => {
                     {dto && (
                         <>
                             <FormLayout.Summary>
-                                <OmSøkerOppsummering søker={søker} />
+                                <SøkerOppsummering søker={søker} />
                                 <OmBarnetOppsummering dto={dto} />
                                 <LegeerklæringOppsummering
                                     legeerklæring={legeerklæring}
@@ -120,31 +127,6 @@ export const OppsummeringSteg = () => {
                 </FormLayout.Content>
             </SøknadStepForm>
         </SøknadStep>
-    );
-};
-
-const OmSøkerOppsummering = ({ søker }: { søker: Søker }) => {
-    const { text } = useAppIntl();
-    return (
-        <FormSummary>
-            <FormSummary.Header>
-                <FormSummary.Heading level="2">{text('oppsummeringSteg.søker.header')}</FormSummary.Heading>
-            </FormSummary.Header>
-            <FormSummary.Answers>
-                <FormSummary.Answer>
-                    <FormSummary.Label>
-                        <AppText id="oppsummeringSteg.søker.navn" />
-                    </FormSummary.Label>
-                    <FormSummary.Value>{formatName(søker)}</FormSummary.Value>
-                </FormSummary.Answer>
-                <FormSummary.Answer>
-                    <FormSummary.Label>
-                        <AppText id="oppsummeringSteg.søker.fnr" />
-                    </FormSummary.Label>
-                    <FormSummary.Value>{søker.fødselsnummer}</FormSummary.Value>
-                </FormSummary.Answer>
-            </FormSummary.Answers>
-        </FormSummary>
     );
 };
 
@@ -191,7 +173,9 @@ const OmBarnetOppsummering = ({ dto }: { dto: DtoUtenBekreftelse }) => {
                                 <FormSummary.Label>
                                     <AppText id="oppsummeringSteg.barnet.fnr" />
                                 </FormSummary.Label>
-                                <FormSummary.Value>{barn.norskIdentifikator}</FormSummary.Value>
+                                <FormSummary.Value>
+                                    <FødselsnummerSvar fødselsnummer={barn.norskIdentifikator} />
+                                </FormSummary.Value>
                             </FormSummary.Answer>
                         ) : null}
                         {barn.navn ? (
@@ -256,7 +240,9 @@ const OmBarnetOppsummering = ({ dto }: { dto: DtoUtenBekreftelse }) => {
                                 <FormSummary.Label>
                                     <AppText id="oppsummeringSteg.barnet.høyereRisikoForFraværBeskrivelse.header" />
                                 </FormSummary.Label>
-                                <FormSummary.Value>{høyereRisikoForFraværBeskrivelse}</FormSummary.Value>
+                                <FormSummary.Value>
+                                    <FritekstSvar>{høyereRisikoForFraværBeskrivelse}</FritekstSvar>
+                                </FormSummary.Value>
                             </FormSummary.Answer>
                         ) : null}
                     </>

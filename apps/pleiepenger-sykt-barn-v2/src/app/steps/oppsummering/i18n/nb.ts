@@ -1,9 +1,6 @@
 export const oppsummeringStegMessages_nb = {
     'oppsummeringSteg.info':
         'Les gjennom oppsummeringen før du sender inn søknaden. Du kan gå tilbake hvis du vil gjøre endringer.',
-    'oppsummeringSteg.søker.header': 'Om deg',
-    'oppsummeringSteg.søker.navn': 'Navn',
-    'oppsummeringSteg.søker.fnr': 'Fødselsnummer',
     'oppsummeringSteg.barnet.header': 'Om barnet',
     'oppsummeringSteg.barnet.navn': 'Navn',
     'oppsummeringSteg.barnet.fødselsdato': 'Fødselsdato',

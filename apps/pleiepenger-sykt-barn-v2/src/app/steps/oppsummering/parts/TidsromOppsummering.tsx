@@ -1,51 +1,63 @@
 import { AppText } from '@app/i18n';
 import { SøknadStepId } from '@app/types/SoknadStepId';
 import { FormSummary, List } from '@navikt/ds-react';
+import { useStepNavigation } from '@sif/soknad-app';
 import { JaNeiSvar } from '@sif/soknad-ui/components';
+import { dateFormatter } from '@sif/utils';
 
-import { Answer, type Dto, formatDato, formatDatoKort, Summary } from './common';
+import { type Dto } from './common';
 
-const Utenlandsopphold = ({
-    opphold,
-}: {
-    opphold: Dto['utenlandsoppholdIPerioden']['opphold'][number];
-}) => {
+const Utenlandsopphold = ({ opphold }: { opphold: Dto['utenlandsoppholdIPerioden']['opphold'][number] }) => {
     const land = opphold.landnavn;
     return (
         <FormSummary.Answers>
-            <Answer
-                label={
+            <FormSummary.Answer>
+                <FormSummary.Label>
                     <AppText id="@sifSoknadForms.utenlandsopphold.form.erSammenMedBarnet.legend" values={{ land }} />
-                }>
-                <JaNeiSvar harSvartJa={opphold.erSammenMedBarnet === true} />
-            </Answer>
+                </FormSummary.Label>
+                <FormSummary.Value>
+                    <JaNeiSvar harSvartJa={opphold.erSammenMedBarnet === true} />
+                </FormSummary.Value>
+            </FormSummary.Answer>
             {opphold.erUtenforEøs && (
                 <>
-                    <Answer
-                        label={
+                    <FormSummary.Answer>
+                        <FormSummary.Label>
                             <AppText
                                 id="@sifSoknadForms.utenlandsopphold.form.erBarnetInnlagt.legend"
                                 values={{ land }}
                             />
-                        }>
-                        <JaNeiSvar harSvartJa={opphold.erBarnetInnlagt === true} />
-                    </Answer>
+                        </FormSummary.Label>
+                        <FormSummary.Value>
+                            <JaNeiSvar harSvartJa={opphold.erBarnetInnlagt === true} />
+                        </FormSummary.Value>
+                    </FormSummary.Answer>
                     {opphold.perioderBarnetErInnlagt.length > 0 && (
-                        <Answer
-                            label={<AppText id="@sifSoknadForms.utenlandsopphold.form.barnInnlagtPerioder.legend" />}>
-                            <List>
-                                {opphold.perioderBarnetErInnlagt.map((periode) => (
-                                    <List.Item key={periode.fraOgMed}>
-                                        {formatDatoKort(periode.fraOgMed)} - {formatDatoKort(periode.tilOgMed)}
-                                    </List.Item>
-                                ))}
-                            </List>
-                        </Answer>
+                        <FormSummary.Answer>
+                            <FormSummary.Label>
+                                <AppText id="@sifSoknadForms.utenlandsopphold.form.barnInnlagtPerioder.legend" />
+                            </FormSummary.Label>
+                            <FormSummary.Value>
+                                <List>
+                                    {opphold.perioderBarnetErInnlagt.map((periode) => (
+                                        <List.Item key={periode.fraOgMed}>
+                                            {dateFormatter.dateShortMonthYear(periode.fraOgMed)} -{' '}
+                                            {dateFormatter.dateShortMonthYear(periode.tilOgMed)}
+                                        </List.Item>
+                                    ))}
+                                </List>
+                            </FormSummary.Value>
+                        </FormSummary.Answer>
                     )}
                     {opphold.årsak && (
-                        <Answer label={<AppText id="@sifSoknadForms.utenlandsopphold.form.årsak.legend" />}>
-                            <AppText id={`@sifSoknadForms.utenlandsopphold.form.årsak.${opphold.årsak}`} />
-                        </Answer>
+                        <FormSummary.Answer>
+                            <FormSummary.Label>
+                                <AppText id="@sifSoknadForms.utenlandsopphold.form.årsak.legend" />
+                            </FormSummary.Label>
+                            <FormSummary.Value>
+                                <AppText id={`@sifSoknadForms.utenlandsopphold.form.årsak.${opphold.årsak}`} />
+                            </FormSummary.Value>
+                        </FormSummary.Answer>
                     )}
                 </>
             )}
@@ -53,47 +65,94 @@ const Utenlandsopphold = ({
     );
 };
 
-export const TidsromOppsummering = ({ dto }: { dto: Dto }) => (
-    <Summary title={<AppText id="oppsummeringSteg.tidsrom.header" />} editStep={SøknadStepId.TIDSROM}>
-        <Answer label={<AppText id="oppsummeringSteg.tidsrom.periode" />}>
-            <AppText
-                id="oppsummeringSteg.tidsrom.fomTom"
-                values={{ fom: formatDato(dto.fraOgMed), tom: formatDato(dto.tilOgMed) }}
-            />
-        </Answer>
-        <Answer label={<AppText id="oppsummeringSteg.tidsrom.utenlandsopphold" />}>
-            <JaNeiSvar harSvartJa={dto.utenlandsoppholdIPerioden.skalOppholdeSegIUtlandetIPerioden === true} />
-        </Answer>
-        {dto.utenlandsoppholdIPerioden.opphold.length > 0 && (
-            <Answer label={<AppText id="oppsummeringSteg.tidsrom.utenlandsoppholdListe" />}>
-                <List>
-                    {dto.utenlandsoppholdIPerioden.opphold.map((opphold) => (
-                        <List.Item
-                            key={`${opphold.fraOgMed}-${opphold.landkode}`}
-                            title={`${opphold.landnavn}: ${formatDatoKort(opphold.fraOgMed)} - ${formatDatoKort(opphold.tilOgMed)}:`}>
-                            <Utenlandsopphold opphold={opphold} />
-                        </List.Item>
-                    ))}
-                </List>
-            </Answer>
-        )}
-        {dto.ferieuttakIPerioden && (
-            <>
-                <Answer label={<AppText id="oppsummeringSteg.tidsrom.ferie" />}>
-                    <JaNeiSvar harSvartJa={dto.ferieuttakIPerioden.skalTaUtFerieIPerioden} />
-                </Answer>
-                {dto.ferieuttakIPerioden.ferieuttak.length > 0 && (
-                    <Answer label={<AppText id="oppsummeringSteg.tidsrom.ferieListe" />}>
-                        <List>
-                            {dto.ferieuttakIPerioden.ferieuttak.map((ferie) => (
-                                <List.Item key={ferie.fraOgMed}>
-                                    {formatDatoKort(ferie.fraOgMed)} - {formatDatoKort(ferie.tilOgMed)}
-                                </List.Item>
-                            ))}
-                        </List>
-                    </Answer>
+export const TidsromOppsummering = ({ dto }: { dto: Dto }) => {
+    const { navigateToStep } = useStepNavigation();
+    return (
+        <FormSummary>
+            <FormSummary.Header>
+                <FormSummary.Heading level="2">
+                    <AppText id="oppsummeringSteg.tidsrom.header" />
+                </FormSummary.Heading>
+            </FormSummary.Header>
+            <FormSummary.Answers>
+                <FormSummary.Answer>
+                    <FormSummary.Label>
+                        <AppText id="oppsummeringSteg.tidsrom.periode" />
+                    </FormSummary.Label>
+                    <FormSummary.Value>
+                        <AppText
+                            id="oppsummeringSteg.tidsrom.fomTom"
+                            values={{ fom: dateFormatter.full(dto.fraOgMed), tom: dateFormatter.full(dto.tilOgMed) }}
+                        />
+                    </FormSummary.Value>
+                </FormSummary.Answer>
+                <FormSummary.Answer>
+                    <FormSummary.Label>
+                        <AppText id="oppsummeringSteg.tidsrom.utenlandsopphold" />
+                    </FormSummary.Label>
+                    <FormSummary.Value>
+                        <JaNeiSvar
+                            harSvartJa={dto.utenlandsoppholdIPerioden.skalOppholdeSegIUtlandetIPerioden === true}
+                        />
+                    </FormSummary.Value>
+                </FormSummary.Answer>
+                {dto.utenlandsoppholdIPerioden.opphold.length > 0 && (
+                    <FormSummary.Answer>
+                        <FormSummary.Label>
+                            <AppText id="oppsummeringSteg.tidsrom.utenlandsoppholdListe" />
+                        </FormSummary.Label>
+                        <FormSummary.Value>
+                            <List>
+                                {dto.utenlandsoppholdIPerioden.opphold.map((opphold) => (
+                                    <List.Item
+                                        key={`${opphold.fraOgMed}-${opphold.landkode}`}
+                                        title={`${opphold.landnavn}: ${dateFormatter.dateShortMonthYear(opphold.fraOgMed)} - ${dateFormatter.dateShortMonthYear(opphold.tilOgMed)}:`}>
+                                        <Utenlandsopphold opphold={opphold} />
+                                    </List.Item>
+                                ))}
+                            </List>
+                        </FormSummary.Value>
+                    </FormSummary.Answer>
                 )}
-            </>
-        )}
-    </Summary>
-);
+                {dto.ferieuttakIPerioden && (
+                    <>
+                        <FormSummary.Answer>
+                            <FormSummary.Label>
+                                <AppText id="oppsummeringSteg.tidsrom.ferie" />
+                            </FormSummary.Label>
+                            <FormSummary.Value>
+                                <JaNeiSvar harSvartJa={dto.ferieuttakIPerioden.skalTaUtFerieIPerioden} />
+                            </FormSummary.Value>
+                        </FormSummary.Answer>
+                        {dto.ferieuttakIPerioden.ferieuttak.length > 0 && (
+                            <FormSummary.Answer>
+                                <FormSummary.Label>
+                                    <AppText id="oppsummeringSteg.tidsrom.ferieListe" />
+                                </FormSummary.Label>
+                                <FormSummary.Value>
+                                    <List>
+                                        {dto.ferieuttakIPerioden.ferieuttak.map((ferie) => (
+                                            <List.Item key={ferie.fraOgMed}>
+                                                {dateFormatter.dateShortMonthYear(ferie.fraOgMed)} -{' '}
+                                                {dateFormatter.dateShortMonthYear(ferie.tilOgMed)}
+                                            </List.Item>
+                                        ))}
+                                    </List>
+                                </FormSummary.Value>
+                            </FormSummary.Answer>
+                        )}
+                    </>
+                )}
+            </FormSummary.Answers>
+            <FormSummary.Footer>
+                <FormSummary.EditLink
+                    href="#"
+                    onClick={(evt) => {
+                        evt.preventDefault();
+                        navigateToStep(SøknadStepId.TIDSROM);
+                    }}
+                />
+            </FormSummary.Footer>
+        </FormSummary>
+    );
+};

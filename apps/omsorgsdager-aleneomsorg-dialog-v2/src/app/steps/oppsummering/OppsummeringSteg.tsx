@@ -14,12 +14,11 @@ import {
     useSøknadInnsendingPågår,
     useSøknadsdata,
 } from '@sif/soknad-app';
-import { FormLayout, SifInfoCard } from '@sif/soknad-ui/components';
+import { FormLayout, SifInfoCard, SøkerOppsummering } from '@sif/soknad-ui/components';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 
 import { BarnOppsummering } from './BarnOppsummering';
-import { OmSøkerOppsummering } from './OmSøkerOppsummering';
 import {
     BekrefterOpplysningerSpørsmål,
     type OppsummeringFormValues,
@@ -83,7 +82,7 @@ export const OppsummeringSteg = () => {
                     {dto && (
                         <>
                             <FormLayout.Summary>
-                                <OmSøkerOppsummering søker={søker} />
+                                <SøkerOppsummering søker={søker} />
                                 <BarnOppsummering barn={dto.barn} />
                             </FormLayout.Summary>
                             <FormLayout.Questions>

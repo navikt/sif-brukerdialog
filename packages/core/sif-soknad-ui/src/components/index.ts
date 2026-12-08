@@ -13,6 +13,8 @@ export { I18nMessagesPreview, type I18nMessagesPreviewProps } from './i18n-messa
 export { InfoList } from './info-list/InfoList';
 export { default as ItemListDarkside } from './item-list-darkside/ItemListDarkside';
 export { Kvittering } from './kvittering/Kvittering';
+export { FødselsnummerSvar } from './oppsummering-svar/FødselsnummerSvar';
+export { FritekstSvar } from './oppsummering-svar/FritekstSvar';
 export { JaNeiSvar } from './oppsummering-svar/JaNeiSvar';
 export { PictureScanningGuide } from './picture-scanning-guide/PictureScanningGuide';
 export { ProgressStepper } from './progress-stepper/ProgressStepper';
@@ -27,6 +29,7 @@ export { SifAlert } from './sif-alert/SifAlert';
 export { SifGuidePanel } from './sif-guide-panel/SifGuidePanel';
 export { type SifGuidePanelProps } from './sif-guide-panel/SifGuidePanel';
 export { SifInfoCard } from './sif-info-card/SifInfoCard';
+export { SøkerOppsummering } from './soker-oppsummering/SøkerOppsummering';
 export {
     type TidRenderer,
     TidsbrukKalender,

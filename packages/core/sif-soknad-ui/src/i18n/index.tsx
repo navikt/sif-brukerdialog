@@ -19,6 +19,8 @@ import { registrerteBarnListeMessages_nb } from '../components/registrerte-barn-
 import { registrerteBarnListeMessages_nn } from '../components/registrerte-barn-liste/i18n/nn';
 import { sifInfoCardMessages_nb } from '../components/sif-info-card/i18n/nb';
 import { sifInfoCardMessages_nn } from '../components/sif-info-card/i18n/nn';
+import { søkerOppsummeringMessages_nb } from '../components/soker-oppsummering/i18n/nb';
+import { søkerOppsummeringMessages_nn } from '../components/soker-oppsummering/i18n/nn';
 import { tidsbrukKalenderMessages_nb } from '../components/tidsbruk-kalender/i18n/nb';
 import { tidsbrukKalenderMessages_nn } from '../components/tidsbruk-kalender/i18n/nn';
 import { vedleggSummaryListMessages_nb } from '../components/vedlegg-summary-list/i18n/nb';
@@ -50,6 +52,7 @@ const nb = {
     ...sifInfoCardMessages_nb,
     ...calendarGridMessages_nb,
     ...tidsbrukKalenderMessages_nb,
+    ...søkerOppsummeringMessages_nb,
 };
 
 const nn: Record<keyof typeof nb, string> = {
@@ -70,6 +73,7 @@ const nn: Record<keyof typeof nb, string> = {
     ...sifInfoCardMessages_nn,
     ...calendarGridMessages_nn,
     ...tidsbrukKalenderMessages_nn,
+    ...søkerOppsummeringMessages_nn,
 };
 
 type SifSoknadUiMessageKeys = keyof typeof nb;

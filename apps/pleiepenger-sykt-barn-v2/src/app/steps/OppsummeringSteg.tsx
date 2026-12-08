@@ -14,7 +14,7 @@ import {
     useStepNavigation,
 } from '@sif/soknad-app';
 import { MedlemskapSummary } from '@sif/soknad-forms';
-import { AriaLiveRegion, FormLayout, SifAlert, SifInfoCard } from '@sif/soknad-ui/components';
+import { AriaLiveRegion, FormLayout, SifAlert, SifInfoCard, SøkerOppsummering } from '@sif/soknad-ui/components';
 import { useSkyraReloader } from '@sif/surveys';
 import { getCheckedValidator } from '@sif/validation';
 import { useForm } from 'react-hook-form';
@@ -29,7 +29,6 @@ import { InnsendingFeiletAlert } from './oppsummering/parts/InnsendingFeiletAler
 import { LegeerklæringOppsummering } from './oppsummering/parts/LegeerklæringOppsummering';
 import { NattevåkOgBeredskapOppsummering } from './oppsummering/parts/NattevåkOgBeredskapOppsummering';
 import { OmsorgstilbudOppsummering } from './oppsummering/parts/OmsorgstilbudOppsummering';
-import { SøkerOppsummering } from './oppsummering/parts/SøkerOppsummering';
 import { TidsromOppsummering } from './oppsummering/parts/TidsromOppsummering';
 import { validateSøknadDTO } from './oppsummering/validateSoknadDTO';
 enum FormFields {
