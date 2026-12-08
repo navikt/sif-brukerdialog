@@ -105,7 +105,7 @@ const søker30ÅrEllerEldreScenarioData: ScenarioData = {
     ...standardProfilMedKontonummer,
     søker: {
         ...standardProfilMedKontonummer.søker,
-        fødselsdato: dayjs().subtract(31, 'year').format('YYYY-MM-DD'),
+        fødselsdato: dayjs().subtract(31, 'year').format('YYYY-MM-DD') as ScenarioData['søker']['fødselsdato'],
     },
     tilgjengeligSøknad: kanSøkeFørstegang,
     mellomlagring: undefined,
