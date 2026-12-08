@@ -68,6 +68,8 @@ export const getISOWeekdayFromISODate = (isoDate: ISODate): number => {
     return ((day + 6) % 7) + 1; // Mon=1...Sun=7
 };
 
+export const getISOWeekNumber = (date: ISODate): number => dayjs(date).isoWeek();
+
 export const getDatesInMonth = (month: ISODate, onlyWeekDays = false): ISODate[] => {
     return getDatesInDateRange(getMonthDateRange(month, onlyWeekDays), onlyWeekDays);
 };
