@@ -7,12 +7,14 @@
     text-decoration: line-through;
 }
 
-.calendarGrid__day:has(.tidsbrukKalenderDag__endret) {
+.calendarGrid__day--button:has(.tidsbrukKalenderDag__endret),
+.calendarGrid--highlightDatesWithContent .calendarGrid__day:has(.tidsbrukKalenderDag__endret) {
     background-color: var(--ax-bg-accent-soft);
     border-color: var(--ax-border-info);
 }
 
-.calendarGrid__day:has(.tidsbrukKalenderDag__harTid) {
+.calendarGrid__day--button:has(.tidsbrukKalenderDag__harTid),
+.calendarGrid--highlightDatesWithContent .calendarGrid__day:has(.tidsbrukKalenderDag__harTid) {
     background-color: var(--ax-bg-default);
 }
 

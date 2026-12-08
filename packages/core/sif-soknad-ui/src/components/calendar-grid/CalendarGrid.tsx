@@ -23,6 +23,8 @@ export interface CalendarGridProps {
     disabledDateInfo?: string;
     hideEmptyContentInListMode?: boolean;
     hideWeeksWithOnlyDisabledContent?: boolean;
+    hideDate?: (date: ISODate) => boolean;
+    highlightDatesWithContent?: boolean;
     onDateClick?: (date: ISODate) => void;
     dateContentRenderer: (date: ISODate, isDisabled?: boolean) => ReactNode;
     dateRendererShort?: (date: ISODate) => ReactNode;
@@ -31,6 +33,8 @@ export interface CalendarGridProps {
 }
 
 const cls = (...classNames: Array<string | false | undefined>) => classNames.filter(Boolean).join(' ');
+const isEmptyContent = (content: ReactNode) =>
+    content === null || content === undefined || content === false || content === '';
 
 const isSameMonth = (date: ISODate, month: ISODate) => dayjs(date).isSame(month, 'month');
 
@@ -77,6 +81,8 @@ export const CalendarGrid = ({
     renderAsList,
     hideEmptyContentInListMode,
     hideWeeksWithOnlyDisabledContent,
+    hideDate,
+    highlightDatesWithContent,
     onDateClick,
     dateContentRenderer,
     dateRendererShort = dateFormatter.compact,
@@ -85,6 +91,7 @@ export const CalendarGrid = ({
 }: CalendarGridProps) => {
     const weeks = getWeeks(getDatesInMonth(month.from, true), month.from);
     const calendarGridRef = useRef<HTMLDivElement>(null);
+    const dateContent = new Map<ISODate, ReactNode>();
 
     const isTooNarrowForGridLayout = useElementWidthIsWithinRange(calendarGridRef, {
         min: 0,
@@ -92,6 +99,13 @@ export const CalendarGrid = ({
     });
 
     const doRenderAsList = isTooNarrowForGridLayout || renderAsList;
+
+    const getDateContent = (date: ISODate) => {
+        if (!dateContent.has(date)) {
+            dateContent.set(date, dateContentRenderer(date, isDateInDates(date, disabledDates)));
+        }
+        return dateContent.get(date);
+    };
 
     const renderDate = (date: ISODate) => {
         if (!isSameMonth(date, month.from)) {
@@ -106,7 +120,7 @@ export const CalendarGrid = ({
                     </span>
                     <span className="calendarGrid__date__short">{dateRendererShort(date)}</span>
                 </span>
-                <div className="calendarGrid__day__content">{dateContentRenderer(date, dateIsDisabled)}</div>
+                <div className="calendarGrid__day__content">{getDateContent(date)}</div>
             </>
         );
         const commonProps = {
@@ -142,7 +156,22 @@ export const CalendarGrid = ({
     };
 
     const renderWeek = ({ weekNumber, dates }: WeekToRender) => {
-        const allDaysAreDisabledOrOutsideMonth = dates.every(
+        const visibleDates = hideDate
+            ? dates.filter((date) => !isSameMonth(date, month.from) || !hideDate(date))
+            : dates;
+        if (!visibleDates.some((date) => isSameMonth(date, month.from))) {
+            return null;
+        }
+        const datesInWeek =
+            doRenderAsList && hideEmptyContentInListMode
+                ? visibleDates.filter((date) => !isSameMonth(date, month.from) || !isEmptyContent(getDateContent(date)))
+                : doRenderAsList
+                  ? visibleDates
+                  : dates;
+        if (doRenderAsList && !datesInWeek.some((date) => isSameMonth(date, month.from))) {
+            return null;
+        }
+        const allDaysAreDisabledOrOutsideMonth = datesInWeek.every(
             (date) => isDateInDates(date, disabledDates) || !isSameMonth(date, month.from),
         );
 
@@ -173,7 +202,7 @@ export const CalendarGrid = ({
                     </div>
                 ) : undefined}
             </div>,
-            dates.map(renderDate),
+            datesInWeek.map(renderDate),
         ];
     };
 
@@ -183,6 +212,7 @@ export const CalendarGrid = ({
             className={cls(
                 'calendarGrid',
                 hideEmptyContentInListMode && 'calendarGrid--hideEmptyContentInListMode',
+                highlightDatesWithContent && 'calendarGrid--highlightDatesWithContent',
                 doRenderAsList ? 'calendarGrid--list' : 'calendarGrid--grid',
             )}>
             <span aria-hidden={true} className="calendarGrid__dayHeader calendarGrid__dayHeader--week">

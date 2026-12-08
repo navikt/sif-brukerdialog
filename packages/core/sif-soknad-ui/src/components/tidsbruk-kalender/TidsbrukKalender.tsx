@@ -25,6 +25,8 @@ export interface TidsbrukKalenderProps {
     skjulTommeDagerIListe?: boolean;
     visOpprinneligTid?: boolean;
     skjulUkerMedKunUtilgjengeligeDager?: boolean;
+    skjulDato?: (dato: ISODate) => boolean;
+    visBakgrunnPåDagerMedTid?: boolean;
     onDateClick?: (dato: ISODate) => void;
     tomUkeContentRenderer?: () => ReactNode;
     tidRenderer?: TidRenderer;
@@ -68,6 +70,8 @@ export const TidsbrukKalender = ({
     skjulTommeDagerIListe,
     visOpprinneligTid,
     skjulUkerMedKunUtilgjengeligeDager,
+    skjulDato,
+    visBakgrunnPåDagerMedTid,
     onDateClick,
     tidRenderer,
     opprinneligTidRenderer,
@@ -83,6 +87,8 @@ export const TidsbrukKalender = ({
             disabledDateInfo={utilgjengeligDagInfo}
             hideEmptyContentInListMode={skjulTommeDagerIListe}
             hideWeeksWithOnlyDisabledContent={skjulUkerMedKunUtilgjengeligeDager}
+            hideDate={skjulDato}
+            highlightDatesWithContent={visBakgrunnPåDagerMedTid}
             onDateClick={onDateClick}
             allDaysInWeekDisabledContentRenderer={tomUkeContentRenderer}
             dateRendererShort={(dato) => <DatoKort dato={dato} />}
@@ -100,7 +106,7 @@ export const TidsbrukKalender = ({
                         footerRenderer={footerRenderer}
                     />
                 ) : (
-                    <span />
+                    null
                 );
             }}
         />
