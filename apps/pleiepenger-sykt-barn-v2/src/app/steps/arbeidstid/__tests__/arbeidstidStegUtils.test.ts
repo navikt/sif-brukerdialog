@@ -117,7 +117,7 @@ describe('arbeidstidStegUtils', () => {
         expect(toArbeidstidSøknadsdata(values, getArbeidstidAktiviteterFraFormValues(values))).toEqual(data);
         expect(data?.arbeidsgivere[0].arbeidIPeriode).toEqual({
             type: 'ARBEIDER_REDUSERT',
-            redusertArbeid: { type: 'TIMER_I_SNITT_PER_UKE', timerISnittPerUke: 15 },
+            redusertArbeid: { type: 'TIMER_I_SNITT_PER_UKE', timerISnittPerUke: { hours: '15', minutes: '0' } },
         });
         expect(data?.selvstendig).toMatchObject({
             type: 'ARBEIDER_REDUSERT',
