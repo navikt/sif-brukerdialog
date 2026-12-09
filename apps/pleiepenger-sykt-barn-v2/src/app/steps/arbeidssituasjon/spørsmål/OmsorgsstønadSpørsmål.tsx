@@ -33,25 +33,24 @@ export const OmsorgsstønadSpørsmål = ({ fraOgMed, tilOgMed }: Props) => {
                 validate={validateField('omsorgsstønad.mottarOmsorgsstønad', getYesOrNoValidator())}
             />
             {omsorgsstønad?.mottarOmsorgsstønad === YesOrNo.YES && (
-                <FormLayout.Panel bleedTop>
+                <FormLayout.Panel>
                     <FormLayout.Questions>
                         <TimeInput
                             name="omsorgsstønad.antallTimer"
                             label={text('steg.arbeidssituasjon.omsorgsstønad.antallTimer.spm')}
                             description={
-                                <ReadMore header={text('steg.arbeidssituasjon.omsorgsstønad.antallTimer.info.tittel')}>
-                                    {text('steg.arbeidssituasjon.omsorgsstønad.antallTimer.info.tekst')}
-                                </ReadMore>
+                                <div>
+                                    <ReadMore
+                                        header={text('steg.arbeidssituasjon.omsorgsstønad.antallTimer.info.tittel')}>
+                                        {text('steg.arbeidssituasjon.omsorgsstønad.antallTimer.info.tekst')}
+                                    </ReadMore>
+                                </div>
                             }
                             timeInputLayout={{ justifyContent: 'left' }}
-                            validate={validateField(
-                                'omsorgsstønad.antallTimer',
-                                validateOmsorgsstønadTimer,
-                                {
-                                    min: text('arbeidstid.timer', { timer: MIN_TIMER_OMSORGSSTØNAD }),
-                                    max: text('arbeidstid.timer', { timer: MAKS_TIMER_PER_UKE }),
-                                },
-                            )}
+                            validate={validateField('omsorgsstønad.antallTimer', validateOmsorgsstønadTimer, {
+                                min: text('arbeidstid.timer', { timer: MIN_TIMER_OMSORGSSTØNAD }),
+                                max: text('arbeidstid.timer', { timer: MAKS_TIMER_PER_UKE }),
+                            })}
                         />
                         <YesOrNoQuestion
                             name="omsorgsstønad.mottarOmsorgsstønadIHelePerioden"

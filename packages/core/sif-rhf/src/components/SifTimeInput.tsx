@@ -126,11 +126,7 @@ export function SifTimeInput<T extends FieldValues>({
                                 </span>
                             </div>
                         </HStack>
-                        {description ? (
-                            <BodyLong as="div" spacing>
-                                {description}
-                            </BodyLong>
-                        ) : null}
+                        {description ? <BodyLong as="div">{description}</BodyLong> : null}
                     </Fieldset>
                 );
             }}

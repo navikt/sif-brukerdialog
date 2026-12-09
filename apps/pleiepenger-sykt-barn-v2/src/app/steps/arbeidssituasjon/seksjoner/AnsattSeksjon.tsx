@@ -94,7 +94,7 @@ export const AnsattSeksjon = ({ fraOgMed, visSluttetISøknadsperioden, hentArbei
                                                         )}
                                                     />
                                                     {forhold.erAnsatt === YesOrNo.NO && (
-                                                        <>
+                                                        <FormLayout.QuestionBleedTop>
                                                             <SifInfoCard>
                                                                 {text('arbeidsforhold.ikkeAnsatt.info')}
                                                             </SifInfoCard>
@@ -118,7 +118,7 @@ export const AnsattSeksjon = ({ fraOgMed, visSluttetISøknadsperioden, hentArbei
                                                                     )}
                                                                 />
                                                             )}
-                                                        </>
+                                                        </FormLayout.QuestionBleedTop>
                                                     )}
                                                     {forhold.erAnsatt && visNormalarbeidstid && (
                                                         <TimeInput
