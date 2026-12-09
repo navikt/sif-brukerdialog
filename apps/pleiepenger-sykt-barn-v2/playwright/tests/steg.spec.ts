@@ -76,9 +76,11 @@ test('arbeidstid støtter redusert arbeid med samme timer hver uke', async ({ pa
         .getByRole('radio', { name: 'Ja', exact: true })
         .check();
     await gåVidere(page);
-    await expect(page.getByText('Du må oppgi hvor mange timer du jobber hos SNILL TORPEDO.').first()).toBeVisible();
+    await expect(
+        page.getByText('Du må oppgi hvor mange timer og minutter du jobber hos SNILL TORPEDO.').first(),
+    ).toBeVisible();
 
-    const tidGroup = page.getByRole('group', { name: 'Hvor mange timer jobber du normalt per uke hos SNILL TORPEDO?' });
+    const tidGroup = page.getByRole('group', { name: 'Hvor mange timer jobber du' });
     await tidGroup.getByLabel('Timer', { exact: true }).fill('15');
     await tidGroup.getByLabel('Minutter', { exact: true }).fill('0');
 
