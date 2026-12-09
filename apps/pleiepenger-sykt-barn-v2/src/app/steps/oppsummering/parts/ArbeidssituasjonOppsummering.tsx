@@ -130,7 +130,7 @@ const Fosterhjemsgodtgjørelse = ({ dto, søknadsdata }: { dto: SøknadDTO; søk
             </FormSummary.Label>
             <FormSummary.Value>
                 <List>
-                    {!fosterhjem || fosterhjem.type === 'FosterhjemsgodtgjørelseMottarIkke' ? (
+                    {!fosterhjem || fosterhjem.type === 'MOTTAR_IKKE' ? (
                         <List.Item>
                             <AppText id="oppsummeringSteg.arbeidssituasjon.fosterhjemsgodtgjørelse.mottarIkke" />
                         </List.Item>
@@ -139,7 +139,7 @@ const Fosterhjemsgodtgjørelse = ({ dto, søknadsdata }: { dto: SøknadDTO; søk
                             <List.Item>
                                 <AppText id="oppsummeringSteg.arbeidssituasjon.fosterhjemsgodtgjørelse.mottar" />
                             </List.Item>
-                            {fosterhjem.type === 'FosterhjemsgodtgjørelseFrikjøpt' ? (
+                            {fosterhjem.type === 'MOTTAR_FRIKJØPT' ? (
                                 <>
                                     <List.Item>
                                         <AppText id="oppsummeringSteg.arbeidssituasjon.fosterhjemsgodtgjørelse.frikjøpt" />
@@ -200,7 +200,7 @@ const Omsorgsstønad = ({ omsorgsstønad }: { omsorgsstønad: SøknadDTO['omsorg
         </FormSummary.Label>
         <FormSummary.Value>
             <List>
-                {!omsorgsstønad || omsorgsstønad.type === 'OmsorgsstønadMottarIkke' ? (
+                {!omsorgsstønad || omsorgsstønad.type === 'MOTTAR_IKKE' ? (
                     <List.Item>
                         <AppText id="oppsummeringSteg.arbeidssituasjon.omsorgsstønad.mottarIkke" />
                     </List.Item>
@@ -215,7 +215,7 @@ const Omsorgsstønad = ({ omsorgsstønad }: { omsorgsstønad: SøknadDTO['omsorg
                                 values={{ timer: ISODurationToDecimalDuration(omsorgsstønad.antallTimerIUken) }}
                             />
                         </List.Item>
-                        {omsorgsstønad.type === 'OmsorgsstønadMottarHelePerioden' ? (
+                        {omsorgsstønad.type === 'MOTTAR_I_HELE_PERIODEN' ? (
                             <List.Item>
                                 <AppText id="oppsummeringSteg.arbeidssituasjon.omsorgsstønad.mottarHelePerioden" />
                             </List.Item>

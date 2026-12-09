@@ -3,7 +3,32 @@
 import type { ISODate } from '@sif/utils';
 import * as z from 'zod';
 
-export const zJsonNode = z.unknown();
+export const zJsonNode = z.object({
+    array: z.boolean().optional(),
+    bigDecimal: z.boolean().optional(),
+    bigInteger: z.boolean().optional(),
+    binary: z.boolean().optional(),
+    boolean: z.boolean().optional(),
+    containerNode: z.boolean().optional(),
+    double: z.boolean().optional(),
+    empty: z.boolean().optional(),
+    float: z.boolean().optional(),
+    floatingPointNumber: z.boolean().optional(),
+    int: z.boolean().optional(),
+    integralNumber: z.boolean().optional(),
+    long: z.boolean().optional(),
+    missingNode: z.boolean().optional(),
+    nodeType: z
+        .enum(['ARRAY', 'BINARY', 'BOOLEAN', 'MISSING', 'NULL', 'NUMBER', 'OBJECT', 'POJO', 'STRING'])
+        .optional(),
+    null: z.boolean().optional(),
+    number: z.boolean().optional(),
+    object: z.boolean().optional(),
+    pojo: z.boolean().optional(),
+    short: z.boolean().optional(),
+    textual: z.boolean().optional(),
+    valueNode: z.boolean().optional(),
+});
 
 export const zDagensDatoResponse = z.object({
     dato: z.string(),
@@ -318,15 +343,15 @@ export const zFosterhjemgodtgjørelse = z.object({
     type: z.enum(['MOTTAR_IKKE', 'MOTTAR_FRIKJØPT', 'MOTTAR_I_DELER_AV_PERIODEN', 'MOTTAR_I_HELE_PERIODEN']),
 });
 
-export const zFosterhjemsgodtgjørelseFrikjøpt = zFosterhjemgodtgjørelse.omit({ type: true }).and(
+export const zFosterhjemsgodtgjørelseFrikjøpt = zFosterhjemgodtgjørelse.and(
     z.object({
         erFrikjøptFraJobb: z.boolean(),
         frikjøptBeskrivelse: z.string(),
-        type: z.literal('FosterhjemsgodtgjørelseFrikjøpt'),
+        type: z.literal('MOTTAR_FRIKJØPT'),
     }),
 );
 
-export const zFosterhjemsgodtgjørelseIkkeFrikjøpt = zFosterhjemgodtgjørelse.omit({ type: true }).and(
+export const zFosterhjemsgodtgjørelseIkkeFrikjøpt = zFosterhjemgodtgjørelse.and(
     z.object({
         erFrikjøptFraJobb: z.boolean(),
         sluttdato: z.iso
@@ -337,13 +362,13 @@ export const zFosterhjemsgodtgjørelseIkkeFrikjøpt = zFosterhjemgodtgjørelse.o
             .date()
             .transform((value) => value as ISODate)
             .nullish(),
-        type: z.literal('FosterhjemsgodtgjørelseIkkeFrikjøpt'),
+        type: z.union([z.literal('MOTTAR_I_DELER_AV_PERIODEN'), z.literal('MOTTAR_I_HELE_PERIODEN')]),
     }),
 );
 
-export const zFosterhjemsgodtgjørelseMottarIkke = zFosterhjemgodtgjørelse.omit({ type: true }).and(
+export const zFosterhjemsgodtgjørelseMottarIkke = zFosterhjemgodtgjørelse.and(
     z.object({
-        type: z.literal('FosterhjemsgodtgjørelseMottarIkke'),
+        type: z.literal('MOTTAR_IKKE'),
     }),
 );
 
@@ -352,7 +377,7 @@ export const zOmsorgsstønad = z.object({
     type: z.enum(['MOTTAR_IKKE', 'MOTTAR_I_DELER_AV_PERIODEN', 'MOTTAR_I_HELE_PERIODEN']),
 });
 
-export const zOmsorgsstønadMottarDelerAvPerioden = zOmsorgsstønad.omit({ type: true }).and(
+export const zOmsorgsstønadMottarDelerAvPerioden = zOmsorgsstønad.and(
     z.object({
         antallTimerIUken: z.string(),
         sluttdato: z.iso
@@ -363,20 +388,20 @@ export const zOmsorgsstønadMottarDelerAvPerioden = zOmsorgsstønad.omit({ type:
             .date()
             .transform((value) => value as ISODate)
             .nullish(),
-        type: z.literal('OmsorgsstønadMottarDelerAvPerioden'),
+        type: z.literal('MOTTAR_I_DELER_AV_PERIODEN'),
     }),
 );
 
-export const zOmsorgsstønadMottarHelePerioden = zOmsorgsstønad.omit({ type: true }).and(
+export const zOmsorgsstønadMottarHelePerioden = zOmsorgsstønad.and(
     z.object({
         antallTimerIUken: z.string(),
-        type: z.literal('OmsorgsstønadMottarHelePerioden'),
+        type: z.literal('MOTTAR_I_HELE_PERIODEN'),
     }),
 );
 
-export const zOmsorgsstønadMottarIkke = zOmsorgsstønad.omit({ type: true }).and(
+export const zOmsorgsstønadMottarIkke = zOmsorgsstønad.and(
     z.object({
-        type: z.literal('OmsorgsstønadMottarIkke'),
+        type: z.literal('MOTTAR_IKKE'),
     }),
 );
 

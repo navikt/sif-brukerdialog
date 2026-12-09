@@ -6,7 +6,30 @@ export type ClientOptions = {
     baseURL: string & {};
 };
 
-export type JsonNode = unknown;
+export type JsonNode = {
+    array?: boolean;
+    bigDecimal?: boolean;
+    bigInteger?: boolean;
+    binary?: boolean;
+    boolean?: boolean;
+    containerNode?: boolean;
+    double?: boolean;
+    empty?: boolean;
+    float?: boolean;
+    floatingPointNumber?: boolean;
+    int?: boolean;
+    integralNumber?: boolean;
+    long?: boolean;
+    missingNode?: boolean;
+    nodeType?: 'ARRAY' | 'BINARY' | 'BOOLEAN' | 'MISSING' | 'NULL' | 'NUMBER' | 'OBJECT' | 'POJO' | 'STRING';
+    null?: boolean;
+    number?: boolean;
+    object?: boolean;
+    pojo?: boolean;
+    short?: boolean;
+    textual?: boolean;
+    valueNode?: boolean;
+};
 
 export type DagensDatoResponse = {
     dato: string;
@@ -313,18 +336,18 @@ export type Fosterhjemgodtgjørelse = {
 export type FosterhjemsgodtgjørelseFrikjøpt = Omit<Fosterhjemgodtgjørelse, 'type'> & {
     erFrikjøptFraJobb: boolean;
     frikjøptBeskrivelse: string;
-    type: 'FosterhjemsgodtgjørelseFrikjøpt';
+    type: 'MOTTAR_FRIKJØPT';
 };
 
 export type FosterhjemsgodtgjørelseIkkeFrikjøpt = Omit<Fosterhjemgodtgjørelse, 'type'> & {
     erFrikjøptFraJobb: boolean;
     sluttdato?: ISODate;
     startdato?: ISODate;
-    type: 'FosterhjemsgodtgjørelseIkkeFrikjøpt';
+    type: 'MOTTAR_I_DELER_AV_PERIODEN' | 'MOTTAR_I_HELE_PERIODEN';
 };
 
 export type FosterhjemsgodtgjørelseMottarIkke = Omit<Fosterhjemgodtgjørelse, 'type'> & {
-    type: 'FosterhjemsgodtgjørelseMottarIkke';
+    type: 'MOTTAR_IKKE';
 };
 
 export type Omsorgsstønad = {
@@ -336,16 +359,16 @@ export type OmsorgsstønadMottarDelerAvPerioden = Omit<Omsorgsstønad, 'type'> &
     antallTimerIUken: string;
     sluttdato?: ISODate;
     startdato?: ISODate;
-    type: 'OmsorgsstønadMottarDelerAvPerioden';
+    type: 'MOTTAR_I_DELER_AV_PERIODEN';
 };
 
 export type OmsorgsstønadMottarHelePerioden = Omit<Omsorgsstønad, 'type'> & {
     antallTimerIUken: string;
-    type: 'OmsorgsstønadMottarHelePerioden';
+    type: 'MOTTAR_I_HELE_PERIODEN';
 };
 
 export type OmsorgsstønadMottarIkke = Omit<Omsorgsstønad, 'type'> & {
-    type: 'OmsorgsstønadMottarIkke';
+    type: 'MOTTAR_IKKE';
 };
 
 export type ProblemDetail = {

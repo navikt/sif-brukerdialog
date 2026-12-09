@@ -111,9 +111,9 @@ describe('søknadsdataToSøknadDTO', () => {
             arbeidsgivere: [],
             frilans: { harInntektSomFrilanser: false },
             selvstendigNæringsdrivende: { harInntektSomSelvstendig: false },
-            omsorgsstønad: { type: 'OmsorgsstønadMottarIkke', mottarOmsorgsstønad: false },
+            omsorgsstønad: { type: 'MOTTAR_IKKE', mottarOmsorgsstønad: false },
             fosterhjemgodtgjørelse: {
-                type: 'FosterhjemsgodtgjørelseMottarIkke',
+                type: 'MOTTAR_IKKE',
                 mottarFosterhjemsgodtgjørelse: false,
             },
             opptjeningIUtlandet: [],

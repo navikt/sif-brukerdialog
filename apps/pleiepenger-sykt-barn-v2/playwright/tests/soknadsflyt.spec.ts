@@ -162,11 +162,11 @@ test('går gjennom søknaden og sender hele payloaden', async ({ page }) => {
             harInntektSomSelvstendig: false,
         },
         omsorgsstønad: {
-            type: 'OmsorgsstønadMottarIkke',
+            type: 'MOTTAR_IKKE',
             mottarOmsorgsstønad: false,
         },
         fosterhjemgodtgjørelse: {
-            type: 'FosterhjemsgodtgjørelseMottarIkke',
+            type: 'MOTTAR_IKKE',
             mottarFosterhjemsgodtgjørelse: false,
         },
         opptjeningIUtlandet: [],

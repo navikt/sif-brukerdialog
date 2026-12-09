@@ -58,17 +58,17 @@ export const arbeidssituasjonToSoknadDTO = (
 ) => {
     const omsorgsstønad = !data.omsorgsstønad.mottarOmsorgsstønad
         ? ({
-              type: 'OmsorgsstønadMottarIkke',
+              type: 'MOTTAR_IKKE',
               mottarOmsorgsstønad: false,
           } as const)
         : data.omsorgsstønad.mottarHelePerioden
           ? ({
-                type: 'OmsorgsstønadMottarHelePerioden',
+                type: 'MOTTAR_I_HELE_PERIODEN',
                 mottarOmsorgsstønad: true,
                 antallTimerIUken: toDuration(data.omsorgsstønad.antallTimerIUken)!,
             } as const)
           : ({
-                type: 'OmsorgsstønadMottarDelerAvPerioden',
+                type: 'MOTTAR_I_DELER_AV_PERIODEN',
                 mottarOmsorgsstønad: true,
                 antallTimerIUken: toDuration(data.omsorgsstønad.antallTimerIUken)!,
                 startdato: data.omsorgsstønad.startdato,
@@ -77,18 +77,20 @@ export const arbeidssituasjonToSoknadDTO = (
 
     const fosterhjem = !data.fosterhjemsgodtgjørelse.mottarFosterhjemsgodtgjørelse
         ? ({
-              type: 'FosterhjemsgodtgjørelseMottarIkke',
+              type: 'MOTTAR_IKKE',
               mottarFosterhjemsgodtgjørelse: false,
           } as const)
         : data.fosterhjemsgodtgjørelse.erFrikjøptFraJobb
           ? ({
-                type: 'FosterhjemsgodtgjørelseFrikjøpt',
+                type: 'MOTTAR_FRIKJØPT',
                 mottarFosterhjemsgodtgjørelse: true,
                 erFrikjøptFraJobb: true,
                 frikjøptBeskrivelse: data.fosterhjemsgodtgjørelse.frikjøptBeskrivelse!,
             } as const)
           : ({
-                type: 'FosterhjemsgodtgjørelseIkkeFrikjøpt',
+                type: data.fosterhjemsgodtgjørelse.mottarHelePerioden
+                    ? 'MOTTAR_I_HELE_PERIODEN'
+                    : 'MOTTAR_I_DELER_AV_PERIODEN',
                 mottarFosterhjemsgodtgjørelse: true,
                 erFrikjøptFraJobb: false,
                 startdato: data.fosterhjemsgodtgjørelse.startdato,

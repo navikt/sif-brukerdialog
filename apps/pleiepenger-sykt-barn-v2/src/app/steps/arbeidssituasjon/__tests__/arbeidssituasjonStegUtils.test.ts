@@ -209,8 +209,8 @@ describe('arbeidssituasjon', () => {
                     normalarbeidstid: { timerPerUkeISnitt: 'PT5H0M' },
                 },
             },
-            omsorgsstønad: { type: 'OmsorgsstønadMottarIkke' },
-            fosterhjemgodtgjørelse: { type: 'FosterhjemsgodtgjørelseMottarIkke' },
+            omsorgsstønad: { type: 'MOTTAR_IKKE' },
+            fosterhjemgodtgjørelse: { type: 'MOTTAR_IKKE' },
         });
     });
 
