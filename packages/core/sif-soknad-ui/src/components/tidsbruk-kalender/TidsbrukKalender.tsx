@@ -107,9 +107,7 @@ export const TidsbrukKalender = ({
                         visOpprinneligTid={visOpprinneligTid}
                         footerRenderer={footerRenderer}
                     />
-                ) : (
-                    null
-                );
+                ) : null;
             }}
         />
     );

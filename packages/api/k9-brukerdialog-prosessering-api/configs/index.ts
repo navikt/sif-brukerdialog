@@ -1,6 +1,6 @@
 import { defineConfig, type UserConfig } from '@hey-api/openapi-ts';
 
-import { createIsoDateResolvers, createSchemaNameResolver } from '@sif/codegen';
+import { createIsoDateResolvers, createSchemaNameResolver, shortenDiscriminatorMapping } from '@sif/codegen';
 
 interface ConfigOptions {
     /** API docs path segment, e.g. 'ettersendelse' or '' for root */
@@ -21,6 +21,9 @@ export const createOpenApiConfig = (options: ConfigOptions): UserConfig => {
             ...(options.includeOperations && {
                 filters: { operations: { include: options.includeOperations } },
             }),
+            patch: {
+                schemas: shortenDiscriminatorMapping,
+            },
             transforms: {
                 schemaName: createSchemaNameResolver(`./specs/${specFile}`),
             },

@@ -343,15 +343,15 @@ export const zFosterhjemgodtgjørelse = z.object({
     type: z.enum(['MOTTAR_IKKE', 'MOTTAR_FRIKJØPT', 'MOTTAR_I_DELER_AV_PERIODEN', 'MOTTAR_I_HELE_PERIODEN']),
 });
 
-export const zFosterhjemsgodtgjørelseFrikjøpt = zFosterhjemgodtgjørelse.omit({ type: true }).and(
+export const zFosterhjemsgodtgjørelseFrikjøpt = zFosterhjemgodtgjørelse.and(
     z.object({
         erFrikjøptFraJobb: z.boolean(),
         frikjøptBeskrivelse: z.string(),
-        type: z.literal('FosterhjemsgodtgjørelseFrikjøpt'),
+        type: z.literal('MOTTAR_FRIKJØPT'),
     }),
 );
 
-export const zFosterhjemsgodtgjørelseIkkeFrikjøpt = zFosterhjemgodtgjørelse.omit({ type: true }).and(
+export const zFosterhjemsgodtgjørelseIkkeFrikjøpt = zFosterhjemgodtgjørelse.and(
     z.object({
         erFrikjøptFraJobb: z.boolean(),
         sluttdato: z.iso
@@ -362,13 +362,13 @@ export const zFosterhjemsgodtgjørelseIkkeFrikjøpt = zFosterhjemgodtgjørelse.o
             .date()
             .transform((value) => value as ISODate)
             .nullish(),
-        type: z.literal('FosterhjemsgodtgjørelseIkkeFrikjøpt'),
+        type: z.union([z.literal('MOTTAR_I_DELER_AV_PERIODEN'), z.literal('MOTTAR_I_HELE_PERIODEN')]),
     }),
 );
 
-export const zFosterhjemsgodtgjørelseMottarIkke = zFosterhjemgodtgjørelse.omit({ type: true }).and(
+export const zFosterhjemsgodtgjørelseMottarIkke = zFosterhjemgodtgjørelse.and(
     z.object({
-        type: z.literal('FosterhjemsgodtgjørelseMottarIkke'),
+        type: z.literal('MOTTAR_IKKE'),
     }),
 );
 
@@ -377,7 +377,7 @@ export const zOmsorgsstønad = z.object({
     type: z.enum(['MOTTAR_IKKE', 'MOTTAR_I_DELER_AV_PERIODEN', 'MOTTAR_I_HELE_PERIODEN']),
 });
 
-export const zOmsorgsstønadMottarDelerAvPerioden = zOmsorgsstønad.omit({ type: true }).and(
+export const zOmsorgsstønadMottarDelerAvPerioden = zOmsorgsstønad.and(
     z.object({
         antallTimerIUken: z.string(),
         sluttdato: z.iso
@@ -388,20 +388,20 @@ export const zOmsorgsstønadMottarDelerAvPerioden = zOmsorgsstønad.omit({ type:
             .date()
             .transform((value) => value as ISODate)
             .nullish(),
-        type: z.literal('OmsorgsstønadMottarDelerAvPerioden'),
+        type: z.literal('MOTTAR_I_DELER_AV_PERIODEN'),
     }),
 );
 
-export const zOmsorgsstønadMottarHelePerioden = zOmsorgsstønad.omit({ type: true }).and(
+export const zOmsorgsstønadMottarHelePerioden = zOmsorgsstønad.and(
     z.object({
         antallTimerIUken: z.string(),
-        type: z.literal('OmsorgsstønadMottarHelePerioden'),
+        type: z.literal('MOTTAR_I_HELE_PERIODEN'),
     }),
 );
 
-export const zOmsorgsstønadMottarIkke = zOmsorgsstønad.omit({ type: true }).and(
+export const zOmsorgsstønadMottarIkke = zOmsorgsstønad.and(
     z.object({
-        type: z.literal('OmsorgsstønadMottarIkke'),
+        type: z.literal('MOTTAR_IKKE'),
     }),
 );
 
