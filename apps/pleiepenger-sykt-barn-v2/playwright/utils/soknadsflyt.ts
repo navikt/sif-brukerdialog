@@ -45,9 +45,10 @@ export const fyllUtArbeidssituasjon = async (page: Page) => {
         })
         .getByRole('radio', { name: 'Ja', exact: true })
         .check();
-    await page
-        .getByLabel('Hvor mange timer jobber du normalt per uke hos SNILL TORPEDO?', { exact: true })
-        .fill('37,5');
+
+    const tidGroup = page.getByRole('group', { name: 'Hvor mange timer jobber du normalt per uke hos SNILL TORPEDO?' });
+    await tidGroup.getByLabel('Timer', { exact: true }).fill('37');
+    await tidGroup.getByLabel('Minutter', { exact: true }).fill('30');
 
     for (const question of [
         'Mottar du omsorgsstønad fra kommunen?',

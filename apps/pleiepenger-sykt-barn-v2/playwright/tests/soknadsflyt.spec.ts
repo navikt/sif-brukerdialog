@@ -33,9 +33,11 @@ test('går gjennom søknaden og sender hele payloaden', async ({ page }) => {
         })
         .getByRole('radio', { name: 'Ja', exact: true })
         .check();
-    await page
-        .getByLabel('Hvor mange timer jobber du normalt per uke hos SNILL TORPEDO?', { exact: true })
-        .fill('37,5');
+
+    const tidGroup = page.getByRole('group', { name: 'Hvor mange timer jobber du normalt per uke hos SNILL TORPEDO?' });
+    await tidGroup.getByLabel('Timer', { exact: true }).fill('37');
+    await tidGroup.getByLabel('Minutter', { exact: true }).fill('30');
+
     for (const question of [
         'Mottar du omsorgsstønad fra kommunen?',
         'Mottar du fosterhjemsgodtgjørelse fra kommunen?',
@@ -118,8 +120,7 @@ test('går gjennom søknaden og sender hele payloaden', async ({ page }) => {
         .check();
 
     const requestPromise = page.waitForRequest(
-        (request) =>
-            request.method() === 'POST' && request.url().endsWith('/pleiepenger-sykt-barn/innsending'),
+        (request) => request.method() === 'POST' && request.url().endsWith('/pleiepenger-sykt-barn/innsending'),
     );
     await page.locator('button[type="submit"]').click();
     const request = await requestPromise;
