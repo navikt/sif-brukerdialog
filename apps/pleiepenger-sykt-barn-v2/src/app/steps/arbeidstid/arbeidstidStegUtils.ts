@@ -9,7 +9,6 @@ import { SøknadStepId } from '@app/types/SoknadStepId';
 import type { TidsromSøknadsdata } from '@app/types/TidsromSoknadsdata';
 import { YesOrNo } from '@sif/rhf';
 import { getDatesInDateRange, getISOWeekNumber, getWeeksInDateRange, type ISODate } from '@sif/utils';
-import { validationUtils } from '@sif/validation';
 
 import {
     ArbeiderIPeriodenSvar,
@@ -19,8 +18,6 @@ import {
     type ArbeidsukeInfo,
     type Periode,
 } from './types';
-
-const answeredNumber = validationUtils.getNumberFromNumberInputValue;
 
 const avgrensPeriode = (tidsrom: TidsromSøknadsdata, start?: ISODate, slutt?: ISODate): Periode | undefined => {
     const fraOgMed = start && start > tidsrom.fraOgMed ? start : tidsrom.fraOgMed;
@@ -129,7 +126,7 @@ export const getArbeidstidAktiviteterFraFormValues = (values: ArbeidstidFormValu
                       type: 'ANSATT' as const,
                       fieldPrefix: `ansatt_arbeidsforhold.${index}` as const,
                       periode,
-                      normalarbeidstid: 0,
+                      normalarbeidstid: { hours: '0', minutes: '0' },
                   },
               ]
             : [],
@@ -141,7 +138,7 @@ export const getArbeidstidAktiviteterFraFormValues = (values: ArbeidstidFormValu
                   type: 'FRILANSER' as const,
                   fieldPrefix: 'frilans' as const,
                   periode: values.frilans.periode,
-                  normalarbeidstid: 0,
+                  normalarbeidstid: { hours: '0', minutes: '0' },
               },
           ]
         : []),
@@ -152,7 +149,7 @@ export const getArbeidstidAktiviteterFraFormValues = (values: ArbeidstidFormValu
                   type: 'SELVSTENDIG' as const,
                   fieldPrefix: 'selvstendig' as const,
                   periode: values.selvstendig.periode,
-                  normalarbeidstid: 0,
+                  normalarbeidstid: { hours: '0', minutes: '0' },
               },
           ]
         : []),
@@ -226,7 +223,7 @@ const toArbeidIPeriodeFormValues = (data?: ArbeidIPeriodeSøknadsdata): ArbeidIP
         return {
             arbeiderIPerioden: ArbeiderIPeriodenSvar.redusert,
             erLiktHverUke: YesOrNo.YES,
-            snittTimerPerUke: data.redusertArbeid.timerISnittPerUke.toString(),
+            snittTimerPerUke: data.redusertArbeid.timerISnittPerUke,
         };
     }
     return {
@@ -235,7 +232,7 @@ const toArbeidIPeriodeFormValues = (data?: ArbeidIPeriodeSøknadsdata): ArbeidIP
         arbeidsuker: Object.fromEntries(
             data.redusertArbeid.arbeidsuker.map(({ fraOgMed, tilOgMed, timer }) => [
                 `${fraOgMed}/${tilOgMed}`,
-                { snittTimerPerUke: timer.toString() },
+                { snittTimerPerUke: timer },
             ]),
         ),
     };
@@ -324,7 +321,7 @@ const toArbeidIPeriodeSøknadsdata = (
 
     const harErLiktSpørsmål = periodeHarMinstToHeleArbeidsuker(periode);
     if (harErLiktSpørsmål && values.erLiktHverUke === YesOrNo.YES) {
-        const timerISnittPerUke = answeredNumber(values.snittTimerPerUke);
+        const timerISnittPerUke = values.snittTimerPerUke;
         return timerISnittPerUke === undefined
             ? undefined
             : {
@@ -338,11 +335,11 @@ const toArbeidIPeriodeSøknadsdata = (
 
     const arbeidsuker: ArbeidsukeSøknadsdata[] = [];
     for (const { key, fraOgMed, tilOgMed } of getArbeidsukerIPerioden(periode)) {
-        const timer = answeredNumber(values.arbeidsuker?.[key]?.snittTimerPerUke);
-        if (timer === undefined) {
+        const { snittTimerPerUke } = values.arbeidsuker?.[key] || {};
+        if (!snittTimerPerUke) {
             return undefined;
         }
-        arbeidsuker.push({ fraOgMed, tilOgMed, timer });
+        arbeidsuker.push({ fraOgMed, tilOgMed, timer: snittTimerPerUke });
     }
     return {
         type: 'ARBEIDER_REDUSERT',

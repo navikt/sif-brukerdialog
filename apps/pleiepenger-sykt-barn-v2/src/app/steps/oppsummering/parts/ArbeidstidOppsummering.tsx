@@ -1,22 +1,13 @@
-import { type AppIntlShape, AppText, useAppIntl } from '@app/i18n';
+import { AppText, useAppIntl } from '@app/i18n';
 import { SøknadStepId } from '@app/types/SoknadStepId';
 import type { SøknadDTO } from '@app/utils/soknadsdataToSoknadDTO';
-import { FormSummary,List } from '@navikt/ds-react';
+import { FormSummary, List } from '@navikt/ds-react';
 import { useStepNavigation } from '@sif/soknad-app';
-import { getISOWeekNumber, ISODurationToNumberDuration } from '@sif/utils';
+import { getISOWeekNumber } from '@sif/utils';
+
+import { formatTimerOgMinutter } from '../oppsummeringStepUtils';
 
 type ArbeidIPeriode = Exclude<SøknadDTO['arbeidsgivere'][number]['arbeidsforhold'], undefined>['arbeidIPeriode'];
-
-export const formatTimerOgMinutter = ({ text }: AppIntlShape, isoDuration: string): string => {
-    const { hours: timer = 0, minutes: minutter = 0 } = ISODurationToNumberDuration(isoDuration) ?? {};
-    if (minutter === 0) {
-        return text('oppsummeringSteg.tid.timer', { timer });
-    }
-    if (timer === 0) {
-        return text('oppsummeringSteg.tid.minutter', { minutter });
-    }
-    return text('oppsummeringSteg.tid.timerOgMinutter', { timer, minutter });
-};
 
 const ArbeidIPeriodeTekst = ({ arbeid }: { arbeid: ArbeidIPeriode }) => {
     const appIntl = useAppIntl();

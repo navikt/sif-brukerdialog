@@ -27,7 +27,7 @@ const arbeidssituasjon: ArbeidssituasjonSøknadsdata = {
             navn: 'Arbeidsgiver',
             organisasjonsnummer: '123',
             erAnsatt: true,
-            timerPerUke: 30,
+            timerPerUke: { hours: '30', minutes: '0' },
             ansettelsesperioder: [{ ansattFom: dateToISODate('2026-01-01') }],
         },
     ],
@@ -35,11 +35,11 @@ const arbeidssituasjon: ArbeidssituasjonSøknadsdata = {
         harInntektSomFrilanser: true,
         type: 'HONORAR',
         misterHonorar: false,
-        timerPerUke: 5,
+        timerPerUke: { hours: '5', minutes: '0' },
     },
     selvstendig: {
         harInntektSomSelvstendig: true,
-        timerPerUke: 20,
+        timerPerUke: { hours: '20', minutes: '0' },
         virksomhet: {
             fom: dateToISODate('2026-06-10'),
         } as NonNullable<ArbeidssituasjonSøknadsdata['selvstendig']['virksomhet']>,
@@ -69,8 +69,8 @@ describe('arbeidstidStegUtils', () => {
                             arbeiderIPerioden: ArbeiderIPeriodenSvar.redusert,
                             erLiktHverUke: YesOrNo.NO,
                             arbeidsuker: {
-                                '2026-05-25/2026-05-31': { snittTimerPerUke: '10' },
-                                '2026-06-01/2026-06-07': { snittTimerPerUke: '12' },
+                                '2026-05-25/2026-05-31': { snittTimerPerUke: { hours: '10', minutes: '0' } },
+                                '2026-06-01/2026-06-07': { snittTimerPerUke: { hours: '12', minutes: '0' } },
                             },
                         },
                     },
@@ -80,7 +80,7 @@ describe('arbeidstidStegUtils', () => {
         );
 
         expect(values.ansatt_arbeidsforhold?.[0].arbeidIPeriode?.arbeidsuker).toEqual({
-            '2026-06-01/2026-06-07': { snittTimerPerUke: '12' },
+            '2026-06-01/2026-06-07': { snittTimerPerUke: { hours: '12', minutes: '0' } },
         });
     });
 
@@ -94,7 +94,7 @@ describe('arbeidstidStegUtils', () => {
                         arbeidIPeriode: {
                             arbeiderIPerioden: ArbeiderIPeriodenSvar.redusert,
                             erLiktHverUke: YesOrNo.YES,
-                            snittTimerPerUke: '15',
+                            snittTimerPerUke: { hours: '15', minutes: '0' },
                         },
                     },
                 ],
@@ -103,9 +103,9 @@ describe('arbeidstidStegUtils', () => {
                         arbeiderIPerioden: ArbeiderIPeriodenSvar.redusert,
                         erLiktHverUke: YesOrNo.NO,
                         arbeidsuker: {
-                            '2026-06-10/2026-06-14': { snittTimerPerUke: '2,5' },
-                            '2026-06-15/2026-06-21': { snittTimerPerUke: '4' },
-                            '2026-06-22/2026-06-28': { snittTimerPerUke: '0' },
+                            '2026-06-10/2026-06-14': { snittTimerPerUke: { hours: '2', minutes: '30' } },
+                            '2026-06-15/2026-06-21': { snittTimerPerUke: { hours: '4', minutes: '0' } },
+                            '2026-06-22/2026-06-28': { snittTimerPerUke: { hours: '0', minutes: '0' } },
                         },
                     },
                 },
@@ -138,7 +138,7 @@ describe('arbeidstidStegUtils', () => {
                                 {
                                     fraOgMed: dateToISODate('2026-06-01'),
                                     tilOgMed: dateToISODate('2026-06-07'),
-                                    timer: 7.5,
+                                    timer: { hours: '7', minutes: '30' },
                                 },
                             ],
                         },

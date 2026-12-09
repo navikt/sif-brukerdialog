@@ -2,12 +2,12 @@ import { AppIntlShape, AppText, useAppIntl } from '@app/i18n';
 import { BodyLong, BodyShort, Heading, ReadMore, VStack } from '@navikt/ds-react';
 import { SifInputGroup, useSifValidate, YesOrNo } from '@sif/rhf';
 import { FormLayout } from '@sif/soknad-ui/components';
-import { dateFormatter, decimalDurationToDuration } from '@sif/utils';
+import { dateFormatter, Duration } from '@sif/utils';
 import { getRequiredFieldValidator } from '@sif/validation';
 import { useEffect } from 'react';
 import { useFormContext } from 'react-hook-form';
 
-import { NumberInput, RadioGroup, YesOrNoQuestion } from './arbeidstidFormComponents';
+import { RadioGroup, TimeInput, YesOrNoQuestion } from './arbeidstidFormComponents';
 import { getArbeidsukerIPerioden, periodeHarMinstToHeleArbeidsuker } from './arbeidstidStegUtils';
 import { validateArbeidstidForUke, validateArbeidstidTimer } from './arbeidstidValidation';
 import { ArbeiderIPeriodenSvar, ArbeidstidAktivitet, ArbeidstidFormValues, ArbeidsukeInfo } from './types';
@@ -31,8 +31,7 @@ const getHvor = ({ text }: AppIntlShape, aktivitet: ArbeidstidAktivitet): string
     }
 };
 
-const formatTimer = ({ text }: AppIntlShape, desimaltimer: number): string => {
-    const { hours, minutes } = decimalDurationToDuration(desimaltimer);
+const formatTimer = ({ text }: AppIntlShape, { hours, minutes }: Duration): string => {
     const timer = Number(hours);
     const minutter = Number(minutes);
     if (minutter === 0) {
@@ -181,11 +180,10 @@ export const ArbeidIPeriodeSpørsmål = (props: Props) => {
                             />
                         )}
                         {visSnittTimerPerUke && (
-                            <NumberInput
+                            <TimeInput
                                 name={`${prefix}.snittTimerPerUke`}
                                 label={spørsmål('snittTimerPerUke')}
-                                width="xs"
-                                maxLength={5}
+                                timeInputLayout={{ justifyContent: 'left' }}
                                 validate={validateField(
                                     'arbeidIPeriode.snittTimerPerUke',
                                     validateArbeidstidTimer(aktivitet.normalarbeidstid),
@@ -197,7 +195,7 @@ export const ArbeidIPeriodeSpørsmål = (props: Props) => {
                             <SifInputGroup name={`${prefix}.arbeidsuker`} legend={spørsmål('arbeidsuker')}>
                                 <VStack gap="space-24" paddingBlock="space-16 space-0">
                                     {getArbeidsukerIPerioden(aktivitet.periode).map((uke) => (
-                                        <NumberInput
+                                        <TimeInput
                                             key={uke.key}
                                             name={`${prefix}.arbeidsuker.${uke.key}.snittTimerPerUke`}
                                             label={
@@ -213,8 +211,7 @@ export const ArbeidIPeriodeSpørsmål = (props: Props) => {
                                                     </BodyShort>
                                                 </>
                                             }
-                                            width="xs"
-                                            maxLength={5}
+                                            timeInputLayout={{ justifyContent: 'left' }}
                                             validate={validateField(
                                                 'arbeidIPeriode.arbeidsuke',
                                                 validateArbeidstidForUke(

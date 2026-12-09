@@ -24,7 +24,7 @@ export const omsorgstilbudToSoknadDTO = (data: OmsorgstilbudSøknadsdata) => {
         };
     }
 
-    if (data.erLiktHverUke === false) {
+    if (data.erLiktHverUke === false || data.enkeltdager !== undefined) {
         return {
             erLiktHverUke: false,
             svarFortid,

@@ -16,10 +16,14 @@ const til = dateToISODate('2026-06-10');
 
 describe('validering av arbeidssituasjon som i v1', () => {
     it('tillater null og desimaltimer, men begrenser frilans og omsorgsstønad samlet til hundre timer', () => {
-        expect(validateNormalarbeidstid('0')).toBeUndefined();
-        expect(validateNormalarbeidstid('37,5', '62,5')).toBeUndefined();
-        expect(validateNormalarbeidstid('37,5', '63')).toBe('frilansOgOmsorgsstønad.numberIsTooLarge');
-        expect(validateNormalarbeidstid('-1')).toBe('numberIsTooSmall');
+        expect(validateNormalarbeidstid({ hours: '0', minutes: '0' })).toBeUndefined();
+        expect(
+            validateNormalarbeidstid({ hours: '37', minutes: '30' }, { hours: '62', minutes: '30' }),
+        ).toBeUndefined();
+        expect(validateNormalarbeidstid({ hours: '37', minutes: '30' }, { hours: '63', minutes: '0' })).toBe(
+            'frilansOgOmsorgsstønad.numberIsTooLarge',
+        );
+        expect(validateNormalarbeidstid({ hours: '-1', minutes: '0' })).toBe('numberIsTooSmall');
     });
 
     it('validerer frilansstart mot tre hele måneder og søknadsperiodens slutt', () => {

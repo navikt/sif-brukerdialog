@@ -82,7 +82,7 @@ const aktivArbeidsgiver = {
     navn: 'Aktiv arbeidsgiver',
     organisasjonsnummer: '999999999',
     erAnsatt: true,
-    timerPerUke: 37.5,
+    timerPerUke: { hours: '37', minutes: '30' },
 };
 
 const arbeidstid: Søknadsdata[SøknadStepId.ARBEIDSTID] = {
@@ -134,7 +134,11 @@ describe('søknadsdataToSøknadDTO', () => {
     it.each([
         {
             variant: 'hele perioden og frikjøpt',
-            omsorgsstønad: { mottarOmsorgsstønad: true, mottarHelePerioden: true, antallTimerIUken: 10 },
+            omsorgsstønad: {
+                mottarOmsorgsstønad: true,
+                mottarHelePerioden: true,
+                antallTimerIUken: { hours: '10', minutes: '0' },
+            },
             fosterhjemsgodtgjørelse: {
                 mottarFosterhjemsgodtgjørelse: true,
                 erFrikjøptFraJobb: true,
@@ -146,7 +150,7 @@ describe('søknadsdataToSøknadDTO', () => {
             omsorgsstønad: {
                 mottarOmsorgsstønad: true,
                 mottarHelePerioden: false,
-                antallTimerIUken: 10,
+                antallTimerIUken: { hours: '10', minutes: '0' },
                 startdato: dateToISODate('2026-12-02'),
                 sluttdato: dateToISODate('2026-12-08'),
             },
@@ -221,9 +225,7 @@ describe('søknadsdataToSøknadDTO', () => {
                 },
                 ferieuttakIPerioden: {
                     skalTaUtFerieIPerioden: true,
-                    ferieuttak: [
-                        { id: 'ferie', from: dateToISODate('2026-12-21'), to: dateToISODate('2026-12-23') },
-                    ],
+                    ferieuttak: [{ id: 'ferie', from: dateToISODate('2026-12-21'), to: dateToISODate('2026-12-23') }],
                 },
             },
             [SøknadStepId.ARBEIDSSITUASJON]: {
@@ -236,12 +238,12 @@ describe('søknadsdataToSøknadDTO', () => {
                     startdato: dateToISODate('2026-10-01'),
                     jobberFortsattSomFrilans: false,
                     sluttdato: dateToISODate('2026-12-20'),
-                    timerPerUke: 10,
+                    timerPerUke: { hours: '10', minutes: '0' },
                 },
                 selvstendig: {
                     harInntektSomSelvstendig: true,
                     harFlereVirksomheter: true,
-                    timerPerUke: 7.5,
+                    timerPerUke: { hours: '7', minutes: '30' },
                     virksomhet: {
                         id: 'virksomhet',
                         næringstype: Næringstype.FISKE,
@@ -300,7 +302,7 @@ describe('søknadsdataToSøknadDTO', () => {
                                     {
                                         fraOgMed: dateToISODate('2026-12-01'),
                                         tilOgMed: dateToISODate('2026-12-06'),
-                                        timer: 20,
+                                        timer: { hours: '20', minutes: '0' },
                                     },
                                 ],
                             },
@@ -309,7 +311,7 @@ describe('søknadsdataToSøknadDTO', () => {
                 ],
                 frilans: {
                     type: 'ARBEIDER_REDUSERT',
-                    redusertArbeid: { type: 'TIMER_I_SNITT_PER_UKE', timerISnittPerUke: 5 },
+                    redusertArbeid: { type: 'TIMER_I_SNITT_PER_UKE', timerISnittPerUke: { hours: '5', minutes: '0' } },
                 },
                 selvstendig: { type: 'ARBEIDER_IKKE' },
             },
@@ -384,7 +386,7 @@ describe('søknadsdataToSøknadDTO', () => {
                 selvstendig: {
                     harInntektSomSelvstendig: true,
                     harFlereVirksomheter: false,
-                    timerPerUke: 20,
+                    timerPerUke: { hours: '20', minutes: '0' },
                     virksomhet: {
                         id: 'virksomhet',
                         næringstype: Næringstype.ANNEN,
@@ -403,7 +405,7 @@ describe('søknadsdataToSøknadDTO', () => {
                 arbeidsgivere: [],
                 selvstendig: {
                     type: 'ARBEIDER_REDUSERT',
-                    redusertArbeid: { type: 'TIMER_I_SNITT_PER_UKE', timerISnittPerUke: 10 },
+                    redusertArbeid: { type: 'TIMER_I_SNITT_PER_UKE', timerISnittPerUke: { hours: '10', minutes: '0' } },
                 },
             },
             [SøknadStepId.OMSORGSTILBUD]: {

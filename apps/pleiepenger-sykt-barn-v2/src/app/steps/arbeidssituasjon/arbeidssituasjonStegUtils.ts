@@ -2,14 +2,12 @@ import type { ArbeidssituasjonSøknadsdata } from '@app/types/ArbeidssituasjonSo
 import type { Arbeidsgivere } from '@sif/api/k9-brukerdialog-prosessering';
 import { YesOrNo } from '@sif/rhf';
 import { dateToISODate, ISODate, ISODateToDate, yesOrNoToBoolean } from '@sif/utils';
-import { validationUtils } from '@sif/validation';
 
 import { AnsattFormValue, Ansettelsesperiode, ArbeidssituasjonFormValues, Frilanstype } from './types';
 
 const yes = (value?: YesOrNo) => value === YesOrNo.YES;
 // Ubesvart er undefined i v2, ikke YesOrNo.UNANSWERED som getYesOrNoFromBoolean gir
 const toYesOrNo = (value?: boolean) => (value === undefined ? undefined : value ? YesOrNo.YES : YesOrNo.NO);
-const { getNumberFromNumberInputValue: answeredNumber } = validationUtils;
 
 export const getStartdatoForNySomFrilanser = (søknadsperiodeStart: ISODate): ISODate => {
     const dato = ISODateToDate(søknadsperiodeStart);
@@ -203,7 +201,7 @@ export const toArbeidssituasjonFormValues = (data?: ArbeidssituasjonSøknadsdata
             organisasjonsnummer: forhold.organisasjonsnummer,
             erAnsatt: toYesOrNo(forhold.erAnsatt),
             sluttetFørSøknadsperiode: toYesOrNo(forhold.sluttetFørSøknadsperiode),
-            timerPerUke: forhold.timerPerUke?.toString(),
+            timerPerUke: forhold.timerPerUke,
             ansettelsesperioder: forhold.ansettelsesperioder,
         })),
         frilans: {
@@ -214,36 +212,36 @@ export const toArbeidssituasjonFormValues = (data?: ArbeidssituasjonSøknadsdata
             startdato: frilans.startdato,
             erFortsattFrilanser: toYesOrNo(frilans.jobberFortsattSomFrilans),
             sluttdato: frilans.sluttdato,
-            timerPerUke: frilans.timerPerUke?.toString(),
+            timerPerUke: frilans.timerPerUke,
         },
         selvstendig: {
             harHattInntektSomSN: toYesOrNo(selvstendig.harInntektSomSelvstendig),
             harFlereVirksomheter: toYesOrNo(selvstendig.harFlereVirksomheter),
             virksomhet: selvstendig.virksomhet,
-            timerPerUke: selvstendig.timerPerUke?.toString(),
+            timerPerUke: selvstendig.timerPerUke,
         },
         omsorgsstønad: {
             mottarOmsorgsstønad: toYesOrNo(omsorgsstønad.mottarOmsorgsstønad),
             mottarOmsorgsstønadIHelePerioden: toYesOrNo(omsorgsstønad.mottarHelePerioden),
-            starterUndeveis: toYesOrNo(!!omsorgsstønad.startdato),
+            starterUndeveis: toYesOrNo(omsorgsstønad.starterUndeveis),
             startdato: omsorgsstønad.startdato,
-            slutterUnderveis: toYesOrNo(!!omsorgsstønad.sluttdato),
+            slutterUnderveis: toYesOrNo(omsorgsstønad.slutterUnderveis),
             sluttdato: omsorgsstønad.sluttdato,
-            antallTimer: omsorgsstønad.antallTimerIUken?.toString(),
+            antallTimer: omsorgsstønad.antallTimerIUken,
         },
         fosterhjemsgodtgjørelse: {
             mottarFosterhjemsgodtgjørelse: toYesOrNo(fosterhjem.mottarFosterhjemsgodtgjørelse),
             erFrikjøptFraJobb: toYesOrNo(fosterhjem.erFrikjøptFraJobb),
             frikjøptBeskrivelse: fosterhjem.frikjøptBeskrivelse,
             mottarFosterhjemsgodtgjørelseIHelePerioden: toYesOrNo(fosterhjem.mottarHelePerioden),
-            starterUndeveis: toYesOrNo(!!fosterhjem.startdato),
+            starterUndeveis: toYesOrNo(fosterhjem.starterUndeveis),
             startdato: fosterhjem.startdato,
-            slutterUnderveis: toYesOrNo(!!fosterhjem.sluttdato),
+            slutterUnderveis: toYesOrNo(fosterhjem.slutterUnderveis),
             sluttdato: fosterhjem.sluttdato,
         },
-        harOpptjeningUtland: toYesOrNo(data.opptjeningIUtlandet.length > 0),
+        harOpptjeningUtland: toYesOrNo(data.harOpptjeningIUtlandet),
         opptjeningUtland: data.opptjeningIUtlandet,
-        harUtenlandskNæring: toYesOrNo(data.utenlandskNæring.length > 0),
+        harUtenlandskNæring: toYesOrNo(data.harUtenlandskNæring),
         utenlandskNæring: data.utenlandskNæring,
         harVærtEllerErVernepliktig: toYesOrNo(data.harVærtEllerErVernepliktig),
     };
@@ -275,8 +273,8 @@ export const toArbeidssituasjonSøknadsdata = (
             organisasjonsnummer: forhold.organisasjonsnummer,
             erAnsatt: yes(forhold.erAnsatt),
             sluttetFørSøknadsperiode:
-                forhold.erAnsatt === YesOrNo.NO ? yes(forhold.sluttetFørSøknadsperiode) : undefined,
-            timerPerUke: answeredNumber(forhold.timerPerUke),
+                forhold.erAnsatt === YesOrNo.NO ? yesOrNoToBoolean(forhold.sluttetFørSøknadsperiode) : undefined,
+            timerPerUke: forhold.timerPerUke,
             ansettelsesperioder: forhold.ansettelsesperioder,
         })),
         frilans: {
@@ -287,19 +285,21 @@ export const toArbeidssituasjonSøknadsdata = (
             startdato: frilans.startdato,
             jobberFortsattSomFrilans: yesOrNoToBoolean(frilans.erFortsattFrilanser),
             sluttdato: frilans.sluttdato,
-            timerPerUke: answeredNumber(frilans.timerPerUke),
+            timerPerUke: frilans.timerPerUke,
         },
         selvstendig: {
             harInntektSomSelvstendig: yes(selvstendig.harHattInntektSomSN),
             harFlereVirksomheter: yesOrNoToBoolean(selvstendig.harFlereVirksomheter),
             virksomhet: selvstendig.virksomhet,
-            timerPerUke: answeredNumber(selvstendig.timerPerUke),
+            timerPerUke: selvstendig.timerPerUke,
         },
         omsorgsstønad: {
             mottarOmsorgsstønad: yes(omsorgsstønad.mottarOmsorgsstønad),
             mottarHelePerioden: yesOrNoToBoolean(omsorgsstønad.mottarOmsorgsstønadIHelePerioden),
-            antallTimerIUken: answeredNumber(omsorgsstønad.antallTimer),
+            antallTimerIUken: omsorgsstønad.antallTimer,
+            starterUndeveis: yesOrNoToBoolean(omsorgsstønad.starterUndeveis),
             startdato: omsorgsstønad.startdato,
+            slutterUnderveis: yesOrNoToBoolean(omsorgsstønad.slutterUnderveis),
             sluttdato: omsorgsstønad.sluttdato,
         },
         fosterhjemsgodtgjørelse: {
@@ -307,10 +307,14 @@ export const toArbeidssituasjonSøknadsdata = (
             erFrikjøptFraJobb: yesOrNoToBoolean(fosterhjem.erFrikjøptFraJobb),
             frikjøptBeskrivelse: fosterhjem.frikjøptBeskrivelse,
             mottarHelePerioden: yesOrNoToBoolean(fosterhjem.mottarFosterhjemsgodtgjørelseIHelePerioden),
+            starterUndeveis: yesOrNoToBoolean(fosterhjem.starterUndeveis),
             startdato: fosterhjem.startdato,
+            slutterUnderveis: yesOrNoToBoolean(fosterhjem.slutterUnderveis),
             sluttdato: fosterhjem.sluttdato,
         },
+        harOpptjeningIUtlandet: yesOrNoToBoolean(cleaned.harOpptjeningUtland),
         opptjeningIUtlandet: cleaned.opptjeningUtland ?? [],
+        harUtenlandskNæring: yesOrNoToBoolean(cleaned.harUtenlandskNæring),
         utenlandskNæring: cleaned.utenlandskNæring ?? [],
         harVærtEllerErVernepliktig: yesOrNoToBoolean(cleaned.harVærtEllerErVernepliktig),
     };

@@ -8,7 +8,7 @@ import { ISODate } from '@sif/utils';
 import { getYesOrNoValidator } from '@sif/validation';
 import { Controller, useFormContext } from 'react-hook-form';
 
-import { NumberInput, YesOrNoQuestion } from '../arbeidssituasjonFormComponents';
+import { TimeInput, YesOrNoQuestion } from '../arbeidssituasjonFormComponents';
 import { getVirksomhetIPeriodeValidator, validateNormalarbeidstid } from '../arbeidssituasjonValidation';
 import { InfoArbeiderNormaltTimerSN } from '../info/InfoArbeiderNormaltTimerIUken';
 import { ArbeidssituasjonFormValues } from '../types';
@@ -83,12 +83,11 @@ export const SelvstendigSeksjon = ({ fraOgMed, tilOgMed }: { fraOgMed: ISODate; 
                                 />
                             )}
                             {selvstendig.virksomhet !== undefined && (
-                                <NumberInput
+                                <TimeInput
                                     name="selvstendig.timerPerUke"
                                     label={text('arbeidsforhold.arbeiderNormaltTimerPerUke.snitt.spm', intlValues)}
                                     description={<InfoArbeiderNormaltTimerSN />}
-                                    width="xs"
-                                    maxLength={5}
+                                    timeInputLayout={{ justifyContent: 'left' }}
                                     validate={validateField(
                                         'arbeidsforhold.arbeiderNormaltTimerPerUke',
                                         validateNormalarbeidstid,

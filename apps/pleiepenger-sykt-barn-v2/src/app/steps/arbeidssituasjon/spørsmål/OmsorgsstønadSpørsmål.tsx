@@ -3,10 +3,10 @@ import { ReadMore } from '@navikt/ds-react';
 import { useSifValidate, YesOrNo } from '@sif/rhf';
 import { FormLayout } from '@sif/soknad-ui/components';
 import { ISODate } from '@sif/utils';
-import { getNumberValidator, getRequiredFieldValidator, getYesOrNoValidator } from '@sif/validation';
+import { getRequiredFieldValidator, getTimeValidator, getYesOrNoValidator } from '@sif/validation';
 import { useFormContext } from 'react-hook-form';
 
-import { NumberInput, YesOrNoQuestion } from '../arbeidssituasjonFormComponents';
+import { TimeInput, YesOrNoQuestion } from '../arbeidssituasjonFormComponents';
 import { ArbeidssituasjonFormValues } from '../types';
 import { PeriodeSpørsmål } from './PeriodeSpørsmål';
 
@@ -34,7 +34,7 @@ export const OmsorgsstønadSpørsmål = ({ fraOgMed, tilOgMed }: Props) => {
             {omsorgsstønad?.mottarOmsorgsstønad === YesOrNo.YES && (
                 <FormLayout.Panel bleedTop>
                     <FormLayout.Questions>
-                        <NumberInput
+                        <TimeInput
                             name="omsorgsstønad.antallTimer"
                             label={text('steg.arbeidssituasjon.omsorgsstønad.antallTimer.spm')}
                             description={
@@ -42,11 +42,14 @@ export const OmsorgsstønadSpørsmål = ({ fraOgMed, tilOgMed }: Props) => {
                                     {text('steg.arbeidssituasjon.omsorgsstønad.antallTimer.info.tekst')}
                                 </ReadMore>
                             }
-                            width="xs"
-                            maxLength={5}
+                            timeInputLayout={{ justifyContent: 'left' }}
                             validate={validateField(
                                 'omsorgsstønad.antallTimer',
-                                getNumberValidator({ required: true, min: 1, max: 100 }),
+                                getTimeValidator({
+                                    required: true,
+                                    min: { hours: 0, minutes: 0 },
+                                    max: { hours: 100, minutes: 0 },
+                                }),
                                 { min: 1, max: 100 },
                             )}
                         />

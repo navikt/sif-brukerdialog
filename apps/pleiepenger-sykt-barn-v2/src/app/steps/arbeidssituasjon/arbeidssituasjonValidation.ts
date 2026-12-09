@@ -1,27 +1,24 @@
-import { datePickerUtils, YesOrNo } from '@sif/rhf';
+import { datePickerUtils, InputTime, YesOrNo } from '@sif/rhf';
 import { Virksomhet } from '@sif/soknad-forms';
-import { ISODate } from '@sif/utils';
-import {
-    getISODateValidator,
-    getNumberValidator,
-    getRequiredFieldValidator,
-    ValidateNumberError,
-    validationUtils,
-} from '@sif/validation';
+import { Duration, durationToDecimalDuration, getNumberDurationOrUndefined, ISODate } from '@sif/utils';
+import { getISODateValidator, getRequiredFieldValidator, getTimeValidator, ValidateNumberError } from '@sif/validation';
 
 import { getStartdatoForNySomFrilanser } from './arbeidssituasjonStegUtils';
 
 const { parseDatePickerValueToISODate } = datePickerUtils;
 
-export const validateNormalarbeidstid = (value: string | undefined, timerOmsorgsstønad?: string) => {
-    const error = getNumberValidator({ required: true, min: 0, max: 100 })(value);
+export const validateNormalarbeidstid = (value: InputTime | undefined, timerOmsorgsstønad?: Duration) => {
+    const error = getTimeValidator({ required: true, max: { hours: 100, minutes: 0 } })(value);
     if (error) {
         return error;
     }
-    const timer = validationUtils.getNumberFromNumberInputValue(value);
-    const omsorgstimer = validationUtils.getNumberFromNumberInputValue(timerOmsorgsstønad);
-    if (timer !== undefined && omsorgstimer !== undefined && timer + omsorgstimer > 100) {
-        return `frilansOgOmsorgsstønad.${ValidateNumberError.numberIsTooLarge}`;
+    const duration = getNumberDurationOrUndefined(value);
+    if (duration) {
+        const timer = durationToDecimalDuration(duration);
+        const omsorgstimer = timerOmsorgsstønad ? durationToDecimalDuration(timerOmsorgsstønad) : 0;
+        if (timer !== undefined && omsorgstimer !== undefined && timer + omsorgstimer > 100) {
+            return `frilansOgOmsorgsstønad.${ValidateNumberError.numberIsTooLarge}`;
+        }
     }
     return undefined;
 };

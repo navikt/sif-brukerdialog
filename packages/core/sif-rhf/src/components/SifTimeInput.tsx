@@ -1,6 +1,6 @@
 import './SifTimeInput.css';
 
-import { BodyShort, Fieldset, HStack, TextField } from '@navikt/ds-react';
+import { BodyLong, Fieldset, HStack, TextField } from '@navikt/ds-react';
 import { ReactNode } from 'react';
 import { Controller, FieldValues, Path, useFormContext } from 'react-hook-form';
 
@@ -126,7 +126,11 @@ export function SifTimeInput<T extends FieldValues>({
                                 </span>
                             </div>
                         </HStack>
-                        {description ? <BodyShort spacing>{description}</BodyShort> : null}
+                        {description ? (
+                            <BodyLong as="div" spacing>
+                                {description}
+                            </BodyLong>
+                        ) : null}
                     </Fieldset>
                 );
             }}

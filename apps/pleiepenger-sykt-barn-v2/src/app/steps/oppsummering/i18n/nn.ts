@@ -30,9 +30,8 @@ export const oppsummeringStegMessages_nn: Record<keyof typeof oppsummeringStegMe
     'oppsummeringSteg.arbeidssituasjon.arbeidsgiver.tittel': '{navn} (organisasjonsnummer {organisasjonsnummer})',
     'oppsummeringSteg.arbeidssituasjon.arbeidsgiver.ansatt': 'Er tilsett',
     'oppsummeringSteg.arbeidssituasjon.avsluttet.arbeidsgiver.ansatt': 'Er ikkje tilsett lenger',
-    'oppsummeringSteg.arbeidssituasjon.tid': 'Jobbar normalt {timer, plural, one {# time} other {# timer}} per veke',
-    'oppsummeringSteg.arbeidssituasjon.avsluttet.tid':
-        'Jobba normalt {timer, plural, one {# time} other {# timer}} per veke',
+    'oppsummeringSteg.arbeidssituasjon.tid': 'Jobbar normalt {timer} per veke',
+    'oppsummeringSteg.arbeidssituasjon.avsluttet.tid': 'Jobba normalt {timer} per veke',
     'oppsummeringSteg.arbeidssituasjon.avsluttet.sluttetFørSøknadsperiode': 'Slutta før {periodeFra}',
     'oppsummeringSteg.arbeidssituasjon.avsluttet.sluttetISøknadsperiode': 'Slutta etter {periodeFra}',
     'oppsummeringSteg.arbeidssituasjon.arbeidsgivere.ingenIPeriode.header': 'Arbeidsgjevar',

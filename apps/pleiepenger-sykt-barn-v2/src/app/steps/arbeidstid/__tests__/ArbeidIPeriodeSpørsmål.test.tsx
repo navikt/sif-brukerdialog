@@ -15,7 +15,7 @@ const aktivitet: ArbeidstidAktivitet = {
     id: 'frilans',
     type: 'FRILANSER',
     fieldPrefix: 'frilans',
-    normalarbeidstid: 37.5,
+    normalarbeidstid: { hours: '37', minutes: '30' },
     periode: { fraOgMed: dateToISODate('2026-06-01'), tilOgMed: dateToISODate('2026-06-14') },
 };
 
@@ -69,7 +69,7 @@ describe('ArbeidIPeriodeSpørsmål', () => {
         const uke = getArbeidsukerIPerioden(aktivitet.periode)[0];
         const ukefelt = `frilans.arbeidIPeriode.arbeidsuker.${uke.key}.snittTimerPerUke` as const;
         await act(async () => {
-            methods.setValue(ukefelt, '101');
+            methods.setValue(ukefelt, { hours: '101', minutes: '0' });
             expect(await methods.trigger('frilans.arbeidIPeriode.arbeidsuker')).toBe(false);
             methods.setError('selvstendig.arbeidIPeriode.snittTimerPerUke', { message: 'Feil' });
         });
@@ -78,7 +78,7 @@ describe('ArbeidIPeriodeSpørsmål', () => {
         await act(() => methods.setValue('frilans.arbeidIPeriode.erLiktHverUke', YesOrNo.YES));
 
         expect(methods.getFieldState('frilans.arbeidIPeriode.arbeidsuker').error).toBeUndefined();
-        expect(methods.getValues(ukefelt)).toBe('101');
+        expect(methods.getValues(ukefelt)).toEqual({ hours: '101', minutes: '0' });
         expect(methods.getFieldState('selvstendig.arbeidIPeriode.snittTimerPerUke').error).toBeDefined();
         await act(async () => {
             expect(await methods.trigger('frilans.arbeidIPeriode.snittTimerPerUke')).toBe(false);

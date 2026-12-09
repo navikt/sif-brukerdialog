@@ -1,15 +1,15 @@
-import type { ISODate } from '@sif/utils';
+import type { Duration, ISODate } from '@sif/utils';
 
 export type ArbeidsukeSøknadsdata = {
     fraOgMed: ISODate;
     tilOgMed: ISODate;
-    timer: number;
+    timer: Duration;
 };
 
 export type RedusertArbeidSøknadsdata =
     | {
           type: 'TIMER_I_SNITT_PER_UKE';
-          timerISnittPerUke: number;
+          timerISnittPerUke: Duration;
       }
     | {
           type: 'ULIKE_UKER_TIMER';

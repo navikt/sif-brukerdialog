@@ -1,6 +1,6 @@
 import type { YesOrNo } from '@sif/rhf';
 import type { OpptjeningUtland, UtenlandskNæring, Virksomhet } from '@sif/soknad-forms';
-import type { ISODate } from '@sif/utils';
+import type { Duration, ISODate } from '@sif/utils';
 
 export enum Frilanstype {
     FRILANS = 'FRILANS',
@@ -14,7 +14,7 @@ export type AnsattFormValue = {
     organisasjonsnummer: string;
     erAnsatt?: YesOrNo;
     sluttetFørSøknadsperiode?: YesOrNo;
-    timerPerUke?: string;
+    timerPerUke?: Duration;
     ansettelsesperioder?: Ansettelsesperiode[];
 };
 
@@ -31,7 +31,7 @@ export type FrilansFormValue = {
     startdato?: ISODate;
     erFortsattFrilanser?: YesOrNo;
     sluttdato?: ISODate;
-    timerPerUke?: string;
+    timerPerUke?: Duration;
 };
 
 export type OmsorgsstønadFormValue = {
@@ -41,7 +41,7 @@ export type OmsorgsstønadFormValue = {
     startdato?: ISODate;
     slutterUnderveis?: YesOrNo;
     sluttdato?: ISODate;
-    antallTimer?: string;
+    antallTimer?: Duration;
 };
 
 export type FosterhjemsgodtgjørelseFormValue = {
@@ -65,7 +65,7 @@ export interface ArbeidssituasjonFormValues {
         harHattInntektSomSN?: YesOrNo;
         harFlereVirksomheter?: YesOrNo;
         virksomhet?: Virksomhet;
-        timerPerUke?: string;
+        timerPerUke?: Duration;
     };
     harOpptjeningUtland?: YesOrNo;
     opptjeningUtland?: OpptjeningUtland[];

@@ -17,6 +17,7 @@ import {
     getValidDurations,
     ISODate,
     summarizeDateDurationMap,
+    yesOrNoToBoolean,
 } from '@sif/utils';
 import dayjs from 'dayjs';
 
@@ -182,8 +183,12 @@ export const toOmsorgstilbudSøknadsdata = (values: OmsorgstilbudFormValues): Om
     if (values.erLiktHverUke === YesOrNo.YES) {
         return { svarFortid, svarFremtid, erLiktHverUke: true, fasteDager: values.fasteDager };
     }
-    // Uten svar på erLiktHverUke er perioden for kort for fast plan, og tiden registreres per dag
-    return { svarFortid, svarFremtid, erLiktHverUke: false, enkeltdager: values.enkeltdager };
+    return {
+        svarFortid,
+        svarFremtid,
+        erLiktHverUke: yesOrNoToBoolean(values.erLiktHverUke),
+        enkeltdager: values.enkeltdager,
+    };
 };
 
 export const validateOmsorgstilbudEnkeltdager = (

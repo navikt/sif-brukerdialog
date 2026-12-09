@@ -149,8 +149,14 @@ describe('spørsmålsflyten i arbeidssituasjon', () => {
         'spør om normalarbeidstid for frilansoppdrag hos ikke-frilanser bare når togglen er på (%s)',
         async (togglePå) => {
             visNormalarbeidstidForIkkeFrilanser = togglePå;
-            arbeidsgivere = { organisasjoner: [], frilansoppdrag: [{ type: 'x', organisasjonsnummer: '999', navn: 'Oppdrag' }] };
-            initialValues.frilans = { harHattInntektSomFrilanser: YesOrNo.NO, timerPerUke: '5' };
+            arbeidsgivere = {
+                organisasjoner: [],
+                frilansoppdrag: [{ type: 'x', organisasjonsnummer: '999', navn: 'Oppdrag' }],
+            };
+            initialValues.frilans = {
+                harHattInntektSomFrilanser: YesOrNo.NO,
+                timerPerUke: { hours: '5', minutes: '0' },
+            };
             await renderSteg();
             expect(input('frilans.timerPerUke') !== null).toBe(togglePå);
 
@@ -215,7 +221,7 @@ describe('spørsmålsflyten i arbeidssituasjon', () => {
             startdato: dateToISODate('2026-06-08'),
             slutterUnderveis: YesOrNo.YES,
             sluttdato: dateToISODate('2026-06-02'),
-            antallTimer: '0,5',
+            antallTimer: { hours: '0', minutes: '30' },
         };
         initialValues.fosterhjemsgodtgjørelse = {
             mottarFosterhjemsgodtgjørelse: YesOrNo.YES,

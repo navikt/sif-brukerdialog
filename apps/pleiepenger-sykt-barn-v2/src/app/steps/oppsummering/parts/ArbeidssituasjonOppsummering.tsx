@@ -13,8 +13,10 @@ import type { pleiepengerSyktBarnSoknad } from '@sif/k9-brukerdialog-prosesserin
 import { useStepNavigation } from '@sif/soknad-app';
 import { VirksomhetSummary } from '@sif/soknad-forms';
 import { FritekstSvar } from '@sif/soknad-ui/components';
-import { dateFormatter, ISODurationToDecimalDuration } from '@sif/utils';
+import { dateFormatter } from '@sif/utils';
 import type { ReactNode } from 'react';
+
+import { formatTimerOgMinutter } from '../oppsummeringStepUtils';
 
 type Arbeidsforhold = pleiepengerSyktBarnSoknad.Arbeidsforhold;
 
@@ -30,12 +32,16 @@ const Normalarbeidstid = ({
 }: {
     arbeidsforhold: Arbeidsforhold;
     erAnsatt?: boolean;
-}) => (
-    <AppText
-        id={erAnsatt ? 'oppsummeringSteg.arbeidssituasjon.tid' : 'oppsummeringSteg.arbeidssituasjon.avsluttet.tid'}
-        values={{ timer: ISODurationToDecimalDuration(arbeidsforhold.normalarbeidstid.timerPerUkeISnitt) }}
-    />
-);
+}) => {
+    const appIntl = useAppIntl();
+    const timer = formatTimerOgMinutter(appIntl, arbeidsforhold.normalarbeidstid.timerPerUkeISnitt);
+    return (
+        <AppText
+            id={erAnsatt ? 'oppsummeringSteg.arbeidssituasjon.tid' : 'oppsummeringSteg.arbeidssituasjon.avsluttet.tid'}
+            values={{ timer }}
+        />
+    );
+};
 
 const Blokker = ({ children }: { children: ReactNode }) => (
     <VStack gap="space-8" marginBlock="space-8 space-0">
@@ -191,63 +197,66 @@ const Fosterhjemsgodtgjørelse = ({ dto, søknadsdata }: { dto: SøknadDTO; søk
     );
 };
 
-const Omsorgsstønad = ({ omsorgsstønad }: { omsorgsstønad: SøknadDTO['omsorgsstønad'] }) => (
-    <FormSummary.Answer>
-        <FormSummary.Label>
-            <Tittel>
-                <AppText id="oppsummeringSteg.arbeidssituasjon.omsorgsstønad.title" />
-            </Tittel>
-        </FormSummary.Label>
-        <FormSummary.Value>
-            <List>
-                {!omsorgsstønad || omsorgsstønad.type === 'MOTTAR_IKKE' ? (
-                    <List.Item>
-                        <AppText id="oppsummeringSteg.arbeidssituasjon.omsorgsstønad.mottarIkke" />
-                    </List.Item>
-                ) : (
-                    <>
+const Omsorgsstønad = ({ omsorgsstønad }: { omsorgsstønad: SøknadDTO['omsorgsstønad'] }) => {
+    const appIntl = useAppIntl();
+    return (
+        <FormSummary.Answer>
+            <FormSummary.Label>
+                <Tittel>
+                    <AppText id="oppsummeringSteg.arbeidssituasjon.omsorgsstønad.title" />
+                </Tittel>
+            </FormSummary.Label>
+            <FormSummary.Value>
+                <List>
+                    {!omsorgsstønad || omsorgsstønad.type === 'MOTTAR_IKKE' ? (
                         <List.Item>
-                            <AppText id="oppsummeringSteg.arbeidssituasjon.omsorgsstønad.mottar" />
+                            <AppText id="oppsummeringSteg.arbeidssituasjon.omsorgsstønad.mottarIkke" />
                         </List.Item>
-                        <List.Item>
-                            <AppText
-                                id="oppsummeringSteg.arbeidssituasjon.omsorgsstønad.antallTimer"
-                                values={{ timer: ISODurationToDecimalDuration(omsorgsstønad.antallTimerIUken) }}
-                            />
-                        </List.Item>
-                        {omsorgsstønad.type === 'MOTTAR_I_HELE_PERIODEN' ? (
+                    ) : (
+                        <>
                             <List.Item>
-                                <AppText id="oppsummeringSteg.arbeidssituasjon.omsorgsstønad.mottarHelePerioden" />
+                                <AppText id="oppsummeringSteg.arbeidssituasjon.omsorgsstønad.mottar" />
                             </List.Item>
-                        ) : (
-                            <>
+                            <List.Item>
+                                <AppText
+                                    id="oppsummeringSteg.arbeidssituasjon.omsorgsstønad.antallTimer"
+                                    values={{ timer: formatTimerOgMinutter(appIntl, omsorgsstønad.antallTimerIUken) }}
+                                />
+                            </List.Item>
+                            {omsorgsstønad.type === 'MOTTAR_I_HELE_PERIODEN' ? (
                                 <List.Item>
-                                    <AppText id="oppsummeringSteg.arbeidssituasjon.omsorgsstønad.mottarDelerAvPerioden" />
+                                    <AppText id="oppsummeringSteg.arbeidssituasjon.omsorgsstønad.mottarHelePerioden" />
                                 </List.Item>
-                                {omsorgsstønad.startdato && (
+                            ) : (
+                                <>
                                     <List.Item>
-                                        <AppText
-                                            id="oppsummeringSteg.arbeidssituasjon.omsorgsstønad.startet"
-                                            values={{ startdato: dateFormatter.full(omsorgsstønad.startdato) }}
-                                        />
+                                        <AppText id="oppsummeringSteg.arbeidssituasjon.omsorgsstønad.mottarDelerAvPerioden" />
                                     </List.Item>
-                                )}
-                                {omsorgsstønad.sluttdato && (
-                                    <List.Item>
-                                        <AppText
-                                            id="oppsummeringSteg.arbeidssituasjon.omsorgsstønad.sluttet"
-                                            values={{ sluttdato: dateFormatter.full(omsorgsstønad.sluttdato) }}
-                                        />
-                                    </List.Item>
-                                )}
-                            </>
-                        )}
-                    </>
-                )}
-            </List>
-        </FormSummary.Value>
-    </FormSummary.Answer>
-);
+                                    {omsorgsstønad.startdato && (
+                                        <List.Item>
+                                            <AppText
+                                                id="oppsummeringSteg.arbeidssituasjon.omsorgsstønad.startet"
+                                                values={{ startdato: dateFormatter.full(omsorgsstønad.startdato) }}
+                                            />
+                                        </List.Item>
+                                    )}
+                                    {omsorgsstønad.sluttdato && (
+                                        <List.Item>
+                                            <AppText
+                                                id="oppsummeringSteg.arbeidssituasjon.omsorgsstønad.sluttet"
+                                                values={{ sluttdato: dateFormatter.full(omsorgsstønad.sluttdato) }}
+                                            />
+                                        </List.Item>
+                                    )}
+                                </>
+                            )}
+                        </>
+                    )}
+                </List>
+            </FormSummary.Value>
+        </FormSummary.Answer>
+    );
+};
 
 /** Frilansoppdrag er ikke en del av søknadsdata. Henter dem med samme spørring som arbeidssituasjonssteget. */
 const useFrilansoppdrag = (dto: SøknadDTO) => {

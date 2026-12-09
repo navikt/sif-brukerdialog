@@ -1,5 +1,5 @@
 import type { OpptjeningUtland, UtenlandskNæring, Virksomhet } from '@sif/soknad-forms';
-import type { ISODate } from '@sif/utils';
+import type { Duration, ISODate } from '@sif/utils';
 
 export type ArbeidsgiverSøknadsdata = {
     id: string;
@@ -7,7 +7,7 @@ export type ArbeidsgiverSøknadsdata = {
     organisasjonsnummer: string;
     erAnsatt: boolean;
     sluttetFørSøknadsperiode?: boolean;
-    timerPerUke?: number;
+    timerPerUke?: Duration;
     ansettelsesperioder?: Array<{
         ansattFom?: ISODate;
         ansattTom?: ISODate;
@@ -17,8 +17,10 @@ export type ArbeidsgiverSøknadsdata = {
 export type OmsorgsstønadSøknadsdata = {
     mottarOmsorgsstønad: boolean;
     mottarHelePerioden?: boolean;
-    antallTimerIUken?: number;
+    antallTimerIUken?: Duration;
+    starterUndeveis?: boolean;
     startdato?: ISODate;
+    slutterUnderveis?: boolean;
     sluttdato?: ISODate;
 };
 
@@ -27,7 +29,9 @@ export type FosterhjemsgodtgjørelseSøknadsdata = {
     erFrikjøptFraJobb?: boolean;
     frikjøptBeskrivelse?: string;
     mottarHelePerioden?: boolean;
+    starterUndeveis?: boolean;
     startdato?: ISODate;
+    slutterUnderveis?: boolean;
     sluttdato?: ISODate;
 };
 
@@ -39,14 +43,14 @@ export type FrilansSøknadsdata = {
     startdato?: ISODate;
     jobberFortsattSomFrilans?: boolean;
     sluttdato?: ISODate;
-    timerPerUke?: number;
+    timerPerUke?: Duration;
 };
 
 export type SelvstendigSøknadsdata = {
     harInntektSomSelvstendig: boolean;
     harFlereVirksomheter?: boolean;
     virksomhet?: Virksomhet;
-    timerPerUke?: number;
+    timerPerUke?: Duration;
 };
 
 export type ArbeidssituasjonSøknadsdata = {
@@ -55,7 +59,9 @@ export type ArbeidssituasjonSøknadsdata = {
     selvstendig: SelvstendigSøknadsdata;
     omsorgsstønad: OmsorgsstønadSøknadsdata;
     fosterhjemsgodtgjørelse: FosterhjemsgodtgjørelseSøknadsdata;
+    harOpptjeningIUtlandet?: boolean;
     opptjeningIUtlandet: OpptjeningUtland[];
+    harUtenlandskNæring?: boolean;
     utenlandskNæring: UtenlandskNæring[];
     harVærtEllerErVernepliktig?: boolean;
 };

@@ -6,7 +6,7 @@ import { dateFormatter, ISODate } from '@sif/utils';
 import { getYesOrNoValidator } from '@sif/validation';
 import { useFormContext } from 'react-hook-form';
 
-import { NumberInput, YesOrNoQuestion } from '../arbeidssituasjonFormComponents';
+import { TimeInput, YesOrNoQuestion } from '../arbeidssituasjonFormComponents';
 import { validateNormalarbeidstid } from '../arbeidssituasjonValidation';
 import { AnsettelsesperioderInfo } from '../info/AnsettelsesperioderInfo';
 import { HentArbeidsforholdFeiletInfo } from '../info/HentArbeidsforholdFeiletInfo';
@@ -113,19 +113,18 @@ export const AnsattSeksjon = ({ fraOgMed, visSluttetISøknadsperioden, hentArbei
                                                 </>
                                             )}
                                             {forhold.erAnsatt && visNormalarbeidstid && (
-                                                <NumberInput
+                                                <TimeInput
+                                                    timeInputLayout={{ justifyContent: 'left' }}
                                                     name={`ansatt_arbeidsforhold.${index}.timerPerUke`}
                                                     label={text(
                                                         'arbeidsforhold.arbeiderNormaltTimerPerUke.snitt.spm',
                                                         intlValues,
                                                     )}
                                                     description={<InfoArbeiderNormaltTimerAnsatt />}
-                                                    width="xs"
-                                                    maxLength={5}
                                                     validate={validateField(
                                                         'arbeidsforhold.arbeiderNormaltTimerPerUke',
                                                         validateNormalarbeidstid,
-                                                        { ...intlValues, min: 0, max: 100 },
+                                                        { ...intlValues, min: 0, max: 99 },
                                                     )}
                                                 />
                                             )}

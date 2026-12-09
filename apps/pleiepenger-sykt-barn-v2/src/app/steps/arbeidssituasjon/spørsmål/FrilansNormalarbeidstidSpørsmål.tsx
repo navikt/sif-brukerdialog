@@ -2,7 +2,7 @@ import { useAppIntl } from '@app/i18n';
 import { useSifValidate, YesOrNo } from '@sif/rhf';
 import { useFormContext } from 'react-hook-form';
 
-import { NumberInput } from '../arbeidssituasjonFormComponents';
+import { TimeInput } from '../arbeidssituasjonFormComponents';
 import { validateNormalarbeidstid } from '../arbeidssituasjonValidation';
 import {
     InfoArbeiderNormaltTimerFrilanser,
@@ -27,7 +27,7 @@ export const FrilansNormalarbeidstidSpørsmål = ({ avsluttet = false }: { avslu
     };
 
     return (
-        <NumberInput
+        <TimeInput
             name="frilans.timerPerUke"
             label={text('arbeidsforhold.arbeiderNormaltTimerPerUke.snitt.spm', {
                 ...intlValues,
@@ -45,8 +45,7 @@ export const FrilansNormalarbeidstidSpørsmål = ({ avsluttet = false }: { avslu
                     />
                 ) : undefined
             }
-            width="xs"
-            maxLength={5}
+            timeInputLayout={{ justifyContent: 'left' }}
             validate={validateField(
                 'arbeidsforhold.arbeiderNormaltTimerPerUke',
                 (value) => validateNormalarbeidstid(value, mottarOmsorgsstønad ? omsorgsstønad.antallTimer : undefined),

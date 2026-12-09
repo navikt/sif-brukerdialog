@@ -1,4 +1,5 @@
 import { TidsromSøknadsdata } from '@app/types/TidsromSoknadsdata';
+import { omsorgstilbudToSoknadDTO } from '@app/utils/omsorgstilbudToSoknadDTO';
 import { YesOrNo } from '@sif/rhf';
 import { DateDurationMap, dateToISODate } from '@sif/utils';
 import { describe, expect, it } from 'vitest';
@@ -84,7 +85,22 @@ describe('omsorgstilbudStegUtils', () => {
         expect(values.erLiktHverUke).toBeUndefined();
         expect(values.fasteDager).toBeUndefined();
         expect(values.enkeltdager).toEqual({ '2026-11-30': enkeltdager['2026-11-30'] });
-        expect(toOmsorgstilbudSøknadsdata(values)?.erLiktHverUke).toBe(false);
+        const data = toOmsorgstilbudSøknadsdata(values);
+        expect(toOmsorgstilbudFormValues(data).erLiktHverUke).toBeUndefined();
+        expect(data && omsorgstilbudToSoknadDTO(data)).toMatchObject({
+            erLiktHverUke: false,
+            enkeltdager: [{ dato: '2026-11-30', tid: 'PT2H0M' }],
+        });
+    });
+
+    it('bevarer ubesvart ukeplanspørsmål når perioden er lang nok til å vise det', () => {
+        const values = cleanupOmsorgstilbudFormValues(
+            { erIOmsorgstilbudFortid: YesOrNo.YES },
+            tidsrom('2026-11-01', '2026-11-30'),
+            dateToISODate('2026-12-01'),
+        );
+
+        expect(toOmsorgstilbudFormValues(toOmsorgstilbudSøknadsdata(values)).erLiktHverUke).toBeUndefined();
     });
 
     it('utelater enkeltdager når fast ukeplan velges eller barnet ikke lenger er i omsorgstilbud', () => {

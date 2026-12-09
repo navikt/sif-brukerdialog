@@ -7,11 +7,86 @@ import {
     cleanupArbeidssituasjonFormValues,
     skalViseVerneplikt,
     syncArbeidsgivere,
+    toArbeidssituasjonFormValues,
     toArbeidssituasjonSøknadsdata,
 } from '../arbeidssituasjonStegUtils';
 import { ArbeidssituasjonFormValues, Frilanstype } from '../types';
 
 describe('arbeidssituasjon', () => {
+    const besvarteArbeidsformer: ArbeidssituasjonFormValues = {
+        frilans: { harHattInntektSomFrilanser: YesOrNo.NO },
+        selvstendig: { harHattInntektSomSN: YesOrNo.NO },
+        omsorgsstønad: { mottarOmsorgsstønad: YesOrNo.NO },
+        fosterhjemsgodtgjørelse: { mottarFosterhjemsgodtgjørelse: YesOrNo.NO },
+        harOpptjeningUtland: YesOrNo.NO,
+        harUtenlandskNæring: YesOrNo.NO,
+    };
+
+    it.each([undefined, YesOrNo.YES, YesOrNo.NO])('bevarer periodesvaret %s ved lagring og gjenopptak', (svar) => {
+        const startdato = svar === YesOrNo.YES ? dateToISODate('2026-06-02') : undefined;
+        const sluttdato = svar === YesOrNo.YES ? dateToISODate('2026-06-09') : undefined;
+        const values: ArbeidssituasjonFormValues = {
+            ...besvarteArbeidsformer,
+            omsorgsstønad: {
+                mottarOmsorgsstønad: YesOrNo.YES,
+                mottarOmsorgsstønadIHelePerioden: YesOrNo.NO,
+                starterUndeveis: svar,
+                slutterUnderveis: svar,
+                startdato,
+                sluttdato,
+            },
+            fosterhjemsgodtgjørelse: {
+                mottarFosterhjemsgodtgjørelse: YesOrNo.YES,
+                erFrikjøptFraJobb: YesOrNo.NO,
+                mottarFosterhjemsgodtgjørelseIHelePerioden: YesOrNo.NO,
+                starterUndeveis: svar,
+                slutterUnderveis: svar,
+                startdato,
+                sluttdato,
+            },
+        };
+
+        const result = toArbeidssituasjonFormValues(toArbeidssituasjonSøknadsdata(values));
+
+        expect(result.omsorgsstønad).toMatchObject({ starterUndeveis: svar, slutterUnderveis: svar });
+        expect(result.fosterhjemsgodtgjørelse).toMatchObject({ starterUndeveis: svar, slutterUnderveis: svar });
+    });
+
+    it.each([YesOrNo.YES, YesOrNo.NO])('bevarer utlandssvaret %s selv med tomme lister', (svar) => {
+        const result = toArbeidssituasjonFormValues(
+            toArbeidssituasjonSøknadsdata({
+                ...besvarteArbeidsformer,
+                harOpptjeningUtland: svar,
+                harUtenlandskNæring: svar,
+            }),
+        );
+
+        expect(result.harOpptjeningUtland).toBe(svar);
+        expect(result.harUtenlandskNæring).toBe(svar);
+    });
+
+    it('lar skjulte periodespørsmål forbli ubesvart etter lagring og gjenopptak', () => {
+        const result = toArbeidssituasjonFormValues(toArbeidssituasjonSøknadsdata(besvarteArbeidsformer));
+
+        expect(result.omsorgsstønad?.starterUndeveis).toBeUndefined();
+        expect(result.omsorgsstønad?.slutterUnderveis).toBeUndefined();
+        expect(result.fosterhjemsgodtgjørelse?.starterUndeveis).toBeUndefined();
+        expect(result.fosterhjemsgodtgjørelse?.slutterUnderveis).toBeUndefined();
+    });
+
+    it('bevarer ubesvart spørsmål om arbeidsforholdet sluttet før søknadsperioden', () => {
+        const result = toArbeidssituasjonFormValues(
+            toArbeidssituasjonSøknadsdata({
+                ...besvarteArbeidsformer,
+                ansatt_arbeidsforhold: [
+                    { id: '123', navn: 'Arbeidsgiver', organisasjonsnummer: '123', erAnsatt: YesOrNo.NO },
+                ],
+            }),
+        );
+
+        expect(result.ansatt_arbeidsforhold?.[0].sluttetFørSøknadsperiode).toBeUndefined();
+    });
+
     it('synkroniserer arbeidsgivere og beholder svarte verdier', () => {
         const result = syncArbeidsgivere(
             {
@@ -24,7 +99,7 @@ describe('arbeidssituasjon', () => {
                     navn: 'Gammelt navn',
                     organisasjonsnummer: '123',
                     erAnsatt: YesOrNo.YES,
-                    timerPerUke: '30',
+                    timerPerUke: { hours: '30', minutes: '0' },
                 },
                 {
                     id: '999',
@@ -78,11 +153,11 @@ describe('arbeidssituasjon', () => {
             frilans: {
                 harHattInntektSomFrilanser: YesOrNo.NO,
                 frilanstype: Frilanstype.FRILANS,
-                timerPerUke: '20',
+                timerPerUke: { hours: '20', minutes: '0' },
             },
             omsorgsstønad: {
                 mottarOmsorgsstønad: YesOrNo.NO,
-                antallTimer: '10',
+                antallTimer: { hours: '10', minutes: '0' },
             },
             fosterhjemsgodtgjørelse: {
                 mottarFosterhjemsgodtgjørelse: YesOrNo.NO,
@@ -90,7 +165,7 @@ describe('arbeidssituasjon', () => {
             },
             selvstendig: {
                 harHattInntektSomSN: YesOrNo.NO,
-                timerPerUke: '15',
+                timerPerUke: { hours: '15', minutes: '0' },
             },
         };
 
@@ -137,10 +212,13 @@ describe('arbeidssituasjon', () => {
     it('beholder tidligere frilanstimer bare når oppdrag og de to nei-svarene utløser spørsmålet', () => {
         const values: ArbeidssituasjonFormValues = {
             frilansoppdrag: [{ id: 'oppdrag', navn: 'Oppdrag' }],
-            frilans: { harHattInntektSomFrilanser: YesOrNo.NO, timerPerUke: '0' },
+            frilans: { harHattInntektSomFrilanser: YesOrNo.NO, timerPerUke: { hours: '0', minutes: '0' } },
             omsorgsstønad: { mottarOmsorgsstønad: YesOrNo.NO },
         };
-        expect(cleanupArbeidssituasjonFormValues(values, true).frilans?.timerPerUke).toBe('0');
+        expect(cleanupArbeidssituasjonFormValues(values, true).frilans?.timerPerUke).toEqual({
+            hours: '0',
+            minutes: '0',
+        });
         expect(cleanupArbeidssituasjonFormValues(values, false).frilans?.timerPerUke).toBeUndefined();
         expect(
             cleanupArbeidssituasjonFormValues({ ...values, frilansoppdrag: [] }, true).frilans?.timerPerUke,
@@ -180,10 +258,10 @@ describe('arbeidssituasjon', () => {
                     organisasjonsnummer: '123',
                     erAnsatt: true,
                     sluttetFørSøknadsperiode: false,
-                    timerPerUke: 30,
+                    timerPerUke: { hours: '30', minutes: '0' },
                 },
             ],
-            frilans: { harInntektSomFrilanser: false, timerPerUke: 5 },
+            frilans: { harInntektSomFrilanser: false, timerPerUke: { hours: '5', minutes: '0' } },
             selvstendig: { harInntektSomSelvstendig: false },
             omsorgsstønad: { mottarOmsorgsstønad: false },
             fosterhjemsgodtgjørelse: { mottarFosterhjemsgodtgjørelse: false },

@@ -1,5 +1,5 @@
 import type { YesOrNo } from '@sif/rhf';
-import type { ISODate, ISODateRange } from '@sif/utils';
+import type { Duration, ISODate, ISODateRange } from '@sif/utils';
 
 export enum ArbeiderIPeriodenSvar {
     heltFravær = 'heltFravær',
@@ -18,7 +18,7 @@ export type ArbeidstidAktivitet = {
     id: string;
     type: ArbeidsforholdType;
     periode: Periode;
-    normalarbeidstid: number;
+    normalarbeidstid: Duration;
     /** Sti til aktivitetens verdier i ArbeidstidFormValues */
     fieldPrefix: `ansatt_arbeidsforhold.${number}` | 'frilans' | 'selvstendig';
     arbeidsgiverNavn?: string;
@@ -35,7 +35,7 @@ export type ArbeidsukeInfo = {
 };
 
 type ArbeidsukeFormValue = {
-    snittTimerPerUke?: string;
+    snittTimerPerUke?: Duration;
 };
 
 type ArbeidsukerFormValues = Partial<Record<ISODateRange, ArbeidsukeFormValue>>;
@@ -43,7 +43,7 @@ type ArbeidsukerFormValues = Partial<Record<ISODateRange, ArbeidsukeFormValue>>;
 export type ArbeidIPeriodeFormValues = {
     arbeiderIPerioden?: ArbeiderIPeriodenSvar;
     erLiktHverUke?: YesOrNo;
-    snittTimerPerUke?: string;
+    snittTimerPerUke?: Duration;
     arbeidsuker?: ArbeidsukerFormValues;
 };
 

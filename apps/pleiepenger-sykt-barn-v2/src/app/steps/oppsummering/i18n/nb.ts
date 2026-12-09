@@ -28,9 +28,8 @@ export const oppsummeringStegMessages_nb = {
     'oppsummeringSteg.arbeidssituasjon.arbeidsgiver.tittel': '{navn} (organisasjonsnummer {organisasjonsnummer})',
     'oppsummeringSteg.arbeidssituasjon.arbeidsgiver.ansatt': 'Er ansatt',
     'oppsummeringSteg.arbeidssituasjon.avsluttet.arbeidsgiver.ansatt': 'Er ikke lenger ansatt',
-    'oppsummeringSteg.arbeidssituasjon.tid': 'Jobber normalt {timer, plural, one {# time} other {# timer}} per uke',
-    'oppsummeringSteg.arbeidssituasjon.avsluttet.tid':
-        'Jobbet normalt {timer, plural, one {# time} other {# timer}} per uke',
+    'oppsummeringSteg.arbeidssituasjon.tid': 'Jobber normalt {timer} per uke',
+    'oppsummeringSteg.arbeidssituasjon.avsluttet.tid': 'Jobbet normalt {timer} per uke',
     'oppsummeringSteg.arbeidssituasjon.avsluttet.sluttetFørSøknadsperiode': 'Sluttet før {periodeFra}',
     'oppsummeringSteg.arbeidssituasjon.avsluttet.sluttetISøknadsperiode': 'Sluttet etter {periodeFra}',
     'oppsummeringSteg.arbeidssituasjon.arbeidsgivere.ingenIPeriode.header': 'Arbeidsgivere',

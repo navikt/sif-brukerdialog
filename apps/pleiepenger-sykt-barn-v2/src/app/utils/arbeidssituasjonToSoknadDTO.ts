@@ -1,7 +1,7 @@
 import type { ArbeidssituasjonSøknadsdata } from '@app/types/ArbeidssituasjonSoknadsdata';
 import type { ArbeidIPeriodeSøknadsdata, ArbeidstidSøknadsdata } from '@app/types/ArbeidstidSoknadsdata';
 import type { pleiepengerSyktBarnSoknad } from '@sif/k9-brukerdialog-prosessering-api';
-import { decimalDurationToDuration, durationToISODuration, getCountryName } from '@sif/utils';
+import { Duration, durationToISODuration, getCountryName } from '@sif/utils';
 
 type ArbeidssituasjonDTO = Pick<
     pleiepengerSyktBarnSoknad.PleiepengerSyktBarnSøknadWritable,
@@ -15,9 +15,6 @@ type ArbeidssituasjonDTO = Pick<
     | 'harVærtEllerErVernepliktig'
 >;
 
-const toDuration = (timer?: number) =>
-    timer === undefined ? undefined : durationToISODuration(decimalDurationToDuration(timer));
-
 const toArbeidIPeriode = (arbeid?: ArbeidIPeriodeSøknadsdata) => {
     if (!arbeid || arbeid.type !== 'ARBEIDER_REDUSERT') {
         return { type: arbeid?.type ?? 'IKKE_BESVART' } satisfies pleiepengerSyktBarnSoknad.ArbeidIPeriode;
@@ -27,7 +24,7 @@ const toArbeidIPeriode = (arbeid?: ArbeidIPeriodeSøknadsdata) => {
             type: 'ARBEIDER_REDUSERT',
             redusertArbeid: {
                 type: 'TIMER_I_SNITT_PER_UKE',
-                timerPerUke: toDuration(arbeid.redusertArbeid.timerISnittPerUke)!,
+                timerPerUke: durationToISODuration(arbeid.redusertArbeid.timerISnittPerUke)!,
             },
         } satisfies pleiepengerSyktBarnSoknad.ArbeidIPeriode;
     }
@@ -37,17 +34,17 @@ const toArbeidIPeriode = (arbeid?: ArbeidIPeriodeSøknadsdata) => {
             type: 'ULIKE_UKER_TIMER',
             arbeidsuker: arbeid.redusertArbeid.arbeidsuker.map(({ fraOgMed, tilOgMed, timer }) => ({
                 periode: { fraOgMed, tilOgMed },
-                timer: toDuration(timer)!,
+                timer: durationToISODuration(timer)!,
             })),
         },
     } satisfies pleiepengerSyktBarnSoknad.ArbeidIPeriode;
 };
 
-const toArbeidsforhold = (timer?: number, arbeidIPeriode?: ArbeidIPeriodeSøknadsdata) =>
-    timer === undefined
+const toArbeidsforhold = (timerPerUkeISnitt?: Duration, arbeidIPeriode?: ArbeidIPeriodeSøknadsdata) =>
+    timerPerUkeISnitt === undefined
         ? undefined
         : {
-              normalarbeidstid: { timerPerUkeISnitt: toDuration(timer)! },
+              normalarbeidstid: { timerPerUkeISnitt: durationToISODuration(timerPerUkeISnitt) },
               arbeidIPeriode: toArbeidIPeriode(arbeidIPeriode),
           };
 
@@ -65,12 +62,12 @@ export const arbeidssituasjonToSoknadDTO = (
           ? ({
                 type: 'MOTTAR_I_HELE_PERIODEN',
                 mottarOmsorgsstønad: true,
-                antallTimerIUken: toDuration(data.omsorgsstønad.antallTimerIUken)!,
+                antallTimerIUken: durationToISODuration(data.omsorgsstønad.antallTimerIUken!),
             } as const)
           : ({
                 type: 'MOTTAR_I_DELER_AV_PERIODEN',
                 mottarOmsorgsstønad: true,
-                antallTimerIUken: toDuration(data.omsorgsstønad.antallTimerIUken)!,
+                antallTimerIUken: durationToISODuration(data.omsorgsstønad.antallTimerIUken!),
                 startdato: data.omsorgsstønad.startdato,
                 sluttdato: data.omsorgsstønad.sluttdato,
             } as const);
