@@ -2,7 +2,7 @@ import { AppText, useAppIntl } from '@app/i18n';
 import { OmsorgstilbudSøknadsdata } from '@app/types/OmsorgstilbudSoknadsdata';
 import { SøknadStepId } from '@app/types/SoknadStepId';
 import { TidsromSøknadsdata } from '@app/types/TidsromSoknadsdata';
-import { BodyShort, Heading, ReadMore } from '@navikt/ds-react';
+import { BodyShort, Box, Heading, ReadMore } from '@navikt/ds-react';
 import { createSifFormComponents, SifInputGroup, useSifValidate, YesOrNo } from '@sif/rhf';
 import { SøknadStep, SøknadStepForm, useSøknadStepForm, useStepData } from '@sif/soknad-app';
 import { TidFasteUkedagerInput, validateOmsorgstilbudFasteDager } from '@sif/soknad-forms';
@@ -151,9 +151,9 @@ const OmsorgstilbudStegContent = ({ tidsrom }: { tidsrom: TidsromSøknadsdata })
                             </FormLayout.QuestionRelatedMessage>
                         )}
                         {visErLiktHverUke && (
-                            <>
+                            <div>
                                 {periodeFortidOgFremtid && (
-                                    <div>
+                                    <>
                                         <Heading level="2" size="medium" spacing>
                                             <AppText id="steg.omsorgstilbud.erLiktHverUke.spm.tittel" />
                                         </Heading>
@@ -162,63 +162,75 @@ const OmsorgstilbudStegContent = ({ tidsrom }: { tidsrom: TidsromSøknadsdata })
                                                 <AppText id="steg.omsorgstilbud.erIOmsorgstilbudFremtid.usikker" />
                                             </BodyShort>
                                         )}
-                                    </div>
+                                    </>
                                 )}
-                                <YesOrNoQuestion
-                                    name="erLiktHverUke"
-                                    legend={text(`steg.omsorgstilbud.erLiktHverUke.spm.${erLiktHverUkeTekstVariant}`)}
-                                    labels={{
-                                        yes: text(`steg.omsorgstilbud.erLiktHverUke.yes.${erLiktHverUkeTekstVariant}`),
-                                        no: text(`steg.omsorgstilbud.erLiktHverUke.no.${erLiktHverUkeTekstVariant}`),
-                                    }}
-                                    description={
-                                        <ReadMore header={text('steg.omsorgstilbud.erLiktHverUke.info.tittel')}>
-                                            <p>
-                                                <AppText id="steg.omsorgstilbud.erLiktHverUke.info.1" />
-                                            </p>
-                                            <p>
-                                                <AppText id="steg.omsorgstilbud.erLiktHverUke.info.2" />
-                                            </p>
-                                        </ReadMore>
-                                    }
-                                    validate={validateField('erLiktHverUke', getYesOrNoValidator())}
-                                />
-                                {visFasteDager && (
-                                    <FormLayout.Panel bleedTop>
-                                        <Controller
-                                            name="fasteDagerGruppe"
-                                            control={methods.control}
-                                            rules={{
-                                                validate: validateField('fasteDagerGruppe', () =>
-                                                    validateOmsorgstilbudFasteDager(methods.getValues('fasteDager')),
-                                                ),
-                                            }}
-                                            render={() => (
-                                                <SifInputGroup<OmsorgstilbudFormValues>
-                                                    name="fasteDagerGruppe"
-                                                    legend={text(
-                                                        periodeType === 'fremtid'
-                                                            ? 'steg.omsorgstilbud.hvorMyeTidIOmsorgstilbud.kunFremtid'
-                                                            : 'steg.omsorgstilbud.hvorMyeTidIOmsorgstilbud',
-                                                    )}
-                                                    description={
-                                                        <AppText id="steg.omsorgstilbud.hvorMyeTidIOmsorgstilbud.description" />
-                                                    }>
-                                                    <TidFasteUkedagerInput<OmsorgstilbudFormValues>
-                                                        name="fasteDager"
-                                                        validateDag={(dag, value) =>
-                                                            validateField('fasteDager', timePerDagValidator, {
-                                                                dag,
-                                                            })(value)
-                                                        }
-                                                        data-testid="fasteDager"
-                                                    />
-                                                </SifInputGroup>
-                                            )}
-                                        />
-                                    </FormLayout.Panel>
-                                )}
-                            </>
+                                <FormLayout.Questions>
+                                    <YesOrNoQuestion
+                                        name="erLiktHverUke"
+                                        legend={text(
+                                            `steg.omsorgstilbud.erLiktHverUke.spm.${erLiktHverUkeTekstVariant}`,
+                                        )}
+                                        labels={{
+                                            yes: text(
+                                                `steg.omsorgstilbud.erLiktHverUke.yes.${erLiktHverUkeTekstVariant}`,
+                                            ),
+                                            no: text(
+                                                `steg.omsorgstilbud.erLiktHverUke.no.${erLiktHverUkeTekstVariant}`,
+                                            ),
+                                        }}
+                                        description={
+                                            <ReadMore header={text('steg.omsorgstilbud.erLiktHverUke.info.tittel')}>
+                                                <p>
+                                                    <AppText id="steg.omsorgstilbud.erLiktHverUke.info.1" />
+                                                </p>
+                                                <p>
+                                                    <AppText id="steg.omsorgstilbud.erLiktHverUke.info.2" />
+                                                </p>
+                                            </ReadMore>
+                                        }
+                                        validate={validateField('erLiktHverUke', getYesOrNoValidator())}
+                                    />
+                                    {visFasteDager && (
+                                        <FormLayout.Panel bleedTop>
+                                            <Controller
+                                                name="fasteDagerGruppe"
+                                                control={methods.control}
+                                                rules={{
+                                                    validate: validateField('fasteDagerGruppe', () =>
+                                                        validateOmsorgstilbudFasteDager(
+                                                            methods.getValues('fasteDager'),
+                                                        ),
+                                                    ),
+                                                }}
+                                                render={() => (
+                                                    <SifInputGroup<OmsorgstilbudFormValues>
+                                                        name="fasteDagerGruppe"
+                                                        legend={text(
+                                                            periodeType === 'fremtid'
+                                                                ? 'steg.omsorgstilbud.hvorMyeTidIOmsorgstilbud.kunFremtid'
+                                                                : 'steg.omsorgstilbud.hvorMyeTidIOmsorgstilbud',
+                                                        )}
+                                                        description={
+                                                            <Box marginBlock="space-8 space-16">
+                                                                <AppText id="steg.omsorgstilbud.hvorMyeTidIOmsorgstilbud.description" />
+                                                            </Box>
+                                                        }>
+                                                        <TidFasteUkedagerInput<OmsorgstilbudFormValues>
+                                                            name="fasteDager"
+                                                            validateDag={(dag, value) =>
+                                                                validateField('fasteDager', timePerDagValidator, {
+                                                                    dag,
+                                                                })(value)
+                                                            }
+                                                            data-testid="fasteDager"
+                                                        />
+                                                    </SifInputGroup>
+                                                )}
+                                            />
+                                        </FormLayout.Panel>
+                                    )}
+                                </FormLayout.Questions>
+                            </div>
                         )}
                         {visEnkeltdager && (
                             <FormLayout.Panel>

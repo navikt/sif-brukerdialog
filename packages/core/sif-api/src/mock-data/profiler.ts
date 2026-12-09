@@ -1,4 +1,4 @@
-import { arbeidsgivereEnOrgResponse } from './api-response/arbeidsgivere';
+import { arbeidsgivereEnOrgFrilansoppdragResponse, arbeidsgivereEnOrgResponse } from './api-response/arbeidsgivere';
 import { barnListeEttBarn, barnListeTom } from './api-response/barn';
 import { kontonummerApiResponse } from './api-response/kontonummer';
 import { søkerTestTestesen } from './api-response/soker';
@@ -21,4 +21,9 @@ export const standardProfilMedKontonummer = {
 export const standardProfilMedArbeidsgiver = {
     ...standardProfil,
     arbeidsgivere: arbeidsgivereEnOrgResponse,
+};
+
+export const standardProfilMedArbeidsgiverOgFrilansoppdrag = {
+    ...standardProfil,
+    arbeidsgivere: arbeidsgivereEnOrgFrilansoppdragResponse,
 };

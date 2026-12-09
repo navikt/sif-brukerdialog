@@ -1,10 +1,12 @@
 import { AppText, useAppIntl } from '@app/i18n';
-import { BodyLong, List, ReadMore, VStack } from '@navikt/ds-react';
-import { FormLayout, SifInfoCard } from '@sif/soknad-ui/components';
+import { BriefcaseIcon } from '@navikt/aksel-icons';
+import { BodyLong, BodyShort, Box, Heading, HGrid, List, ReadMore, Show, VStack } from '@navikt/ds-react';
+import { FormLayout } from '@sif/soknad-ui/components';
 import { ISODate } from '@sif/utils';
 import { ReactNode } from 'react';
 import { useFormContext } from 'react-hook-form';
 
+import { AnsettelsesperioderInfo } from '../info/AnsettelsesperioderInfo';
 import { FosterhjemsgodtgjørelseSpørsmål } from '../spørsmål/FosterhjemsgodtgjørelseSpørsmål';
 import { FrilansSpørsmål } from '../spørsmål/FrilansSpørsmål';
 import { OmsorgsstønadSpørsmål } from '../spørsmål/OmsorgsstønadSpørsmål';
@@ -49,14 +51,34 @@ export const FrilansSeksjon = ({ fraOgMed, tilOgMed, normalarbeidstidForIkkeFril
                 </VStack>
                 <FormLayout.Questions>
                     {frilansoppdrag.length > 0 && (
-                        <SifInfoCard>
-                            <strong>{text('steg.arbeidssituasjon.frilansoppdragListe.tittel')}</strong>
-                            <List>
-                                {frilansoppdrag.map((oppdrag) => (
-                                    <List.Item key={oppdrag.id}>{oppdrag.navn}</List.Item>
-                                ))}
-                            </List>
-                        </SifInfoCard>
+                        <FormLayout.Panel padding="space-16" paddingBlock="space-16 space-28">
+                            <HGrid columns="auto 1fr" gap="space-8">
+                                <Show above="md">
+                                    <BriefcaseIcon fontSize="1.75rem" />
+                                </Show>
+                                <Box>
+                                    <Heading size="small" level="3" spacing>
+                                        {text('steg.arbeidssituasjon.frilansoppdragListe.tittel')}
+                                    </Heading>
+                                    <List>
+                                        {frilansoppdrag.map((oppdrag) => (
+                                            <List.Item key={oppdrag.id} title={oppdrag.navn}>
+                                                <BodyShort>
+                                                    <AnsettelsesperioderInfo
+                                                        perioder={[
+                                                            {
+                                                                ansattFom: oppdrag.ansattFom,
+                                                                ansattTom: oppdrag.ansattTom,
+                                                            },
+                                                        ]}
+                                                    />
+                                                </BodyShort>
+                                            </List.Item>
+                                        ))}
+                                    </List>
+                                </Box>
+                            </HGrid>
+                        </FormLayout.Panel>
                     )}
                     <FosterhjemsgodtgjørelseSpørsmål fraOgMed={fraOgMed} tilOgMed={tilOgMed} />
                     <OmsorgsstønadSpørsmål fraOgMed={fraOgMed} tilOgMed={tilOgMed} />

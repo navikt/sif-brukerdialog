@@ -3,6 +3,7 @@ import { z } from 'zod';
 
 export enum ScenarioType {
     default = 'default',
+    defaultMedFrilansoppdrag = 'defaultMedFrilansoppdrag',
     ingenRegistrerteBarn = 'ingenRegistrerteBarn',
 }
 

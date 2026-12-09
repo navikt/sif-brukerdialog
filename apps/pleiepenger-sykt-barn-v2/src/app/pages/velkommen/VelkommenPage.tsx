@@ -15,8 +15,8 @@ export const VelkommenPage = () => {
             guide={{
                 navn: søker.fornavn || '',
                 content: (
-                    <VStack gap="space-8">
-                        <BodyLong>{text('page.velkommen.guide.ingress')}</BodyLong>
+                    <VStack gap="space-20">
+                        <BodyLong size="large">{text('page.velkommen.guide.ingress')}</BodyLong>
                         <BodyLong>{text('page.velkommen.guide.tekst.1')}</BodyLong>
                         <BodyLong>{text('page.velkommen.guide.tekst.2')}</BodyLong>
                     </VStack>

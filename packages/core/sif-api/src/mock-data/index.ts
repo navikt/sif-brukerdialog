@@ -5,6 +5,7 @@ export { noraKronjuvel, testBrukeresen, testTestesen } from './entiteter/sokere'
 
 // Api-responser (sammensatt av entiteter, for MSW/Playwright)
 export {
+    arbeidsgivereEnOrgFrilansoppdragResponse,
     arbeidsgivereEnOrgResponse,
     arbeidsgivereTomResponse,
     arbeidsgivereToOrgResponse,
@@ -23,5 +24,6 @@ export {
     ingenBarnProfil,
     standardProfil,
     standardProfilMedArbeidsgiver,
+    standardProfilMedArbeidsgiverOgFrilansoppdrag,
     standardProfilMedKontonummer,
 } from './profiler';

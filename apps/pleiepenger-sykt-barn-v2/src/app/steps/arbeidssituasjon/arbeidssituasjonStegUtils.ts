@@ -3,7 +3,13 @@ import type { Arbeidsgivere } from '@sif/api/k9-brukerdialog-prosessering';
 import { YesOrNo } from '@sif/rhf';
 import { dateToISODate, ISODate, ISODateToDate, yesOrNoToBoolean } from '@sif/utils';
 
-import { AnsattFormValue, Ansettelsesperiode, ArbeidssituasjonFormValues, Frilanstype } from './types';
+import {
+    AnsattFormValue,
+    Ansettelsesperiode,
+    ArbeidssituasjonFormValues,
+    Frilanstype,
+    RegistrertFrilansoppdrag,
+} from './types';
 
 const yes = (value?: YesOrNo) => value === YesOrNo.YES;
 // Ubesvart er undefined i v2, ikke YesOrNo.UNANSWERED som getYesOrNoFromBoolean gir
@@ -46,7 +52,7 @@ const mergeAnsettelsesperioder = (perioder: Ansettelsesperiode[]): Ansettelsespe
 export const syncArbeidsgivere = (
     arbeidsgivere: Arbeidsgivere,
     eksisterende: AnsattFormValue[] = [],
-): { ansatt: AnsattFormValue[]; frilansoppdrag: Array<{ id: string; navn: string }> } => ({
+): { ansatt: AnsattFormValue[]; frilansoppdrag: RegistrertFrilansoppdrag[] } => ({
     ansatt: [...new Set(arbeidsgivere.organisasjoner.map((a) => a.organisasjonsnummer))].map((id) => {
         const perioder = arbeidsgivere.organisasjoner.filter((a) => a.organisasjonsnummer === id);
         const arbeidsgiver = perioder[0];
@@ -63,6 +69,8 @@ export const syncArbeidsgivere = (
     frilansoppdrag: (arbeidsgivere.frilansoppdrag ?? []).map((oppdrag) => ({
         id: oppdrag.organisasjonsnummer || oppdrag.offentligIdent || 'ukjent',
         navn: oppdrag.navn || 'Frilansoppdrag',
+        ansattFom: oppdrag.ansattFom,
+        ansattTom: oppdrag.ansattTom,
     })),
 });
 

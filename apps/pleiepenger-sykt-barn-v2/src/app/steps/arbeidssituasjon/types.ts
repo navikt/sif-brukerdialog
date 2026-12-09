@@ -18,6 +18,13 @@ export type AnsattFormValue = {
     ansettelsesperioder?: Ansettelsesperiode[];
 };
 
+export type RegistrertFrilansoppdrag = {
+    id: string;
+    navn: string;
+    ansattFom?: ISODate;
+    ansattTom?: ISODate;
+};
+
 export type Ansettelsesperiode = {
     ansattFom?: ISODate;
     ansattTom?: ISODate;
@@ -57,7 +64,7 @@ export type FosterhjemsgodtgjørelseFormValue = {
 
 export interface ArbeidssituasjonFormValues {
     ansatt_arbeidsforhold?: AnsattFormValue[];
-    frilansoppdrag?: Array<{ id: string; navn: string }>;
+    frilansoppdrag?: RegistrertFrilansoppdrag[];
     frilans?: FrilansFormValue;
     omsorgsstønad?: OmsorgsstønadFormValue;
     fosterhjemsgodtgjørelse?: FosterhjemsgodtgjørelseFormValue;
