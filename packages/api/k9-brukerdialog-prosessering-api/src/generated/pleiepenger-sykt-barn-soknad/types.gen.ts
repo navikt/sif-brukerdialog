@@ -336,18 +336,18 @@ export type Fosterhjemgodtgjørelse = {
 export type FosterhjemsgodtgjørelseFrikjøpt = Omit<Fosterhjemgodtgjørelse, 'type'> & {
     erFrikjøptFraJobb: boolean;
     frikjøptBeskrivelse: string;
-    type: 'FosterhjemsgodtgjørelseFrikjøpt';
+    type: 'MOTTAR_FRIKJØPT';
 };
 
 export type FosterhjemsgodtgjørelseIkkeFrikjøpt = Omit<Fosterhjemgodtgjørelse, 'type'> & {
     erFrikjøptFraJobb: boolean;
     sluttdato?: ISODate;
     startdato?: ISODate;
-    type: 'FosterhjemsgodtgjørelseIkkeFrikjøpt';
+    type: 'MOTTAR_I_DELER_AV_PERIODEN' | 'MOTTAR_I_HELE_PERIODEN';
 };
 
 export type FosterhjemsgodtgjørelseMottarIkke = Omit<Fosterhjemgodtgjørelse, 'type'> & {
-    type: 'FosterhjemsgodtgjørelseMottarIkke';
+    type: 'MOTTAR_IKKE';
 };
 
 export type Omsorgsstønad = {
@@ -359,16 +359,16 @@ export type OmsorgsstønadMottarDelerAvPerioden = Omit<Omsorgsstønad, 'type'> &
     antallTimerIUken: string;
     sluttdato?: ISODate;
     startdato?: ISODate;
-    type: 'OmsorgsstønadMottarDelerAvPerioden';
+    type: 'MOTTAR_I_DELER_AV_PERIODEN';
 };
 
 export type OmsorgsstønadMottarHelePerioden = Omit<Omsorgsstønad, 'type'> & {
     antallTimerIUken: string;
-    type: 'OmsorgsstønadMottarHelePerioden';
+    type: 'MOTTAR_I_HELE_PERIODEN';
 };
 
 export type OmsorgsstønadMottarIkke = Omit<Omsorgsstønad, 'type'> & {
-    type: 'OmsorgsstønadMottarIkke';
+    type: 'MOTTAR_IKKE';
 };
 
 export type ProblemDetail = {
