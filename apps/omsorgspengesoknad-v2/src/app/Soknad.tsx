@@ -4,7 +4,7 @@ import { APP_YTELSE, MELLOMLAGRING_VERSJON } from '@app/setup/constants';
 import { søknadStepConfig, søknadStepOrder } from '@app/setup/soknadStepConfig';
 import { SøknadStepId } from '@app/types/SoknadStepId';
 import { SøknadProvider, SøknadStepGuard } from '@sif/soknad-app';
-import { SkyraHandler, SkyraSlug,SkyraTestPage } from '@sif/surveys';
+import { SkyraHandler, SkyraSlug, SkyraTestPage } from '@sif/surveys';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 
 import { useAppIntl } from './i18n';

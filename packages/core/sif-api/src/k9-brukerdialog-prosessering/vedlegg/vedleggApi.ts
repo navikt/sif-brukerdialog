@@ -94,12 +94,19 @@ export const hentVedlegg = async (vedleggId: string) => {
  */
 export const finnesVedlegg = async (vedleggIder: string[]) => {
     try {
-        const response = await VedleggController.finnesVedlegg({
-            body: {
-                vedleggIder,
-            },
-        });
-        return zFinnesVedleggResponse.parse(response.data);
+        // API-et tar imot maks 20 ID-er per kall.
+        const batchSize = 20;
+        const batches: string[][] = [];
+        for (let i = 0; i < vedleggIder.length; i += batchSize) {
+            batches.push(vedleggIder.slice(i, i + batchSize));
+        }
+        const results = await Promise.all(
+            batches.map(async (batch) => {
+                const response = await VedleggController.finnesVedlegg({ body: { vedleggIder: batch } });
+                return zFinnesVedleggResponse.parse(response.data);
+            }),
+        );
+        return results.flat();
     } catch (error) {
         throw handleApiError(error, 'finnesVedlegg');
     }

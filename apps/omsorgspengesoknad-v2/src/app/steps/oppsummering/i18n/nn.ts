@@ -1,10 +1,6 @@
 import { oppsummeringStegMessages_nb } from './nb';
 
 export const oppsummeringStegMessages_nn: Record<keyof typeof oppsummeringStegMessages_nb, string> = {
-    'oppsummeringSteg.søker.header': 'Om deg',
-    'oppsummeringSteg.søker.navn': 'Namn',
-    'oppsummeringSteg.søker.fnr': 'Fødselsnummer',
-
     'oppsummeringSteg.barnet.header': 'Om barnet',
     'oppsummeringSteg.barnet.navn': 'Namn',
     'oppsummeringSteg.barnet.fødselsdato': 'Fødselsdato',

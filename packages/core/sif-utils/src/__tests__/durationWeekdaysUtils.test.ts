@@ -329,6 +329,20 @@ describe('workDurationUtils', () => {
             expect(durationToISODuration(result['2022-01-11'])).toEqual('PT2H0M');
             expect(result['2022-01-12']).toBeUndefined();
         });
+        it('fordeler tid riktig når perioden begynner på tirsdag', () => {
+            const result = getDateDurationMapFromDurationWeekdaysInDateRange(
+                { from: '2026-12-01' as ISODate, to: '2026-12-03' as ISODate },
+                {
+                    tuesday: { hours: '1', minutes: '0' },
+                    wednesday: { hours: '2', minutes: '0' },
+                    thursday: { hours: '3', minutes: '0' },
+                },
+            );
+
+            expect(durationToISODuration(result['2026-12-01'])).toBe('PT1H0M');
+            expect(durationToISODuration(result['2026-12-02'])).toBe('PT2H0M');
+            expect(durationToISODuration(result['2026-12-03'])).toBe('PT3H0M');
+        });
     });
     describe('ensureCompleteDurationWeekdays', () => {
         const durationLocal: Duration = { hours: '2', minutes: '10' };

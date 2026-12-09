@@ -2,6 +2,7 @@ export { default as ActionLink } from './action-link/ActionLink';
 export { AppHeader } from './app-header/AppHeader';
 export { ApplicationPictogram } from './app-header/ApplicationPictogram';
 export { AriaLiveRegion } from './aria-live-region/AriaLiveRegion';
+export { CalendarGrid, type CalendarGridProps } from './calendar-grid/CalendarGrid';
 export { DemoInfoAlert } from './demo-info-alert/DemoInfoAlert';
 export { DemoWatermark } from './demo-watermark/DemoWatermark';
 export { DevBranchInfo } from './dev-branch-info/DevBranchInfo';
@@ -12,6 +13,8 @@ export { I18nMessagesPreview, type I18nMessagesPreviewProps } from './i18n-messa
 export { InfoList } from './info-list/InfoList';
 export { default as ItemListDarkside } from './item-list-darkside/ItemListDarkside';
 export { Kvittering } from './kvittering/Kvittering';
+export { FødselsnummerSvar } from './oppsummering-svar/FødselsnummerSvar';
+export { FritekstSvar } from './oppsummering-svar/FritekstSvar';
 export { JaNeiSvar } from './oppsummering-svar/JaNeiSvar';
 export { PictureScanningGuide } from './picture-scanning-guide/PictureScanningGuide';
 export { ProgressStepper } from './progress-stepper/ProgressStepper';
@@ -26,6 +29,13 @@ export { SifAlert } from './sif-alert/SifAlert';
 export { SifGuidePanel } from './sif-guide-panel/SifGuidePanel';
 export { type SifGuidePanelProps } from './sif-guide-panel/SifGuidePanel';
 export { SifInfoCard } from './sif-info-card/SifInfoCard';
+export { SøkerOppsummering } from './soker-oppsummering/SøkerOppsummering';
+export {
+    type TidRenderer,
+    TidsbrukKalender,
+    type TidsbrukKalenderDagFooterRenderer,
+    type TidsbrukKalenderProps,
+} from './tidsbruk-kalender/TidsbrukKalender';
 export { Todo } from './todo/Todo';
 export type { SummaryVedlegg } from './vedlegg-summary-list';
 export { VedleggSummaryList } from './vedlegg-summary-list';

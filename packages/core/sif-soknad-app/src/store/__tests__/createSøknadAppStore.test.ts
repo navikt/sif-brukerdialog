@@ -102,6 +102,21 @@ describe('createSøknadAppStore — commitState', () => {
         expect(state.søknadsdata['barn']).toBeUndefined();
     });
 
+    it('sletter persisterte skjemaverdier for steg som faller ut', () => {
+        const store = createStore();
+        store.getState().init({
+            versjon: 1,
+            resumeStepId: 'oppsummering',
+            søknadsdata: { start: { harBarn: true }, barn: { navn: 'Kari' } },
+            persistedFormValues: { barn: { navn: 'Kari' }, oppsummering: { bekreft: true } },
+        });
+
+        const { excludedStepIds } = store.getState().commitState('start', { harBarn: false });
+
+        expect(excludedStepIds).toEqual(['barn', 'arbeid']);
+        expect(store.getState().persistedFormValues).toEqual({ oppsummering: { bekreft: true } });
+    });
+
     it('returnerer newRoute tilsvarende neste stegs route', () => {
         const store = createStore();
         store.getState().init(null);

@@ -1,4 +1,5 @@
 import { ArbeidsgivereController } from '@sif/k9-brukerdialog-prosessering-api';
+import type { ISODate } from '@sif/utils';
 
 import { handleApiError } from '../../shared/errorHandlers';
 import { Arbeidsgivere, arbeidsgivereSchema } from './Arbeidsgivere';
@@ -13,8 +14,8 @@ import { Arbeidsgivere, arbeidsgivereSchema } from './Arbeidsgivere';
  * @throws Error hvis API-kallet feiler eller data ikke kan parses
  */
 export const hentArbeidsgivere = async (
-    fraOgMed: string,
-    tilOgMed: string,
+    fraOgMed: ISODate,
+    tilOgMed: ISODate,
     options?: {
         inkluderAlleAnsettelsesperioder?: boolean;
         frilansoppdrag?: boolean;

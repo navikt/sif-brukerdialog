@@ -7,6 +7,7 @@ import {
     getFirstWeekdayInMonth,
     getFirstWeekdayOnOrAfterDate,
     getISOWeekdayFromISODate,
+    getISOWeekNumber,
     getLastOfTwoDates,
     getLastWeekdayInMonth,
     getLastWeekdayOnOrBeforeDate,
@@ -64,6 +65,16 @@ describe('dateUtils', () => {
         it('returns monday as day 1, sunday as day 7', () => {
             expect(getISOWeekdayFromISODate('2021-02-01' as ISODate)).toEqual(1);
             expect(getISOWeekdayFromISODate('2021-02-07' as ISODate)).toEqual(7);
+        });
+    });
+    describe('getISOWeekNumber', () => {
+        it.each([
+            ['2021-01-01', 53],
+            ['2021-01-04', 1],
+            ['2024-12-30', 1],
+            ['2026-06-01', 23],
+        ])('gir ISO-ukenummer for %s', (date, expected) => {
+            expect(getISOWeekNumber(date as ISODate)).toBe(expected);
         });
     });
     describe('getDatesInMonth', () => {
