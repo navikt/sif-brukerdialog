@@ -276,16 +276,22 @@ export const arbeidssituasjonMessages_nn: Record<keyof typeof arbeidssituasjonMe
         'Du må svare ja eller nei på om du er tilsett hos {navn} i perioden du søkjer pleiepengar.',
     'arbeidssituasjonForm.validation.arbeidsforhold.sluttetFørSøknadsperiode.yesOrNoIsUnanswered':
         'Du må svare ja eller nei på om du slutta hos {navn} før {fraDato}.',
-    'arbeidssituasjonForm.validation.arbeidsforhold.arbeiderNormaltTimerPerUke.numberHasNoValue':
-        'Du må oppgje kor mange timar du {jobber} per veke {hvor} i perioden når du ikkje har fråvær på grunn av pleiepengar.',
-    'arbeidssituasjonForm.validation.arbeidsforhold.arbeiderNormaltTimerPerUke.numberHasInvalidFormat':
-        'Antal timar du normalt {jobber} per veke {hvor} har ikkje gyldig format. Eit gyldig tal inneheld berre siffer og komma som desimalskiljeteikn.',
-    'arbeidssituasjonForm.validation.arbeidsforhold.arbeiderNormaltTimerPerUke.numberIsTooSmall':
-        'Antal timar du normalt {jobber} per veke {hvor} kan ikkje vere mindre enn {min}.',
-    'arbeidssituasjonForm.validation.arbeidsforhold.arbeiderNormaltTimerPerUke.numberIsTooLarge':
-        'Antal timar du normalt {jobber} per veke {hvor} kan ikkje vere meir enn {max}.',
-    'arbeidssituasjonForm.validation.arbeidsforhold.arbeiderNormaltTimerPerUke.frilansOgOmsorgsstønad.numberIsTooLarge':
-        'Antal timar du normalt {jobber} per veke som frilansar og mottar i omsorgsstønad kan ikkje vere meir enn {max} timar til saman.',
+    'arbeidssituasjonForm.validation.arbeidsforhold.arbeiderNormaltTimerPerUke.timeHasNoValue':
+        'Du må oppgje kor mange timar og minutt du {jobber} per veke {hvor} i perioden når du ikkje har fråvær på grunn av pleiepengar.',
+    'arbeidssituasjonForm.validation.arbeidsforhold.arbeiderNormaltTimerPerUke.hoursAreInvalid':
+        'Du må oppgje ei gyldig tid for kor mange timar og minutt du normalt {jobber} per veke {hvor}.',
+    'arbeidssituasjonForm.validation.arbeidsforhold.arbeiderNormaltTimerPerUke.minutesAreInvalid':
+        'Du må oppgje ei gyldig tid for kor mange timar og minutt du normalt {jobber} per veke {hvor}.',
+    'arbeidssituasjonForm.validation.arbeidsforhold.arbeiderNormaltTimerPerUke.tooManyMinutes':
+        'Du må oppgje ei gyldig tid for kor mange timar og minutt du normalt {jobber} per veke {hvor}.',
+    'arbeidssituasjonForm.validation.arbeidsforhold.arbeiderNormaltTimerPerUke.hoursAreNegative':
+        'Tida du normalt {jobber} per veke {hvor} kan ikkje vere kortare enn {min}.',
+    'arbeidssituasjonForm.validation.arbeidsforhold.arbeiderNormaltTimerPerUke.minutesAreNegative':
+        'Tida du normalt {jobber} per veke {hvor} kan ikkje vere kortare enn {min}.',
+    'arbeidssituasjonForm.validation.arbeidsforhold.arbeiderNormaltTimerPerUke.durationIsTooLong':
+        'Tida du normalt {jobber} per veke {hvor} kan ikkje vere lengre enn {max}.',
+    'arbeidssituasjonForm.validation.arbeidsforhold.arbeiderNormaltTimerPerUke.frilansOgOmsorgsstønad.durationIsTooLong':
+        'Den samla tida du normalt {jobber} per veke som frilansar og mottar i omsorgsstønad kan ikkje vere lengre enn {max} til saman.',
     'arbeidssituasjonForm.validation.frilans.harHattInntektSomFrilanser.yesOrNoIsUnanswered':
         'Du må svare ja eller nei på om du jobbar som frilansar, eller om du mottar honorar.',
     'arbeidssituasjonForm.validation.frilans.frilanstype.notChecked':
@@ -335,14 +341,22 @@ export const arbeidssituasjonMessages_nn: Record<keyof typeof arbeidssituasjonMe
         'Du må svare ja eller nei på om du har jobba som sjølvstendig næringsdrivande i eit anna EØS-land i løpet av dei 3 siste åra før perioden du søkjer om.',
     'arbeidssituasjonForm.validation.utenlandskNæring.listIsEmpty':
         'Du må leggje til jobb som sjølvstendig næringsdrivande i eit anna EØS-land.',
-    'arbeidssituasjonForm.validation.omsorgsstønad.antallTimer.numberHasNoValue':
-        'Du må oppgje antal timar timer du mottar normalt i omsorgsstønad.',
-    'arbeidssituasjonForm.validation.omsorgsstønad.antallTimer.numberHasInvalidFormat':
-        'Oppgjeve antal timar for kor mykje du mottar normalt i omsorgsstønad har ikkje gyldig format. Eit gyldig tal inneheld kun siffer og komma som desimaltegn.',
-    'arbeidssituasjonForm.validation.omsorgsstønad.antallTimer.numberIsTooSmall':
-        'Oppgjeve antal timar for kor mykje du mottar normalt i omsorgsstønad kan ikkje vere mindre enn {min}.',
-    'arbeidssituasjonForm.validation.omsorgsstønad.antallTimer.numberIsTooLarge':
-        'Oppgjeve antal timar for kor mykje du mottar normalt i omsorgsstønad kan ikkje vere meir mer enn {max}.',
+    'arbeidssituasjonForm.validation.omsorgsstønad.antallTimer.timeHasNoValue':
+        'Du må oppgje kor mange timar og minutt du normalt mottar i omsorgsstønad.',
+    'arbeidssituasjonForm.validation.omsorgsstønad.antallTimer.hoursAreInvalid':
+        'Du må oppgje ei gyldig tid for kor mange timar og minutt du normalt mottar i omsorgsstønad.',
+    'arbeidssituasjonForm.validation.omsorgsstønad.antallTimer.minutesAreInvalid':
+        'Du må oppgje ei gyldig tid for kor mange timar og minutt du normalt mottar i omsorgsstønad.',
+    'arbeidssituasjonForm.validation.omsorgsstønad.antallTimer.tooManyMinutes':
+        'Du må oppgje ei gyldig tid for kor mange timar og minutt du normalt mottar i omsorgsstønad.',
+    'arbeidssituasjonForm.validation.omsorgsstønad.antallTimer.hoursAreNegative':
+        'Tida du normalt mottar i omsorgsstønad kan ikkje vere kortare enn {min}.',
+    'arbeidssituasjonForm.validation.omsorgsstønad.antallTimer.minutesAreNegative':
+        'Tida du normalt mottar i omsorgsstønad kan ikkje vere kortare enn {min}.',
+    'arbeidssituasjonForm.validation.omsorgsstønad.antallTimer.durationIsTooShort':
+        'Tida du normalt mottar i omsorgsstønad kan ikkje vere kortare enn {min}.',
+    'arbeidssituasjonForm.validation.omsorgsstønad.antallTimer.durationIsTooLong':
+        'Tida du normalt mottar i omsorgsstønad kan ikkje vere lengre enn {max}.',
     'arbeidssituasjonForm.validation.omsorgsstønad.mottarOmsorgsstønadIHelePerioden.noValue':
         'Du må svare ja eller nei på om du mottek stønad/godtgjersle i heile perioden du søkjer for.',
     'arbeidssituasjonForm.validation.omsorgsstønad.starterUndeveis.noValue':

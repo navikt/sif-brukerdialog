@@ -3,10 +3,11 @@ import { ReadMore } from '@navikt/ds-react';
 import { useSifValidate, YesOrNo } from '@sif/rhf';
 import { FormLayout } from '@sif/soknad-ui/components';
 import { ISODate } from '@sif/utils';
-import { getRequiredFieldValidator, getTimeValidator, getYesOrNoValidator } from '@sif/validation';
+import { getRequiredFieldValidator, getYesOrNoValidator } from '@sif/validation';
 import { useFormContext } from 'react-hook-form';
 
 import { TimeInput, YesOrNoQuestion } from '../arbeidssituasjonFormComponents';
+import { MAKS_TIMER_PER_UKE, MIN_TIMER_OMSORGSSTØNAD, validateOmsorgsstønadTimer } from '../arbeidssituasjonValidation';
 import { ArbeidssituasjonFormValues } from '../types';
 import { PeriodeSpørsmål } from './PeriodeSpørsmål';
 
@@ -45,12 +46,11 @@ export const OmsorgsstønadSpørsmål = ({ fraOgMed, tilOgMed }: Props) => {
                             timeInputLayout={{ justifyContent: 'left' }}
                             validate={validateField(
                                 'omsorgsstønad.antallTimer',
-                                getTimeValidator({
-                                    required: true,
-                                    min: { hours: 0, minutes: 0 },
-                                    max: { hours: 100, minutes: 0 },
-                                }),
-                                { min: 1, max: 100 },
+                                validateOmsorgsstønadTimer,
+                                {
+                                    min: text('arbeidstid.timer', { timer: MIN_TIMER_OMSORGSSTØNAD }),
+                                    max: text('arbeidstid.timer', { timer: MAKS_TIMER_PER_UKE }),
+                                },
                             )}
                         />
                         <YesOrNoQuestion

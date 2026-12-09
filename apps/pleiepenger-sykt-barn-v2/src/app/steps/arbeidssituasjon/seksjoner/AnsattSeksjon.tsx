@@ -7,7 +7,7 @@ import { getYesOrNoValidator } from '@sif/validation';
 import { useFormContext } from 'react-hook-form';
 
 import { TimeInput, YesOrNoQuestion } from '../arbeidssituasjonFormComponents';
-import { validateNormalarbeidstid } from '../arbeidssituasjonValidation';
+import { MAKS_TIMER_PER_UKE, validateNormalarbeidstid } from '../arbeidssituasjonValidation';
 import { AnsettelsesperioderInfo } from '../info/AnsettelsesperioderInfo';
 import { HentArbeidsforholdFeiletInfo } from '../info/HentArbeidsforholdFeiletInfo';
 import { InfoArbeiderNormaltTimerAnsatt } from '../info/InfoArbeiderNormaltTimerIUken';
@@ -124,7 +124,11 @@ export const AnsattSeksjon = ({ fraOgMed, visSluttetISøknadsperioden, hentArbei
                                                     validate={validateField(
                                                         'arbeidsforhold.arbeiderNormaltTimerPerUke',
                                                         validateNormalarbeidstid,
-                                                        { ...intlValues, min: 0, max: 99 },
+                                                        {
+                                                            ...intlValues,
+                                                            min: text('arbeidstid.timer', { timer: 0 }),
+                                                            max: text('arbeidstid.timer', { timer: MAKS_TIMER_PER_UKE }),
+                                                        },
                                                     )}
                                                 />
                                             )}

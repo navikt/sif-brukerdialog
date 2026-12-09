@@ -1,14 +1,17 @@
 import { datePickerUtils, InputTime, YesOrNo } from '@sif/rhf';
 import { Virksomhet } from '@sif/soknad-forms';
 import { Duration, durationToDecimalDuration, getNumberDurationOrUndefined, ISODate } from '@sif/utils';
-import { getISODateValidator, getRequiredFieldValidator, getTimeValidator, ValidateNumberError } from '@sif/validation';
+import { getISODateValidator, getRequiredFieldValidator, getTimeValidator, ValidateTimeError } from '@sif/validation';
 
 import { getStartdatoForNySomFrilanser } from './arbeidssituasjonStegUtils';
 
 const { parseDatePickerValueToISODate } = datePickerUtils;
 
+export const MAKS_TIMER_PER_UKE = 99;
+export const MIN_TIMER_OMSORGSSTØNAD = 1;
+
 export const validateNormalarbeidstid = (value: InputTime | undefined, timerOmsorgsstønad?: Duration) => {
-    const error = getTimeValidator({ required: true, max: { hours: 100, minutes: 0 } })(value);
+    const error = getTimeValidator({ required: true, max: { hours: MAKS_TIMER_PER_UKE, minutes: 0 } })(value);
     if (error) {
         return error;
     }
@@ -16,12 +19,18 @@ export const validateNormalarbeidstid = (value: InputTime | undefined, timerOmso
     if (duration) {
         const timer = durationToDecimalDuration(duration);
         const omsorgstimer = timerOmsorgsstønad ? durationToDecimalDuration(timerOmsorgsstønad) : 0;
-        if (timer !== undefined && omsorgstimer !== undefined && timer + omsorgstimer > 100) {
-            return `frilansOgOmsorgsstønad.${ValidateNumberError.numberIsTooLarge}`;
+        if (timer !== undefined && omsorgstimer !== undefined && timer + omsorgstimer > MAKS_TIMER_PER_UKE) {
+            return `frilansOgOmsorgsstønad.${ValidateTimeError.durationIsTooLong}`;
         }
     }
     return undefined;
 };
+
+export const validateOmsorgsstønadTimer = getTimeValidator({
+    required: true,
+    min: { hours: MIN_TIMER_OMSORGSSTØNAD, minutes: 0 },
+    max: { hours: MAKS_TIMER_PER_UKE, minutes: 0 },
+});
 
 export const getFrilansStartdatoValidator = (fraOgMed: ISODate, tilOgMed: ISODate) =>
     getISODateValidator({ required: true, min: getStartdatoForNySomFrilanser(fraOgMed), max: tilOgMed });

@@ -117,21 +117,24 @@ describe('spørsmålsflyten i arbeidssituasjon', () => {
         );
     };
     const input = (name: string) => container.querySelector<HTMLInputElement>(`input[name="${name}"]`);
+    const hasTimeInput = (name: string) =>
+        container.querySelector(`input[id="${name}-hours"]`) !== null &&
+        container.querySelector(`input[id="${name}-minutes"]`) !== null;
 
     it('venter på eksplisitt nei til sluttet før perioden før tidligere ansattes timer vises', async () => {
         arbeidsgivere = { organisasjoner: [{ organisasjonsnummer: '123', navn: 'Arbeidsgiver' }] };
         await renderSteg();
-        expect(input('ansatt_arbeidsforhold.0.timerPerUke')).toBeNull();
+        expect(hasTimeInput('ansatt_arbeidsforhold.0.timerPerUke')).toBe(false);
 
         await act(() => methods.setValue('ansatt_arbeidsforhold.0.erAnsatt', YesOrNo.NO));
         expect(input('ansatt_arbeidsforhold.0.sluttetFørSøknadsperiode')).not.toBeNull();
-        expect(input('ansatt_arbeidsforhold.0.timerPerUke')).toBeNull();
+        expect(hasTimeInput('ansatt_arbeidsforhold.0.timerPerUke')).toBe(false);
         await act(() => methods.setValue('ansatt_arbeidsforhold.0.sluttetFørSøknadsperiode', YesOrNo.NO));
-        expect(input('ansatt_arbeidsforhold.0.timerPerUke')).not.toBeNull();
+        expect(hasTimeInput('ansatt_arbeidsforhold.0.timerPerUke')).toBe(true);
         await act(() => methods.setValue('ansatt_arbeidsforhold.0.sluttetFørSøknadsperiode', YesOrNo.YES));
-        expect(input('ansatt_arbeidsforhold.0.timerPerUke')).toBeNull();
+        expect(hasTimeInput('ansatt_arbeidsforhold.0.timerPerUke')).toBe(false);
         await act(() => methods.setValue('ansatt_arbeidsforhold.0.erAnsatt', YesOrNo.YES));
-        expect(input('ansatt_arbeidsforhold.0.timerPerUke')).not.toBeNull();
+        expect(hasTimeInput('ansatt_arbeidsforhold.0.timerPerUke')).toBe(true);
     });
 
     it('viser informasjon til tidligere ansatte også når oppfølgingsspørsmålet er skrudd av', async () => {
@@ -141,7 +144,7 @@ describe('spørsmålsflyten i arbeidssituasjon', () => {
         await act(() => methods.setValue('ansatt_arbeidsforhold.0.erAnsatt', YesOrNo.NO));
 
         expect(input('ansatt_arbeidsforhold.0.sluttetFørSøknadsperiode')).toBeNull();
-        expect(input('ansatt_arbeidsforhold.0.timerPerUke')).not.toBeNull();
+        expect(hasTimeInput('ansatt_arbeidsforhold.0.timerPerUke')).toBe(true);
         expect(container.textContent).toContain(applicationIntlMessages.nb['arbeidsforhold.ikkeAnsatt.info']);
     });
 
@@ -158,14 +161,16 @@ describe('spørsmålsflyten i arbeidssituasjon', () => {
                 timerPerUke: { hours: '5', minutes: '0' },
             };
             await renderSteg();
-            expect(input('frilans.timerPerUke') !== null).toBe(togglePå);
+            expect(hasTimeInput('frilans.timerPerUke')).toBe(togglePå);
 
             await act(() =>
                 container
                     .querySelector('form')!
                     .dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })),
             );
-            expect(commit.mock.calls[0][0].frilans.timerPerUke).toBe(togglePå ? 5 : undefined);
+            expect(commit.mock.calls[0][0].frilans.timerPerUke).toEqual(
+                togglePå ? { hours: '5', minutes: '0' } : undefined,
+            );
         },
     );
 
@@ -199,10 +204,10 @@ describe('spørsmålsflyten i arbeidssituasjon', () => {
         expect(input('frilans.misterHonorar')).not.toBeNull();
         expect(input('frilans.startetFørSisteTreHeleMåneder')).toBeNull();
         await act(() => methods.setValue('frilans.misterHonorar', YesOrNo.NO));
-        expect(input('frilans.timerPerUke')).toBeNull();
+        expect(hasTimeInput('frilans.timerPerUke')).toBe(false);
         await act(() => methods.setValue('frilans.misterHonorar', YesOrNo.YES));
         expect(input('frilans.startetFørSisteTreHeleMåneder')).not.toBeNull();
-        expect(input('frilans.timerPerUke')).not.toBeNull();
+        expect(hasTimeInput('frilans.timerPerUke')).toBe(true);
     });
 
     it('fjerner skjult vernepliktsvar når søker oppgir en inntektsgivende arbeidsform', async () => {
@@ -234,8 +239,29 @@ describe('spørsmålsflyten i arbeidssituasjon', () => {
         });
         expect(methods.getFieldState('omsorgsstønad.startdato').error?.message).toBeTruthy();
         expect(methods.getFieldState('omsorgsstønad.sluttdato').error?.message).toBeTruthy();
-        expect(methods.getFieldState('omsorgsstønad.antallTimer').error?.message).toBeTruthy();
+        expect(methods.getFieldState('omsorgsstønad.antallTimer').error?.message).toBe(
+            String(
+                applicationIntlMessages[locale][
+                    'arbeidssituasjonForm.validation.omsorgsstønad.antallTimer.durationIsTooShort'
+                ],
+            ).replace('{min}', '1 time'),
+        );
         expect(methods.getFieldState('fosterhjemsgodtgjørelse.frikjøptBeskrivelse').error?.message).toBeTruthy();
+    });
+
+    it('viser melding om ugyldig tid for omsorgsstønad', async () => {
+        initialValues.omsorgsstønad = {
+            mottarOmsorgsstønad: YesOrNo.YES,
+            mottarOmsorgsstønadIHelePerioden: YesOrNo.YES,
+            antallTimer: { hours: '1', minutes: '60' },
+        };
+        await renderSteg();
+        await act(async () => {
+            expect(await methods.trigger('omsorgsstønad.antallTimer')).toBe(false);
+        });
+        expect(methods.getFieldState('omsorgsstønad.antallTimer').error?.message).toBe(
+            'Du må oppgi en gyldig tid for hvor mange timer og minutter du normalt mottar i omsorgsstønad.',
+        );
     });
 
     it('beholder redigerte svar ved omvalg, men lagrer ikke skjulte fosterhjemsperioder', async () => {

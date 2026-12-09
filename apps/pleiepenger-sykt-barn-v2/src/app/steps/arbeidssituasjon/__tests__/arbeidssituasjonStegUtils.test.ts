@@ -117,7 +117,7 @@ describe('arbeidssituasjon', () => {
                     navn: 'Ny arbeidsgiver',
                     organisasjonsnummer: '123',
                     erAnsatt: YesOrNo.YES,
-                    timerPerUke: '30',
+                    timerPerUke: { hours: '30', minutes: '0' },
                     ansettelsesperioder: [{ ansattFom: undefined, ansattTom: undefined }],
                 },
             ],

@@ -66,22 +66,34 @@ export const arbeidstidMessages_nn: Record<keyof typeof arbeidstidMessages_nb, s
         'Du må svare på kva situasjon som gjeld for deg {hvor} i søknadsperioden.',
     'arbeidstidForm.validation.arbeidIPeriode.erLiktHverUke.noValue':
         'Du må svare på om du jobbar like mykje kvar veke {hvor} i perioden.',
-    'arbeidstidForm.validation.arbeidIPeriode.snittTimerPerUke.numberHasNoValue':
-        'Du må oppgje kor mange timar du jobbar {hvor}.',
-    'arbeidstidForm.validation.arbeidIPeriode.snittTimerPerUke.numberHasInvalidFormat':
-        'Talet på timar du jobbar {hvor} har ikkje gyldig format. Eit gyldig tal inneheld berre siffer og komma som desimalteikn.',
-    'arbeidstidForm.validation.arbeidIPeriode.snittTimerPerUke.numberIsTooSmall':
-        'Talet på timar du jobbar {hvor} kan ikkje vere mindre enn {min}.',
-    'arbeidstidForm.validation.arbeidIPeriode.snittTimerPerUke.numberIsTooLarge':
-        'Talet på timar du jobbar {hvor} kan ikkje vere meir enn det du jobbar normalt ({max}).',
-    'arbeidstidForm.validation.arbeidIPeriode.arbeidsuke.numberHasNoValue':
-        'Du må oppgje kor mange timar du jobbar i veke {ukenummer} {hvor}.',
-    'arbeidstidForm.validation.arbeidIPeriode.arbeidsuke.numberHasInvalidFormat':
-        'Talet på timar du jobbar i veke {ukenummer} {hvor} har ikkje gyldig format. Eit gyldig tal inneheld berre siffer og komma som desimalteikn.',
-    'arbeidstidForm.validation.arbeidIPeriode.arbeidsuke.numberIsTooSmall':
-        'Talet på timar du jobbar i veke {ukenummer} {hvor} kan ikkje vere mindre enn {min}.',
-    'arbeidstidForm.validation.arbeidIPeriode.arbeidsuke.numberIsTooLarge':
-        'Talet på timar du jobbar i veke {ukenummer} {hvor} kan ikkje vere meir enn {max}.',
+    'arbeidstidForm.validation.arbeidIPeriode.snittTimerPerUke.timeHasNoValue':
+        'Du må oppgje kor mange timar og minutt du jobbar {hvor}.',
+    'arbeidstidForm.validation.arbeidIPeriode.snittTimerPerUke.hoursAreInvalid':
+        'Du må oppgje ei gyldig tid for kor mange timar og minutt du jobbar {hvor}.',
+    'arbeidstidForm.validation.arbeidIPeriode.snittTimerPerUke.minutesAreInvalid':
+        'Du må oppgje ei gyldig tid for kor mange timar og minutt du jobbar {hvor}.',
+    'arbeidstidForm.validation.arbeidIPeriode.snittTimerPerUke.tooManyMinutes':
+        'Du må oppgje ei gyldig tid for kor mange timar og minutt du jobbar {hvor}.',
+    'arbeidstidForm.validation.arbeidIPeriode.snittTimerPerUke.hoursAreNegative':
+        'Tida du jobbar {hvor} kan ikkje vere kortare enn {min}.',
+    'arbeidstidForm.validation.arbeidIPeriode.snittTimerPerUke.minutesAreNegative':
+        'Tida du jobbar {hvor} kan ikkje vere kortare enn {min}.',
+    'arbeidstidForm.validation.arbeidIPeriode.snittTimerPerUke.durationIsTooLong':
+        'Tida du jobbar {hvor} kan ikkje vere lengre enn det du jobbar normalt ({max}).',
+    'arbeidstidForm.validation.arbeidIPeriode.arbeidsuke.timeHasNoValue':
+        'Du må oppgje kor mange timar og minutt du jobbar i veke {ukenummer} {hvor}.',
+    'arbeidstidForm.validation.arbeidIPeriode.arbeidsuke.hoursAreInvalid':
+        'Du må oppgje ei gyldig tid for kor mange timar og minutt du jobbar i veke {ukenummer} {hvor}.',
+    'arbeidstidForm.validation.arbeidIPeriode.arbeidsuke.minutesAreInvalid':
+        'Du må oppgje ei gyldig tid for kor mange timar og minutt du jobbar i veke {ukenummer} {hvor}.',
+    'arbeidstidForm.validation.arbeidIPeriode.arbeidsuke.tooManyMinutes':
+        'Du må oppgje ei gyldig tid for kor mange timar og minutt du jobbar i veke {ukenummer} {hvor}.',
+    'arbeidstidForm.validation.arbeidIPeriode.arbeidsuke.hoursAreNegative':
+        'Tida du jobbar i veke {ukenummer} {hvor} kan ikkje vere kortare enn {min}.',
+    'arbeidstidForm.validation.arbeidIPeriode.arbeidsuke.minutesAreNegative':
+        'Tida du jobbar i veke {ukenummer} {hvor} kan ikkje vere kortare enn {min}.',
+    'arbeidstidForm.validation.arbeidIPeriode.arbeidsuke.durationIsTooLong':
+        'Tida du jobbar i veke {ukenummer} {hvor} kan ikkje vere lengre enn {max}.',
     'arbeidstidForm.validation.arbeidIPeriode.arbeidsuke.flereTimerEnnTilgjengeligIUke':
         'Talet på timar du har oppgjeve i veke {ukenummer} {hvor} kan ikkje vere meir enn det er timar i døgnet ({dagInfo}).',
 };

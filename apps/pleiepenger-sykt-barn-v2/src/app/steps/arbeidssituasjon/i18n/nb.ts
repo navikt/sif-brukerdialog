@@ -290,16 +290,22 @@ export const arbeidssituasjonMessages_nb = {
         'Du må svare ja eller nei på om du er ansatt hos {navn} i perioden du søker pleiepenger.',
     'arbeidssituasjonForm.validation.arbeidsforhold.sluttetFørSøknadsperiode.yesOrNoIsUnanswered':
         'Du må svare ja eller nei på om du sluttet hos {navn} før {fraDato}.',
-    'arbeidssituasjonForm.validation.arbeidsforhold.arbeiderNormaltTimerPerUke.numberHasNoValue':
-        'Du må oppgi hvor mange timer du {jobber} per uke {hvor} i perioden når du ikke har fravær på grunn av pleiepenger.',
-    'arbeidssituasjonForm.validation.arbeidsforhold.arbeiderNormaltTimerPerUke.numberHasInvalidFormat':
-        'Antall timer du normalt {jobber} per uke {hvor} har ikke gyldig format. Et gyldig tall inneholder kun siffer og komma som desimaltegn.',
-    'arbeidssituasjonForm.validation.arbeidsforhold.arbeiderNormaltTimerPerUke.numberIsTooSmall':
-        'Antall timer du normalt {jobber} per uke {hvor} kan ikke være mindre enn {min}.',
-    'arbeidssituasjonForm.validation.arbeidsforhold.arbeiderNormaltTimerPerUke.numberIsTooLarge':
-        'Antall timer du normalt {jobber} per uke {hvor} kan ikke være mer enn {max}.',
-    'arbeidssituasjonForm.validation.arbeidsforhold.arbeiderNormaltTimerPerUke.frilansOgOmsorgsstønad.numberIsTooLarge':
-        'Antall timer du normalt {jobber} per uke som frilanser og mottar i omsorgsstønad kan ikke være mer enn {max} timer til sammen.',
+    'arbeidssituasjonForm.validation.arbeidsforhold.arbeiderNormaltTimerPerUke.timeHasNoValue':
+        'Du må oppgi hvor mange timer og minutter du {jobber} per uke {hvor} i perioden når du ikke har fravær på grunn av pleiepenger.',
+    'arbeidssituasjonForm.validation.arbeidsforhold.arbeiderNormaltTimerPerUke.hoursAreInvalid':
+        'Du må oppgi en gyldig tid for hvor mange timer og minutter du normalt {jobber} per uke {hvor}.',
+    'arbeidssituasjonForm.validation.arbeidsforhold.arbeiderNormaltTimerPerUke.minutesAreInvalid':
+        'Du må oppgi en gyldig tid for hvor mange timer og minutter du normalt {jobber} per uke {hvor}.',
+    'arbeidssituasjonForm.validation.arbeidsforhold.arbeiderNormaltTimerPerUke.tooManyMinutes':
+        'Du må oppgi en gyldig tid for hvor mange timer og minutter du normalt {jobber} per uke {hvor}.',
+    'arbeidssituasjonForm.validation.arbeidsforhold.arbeiderNormaltTimerPerUke.hoursAreNegative':
+        'Tiden du normalt {jobber} per uke {hvor} kan ikke være kortere enn {min}.',
+    'arbeidssituasjonForm.validation.arbeidsforhold.arbeiderNormaltTimerPerUke.minutesAreNegative':
+        'Tiden du normalt {jobber} per uke {hvor} kan ikke være kortere enn {min}.',
+    'arbeidssituasjonForm.validation.arbeidsforhold.arbeiderNormaltTimerPerUke.durationIsTooLong':
+        'Tiden du normalt {jobber} per uke {hvor} kan ikke være lengre enn {max}.',
+    'arbeidssituasjonForm.validation.arbeidsforhold.arbeiderNormaltTimerPerUke.frilansOgOmsorgsstønad.durationIsTooLong':
+        'Den samlede tiden du normalt {jobber} per uke som frilanser og mottar i omsorgsstønad kan ikke være lengre enn {max} til sammen.',
     'arbeidssituasjonForm.validation.frilans.frilanstype.notChecked':
         'Du må velge hva som er din situasjon som frilanser.',
     'arbeidssituasjonForm.validation.frilans.startdato.dateHasNoValue':
@@ -361,14 +367,22 @@ export const arbeidssituasjonMessages_nb = {
         'Startdatoen for omsorgstønad kan ikke være etter sluttdatoen. Skriv inn eller velg dato fra kalenderen.',
     'arbeidssituasjonForm.validation.omsorgsstønad.sluttdato.sluttetFørStartDato':
         'Sluttdatoen for omsorgstønad kan ikke være før startdatoen. Skriv inn eller velg dato fra kalenderen.',
-    'arbeidssituasjonForm.validation.omsorgsstønad.antallTimer.numberHasNoValue':
-        'Du må oppgi antall timer du mottar normalt i omsorgsstønad.',
-    'arbeidssituasjonForm.validation.omsorgsstønad.antallTimer.numberHasInvalidFormat':
-        'Oppgitt antall timer for hvor mye du mottar normalt i omsorgsstønad har ikke gyldig format. Et gyldig tall inneholder kun siffer og komma som desimaltegn.',
-    'arbeidssituasjonForm.validation.omsorgsstønad.antallTimer.numberIsTooSmall':
-        'Oppgitt antall timer for hvor mye du mottar normalt i omsorgsstønad kan ikke være mindre enn {min}.',
-    'arbeidssituasjonForm.validation.omsorgsstønad.antallTimer.numberIsTooLarge':
-        'Oppgitt antall timer for hvor mye du mottar normalt i omsorgsstønad kan ikke være mer enn enn {max}.',
+    'arbeidssituasjonForm.validation.omsorgsstønad.antallTimer.timeHasNoValue':
+        'Du må oppgi hvor mange timer og minutter du normalt mottar i omsorgsstønad.',
+    'arbeidssituasjonForm.validation.omsorgsstønad.antallTimer.hoursAreInvalid':
+        'Du må oppgi en gyldig tid for hvor mange timer og minutter du normalt mottar i omsorgsstønad.',
+    'arbeidssituasjonForm.validation.omsorgsstønad.antallTimer.minutesAreInvalid':
+        'Du må oppgi en gyldig tid for hvor mange timer og minutter du normalt mottar i omsorgsstønad.',
+    'arbeidssituasjonForm.validation.omsorgsstønad.antallTimer.tooManyMinutes':
+        'Du må oppgi en gyldig tid for hvor mange timer og minutter du normalt mottar i omsorgsstønad.',
+    'arbeidssituasjonForm.validation.omsorgsstønad.antallTimer.hoursAreNegative':
+        'Tiden du normalt mottar i omsorgsstønad kan ikke være kortere enn {min}.',
+    'arbeidssituasjonForm.validation.omsorgsstønad.antallTimer.minutesAreNegative':
+        'Tiden du normalt mottar i omsorgsstønad kan ikke være kortere enn {min}.',
+    'arbeidssituasjonForm.validation.omsorgsstønad.antallTimer.durationIsTooShort':
+        'Tiden du normalt mottar i omsorgsstønad kan ikke være kortere enn {min}.',
+    'arbeidssituasjonForm.validation.omsorgsstønad.antallTimer.durationIsTooLong':
+        'Tiden du normalt mottar i omsorgsstønad kan ikke være lengre enn {max}.',
     'frilanser.frilanstype.FRILANS_HONORAR.info':
         'Videre i søknaden bruker vi begrepet "frilanser" også om honorar. Når du senere skal svare på hvor mye du jobber, skal du legge sammen tiden du jobber som frilanser og tiden du bruker på det du mottar honorar for, og oppgi denne tiden samlet.',
     'frilanser.misterHonorar.info':

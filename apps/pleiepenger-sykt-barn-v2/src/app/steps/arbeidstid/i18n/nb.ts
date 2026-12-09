@@ -69,22 +69,34 @@ export const arbeidstidMessages_nb = {
         'Du må svare på hvilken situasjon som gjelder for deg {hvor} i søknadsperioden.',
     'arbeidstidForm.validation.arbeidIPeriode.erLiktHverUke.noValue':
         'Du må svare på om du jobber like mye hver uke {hvor} i perioden.',
-    'arbeidstidForm.validation.arbeidIPeriode.snittTimerPerUke.numberHasNoValue':
-        'Du må oppgi hvor mange timer du jobber {hvor}.',
-    'arbeidstidForm.validation.arbeidIPeriode.snittTimerPerUke.numberHasInvalidFormat':
-        'Antall timer du jobber {hvor} har ikke gyldig format. Et gyldig tall inneholder kun siffer og komma som desimaltegn.',
-    'arbeidstidForm.validation.arbeidIPeriode.snittTimerPerUke.numberIsTooSmall':
-        'Antall timer du jobber {hvor} kan ikke være mindre enn {min}.',
-    'arbeidstidForm.validation.arbeidIPeriode.snittTimerPerUke.numberIsTooLarge':
-        'Antall timer du jobber {hvor} kan ikke være mer enn hva du jobber normalt ({max}).',
-    'arbeidstidForm.validation.arbeidIPeriode.arbeidsuke.numberHasNoValue':
-        'Du må oppgi hvor mange timer du jobber i uke {ukenummer} {hvor}.',
-    'arbeidstidForm.validation.arbeidIPeriode.arbeidsuke.numberHasInvalidFormat':
-        'Antall timer du jobber i uke {ukenummer} {hvor} har ikke gyldig format. Et gyldig tall inneholder kun siffer og komma som desimaltegn.',
-    'arbeidstidForm.validation.arbeidIPeriode.arbeidsuke.numberIsTooSmall':
-        'Antall timer du jobber i uke {ukenummer} {hvor} kan ikke være mindre enn {min}.',
-    'arbeidstidForm.validation.arbeidIPeriode.arbeidsuke.numberIsTooLarge':
-        'Antall timer du jobber i uke {ukenummer} {hvor} kan ikke være mer enn {max}.',
+    'arbeidstidForm.validation.arbeidIPeriode.snittTimerPerUke.timeHasNoValue':
+        'Du må oppgi hvor mange timer og minutter du jobber {hvor}.',
+    'arbeidstidForm.validation.arbeidIPeriode.snittTimerPerUke.hoursAreInvalid':
+        'Du må oppgi en gyldig tid for hvor mange timer og minutter du jobber {hvor}.',
+    'arbeidstidForm.validation.arbeidIPeriode.snittTimerPerUke.minutesAreInvalid':
+        'Du må oppgi en gyldig tid for hvor mange timer og minutter du jobber {hvor}.',
+    'arbeidstidForm.validation.arbeidIPeriode.snittTimerPerUke.tooManyMinutes':
+        'Du må oppgi en gyldig tid for hvor mange timer og minutter du jobber {hvor}.',
+    'arbeidstidForm.validation.arbeidIPeriode.snittTimerPerUke.hoursAreNegative':
+        'Tiden du jobber {hvor} kan ikke være kortere enn {min}.',
+    'arbeidstidForm.validation.arbeidIPeriode.snittTimerPerUke.minutesAreNegative':
+        'Tiden du jobber {hvor} kan ikke være kortere enn {min}.',
+    'arbeidstidForm.validation.arbeidIPeriode.snittTimerPerUke.durationIsTooLong':
+        'Tiden du jobber {hvor} kan ikke være lengre enn det du jobber normalt ({max}).',
+    'arbeidstidForm.validation.arbeidIPeriode.arbeidsuke.timeHasNoValue':
+        'Du må oppgi hvor mange timer og minutter du jobber i uke {ukenummer} {hvor}.',
+    'arbeidstidForm.validation.arbeidIPeriode.arbeidsuke.hoursAreInvalid':
+        'Du må oppgi en gyldig tid for hvor mange timer og minutter du jobber i uke {ukenummer} {hvor}.',
+    'arbeidstidForm.validation.arbeidIPeriode.arbeidsuke.minutesAreInvalid':
+        'Du må oppgi en gyldig tid for hvor mange timer og minutter du jobber i uke {ukenummer} {hvor}.',
+    'arbeidstidForm.validation.arbeidIPeriode.arbeidsuke.tooManyMinutes':
+        'Du må oppgi en gyldig tid for hvor mange timer og minutter du jobber i uke {ukenummer} {hvor}.',
+    'arbeidstidForm.validation.arbeidIPeriode.arbeidsuke.hoursAreNegative':
+        'Tiden du jobber i uke {ukenummer} {hvor} kan ikke være kortere enn {min}.',
+    'arbeidstidForm.validation.arbeidIPeriode.arbeidsuke.minutesAreNegative':
+        'Tiden du jobber i uke {ukenummer} {hvor} kan ikke være kortere enn {min}.',
+    'arbeidstidForm.validation.arbeidIPeriode.arbeidsuke.durationIsTooLong':
+        'Tiden du jobber i uke {ukenummer} {hvor} kan ikke være lengre enn {max}.',
     'arbeidstidForm.validation.arbeidIPeriode.arbeidsuke.flereTimerEnnTilgjengeligIUke':
         'Antall timer du har oppgitt i uke {ukenummer} {hvor} kan ikke være mer enn det er timer i døgnet ({dagInfo}).',
 } as const;

@@ -187,7 +187,7 @@ export const ArbeidIPeriodeSpørsmål = (props: Props) => {
                                 validate={validateField(
                                     'arbeidIPeriode.snittTimerPerUke',
                                     validateArbeidstidTimer(aktivitet.normalarbeidstid),
-                                    { hvor, min: 1, max: maksTimer },
+                                    { hvor, min: text('arbeidstid.timer', { timer: 0 }), max: maksTimer },
                                 )}
                             />
                         )}
@@ -221,7 +221,7 @@ export const ArbeidIPeriodeSpørsmål = (props: Props) => {
                                                 {
                                                     hvor,
                                                     ukenummer: uke.ukenummer,
-                                                    min: 0,
+                                                    min: text('arbeidstid.timer', { timer: 0 }),
                                                     max: maksTimer,
                                                     dagInfo: getDagInfo(appIntl, uke),
                                                 },
