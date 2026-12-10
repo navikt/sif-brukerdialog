@@ -7,11 +7,15 @@ import {
 import type { Søknadsdata } from '@app/types/Soknadsdata';
 import { SøknadStepId } from '@app/types/SoknadStepId';
 import type { SøknadDTO } from '@app/utils/soknadsdataToSoknadDTO';
-import { BodyShort, Box, FormSummary, Heading, List, VStack } from '@navikt/ds-react';
+import { BodyShort, FormSummary, Heading, List, VStack } from '@navikt/ds-react';
 import { useArbeidsgivere } from '@sif/api/k9-brukerdialog-prosessering';
 import type { pleiepengerSyktBarnSoknad } from '@sif/k9-brukerdialog-prosessering-api';
 import { useStepNavigation } from '@sif/soknad-app';
-import { VirksomhetFormSummaryAnswers } from '@sif/soknad-forms';
+import {
+    OpptjeningUtlandFormSummaryAnswers,
+    UtenlandskNæringFormSummaryAnswers,
+    VirksomhetFormSummaryAnswers,
+} from '@sif/soknad-forms';
 import { FritekstSvar } from '@sif/soknad-ui/components';
 import { dateFormatter } from '@sif/utils';
 import type { ReactNode } from 'react';
@@ -42,19 +46,6 @@ const Normalarbeidstid = ({
         />
     );
 };
-
-const Blokker = ({ children }: { children: ReactNode }) => (
-    <VStack gap="space-8" marginBlock="space-8 space-0">
-        {children}
-    </VStack>
-);
-
-const Blokk = ({ tittel, children }: { tittel?: ReactNode; children: ReactNode }) => (
-    <Box background="neutral-soft" borderRadius="8" paddingBlock="space-8" paddingInline="space-12">
-        {tittel && <BodyShort weight="semibold">{tittel}</BodyShort>}
-        <BodyShort as="div">{children}</BodyShort>
-    </Box>
-);
 
 const Arbeidsgivere = ({ dto }: { dto: SøknadDTO }) => {
     const spørOmSluttetISøknadsperiode = getAppEnv().SIF_PUBLIC_FEATURE_VIS_SPM_SLUTTET_I_PERIODE === 'on';
@@ -456,27 +447,14 @@ const OpptjeningIUtlandet = ({ opptjeninger }: { opptjeninger: SøknadDTO['opptj
                                     ? 'oppsummeringSteg.arbeidssituasjon.optjeningIUtlandet.periode'
                                     : 'oppsummeringSteg.arbeidssituasjon.optjeningIUtlandet.perioder',
                             )}>
-                            <Blokker>
+                            <VStack gap="space-8">
                                 {opptjeninger.map((opptjening) => (
-                                    <Blokk
+                                    <OpptjeningUtlandFormSummaryAnswers
                                         key={`${opptjening.land.landkode}-${opptjening.fraOgMed}-${opptjening.navn}`}
-                                        tittel={text(
-                                            'oppsummeringSteg.arbeidssituasjon.optjeningIUtlandet.item.periode',
-                                            {
-                                                periode: `${dateFormatter.dateShortMonthYear(opptjening.fraOgMed)} - ${dateFormatter.dateShortMonthYear(opptjening.tilOgMed)}`,
-                                            },
-                                        )}>
-                                        <AppText
-                                            id="oppsummeringSteg.arbeidssituasjon.optjeningIUtlandet.item.info"
-                                            values={{
-                                                landnavn: opptjening.land.landnavn,
-                                                hva: opptjening.opptjeningType.toLowerCase(),
-                                                hvor: opptjening.navn,
-                                            }}
-                                        />
-                                    </Blokk>
+                                        opptjening={opptjening}
+                                    />
                                 ))}
-                            </Blokker>
+                            </VStack>
                         </List.Item>
                     )}
                 </List>
@@ -485,7 +463,7 @@ const OpptjeningIUtlandet = ({ opptjeninger }: { opptjeninger: SøknadDTO['opptj
     );
 };
 
-const UtenlandskNæring = ({ næringer }: { næringer: SøknadDTO['utenlandskNæring'] }) => {
+const UtenlandskNæringOppsummering = ({ næringer }: { næringer: SøknadDTO['utenlandskNæring'] }) => {
     const { text } = useAppIntl();
     return (
         <FormSummary.Answer>
@@ -512,45 +490,14 @@ const UtenlandskNæring = ({ næringer }: { næringer: SøknadDTO['utenlandskNæ
                                     ? 'oppsummeringSteg.arbeidssituasjon.utenlandskNæring.næring'
                                     : 'oppsummeringSteg.arbeidssituasjon.utenlandskNæring.næringer',
                             )}>
-                            <Blokker>
+                            <VStack gap="space-8">
                                 {næringer.map((næring) => (
-                                    <Blokk
+                                    <UtenlandskNæringFormSummaryAnswers
                                         key={`${næring.land.landkode}-${næring.fraOgMed}-${næring.navnPåVirksomheten}`}
-                                        tittel={`${text('oppsummeringSteg.arbeidssituasjon.utenlandskNæring.item.navn')}: ${næring.navnPåVirksomheten}`}>
-                                        <div>
-                                            {`${text('oppsummeringSteg.arbeidssituasjon.utenlandskNæring.item.næringstype')}: ${text(`@sifSoknadForms.utenlandskNæring.form.næringstype.${næring.næringstype}`)}`}
-                                        </div>
-                                        <div>
-                                            <AppText
-                                                id="oppsummeringSteg.arbeidssituasjon.utenlandskNæring.item.registrertILand"
-                                                values={{ land: næring.land.landnavn }}
-                                            />
-                                            {næring.organisasjonsnummer !== undefined && (
-                                                <AppText
-                                                    id="oppsummeringSteg.arbeidssituasjon.utenlandskNæring.item.registrertILand.orgnr"
-                                                    values={{ orgnr: næring.organisasjonsnummer }}
-                                                />
-                                            )}
-                                        </div>
-                                        <div>
-                                            {næring.tilOgMed ? (
-                                                <AppText
-                                                    id="oppsummeringSteg.arbeidssituasjon.utenlandskNæring.item.tidsinfo.avsluttet"
-                                                    values={{
-                                                        fraOgMed: dateFormatter.compact(næring.fraOgMed),
-                                                        tilOgMed: dateFormatter.compact(næring.tilOgMed),
-                                                    }}
-                                                />
-                                            ) : (
-                                                <AppText
-                                                    id="oppsummeringSteg.arbeidssituasjon.utenlandskNæring.item.tidsinfo.pågående"
-                                                    values={{ fraOgMed: dateFormatter.compact(næring.fraOgMed) }}
-                                                />
-                                            )}
-                                        </div>
-                                    </Blokk>
+                                        næring={næring}
+                                    />
                                 ))}
-                            </Blokker>
+                            </VStack>
                         </List.Item>
                     )}
                 </List>
@@ -597,7 +544,7 @@ export const ArbeidssituasjonOppsummering = ({ dto, søknadsdata }: { dto: Søkn
                 <Frilans dto={dto} />
                 <Selvstendig dto={dto} søknadsdata={søknadsdata} />
                 <OpptjeningIUtlandet opptjeninger={dto.opptjeningIUtlandet} />
-                <UtenlandskNæring næringer={dto.utenlandskNæring} />
+                <UtenlandskNæringOppsummering næringer={dto.utenlandskNæring} />
                 <Verneplikt harVærtEllerErVernepliktig={dto.harVærtEllerErVernepliktig} />
             </FormSummary.Answers>
             <FormSummary.Footer>

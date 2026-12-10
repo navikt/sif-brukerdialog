@@ -12,7 +12,7 @@ import { søknadStepConfig, søknadStepOrder } from '../../setup/soknadStepConfi
 import { VelkommenPage } from './VelkommenPage';
 
 const meta: Meta<typeof VelkommenPage> = {
-    title: 'Pages/VelkommenPage',
+    title: 'Sider/VelkommenPage',
     component: VelkommenPage,
     decorators: [
         (Story) => {

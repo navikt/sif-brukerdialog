@@ -67,7 +67,7 @@ export const AnsattSeksjon = ({ fraOgMed, visSluttetISøknadsperioden, hentArbei
                                 <FormLayout.Panel key={forhold.id} padding="space-16" paddingBlock="space-16 space-28">
                                     <HGrid columns="auto 1fr" gap="space-8">
                                         <Show above="md">
-                                            <Buildings3Icon fontSize="1.75rem" />
+                                            <Buildings3Icon fontSize="1.75rem" aria-hidden />
                                         </Show>
                                         <Box>
                                             <Heading size="small" level="3">

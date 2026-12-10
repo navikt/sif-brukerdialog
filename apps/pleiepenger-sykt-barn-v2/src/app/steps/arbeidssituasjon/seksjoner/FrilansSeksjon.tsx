@@ -54,7 +54,7 @@ export const FrilansSeksjon = ({ fraOgMed, tilOgMed, normalarbeidstidForIkkeFril
                         <FormLayout.Panel padding="space-16" paddingBlock="space-16 space-28">
                             <HGrid columns="auto 1fr" gap="space-8">
                                 <Show above="md">
-                                    <BriefcaseIcon fontSize="1.75rem" />
+                                    <BriefcaseIcon fontSize="1.75rem" aria-hidden />
                                 </Show>
                                 <Box>
                                     <Heading size="small" level="3" spacing>

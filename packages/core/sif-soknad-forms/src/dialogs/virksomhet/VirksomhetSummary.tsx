@@ -5,6 +5,7 @@ import { getCountryName, prettifyDate } from '@sif/utils';
 
 import { useSifSoknadFormsIntl } from '../../i18n';
 import { Næringstype, Virksomhet } from './types';
+import { VirksomhetPeriodeFormSummaryAnswers } from './VirksomhetPeriodeFormSummaryAnswers';
 import { VirksomhetSummaryBlock } from './VirksomhetSummaryBlock';
 import { erFiskerNæringstype, erVirksomhetRegnetSomNyoppstartet } from './virksomhetUtils';
 
@@ -170,15 +171,7 @@ export const VirksomhetFormSummaryAnswers = ({ virksomhet, harFlereVirksomheter 
                     {virksomhet.organisasjonsnummer}
                 </SummaryAnswer>
             )}
-            <SummaryAnswer label={text('@sifSoknadForms.virksomhet.summary.startet')}>
-                {prettifyDate(virksomhet.fom)}
-                {!virksomhet.tom && ` (${text('@sifSoknadForms.virksomhet.summary.pågående')})`}
-            </SummaryAnswer>
-            {virksomhet.tom && (
-                <SummaryAnswer label={text('@sifSoknadForms.virksomhet.summary.avsluttet')}>
-                    {prettifyDate(virksomhet.tom)}
-                </SummaryAnswer>
-            )}
+            <VirksomhetPeriodeFormSummaryAnswers fraOgMed={virksomhet.fom} tilOgMed={virksomhet.tom} />
 
             {erNyoppstartet && virksomhet.næringsinntekt !== undefined && (
                 <SummaryAnswer
