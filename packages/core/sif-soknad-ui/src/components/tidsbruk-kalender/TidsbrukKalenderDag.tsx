@@ -44,9 +44,11 @@ export const TidsbrukKalenderDag = ({
         tidRenderer ? tidRenderer({ tid: duration, dato, prosent: prosentTid }) : <TidText tid={duration} />;
 
     const renderOpprinneligTid = (duration: Duration) =>
-        opprinneligTidRenderer
-            ? opprinneligTidRenderer({ tid: duration, dato, prosent: prosentOpprinnelig })
-            : <TidText tid={duration} />;
+        opprinneligTidRenderer ? (
+            opprinneligTidRenderer({ tid: duration, dato, prosent: prosentOpprinnelig })
+        ) : (
+            <TidText tid={duration} />
+        );
 
     if (!tid) {
         return tidOpprinnelig ? (

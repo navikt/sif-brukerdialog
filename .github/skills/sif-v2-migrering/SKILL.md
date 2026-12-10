@@ -40,6 +40,7 @@ Regler for hvordan en v2-app er bygd, står i `sif-soknad-setup`, `sif-soknad-ad
 - **Legacy kommer inn bakveien.** Kopierte filer tar med seg `@navikt/sif-common-*`, også CSS-importer som `sif-ds-theme.css` (v2-versjonen ligger i `@sif/soknad-ui`). Legacy skal erstattes, ikke pakkes inn i en wrapper.
 - **Indirekte avhengigheter.** Bygget kan virke selv om `@sif/soknad-forms` eller `@sif/validation` bare kommer med via en annen pakke. Hver pakke appen importerer fra, skal stå i appens `package.json`.
 - **Tekst skrives om.** Agenten «forbedrer» formuleringer. Kopier ordrett. Bevisste avvik skal stå i PR-en.
+- **`toFormValues` finner på svar.** Ubesvart, ja og nei er ulike tilstander. Ikke utled et svar fra om et tilhørende felt finnes, som `starterUndeveis: toYesOrNo(!!fosterhjem.startdato)`. En manglende dato betyr ikke at brukeren har svart nei. Bevar det eksplisitte svaret i søknadsdata når det ikke kan gjenskapes entydig, og la ubesvarte spørsmål forbli ubesvart ved gjenopptak. Kontroller begge retninger av mappingen med tilfeller for ubesvart, ja og nei, også etter cleanup.
 - **Direkte `useIntl`.** Når appen eller pakken allerede har en intl-hook, for eksempel `useAppIntl` eller `useSifSoknadFormsIntl`, skal migrert kode bruke den også for `locale`. Bruk `useIntl` direkte bare hvis det ikke finnes en lokal wrapper, eller når selve wrapperen defineres i `i18n/index.tsx`.
 - **Filstrukturen kopieres fra v1.** Ikke la v1 sin oppdeling i komponenter styre v2. For store steg med flere seksjoner skal du dele opp i `seksjoner/`, `spørsmål/` og `info/`, slik «Store steg med flere seksjoner» i `sif-soknad-add-step` beskriver. Korte introtekster som bare brukes ett sted, skal ligge inline.
 - **Ekstra grener rundt delte komponenter.** Sjekk hva v2-komponenten gjør selv (for eksempel med en tom liste) før du legger til egne varianter.
@@ -53,6 +54,7 @@ Regler for hvordan en v2-app er bygd, står i `sif-soknad-setup`, `sif-soknad-ad
 - [ ] Alle `SIF_PUBLIC_*`-variabler i v1 sine Nais-filer finnes i v2 og er enten brukt i koden eller bevisst utelatt
 - [ ] Endringer i oppstartsdata som gjør en mellomlagret søknad ugyldig, har en v2-mekanisme i `mellomlagringGrunnlag`
 - [ ] V1-mellomlagring blir ignorert og appen starter ryddig på velkomstsiden
+- [ ] `toFormValues` bevarer ubesvarte spørsmål og gjenskaper bare ja/nei-svar som er entydig lagret; fravær av datoer eller andre følgefelt blir ikke automatisk nei
 - [ ] `Dockerfile` har samme images, stages, kommandoer og rekkefølge som `apps/omsorgspengesoknad-v2`; bare `APP` og `SCOPE` er appspesifikke
 - [ ] `Dockerfile.dockerignore` er sammenlignet med samme referanseapp
 - [ ] nb- og nn-tekster er sammenlignet med v1, og avvik står i PR-en

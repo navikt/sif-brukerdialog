@@ -44,6 +44,27 @@ export async function fetchAndNormalizeSpec(url, outputPath) {
     return true;
 }
 
+function shortSchemaName(fqn) {
+    return schemaNameOverrides[fqn] ?? fqn.split('.').pop();
+}
+
+/**
+ * Til hey-api `parser.patch.schemas`. Forkorter skjemanavnene i `discriminator.mapping` på samme måte
+ * som `createSchemaNameResolver`.
+ *
+ * hey-api sin `schemaName`-transform skriver bare om `$ref`, ikke verdiene i `discriminator.mapping`.
+ * Da finner ikke subtypene verdien sin, og hey-api bruker skjemanavnet som discriminator-verdi.
+ * Patchen kjører før transformen, så mappingen og `$ref` ender med samme korte navn.
+ */
+export function shortenDiscriminatorMapping(_name, schema) {
+    const mapping = schema.discriminator?.mapping;
+    if (!mapping) return;
+    for (const [value, ref] of Object.entries(mapping)) {
+        const fqn = ref.split('/').pop();
+        mapping[value] = ref.slice(0, -fqn.length) + shortSchemaName(fqn);
+    }
+}
+
 /**
  * Lager en navnefunksjon til hey-api `parser.transforms.schemaName` som gjør fullt kvalifiserte
  * Java-klassenavn (f.eks. `no.nav.k9.søknad.Søknad`) om til korte navn (`Søknad`).
@@ -57,7 +78,7 @@ export async function fetchAndNormalizeSpec(url, outputPath) {
 export function createSchemaNameResolver(specLabel) {
     const resolvedBy = new Map();
     return (fqn) => {
-        const name = schemaNameOverrides[fqn] ?? fqn.split('.').pop();
+        const name = shortSchemaName(fqn);
         const existing = resolvedBy.get(name);
         if (existing && existing !== fqn) {
             throw new Error(
