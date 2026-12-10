@@ -1,5 +1,6 @@
-import { VStack } from '@navikt/ds-react';
+import { FormSummary, VStack } from '@navikt/ds-react';
 import { YesOrNo } from '@sif/rhf';
+import { FritekstSvar, JaNeiSvar } from '@sif/soknad-ui/components';
 import { getCountryName, prettifyDate } from '@sif/utils';
 
 import { useSifSoknadFormsIntl } from '../../i18n';
@@ -11,6 +12,13 @@ interface Props {
     virksomhet: Virksomhet;
     harFlereVirksomheter?: boolean;
 }
+
+const SummaryAnswer = ({ label, children }: { label: string; children: React.ReactNode }) => (
+    <FormSummary.Answer>
+        <FormSummary.Label>{label}</FormSummary.Label>
+        <FormSummary.Value>{children}</FormSummary.Value>
+    </FormSummary.Answer>
+);
 
 export const VirksomhetSummary = ({ virksomhet, harFlereVirksomheter }: Props) => {
     const sifIntl = useSifSoknadFormsIntl();
@@ -124,5 +132,131 @@ export const VirksomhetSummary = ({ virksomhet, harFlereVirksomheter }: Props) =
                 </VirksomhetSummaryBlock>
             )}
         </VStack>
+    );
+};
+
+export const VirksomhetFormSummaryAnswers = ({ virksomhet, harFlereVirksomheter }: Props) => {
+    const sifIntl = useSifSoknadFormsIntl();
+    const { text, locale } = sifIntl;
+    const erNyoppstartet = erVirksomhetRegnetSomNyoppstartet(virksomhet.fom);
+    const land = virksomhet.registrertILand
+        ? getCountryName(virksomhet.registrertILand, locale)
+        : getCountryName('NO', locale);
+
+    const næringstype = (() => {
+        const label = text(`@sifSoknadForms.virksomhet.form.næringstype.${virksomhet.næringstype}`);
+        if (erFiskerNæringstype(virksomhet.næringstype) && virksomhet.fiskerErPåBladB !== undefined) {
+            const bladBTekst = text(
+                virksomhet.fiskerErPåBladB === YesOrNo.YES
+                    ? '@sifSoknadForms.virksomhet.summary.fisker.påBladB'
+                    : '@sifSoknadForms.virksomhet.summary.fisker.ikkePåBladB',
+            );
+            return `${label} (${bladBTekst})`;
+        }
+        return label;
+    })();
+
+    return (
+        <FormSummary.Answers>
+            <SummaryAnswer label={text('@sifSoknadForms.virksomhet.summary.navn')}>
+                {virksomhet.navnPåVirksomheten}
+            </SummaryAnswer>
+            <SummaryAnswer label={text('@sifSoknadForms.virksomhet.summary.næringstype')}>
+                {næringstype}
+            </SummaryAnswer>
+            <SummaryAnswer label={text('@sifSoknadForms.virksomhet.summary.land')}>{land}</SummaryAnswer>
+            {virksomhet.registrertINorge === YesOrNo.YES && virksomhet.organisasjonsnummer && (
+                <SummaryAnswer label={text('@sifSoknadForms.virksomhet.summary.organisasjonsnummer')}>
+                    {virksomhet.organisasjonsnummer}
+                </SummaryAnswer>
+            )}
+            <SummaryAnswer label={text('@sifSoknadForms.virksomhet.summary.startet')}>
+                {prettifyDate(virksomhet.fom)}
+                {!virksomhet.tom && ` (${text('@sifSoknadForms.virksomhet.summary.pågående')})`}
+            </SummaryAnswer>
+            {virksomhet.tom && (
+                <SummaryAnswer label={text('@sifSoknadForms.virksomhet.summary.avsluttet')}>
+                    {prettifyDate(virksomhet.tom)}
+                </SummaryAnswer>
+            )}
+
+            {erNyoppstartet && virksomhet.næringsinntekt !== undefined && (
+                <SummaryAnswer
+                    label={text(
+                        harFlereVirksomheter
+                            ? '@sifSoknadForms.virksomhet.form.næringsinntekt.flereVirksomheter.label'
+                            : '@sifSoknadForms.virksomhet.form.næringsinntekt.label',
+                    )}>
+                    {virksomhet.næringsinntekt.toLocaleString()}
+                </SummaryAnswer>
+            )}
+
+            {erNyoppstartet &&
+                virksomhet.harBlittYrkesaktivILøpetAvDeTreSisteFerdigliknedeÅrene !== undefined && (
+                    <>
+                        <SummaryAnswer label={text('@sifSoknadForms.virksomhet.form.harBlittYrkesaktiv.legend')}>
+                            <JaNeiSvar
+                                harSvartJa={
+                                    virksomhet.harBlittYrkesaktivILøpetAvDeTreSisteFerdigliknedeÅrene === YesOrNo.YES
+                                }
+                            />
+                        </SummaryAnswer>
+                        {virksomhet.harBlittYrkesaktivILøpetAvDeTreSisteFerdigliknedeÅrene === YesOrNo.YES &&
+                            virksomhet.blittYrkesaktivDato && (
+                                <SummaryAnswer
+                                    label={text('@sifSoknadForms.virksomhet.form.blittYrkesaktivDato.label')}>
+                                    {prettifyDate(virksomhet.blittYrkesaktivDato)}
+                                </SummaryAnswer>
+                            )}
+                    </>
+                )}
+
+            {!erNyoppstartet &&
+                virksomhet.hattVarigEndringAvNæringsinntektSiste4Kalenderår !== undefined && (
+                    <>
+                        <SummaryAnswer label={text('@sifSoknadForms.virksomhet.form.varigEndring.legend')}>
+                            <JaNeiSvar
+                                harSvartJa={
+                                    virksomhet.hattVarigEndringAvNæringsinntektSiste4Kalenderår === YesOrNo.YES
+                                }
+                            />
+                        </SummaryAnswer>
+                        {virksomhet.varigEndringINæringsinntekt_dato && (
+                            <>
+                                <SummaryAnswer
+                                    label={text('@sifSoknadForms.virksomhet.form.varigEndring.dato.label')}>
+                                    {prettifyDate(virksomhet.varigEndringINæringsinntekt_dato)}
+                                </SummaryAnswer>
+                                {virksomhet.varigEndringINæringsinntekt_inntektEtterEndring !== undefined && (
+                                    <SummaryAnswer
+                                        label={text('@sifSoknadForms.virksomhet.form.varigEndring.inntekt.label')}>
+                                        {virksomhet.varigEndringINæringsinntekt_inntektEtterEndring.toLocaleString()}
+                                    </SummaryAnswer>
+                                )}
+                                {virksomhet.varigEndringINæringsinntekt_forklaring && (
+                                    <SummaryAnswer
+                                        label={text(
+                                            '@sifSoknadForms.virksomhet.form.varigEndring.forklaring.label',
+                                        )}>
+                                        <FritekstSvar>
+                                            {virksomhet.varigEndringINæringsinntekt_forklaring}
+                                        </FritekstSvar>
+                                    </SummaryAnswer>
+                                )}
+                            </>
+                        )}
+                    </>
+                )}
+
+            {virksomhet.registrertINorge === YesOrNo.YES && (
+                <SummaryAnswer label={text('@sifSoknadForms.virksomhet.form.harRegnskapsfører.legend')}>
+                    {virksomhet.harRegnskapsfører === YesOrNo.YES && virksomhet.regnskapsfører_navn ? (
+                        `${virksomhet.regnskapsfører_navn}, tlf. ${virksomhet.regnskapsfører_telefon}`
+                    ) : (
+                        <JaNeiSvar harSvartJa={false} />
+                    )}
+                </SummaryAnswer>
+            )}
+        </FormSummary.Answers>
     );
 };

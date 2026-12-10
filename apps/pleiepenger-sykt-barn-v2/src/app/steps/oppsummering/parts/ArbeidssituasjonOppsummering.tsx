@@ -11,7 +11,7 @@ import { BodyShort, Box, FormSummary, Heading, List, VStack } from '@navikt/ds-r
 import { useArbeidsgivere } from '@sif/api/k9-brukerdialog-prosessering';
 import type { pleiepengerSyktBarnSoknad } from '@sif/k9-brukerdialog-prosessering-api';
 import { useStepNavigation } from '@sif/soknad-app';
-import { VirksomhetSummary } from '@sif/soknad-forms';
+import { VirksomhetFormSummaryAnswers } from '@sif/soknad-forms';
 import { FritekstSvar } from '@sif/soknad-ui/components';
 import { dateFormatter } from '@sif/utils';
 import type { ReactNode } from 'react';
@@ -417,7 +417,7 @@ const Selvstendig = ({ dto, søknadsdata }: { dto: SøknadDTO; søknadsdata: Sø
                             )}
                             {selvstendig?.virksomhet && (
                                 <List.Item title={text('oppsummeringSteg.arbeidssituasjon.virksomhetInfo.tittel')}>
-                                    <VirksomhetSummary
+                                    <VirksomhetFormSummaryAnswers
                                         virksomhet={selvstendig.virksomhet}
                                         harFlereVirksomheter={selvstendig.harFlereVirksomheter}
                                     />
