@@ -16,20 +16,25 @@ import {
 import {
     DateRange,
     dateRangeToISODateRange,
+    decimalDurationToISODuration,
     Duration,
     durationToISODuration,
     getDateRangesFromDates,
     ISODateToDate,
     sortDateRange,
 } from '@navikt/sif-common-utils';
+import { groupBy } from 'lodash';
 
 import { getArbeidsukerIArbeidsaktivitet } from '../../søknad/steps/arbeidstid/arbeidstidStepUtils';
 import { FeriedagMap } from '../../søknad/steps/lovbestemt-ferie/LovbestemtFerieStep';
 import { getDagerFraEnkeltdagMap } from '../arbeidsukeUtils';
 import { beregnEndretFaktiskArbeidstidPerDag, beregnSnittTimerPerDag } from '../beregnUtils';
+import { getArbeidsukeUtenFerie } from '../getArbeidsukeUtenFerie';
 import { getArbeidsaktivitetForUkjentArbeidsforhold } from '../ukjentArbeidsforholdUtils';
 
 type ArbeidstidInfo = { perioder: ArbeidstidPeriodeApiDataMap };
+
+export class ArbeidstidUtenArbeidsdagerError extends Error {}
 
 const getEndretArbeidstid = (
     endringUkeMap: ArbeidstidEndringMap,
@@ -37,32 +42,53 @@ const getEndretArbeidstid = (
     feriedager?: FeriedagMap,
 ): ArbeidstidPeriodeApiDataMap => {
     const perioderMedEndretArbeidstid: ArbeidstidPeriodeApiDataMap = {};
-    const arbeidsuker = getArbeidsukerIArbeidsaktivitet(arbeidsaktivitet, feriedager);
+    const arbeidsuker = getArbeidsukerIArbeidsaktivitet(arbeidsaktivitet);
     const endringUkeKeys = Object.keys(endringUkeMap).sort();
 
     endringUkeKeys.forEach((isoDateRange) => {
         const endring = endringUkeMap[isoDateRange];
         const arbeidsuke = arbeidsuker[isoDateRange];
-        const { antallDagerMedArbeidstid } = arbeidsuke;
-        if (antallDagerMedArbeidstid === 0) {
-            return;
+        const ukeUtenFerie = getArbeidsukeUtenFerie(arbeidsuke, feriedager);
+        const antallDager = ukeUtenFerie.antallDagerMedArbeidstid;
+        if (antallDager === 0 && endring.timer > 0) {
+            throw new ArbeidstidUtenArbeidsdagerError('Positiv arbeidstid uten dager å fordele timene på');
         }
-        const dagerSøktFor = getDagerFraEnkeltdagMap(arbeidsuke.arbeidstidEnkeltdager);
 
-        const jobberNormaltTimerPerDag = arbeidsuke.normalt.dag;
-        const faktiskArbeidTimerPerDag = beregnEndretFaktiskArbeidstidPerDag(endring, antallDagerMedArbeidstid);
-
-        /** Splitt opp hvis det er enkeltdager i uken */
-        const perioder = getDateRangesFromDates(dagerSøktFor.map(ISODateToDate));
-        perioder.sort(sortDateRange).forEach((periode) => {
-            perioderMedEndretArbeidstid[dateRangeToISODateRange(periode)] = {
-                jobberNormaltTimerPerDag: durationToISODuration(jobberNormaltTimerPerDag),
-                faktiskArbeidTimerPerDag: durationToISODuration(faktiskArbeidTimerPerDag),
-                _opprinneligNormaltPerDag: durationToISODuration(arbeidsuke.normalt.dag),
-                _opprinneligFaktiskPerDag: arbeidsuke.faktisk
-                    ? durationToISODuration(arbeidsuke.faktisk.dag)
-                    : undefined,
+        const harFeriedager = antallDager < arbeidsuke.antallDagerMedArbeidstid;
+        const minutterIUken = Math.round(endring.timer * 60);
+        const faktiskUtenFerie =
+            harFeriedager || antallDager === 0
+                ? undefined
+                : durationToISODuration(beregnEndretFaktiskArbeidstidPerDag(endring, antallDager));
+        const fordelteTimer = new Map(
+            getDagerFraEnkeltdagMap(ukeUtenFerie.arbeidstidEnkeltdager).map((dato, index) => {
+                // Fordel restminuttene så ukesummen ikke endres ved avrunding per dag.
+                const minutter = Math.floor(minutterIUken / antallDager) + Number(index < minutterIUken % antallDager);
+                return [dato, faktiskUtenFerie ?? decimalDurationToISODuration(minutter / 60)] as const;
+            }),
+        );
+        const dager = Object.entries(arbeidsuke.arbeidstidEnkeltdager).map(([dato, dag]) => {
+            const normalt = harFeriedager ? dag.normalt : arbeidsuke.normalt.dag;
+            return {
+                dato,
+                normalt: durationToISODuration(normalt),
+                faktisk: fordelteTimer.get(dato) ?? decimalDurationToISODuration(0),
             };
+        });
+
+        const grupper: Record<string, typeof dager> = groupBy(dager, ({ normalt, faktisk }) => `${normalt}/${faktisk}`);
+        Object.values(grupper).forEach((gruppe) => {
+            const { normalt, faktisk } = gruppe[0];
+            getDateRangesFromDates(gruppe.map(({ dato }) => ISODateToDate(dato))).forEach((periode) => {
+                perioderMedEndretArbeidstid[dateRangeToISODateRange(periode)] = {
+                    jobberNormaltTimerPerDag: normalt,
+                    faktiskArbeidTimerPerDag: faktisk,
+                    _opprinneligNormaltPerDag: normalt,
+                    _opprinneligFaktiskPerDag: arbeidsuke.faktisk
+                        ? durationToISODuration(arbeidsuke.faktisk.dag)
+                        : undefined,
+                };
+            });
         });
     });
 

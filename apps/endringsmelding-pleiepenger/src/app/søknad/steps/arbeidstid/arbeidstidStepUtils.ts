@@ -14,7 +14,13 @@ import {
 } from '@app/types';
 import { beregnEndretArbeidstidForUke, getArbeidsukeUtenFerie } from '@app/utils';
 import { IntlErrorObject } from '@navikt/sif-common-formik-ds';
-import { durationsAreEqual, durationUtils, ISODateRange, numberDurationAsDuration } from '@navikt/sif-common-utils';
+import {
+    decimalDurationToDuration,
+    durationsAreEqual,
+    durationUtils,
+    ISODateRange,
+    numberDurationAsDuration,
+} from '@navikt/sif-common-utils';
 
 import { FeriedagMap } from '../lovbestemt-ferie/LovbestemtFerieStep';
 import { ArbeidstidFormValues } from './ArbeidstidForm';
@@ -67,21 +73,32 @@ export const getArbeidstidSøknadsdataFromFormValues = (values: ArbeidstidFormVa
     return { arbeidsaktivitet };
 };
 
-/**
- * Sammenligner ukesummen på dagene uten ferie. Ønsket oppførsel: lik ukesum regnes ikke som en endring,
- * selv om opprinnelig arbeidstid er fordelt ulikt på dagene. Bruker ser kun ukesummen, så det ser ikke ut som en endring.
- */
-const erEndringLikOpprinnelig = (endring: ArbeidstidEndring, arbeidsuke: Arbeidsuke): boolean => {
-    const faktiskPerDag = Object.values(arbeidsuke.arbeidstidEnkeltdager).map((dag) => dag.faktisk);
-    if (faktiskPerDag.length === 0) {
+const erEndringLikOpprinnelig = (
+    endring: ArbeidstidEndring,
+    arbeidsuke: Arbeidsuke,
+    feriedager?: FeriedagMap,
+): boolean => {
+    const ukeUtenFerie = getArbeidsukeUtenFerie(arbeidsuke, feriedager);
+    const antallDager = ukeUtenFerie.antallDagerMedArbeidstid;
+    if (
+        (antallDager === 0 && endring.timer > 0) ||
+        Object.entries(arbeidsuke.arbeidstidEnkeltdager).some(
+            ([dato, dag]) => feriedager?.[dato]?.skalHaFerie && durationUtils.durationIsGreatherThanZero(dag.faktisk),
+        )
+    ) {
         return false;
     }
-    const endretUke = beregnEndretArbeidstidForUke(endring, faktiskPerDag.length);
+    const faktiskPerDag = Object.values(ukeUtenFerie.arbeidstidEnkeltdager).map((dag) => dag.faktisk);
+    const endretUke =
+        antallDager === arbeidsuke.antallDagerMedArbeidstid && antallDager > 0
+            ? beregnEndretArbeidstidForUke(endring, antallDager)
+            : decimalDurationToDuration(endring.timer);
     return durationsAreEqual(endretUke, numberDurationAsDuration(durationUtils.summarizeDurations(faktiskPerDag)));
 };
 
 /**
- * Fjerner endringer som gir samme arbeidstid som opprinnelig på dagene uten ferie.
+ * Fjerner endringer som gir samme arbeidstid som opprinnelig på dagene uten ferie, med mindre
+ * endringen også må nullstille faktisk arbeidstid på en feriedag.
  * Nye arbeidsforhold har ingen opprinnelig arbeidstid fra sak, så alle endringer beholdes.
  */
 export const cleanupArbeidsaktivitetEndringer = (
@@ -92,26 +109,21 @@ export const cleanupArbeidsaktivitetEndringer = (
     if (arbeidsaktivitet.type === ArbeidsaktivitetType.arbeidstaker && arbeidsaktivitet.erUkjentArbeidsforhold) {
         return endringer;
     }
-    const arbeidsuker = getArbeidsukerIArbeidsaktivitet(arbeidsaktivitet, feriedager);
+    const arbeidsuker = getArbeidsukerIArbeidsaktivitet(arbeidsaktivitet);
     const cleanedEndringer: ArbeidstidEndringMap = {};
     Object.keys(endringer).forEach((key) => {
         const endring = endringer[key];
-        if (!erEndringLikOpprinnelig(endring, arbeidsuker[key])) {
+        if (!erEndringLikOpprinnelig(endring, arbeidsuker[key], feriedager)) {
             cleanedEndringer[key] = endring;
         }
     });
     return cleanedEndringer;
 };
 
-export const getArbeidsukerIArbeidsaktivitet = (
-    arbeidAktvitet: Arbeidsaktivitet,
-    feriedager?: FeriedagMap,
-): ArbeidsukeMap => {
+export const getArbeidsukerIArbeidsaktivitet = (arbeidsaktivitet: Arbeidsaktivitet): ArbeidsukeMap => {
     const arbeidsukerMap: ArbeidsukeMap = {};
-    arbeidAktvitet.perioderMedArbeidstid.forEach(({ arbeidsuker }) => {
-        Object.keys(arbeidsuker).forEach((key) => {
-            arbeidsukerMap[key] = getArbeidsukeUtenFerie(arbeidsuker[key], feriedager);
-        });
+    arbeidsaktivitet.perioderMedArbeidstid.forEach(({ arbeidsuker }) => {
+        Object.assign(arbeidsukerMap, arbeidsuker);
     });
     return arbeidsukerMap;
 };

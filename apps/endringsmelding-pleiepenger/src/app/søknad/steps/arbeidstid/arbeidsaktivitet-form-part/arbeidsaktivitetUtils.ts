@@ -12,7 +12,7 @@ import {
     getArbeidsukeUtenFerie,
     getLovbestemtFerieSøknadsdataForPeriode,
 } from '@app/utils';
-import { durationUtils } from '@navikt/sif-common-utils';
+import { decimalDurationToDuration, durationUtils } from '@navikt/sif-common-utils';
 import dayjs from 'dayjs';
 import { uniqBy } from 'lodash';
 
@@ -29,6 +29,7 @@ const arbeidsukeToArbeidstidUkerItem = (
     endring: ArbeidstidEndring | undefined,
     dagerMedFerie: Date[] | undefined = [],
     dagerMedFjernetFerie: Date[] | undefined = [],
+    arbeidstidFordelesUtenomFerie = false,
 ): ArbeidstidUkerItem => {
     const erKortUke = erKortArbeidsuke(arbeidsuke.periode);
     return {
@@ -52,7 +53,9 @@ const arbeidsukeToArbeidstidUkerItem = (
         },
         endret: endring
             ? {
-                  faktisk: beregnEndretArbeidstidForUke(endring, arbeidsuke.antallDagerMedArbeidstid),
+                  faktisk: arbeidstidFordelesUtenomFerie
+                      ? decimalDurationToDuration(endring.timer)
+                      : beregnEndretArbeidstidForUke(endring, arbeidsuke.antallDagerMedArbeidstid),
               }
             : undefined,
     };
@@ -80,6 +83,7 @@ const getArbeidstidUkerItemFromArbeidsuker = (
                 arbeidsuke.antallDagerMedArbeidstid > 0 ? endring : undefined,
                 ferieIPerioden?.feriedagerMeta.datoerMedFerie,
                 ferieIPerioden?.feriedagerMeta.datoerFjernet,
+                arbeidsuke.antallDagerMedArbeidstid < arbeidsuker[key].antallDagerMedArbeidstid,
             ),
         );
     });

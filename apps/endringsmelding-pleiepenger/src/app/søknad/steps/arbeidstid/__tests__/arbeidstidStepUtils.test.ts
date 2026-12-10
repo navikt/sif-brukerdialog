@@ -1,3 +1,4 @@
+import { getFeriedagerMapFromPerioder } from '@app/utils/ferieUtils';
 import { getArbeidsukeFromEnkeltdagerIUken } from '@app/utils/getSakFromK9Sak';
 import { ISODateRangeToDateRange } from '@navikt/sif-common-utils';
 import { vi } from 'vitest';
@@ -127,6 +128,32 @@ describe('arbeidstidStepUtils', () => {
             expect(cleanupArbeidsaktivitetEndringer(endringer, getArbeidsaktivitet(['1', '1', '1']))).toEqual(
                 endringer,
             );
+        });
+
+        it('beholder endringen når den må nullstille faktisk arbeidstid på en feriedag', () => {
+            const endringer = { [ukeKey]: { timer: 10 } };
+            const feriedager = getFeriedagerMapFromPerioder(
+                [ISODateRangeToDateRange('2026-12-21/2026-12-21')],
+                true,
+                true,
+            );
+
+            expect(
+                cleanupArbeidsaktivitetEndringer(endringer, getArbeidsaktivitet(['2', '5', '5']), feriedager),
+            ).toEqual(endringer);
+        });
+
+        it('fjerner endringen når feriedagen allerede har 0 timer', () => {
+            const endringer = { [ukeKey]: { timer: 10 } };
+            const feriedager = getFeriedagerMapFromPerioder(
+                [ISODateRangeToDateRange('2026-12-21/2026-12-21')],
+                true,
+                true,
+            );
+
+            expect(
+                cleanupArbeidsaktivitetEndringer(endringer, getArbeidsaktivitet(['0', '5', '5']), feriedager),
+            ).toEqual({});
         });
 
         it('beholder alle endringer for nytt arbeidsforhold, også 0 timer', () => {
