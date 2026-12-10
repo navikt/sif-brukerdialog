@@ -5,6 +5,7 @@ import { OmBarnetSøknadsdata } from '@app/types/OmBarnetSoknadsdata';
 import { Søknadsdata } from '@app/types/Soknadsdata';
 import { SøknadStepId } from '@app/types/SoknadStepId';
 import { validateVedlegg } from '@app/utils/vedleggValidation';
+import { BodyLong } from '@navikt/ds-react';
 import { useManglendeVedlegg } from '@sif/api/k9-brukerdialog-prosessering';
 import { UploadedFile, useSifValidate } from '@sif/rhf';
 import { SøknadStep, SøknadStepForm, useMellomlagring, useSøknadsdata, useSøknadStepForm } from '@sif/soknad-app';
@@ -42,12 +43,12 @@ export const LegeerklæringSteg = () => {
             <SøknadStepForm stepId={stepId} methods={methods} onSubmit={onSubmit} submitDisabled={hasPendingUploads}>
                 <FormLayout.Content>
                     <SifGuidePanel>
-                        <p>
+                        <BodyLong>
                             <AppText id="legeerklæringSteg.counsellorpanel.1" />
-                        </p>
-                        <p>
+                        </BodyLong>
+                        <BodyLong>
                             <AppText id="legeerklæringSteg.counsellorpanel.2" />
-                        </p>
+                        </BodyLong>
                     </SifGuidePanel>
                     <VedleggPanel<LegeerklæringFormValues>
                         name="vedlegg"

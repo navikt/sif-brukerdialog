@@ -3,7 +3,7 @@ import type { ArbeidssituasjonSøknadsdata } from '@app/types/ArbeidssituasjonSo
 import type { ArbeidstidSøknadsdata } from '@app/types/ArbeidstidSoknadsdata';
 import { SøknadStepId } from '@app/types/SoknadStepId';
 import type { TidsromSøknadsdata } from '@app/types/TidsromSoknadsdata';
-import { Button, Heading, HStack, Modal } from '@navikt/ds-react';
+import { BodyLong, Button, Heading, HStack, Modal } from '@navikt/ds-react';
 import {
     CustomAnalyticsEvents,
     SøknadStep,
@@ -90,16 +90,16 @@ const ArbeidstidStegContent = ({
             <SøknadStepForm stepId={stepId} methods={methods} onSubmit={handleSubmit}>
                 <FormLayout.Content>
                     <SifGuidePanel>
-                        <p>
+                        <BodyLong>
                             <AppText id="arbeidIPeriode.StepInfo.1" />
-                        </p>
-                        <p>
+                        </BodyLong>
+                        <BodyLong>
                             <AppText id="arbeidIPeriode.StepInfo.2" />
-                        </p>
+                        </BodyLong>
                         {aktiviteter.some(({ type }) => type === 'ANSATT') && (
-                            <p>
+                            <BodyLong>
                                 <AppText id="arbeidIPeriode.StepInfo.3" />
-                            </p>
+                            </BodyLong>
                         )}
                     </SifGuidePanel>
                     {aktiviteter.map((aktivitet) => (
@@ -121,9 +121,9 @@ const ArbeidstidStegContent = ({
                     <Heading level="2" size="small" spacing>
                         <AppText id="arbeidstid.bekreftIngenFravær.undertittel" />
                     </Heading>
-                    <p>
+                    <BodyLong>
                         <AppText id="arbeidstid.bekreftIngenFravær.tekst" />
-                    </p>
+                    </BodyLong>
                     <HStack gap="space-12">
                         <Button type="button" onClick={() => handleBekreftIngenFravær(true)}>
                             <AppText id="arbeidstid.bekreftIngenFravær.ja" />

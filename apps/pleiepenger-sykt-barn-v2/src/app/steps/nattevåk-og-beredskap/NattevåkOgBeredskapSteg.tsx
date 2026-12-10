@@ -1,7 +1,7 @@
 import { AppText, useAppIntl } from '@app/i18n';
 import type { NattevåkOgBeredskapSøknadsdata } from '@app/types/NattevåkOgBeredskapSoknadsdata';
 import { SøknadStepId } from '@app/types/SoknadStepId';
-import { ReadMore } from '@navikt/ds-react';
+import { BodyLong, ReadMore } from '@navikt/ds-react';
 import { YesOrNo } from '@sif/rhf';
 import { SøknadStep, SøknadStepForm, useSøknadStepForm } from '@sif/soknad-app';
 import { SifGuidePanel } from '@sif/soknad-ui';
@@ -55,9 +55,9 @@ export const NattevåkOgBeredskapSteg = () => {
             <SøknadStepForm stepId={stepId} methods={methods} onSubmit={onSubmit}>
                 <FormLayout.Content>
                     <SifGuidePanel>
-                        <p>
+                        <BodyLong>
                             <AppText id="steg.nattevåkOgBeredskap.veileder" />
-                        </p>
+                        </BodyLong>
                         <ReadMore header={text('steg.nattevåkOgBeredskap.nattevåk.spm.description.flereBarn.tittel')}>
                             <AppText id="steg.nattevåkOgBeredskap.nattevåk.spm.description.flereBarn" />
                         </ReadMore>

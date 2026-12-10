@@ -1,5 +1,5 @@
 import { AppText, useAppIntl } from '@app/i18n';
-import { List, ReadMore } from '@navikt/ds-react';
+import { BodyLong, List, ReadMore, VStack } from '@navikt/ds-react';
 import { SifGuidePanel } from '@sif/soknad-ui';
 
 export const OmsorgstilbudVeileder = () => {
@@ -7,9 +7,9 @@ export const OmsorgstilbudVeileder = () => {
 
     return (
         <SifGuidePanel>
-            <p>
+            <BodyLong>
                 <AppText id="steg.omsorgstilbud.veileder.1" />
-            </p>
+            </BodyLong>
             <List>
                 <List.Item>
                     <AppText id="steg.omsorgstilbud.veileder.1.1" />
@@ -30,53 +30,55 @@ export const OmsorgstilbudVeileder = () => {
                     <AppText id="steg.omsorgstilbud.veileder.1.6" />
                 </List.Item>
             </List>
-            <p>
+            <BodyLong>
                 <strong>
                     <AppText id="steg.omsorgstilbud.veileder.2" />
                 </strong>
-            </p>
-            <ReadMore header={text('steg.omsorgstilbud.eksempel.tittel')}>
-                <p>
-                    <AppText id="steg.omsorgstilbud.eksempel.1" />
-                </p>
-                <p>
-                    <AppText id="steg.omsorgstilbud.eksempel.2" />
-                </p>
-            </ReadMore>
-            <ReadMore header={text('steg.omsorgstilbud.veileder.3')}>
-                <p>
-                    <AppText id="steg.omsorgstilbud.veileder.3.1" />{' '}
-                    <strong>
-                        <AppText id="steg.omsorgstilbud.veileder.3.2" />
-                    </strong>{' '}
-                    <AppText id="steg.omsorgstilbud.veileder.3.3" />
-                </p>
-                <p>
-                    <AppText id="steg.omsorgstilbud.veileder.3.4" />
-                </p>
-            </ReadMore>
-            <ReadMore header={text('steg.omsorgstilbud.veileder.4')}>
-                <p>
-                    <AppText id="steg.omsorgstilbud.veileder.4.1" />
-                </p>
-            </ReadMore>
-            <ReadMore header={text('steg.omsorgstilbud.veileder.5')}>
-                <p>
-                    <AppText id="steg.omsorgstilbud.veileder.5.1" />
-                </p>
-                <p>
-                    <AppText id="steg.omsorgstilbud.veileder.5.2" />
-                </p>
-                <p>
-                    <AppText
-                        id="steg.omsorgstilbud.veileder.5.3"
-                        values={{ strong: (children) => <strong>{children}</strong> }}
-                    />
-                </p>
-                <p>
-                    <AppText id="steg.omsorgstilbud.veileder.5.4" />
-                </p>
-            </ReadMore>
+            </BodyLong>
+            <VStack gap="space-8">
+                <ReadMore header={text('steg.omsorgstilbud.eksempel.tittel')}>
+                    <BodyLong spacing>
+                        <AppText id="steg.omsorgstilbud.eksempel.1" />
+                    </BodyLong>
+                    <BodyLong>
+                        <AppText id="steg.omsorgstilbud.eksempel.2" />
+                    </BodyLong>
+                </ReadMore>
+                <ReadMore header={text('steg.omsorgstilbud.veileder.3')}>
+                    <BodyLong spacing>
+                        <AppText id="steg.omsorgstilbud.veileder.3.1" />{' '}
+                        <strong>
+                            <AppText id="steg.omsorgstilbud.veileder.3.2" />
+                        </strong>{' '}
+                        <AppText id="steg.omsorgstilbud.veileder.3.3" />
+                    </BodyLong>
+                    <BodyLong>
+                        <AppText id="steg.omsorgstilbud.veileder.3.4" />
+                    </BodyLong>
+                </ReadMore>
+                <ReadMore header={text('steg.omsorgstilbud.veileder.4')}>
+                    <BodyLong>
+                        <AppText id="steg.omsorgstilbud.veileder.4.1" />
+                    </BodyLong>
+                </ReadMore>
+                <ReadMore header={text('steg.omsorgstilbud.veileder.5')}>
+                    <BodyLong spacing>
+                        <AppText id="steg.omsorgstilbud.veileder.5.1" />
+                    </BodyLong>
+                    <BodyLong spacing>
+                        <AppText id="steg.omsorgstilbud.veileder.5.2" />
+                    </BodyLong>
+                    <BodyLong spacing>
+                        <AppText
+                            id="steg.omsorgstilbud.veileder.5.3"
+                            values={{ strong: (children) => <strong>{children}</strong> }}
+                        />
+                    </BodyLong>
+                    <BodyLong>
+                        <AppText id="steg.omsorgstilbud.veileder.5.4" />
+                    </BodyLong>
+                </ReadMore>
+            </VStack>
         </SifGuidePanel>
     );
 };

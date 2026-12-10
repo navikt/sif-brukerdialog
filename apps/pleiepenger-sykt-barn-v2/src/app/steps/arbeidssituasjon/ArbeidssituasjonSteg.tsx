@@ -3,7 +3,7 @@ import { getAppEnv } from '@app/setup/appEnv';
 import type { ArbeidssituasjonSøknadsdata } from '@app/types/ArbeidssituasjonSoknadsdata';
 import { SøknadStepId } from '@app/types/SoknadStepId';
 import type { TidsromSøknadsdata } from '@app/types/TidsromSoknadsdata';
-import { Box, InlineMessage, Loader } from '@navikt/ds-react';
+import { BodyLong, Box, InlineMessage, Loader } from '@navikt/ds-react';
 import { useArbeidsgivere } from '@sif/api/k9-brukerdialog-prosessering';
 import { SøknadStep, SøknadStepForm, useSøknadStepForm, useStepData } from '@sif/soknad-app';
 import { SifGuidePanel } from '@sif/soknad-ui';
@@ -81,12 +81,12 @@ const ArbeidssituasjonStegContent = ({ fraOgMed, tilOgMed }: { fraOgMed: ISODate
                 ) : (
                     <FormLayout.Content>
                         <SifGuidePanel>
-                            <p>
+                            <BodyLong>
                                 <AppText id="steg.arbeidssituasjon.veileder.1" />
-                            </p>
-                            <p>
+                            </BodyLong>
+                            <BodyLong>
                                 <AppText id="steg.arbeidssituasjon.veileder.2" />
-                            </p>
+                            </BodyLong>
                             <InlineMessage status="info">
                                 <AppText id="steg.arbeidssituasjon.veileder.3" />
                             </InlineMessage>
