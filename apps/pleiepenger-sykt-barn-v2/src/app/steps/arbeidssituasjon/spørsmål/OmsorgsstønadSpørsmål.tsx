@@ -33,7 +33,7 @@ export const OmsorgsstønadSpørsmål = ({ fraOgMed, tilOgMed }: Props) => {
                 validate={validateField('omsorgsstønad.mottarOmsorgsstønad', getYesOrNoValidator())}
             />
             {omsorgsstønad?.mottarOmsorgsstønad === YesOrNo.YES && (
-                <FormLayout.Panel>
+                <FormLayout.Panel bleedTop>
                     <FormLayout.Questions>
                         <TimeInput
                             name="omsorgsstønad.antallTimer"

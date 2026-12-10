@@ -9,7 +9,11 @@ import { getYesOrNoValidator } from '@sif/validation';
 import { Controller, useFormContext } from 'react-hook-form';
 
 import { TimeInput, YesOrNoQuestion } from '../arbeidssituasjonFormComponents';
-import { getVirksomhetIPeriodeValidator, MAKS_TIMER_PER_UKE, validateNormalarbeidstid } from '../arbeidssituasjonValidation';
+import {
+    getVirksomhetIPeriodeValidator,
+    MAKS_TIMER_PER_UKE,
+    validateNormalarbeidstid,
+} from '../arbeidssituasjonValidation';
 import { InfoArbeiderNormaltTimerSN } from '../info/InfoArbeiderNormaltTimerIUken';
 import { ArbeidssituasjonFormValues } from '../types';
 
@@ -43,7 +47,7 @@ export const SelvstendigSeksjon = ({ fraOgMed, tilOgMed }: { fraOgMed: ISODate; 
                     validate={validateField('selvstendig.harHattInntektSomSN', getYesOrNoValidator())}
                 />
                 {selvstendig?.harHattInntektSomSN === YesOrNo.YES && (
-                    <FormLayout.Panel>
+                    <FormLayout.Panel bleedTop>
                         <FormLayout.Questions>
                             <YesOrNoQuestion
                                 name="selvstendig.harFlereVirksomheter"
