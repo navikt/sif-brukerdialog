@@ -245,3 +245,54 @@ export const AltUtfylt: Story = {
             }),
     ],
 };
+
+const treMånederMedVarierendeOmsorgstilbud = {
+    ...storySøknadsdata,
+    [SøknadStepId.TIDSROM]: {
+        ...storySøknadsdata[SøknadStepId.TIDSROM]!,
+        fraOgMed: createISODate('2026-10-01'),
+        tilOgMed: createISODate('2026-12-31'),
+    },
+    [SøknadStepId.ARBEIDSTID]: {
+        arbeidsgivere: [
+            {
+                arbeidsgiverId: 'story-arbeidsgiver',
+                arbeidIPeriode: {
+                    type: 'ARBEIDER_REDUSERT',
+                    redusertArbeid: {
+                        type: 'TIMER_I_SNITT_PER_UKE',
+                        timerISnittPerUke: createISODuration('PT20H0M'),
+                    },
+                },
+            },
+        ],
+    },
+    [SøknadStepId.OMSORGSTILBUD]: {
+        svarFortid: 'JA',
+        svarFremtid: 'JA',
+        erLiktHverUke: false,
+        enkeltdager: {
+            [createISODate('2026-10-02')]: { hours: '3', minutes: '0' },
+            [createISODate('2026-10-07')]: { hours: '1', minutes: '30' },
+            [createISODate('2026-10-16')]: { hours: '4', minutes: '0' },
+            [createISODate('2026-10-27')]: { hours: '2', minutes: '15' },
+            [createISODate('2026-11-03')]: { hours: '2', minutes: '0' },
+            [createISODate('2026-11-11')]: { hours: '5', minutes: '0' },
+            [createISODate('2026-11-19')]: { hours: '1', minutes: '0' },
+            [createISODate('2026-11-26')]: { hours: '3', minutes: '30' },
+            [createISODate('2026-12-04')]: { hours: '1', minutes: '30' },
+            [createISODate('2026-12-10')]: { hours: '4', minutes: '0' },
+            [createISODate('2026-12-18')]: { hours: '2', minutes: '30' },
+            [createISODate('2026-12-29')]: { hours: '3', minutes: '0' },
+        },
+    },
+} satisfies Søknadsdata;
+
+export const TreMånederVarierendeOmsorgstilbudFastArbeid: Story = {
+    decorators: [
+        (Story) =>
+            withSøknadStepStory(Story, SøknadStepId.OPPSUMMERING, {
+                søknadsdata: treMånederMedVarierendeOmsorgstilbud,
+            }),
+    ],
+};
