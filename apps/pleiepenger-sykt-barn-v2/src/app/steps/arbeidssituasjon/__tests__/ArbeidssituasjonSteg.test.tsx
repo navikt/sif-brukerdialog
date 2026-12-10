@@ -1,6 +1,6 @@
 import { Arbeidsgivere } from '@sif/api/k9-brukerdialog-prosessering';
 import { YesOrNo } from '@sif/rhf';
-import { dateToISODate } from '@sif/utils';
+import { createISODate } from '@sif/utils';
 import { act, ReactNode } from 'react';
 import { createRoot, Root } from 'react-dom/client';
 import { FormProvider, useForm, UseFormReturn } from 'react-hook-form';
@@ -52,7 +52,7 @@ vi.mock('@sif/soknad-app', () => ({
         </FormProvider>
     ),
     useStepData: () => ({
-        lagretData: { fraOgMed: dateToISODate('2026-06-01'), tilOgMed: dateToISODate('2026-06-10') },
+        lagretData: { fraOgMed: createISODate('2026-06-01'), tilOgMed: createISODate('2026-06-10') },
     }),
     useSøknadStepForm: ({
         toSøknadsdata,
@@ -169,7 +169,7 @@ describe('spørsmålsflyten i arbeidssituasjon', () => {
                     .dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })),
             );
             expect(commit.mock.calls[0][0].frilans.timerPerUke).toEqual(
-                togglePå ? { hours: '5', minutes: '0' } : undefined,
+                togglePå ? 'PT5H0M' : undefined,
             );
         },
     );
@@ -223,9 +223,9 @@ describe('spørsmålsflyten i arbeidssituasjon', () => {
             mottarOmsorgsstønad: YesOrNo.YES,
             mottarOmsorgsstønadIHelePerioden: YesOrNo.NO,
             starterUndeveis: YesOrNo.YES,
-            startdato: dateToISODate('2026-06-08'),
+            startdato: createISODate('2026-06-08'),
             slutterUnderveis: YesOrNo.YES,
-            sluttdato: dateToISODate('2026-06-02'),
+            sluttdato: createISODate('2026-06-02'),
             antallTimer: { hours: '0', minutes: '30' },
         };
         initialValues.fosterhjemsgodtgjørelse = {
@@ -270,7 +270,7 @@ describe('spørsmålsflyten i arbeidssituasjon', () => {
             erFrikjøptFraJobb: YesOrNo.NO,
             mottarFosterhjemsgodtgjørelseIHelePerioden: YesOrNo.NO,
             starterUndeveis: YesOrNo.YES,
-            startdato: dateToISODate('2026-06-02'),
+            startdato: createISODate('2026-06-02'),
         };
         await renderSteg();
         await act(() => methods.setValue('fosterhjemsgodtgjørelse.mottarFosterhjemsgodtgjørelse', YesOrNo.NO));

@@ -1,7 +1,7 @@
 import type { ArbeidssituasjonSøknadsdata } from '@app/types/ArbeidssituasjonSoknadsdata';
 import { arbeidssituasjonToSoknadDTO } from '@app/utils/arbeidssituasjonToSoknadDTO';
 import { YesOrNo } from '@sif/rhf';
-import { dateToISODate } from '@sif/utils';
+import { createISODate, createISODuration } from '@sif/utils';
 
 import {
     cleanupArbeidssituasjonFormValues,
@@ -23,8 +23,8 @@ describe('arbeidssituasjon', () => {
     };
 
     it.each([undefined, YesOrNo.YES, YesOrNo.NO])('bevarer periodesvaret %s ved lagring og gjenopptak', (svar) => {
-        const startdato = svar === YesOrNo.YES ? dateToISODate('2026-06-02') : undefined;
-        const sluttdato = svar === YesOrNo.YES ? dateToISODate('2026-06-09') : undefined;
+        const startdato = svar === YesOrNo.YES ? createISODate('2026-06-02') : undefined;
+        const sluttdato = svar === YesOrNo.YES ? createISODate('2026-06-09') : undefined;
         const values: ArbeidssituasjonFormValues = {
             ...besvarteArbeidsformer,
             omsorgsstønad: {
@@ -129,8 +129,8 @@ describe('arbeidssituasjon', () => {
         const periode = (fra: string, til?: string) => ({
             navn: 'Arbeidsgiver',
             organisasjonsnummer: '123',
-            ansattFom: dateToISODate(fra),
-            ansattTom: til ? dateToISODate(til) : undefined,
+            ansattFom: createISODate(fra),
+            ansattTom: til ? createISODate(til) : undefined,
         });
         const result = syncArbeidsgivere({
             organisasjoner: [
@@ -185,9 +185,9 @@ describe('arbeidssituasjon', () => {
             erFrikjøptFraJobb: YesOrNo.NO,
             mottarFosterhjemsgodtgjørelseIHelePerioden: YesOrNo.NO,
             starterUndeveis: YesOrNo.YES,
-            startdato: dateToISODate('2026-06-02'),
+            startdato: createISODate('2026-06-02'),
             slutterUnderveis: YesOrNo.YES,
-            sluttdato: dateToISODate('2026-06-09'),
+            sluttdato: createISODate('2026-06-09'),
         };
         expect(
             cleanupArbeidssituasjonFormValues({
@@ -258,10 +258,13 @@ describe('arbeidssituasjon', () => {
                     organisasjonsnummer: '123',
                     erAnsatt: true,
                     sluttetFørSøknadsperiode: false,
-                    timerPerUke: { hours: '30', minutes: '0' },
+                    timerPerUke: createISODuration('PT30H0M'),
                 },
             ],
-            frilans: { harInntektSomFrilanser: false, timerPerUke: { hours: '5', minutes: '0' } },
+            frilans: {
+                harInntektSomFrilanser: false,
+                timerPerUke: createISODuration('PT5H0M'),
+            },
             selvstendig: { harInntektSomSelvstendig: false },
             omsorgsstønad: { mottarOmsorgsstønad: false },
             fosterhjemsgodtgjørelse: { mottarFosterhjemsgodtgjørelse: false },

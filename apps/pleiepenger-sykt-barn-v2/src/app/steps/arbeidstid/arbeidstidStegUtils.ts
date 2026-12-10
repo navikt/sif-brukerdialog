@@ -8,7 +8,14 @@ import type { Søknadsdata } from '@app/types/Soknadsdata';
 import { SøknadStepId } from '@app/types/SoknadStepId';
 import type { TidsromSøknadsdata } from '@app/types/TidsromSoknadsdata';
 import { YesOrNo } from '@sif/rhf';
-import { getDatesInDateRange, getISOWeekNumber, getWeeksInDateRange, type ISODate } from '@sif/utils';
+import {
+    durationToISODuration,
+    getDatesInDateRange,
+    getISOWeekNumber,
+    getWeeksInDateRange,
+    type ISODate,
+    ISODurationToDuration,
+} from '@sif/utils';
 
 import {
     ArbeiderIPeriodenSvar,
@@ -68,7 +75,7 @@ export const getArbeidstidAktiviteter = (
                 type: 'ANSATT',
                 fieldPrefix: `ansatt_arbeidsforhold.${aktiviteter.length}`,
                 periode,
-                normalarbeidstid: forhold.timerPerUke,
+                normalarbeidstid: ISODurationToDuration(forhold.timerPerUke),
                 arbeidsgiverNavn: forhold.navn,
             });
         }
@@ -87,7 +94,7 @@ export const getArbeidstidAktiviteter = (
                 type: 'FRILANSER',
                 fieldPrefix: 'frilans',
                 periode,
-                normalarbeidstid: frilans.timerPerUke,
+                normalarbeidstid: ISODurationToDuration(frilans.timerPerUke),
                 frilanstype: frilans.type,
             });
         }
@@ -104,7 +111,7 @@ export const getArbeidstidAktiviteter = (
                 type: 'SELVSTENDIG',
                 fieldPrefix: 'selvstendig',
                 periode,
-                normalarbeidstid: selvstendig.timerPerUke,
+                normalarbeidstid: ISODurationToDuration(selvstendig.timerPerUke),
             });
         }
     }
@@ -223,7 +230,7 @@ const toArbeidIPeriodeFormValues = (data?: ArbeidIPeriodeSøknadsdata): ArbeidIP
         return {
             arbeiderIPerioden: ArbeiderIPeriodenSvar.redusert,
             erLiktHverUke: YesOrNo.YES,
-            snittTimerPerUke: data.redusertArbeid.timerISnittPerUke,
+            snittTimerPerUke: ISODurationToDuration(data.redusertArbeid.timerISnittPerUke),
         };
     }
     return {
@@ -232,7 +239,7 @@ const toArbeidIPeriodeFormValues = (data?: ArbeidIPeriodeSøknadsdata): ArbeidIP
         arbeidsuker: Object.fromEntries(
             data.redusertArbeid.arbeidsuker.map(({ fraOgMed, tilOgMed, timer }) => [
                 `${fraOgMed}/${tilOgMed}`,
-                { snittTimerPerUke: timer },
+                { snittTimerPerUke: ISODurationToDuration(timer) },
             ]),
         ),
     };
@@ -326,7 +333,10 @@ const toArbeidIPeriodeSøknadsdata = (
             ? undefined
             : {
                   type: 'ARBEIDER_REDUSERT',
-                  redusertArbeid: { type: 'TIMER_I_SNITT_PER_UKE', timerISnittPerUke },
+                  redusertArbeid: {
+                      type: 'TIMER_I_SNITT_PER_UKE',
+                      timerISnittPerUke: durationToISODuration(timerISnittPerUke),
+                  },
               };
     }
     if (harErLiktSpørsmål && values.erLiktHverUke === undefined) {
@@ -339,7 +349,7 @@ const toArbeidIPeriodeSøknadsdata = (
         if (!snittTimerPerUke) {
             return undefined;
         }
-        arbeidsuker.push({ fraOgMed, tilOgMed, timer: snittTimerPerUke });
+        arbeidsuker.push({ fraOgMed, tilOgMed, timer: durationToISODuration(snittTimerPerUke) });
     }
     return {
         type: 'ARBEIDER_REDUSERT',

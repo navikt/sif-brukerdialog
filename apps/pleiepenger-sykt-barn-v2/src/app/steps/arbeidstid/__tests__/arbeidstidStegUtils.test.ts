@@ -2,7 +2,7 @@ import type { ArbeidssituasjonSøknadsdata } from '@app/types/ArbeidssituasjonSo
 import type { TidsromSøknadsdata } from '@app/types/TidsromSoknadsdata';
 import { arbeidssituasjonToSoknadDTO } from '@app/utils/arbeidssituasjonToSoknadDTO';
 import { YesOrNo } from '@sif/rhf';
-import { dateToISODate } from '@sif/utils';
+import { createISODate, createISODuration } from '@sif/utils';
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -14,8 +14,8 @@ import {
 import { ArbeiderIPeriodenSvar } from '../types';
 
 const tidsrom: TidsromSøknadsdata = {
-    fraOgMed: dateToISODate('2026-06-01'),
-    tilOgMed: dateToISODate('2026-06-28'),
+    fraOgMed: createISODate('2026-06-01'),
+    tilOgMed: createISODate('2026-06-28'),
     utenlandsoppholdIPerioden: { skalOppholdeSegIUtlandetIPerioden: false, opphold: [] },
     ferieuttakIPerioden: { skalTaUtFerieIPerioden: false, ferieuttak: [] },
 };
@@ -27,21 +27,21 @@ const arbeidssituasjon: ArbeidssituasjonSøknadsdata = {
             navn: 'Arbeidsgiver',
             organisasjonsnummer: '123',
             erAnsatt: true,
-            timerPerUke: { hours: '30', minutes: '0' },
-            ansettelsesperioder: [{ ansattFom: dateToISODate('2026-01-01') }],
+            timerPerUke: createISODuration('PT30H0M'),
+            ansettelsesperioder: [{ ansattFom: createISODate('2026-01-01') }],
         },
     ],
     frilans: {
         harInntektSomFrilanser: true,
         type: 'HONORAR',
         misterHonorar: false,
-        timerPerUke: { hours: '5', minutes: '0' },
+        timerPerUke: createISODuration('PT5H0M'),
     },
     selvstendig: {
         harInntektSomSelvstendig: true,
-        timerPerUke: { hours: '20', minutes: '0' },
+        timerPerUke: createISODuration('PT20H0M'),
         virksomhet: {
-            fom: dateToISODate('2026-06-10'),
+            fom: createISODate('2026-06-10'),
         } as NonNullable<ArbeidssituasjonSøknadsdata['selvstendig']['virksomhet']>,
     },
     omsorgsstønad: { mottarOmsorgsstønad: false },
@@ -117,7 +117,10 @@ describe('arbeidstidStegUtils', () => {
         expect(toArbeidstidSøknadsdata(values, getArbeidstidAktiviteterFraFormValues(values))).toEqual(data);
         expect(data?.arbeidsgivere[0].arbeidIPeriode).toEqual({
             type: 'ARBEIDER_REDUSERT',
-            redusertArbeid: { type: 'TIMER_I_SNITT_PER_UKE', timerISnittPerUke: { hours: '15', minutes: '0' } },
+            redusertArbeid: {
+                type: 'TIMER_I_SNITT_PER_UKE',
+                timerISnittPerUke: createISODuration('PT15H0M'),
+            },
         });
         expect(data?.selvstendig).toMatchObject({
             type: 'ARBEIDER_REDUSERT',
@@ -136,9 +139,9 @@ describe('arbeidstidStegUtils', () => {
                             type: 'ULIKE_UKER_TIMER',
                             arbeidsuker: [
                                 {
-                                    fraOgMed: dateToISODate('2026-06-01'),
-                                    tilOgMed: dateToISODate('2026-06-07'),
-                                    timer: { hours: '7', minutes: '30' },
+                                    fraOgMed: createISODate('2026-06-01'),
+                                    tilOgMed: createISODate('2026-06-07'),
+                                    timer: createISODuration('PT7H30M'),
                                 },
                             ],
                         },

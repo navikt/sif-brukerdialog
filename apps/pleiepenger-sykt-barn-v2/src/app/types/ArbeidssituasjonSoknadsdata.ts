@@ -1,5 +1,5 @@
 import type { OpptjeningUtland, UtenlandskNæring, Virksomhet } from '@sif/soknad-forms';
-import type { Duration, ISODate } from '@sif/utils';
+import type { ISODate, ISODuration } from '@sif/utils';
 
 export type ArbeidsgiverSøknadsdata = {
     id: string;
@@ -7,7 +7,7 @@ export type ArbeidsgiverSøknadsdata = {
     organisasjonsnummer: string;
     erAnsatt: boolean;
     sluttetFørSøknadsperiode?: boolean;
-    timerPerUke?: Duration;
+    timerPerUke?: ISODuration;
     ansettelsesperioder?: Array<{
         ansattFom?: ISODate;
         ansattTom?: ISODate;
@@ -17,7 +17,7 @@ export type ArbeidsgiverSøknadsdata = {
 export type OmsorgsstønadSøknadsdata = {
     mottarOmsorgsstønad: boolean;
     mottarHelePerioden?: boolean;
-    antallTimerIUken?: Duration;
+    antallTimerIUken?: ISODuration;
     starterUndeveis?: boolean;
     startdato?: ISODate;
     slutterUnderveis?: boolean;
@@ -43,14 +43,14 @@ export type FrilansSøknadsdata = {
     startdato?: ISODate;
     jobberFortsattSomFrilans?: boolean;
     sluttdato?: ISODate;
-    timerPerUke?: Duration;
+    timerPerUke?: ISODuration;
 };
 
 export type SelvstendigSøknadsdata = {
     harInntektSomSelvstendig: boolean;
     harFlereVirksomheter?: boolean;
     virksomhet?: Virksomhet;
-    timerPerUke?: Duration;
+    timerPerUke?: ISODuration;
 };
 
 export type ArbeidssituasjonSøknadsdata = {

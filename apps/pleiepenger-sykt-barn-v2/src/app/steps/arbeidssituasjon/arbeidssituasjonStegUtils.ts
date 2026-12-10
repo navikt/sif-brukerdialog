@@ -1,7 +1,15 @@
 import type { ArbeidssituasjonSøknadsdata } from '@app/types/ArbeidssituasjonSoknadsdata';
 import type { Arbeidsgivere } from '@sif/api/k9-brukerdialog-prosessering';
 import { YesOrNo } from '@sif/rhf';
-import { dateToISODate, ISODate, ISODateToDate, yesOrNoToBoolean } from '@sif/utils';
+import {
+    dateToISODate,
+    durationToISODuration,
+    ISODate,
+    ISODateToDate,
+    ISODuration,
+    ISODurationToDuration,
+    yesOrNoToBoolean,
+} from '@sif/utils';
 
 import {
     AnsattFormValue,
@@ -14,6 +22,7 @@ import {
 const yes = (value?: YesOrNo) => value === YesOrNo.YES;
 // Ubesvart er undefined i v2, ikke YesOrNo.UNANSWERED som getYesOrNoFromBoolean gir
 const toYesOrNo = (value?: boolean) => (value === undefined ? undefined : value ? YesOrNo.YES : YesOrNo.NO);
+const toFormDuration = (duration?: ISODuration) => (duration ? ISODurationToDuration(duration) : undefined);
 
 export const getStartdatoForNySomFrilanser = (søknadsperiodeStart: ISODate): ISODate => {
     const dato = ISODateToDate(søknadsperiodeStart);
@@ -209,7 +218,7 @@ export const toArbeidssituasjonFormValues = (data?: ArbeidssituasjonSøknadsdata
             organisasjonsnummer: forhold.organisasjonsnummer,
             erAnsatt: toYesOrNo(forhold.erAnsatt),
             sluttetFørSøknadsperiode: toYesOrNo(forhold.sluttetFørSøknadsperiode),
-            timerPerUke: forhold.timerPerUke,
+            timerPerUke: toFormDuration(forhold.timerPerUke),
             ansettelsesperioder: forhold.ansettelsesperioder,
         })),
         frilans: {
@@ -220,13 +229,13 @@ export const toArbeidssituasjonFormValues = (data?: ArbeidssituasjonSøknadsdata
             startdato: frilans.startdato,
             erFortsattFrilanser: toYesOrNo(frilans.jobberFortsattSomFrilans),
             sluttdato: frilans.sluttdato,
-            timerPerUke: frilans.timerPerUke,
+            timerPerUke: toFormDuration(frilans.timerPerUke),
         },
         selvstendig: {
             harHattInntektSomSN: toYesOrNo(selvstendig.harInntektSomSelvstendig),
             harFlereVirksomheter: toYesOrNo(selvstendig.harFlereVirksomheter),
             virksomhet: selvstendig.virksomhet,
-            timerPerUke: selvstendig.timerPerUke,
+            timerPerUke: toFormDuration(selvstendig.timerPerUke),
         },
         omsorgsstønad: {
             mottarOmsorgsstønad: toYesOrNo(omsorgsstønad.mottarOmsorgsstønad),
@@ -235,7 +244,7 @@ export const toArbeidssituasjonFormValues = (data?: ArbeidssituasjonSøknadsdata
             startdato: omsorgsstønad.startdato,
             slutterUnderveis: toYesOrNo(omsorgsstønad.slutterUnderveis),
             sluttdato: omsorgsstønad.sluttdato,
-            antallTimer: omsorgsstønad.antallTimerIUken,
+            antallTimer: toFormDuration(omsorgsstønad.antallTimerIUken),
         },
         fosterhjemsgodtgjørelse: {
             mottarFosterhjemsgodtgjørelse: toYesOrNo(fosterhjem.mottarFosterhjemsgodtgjørelse),
@@ -282,7 +291,7 @@ export const toArbeidssituasjonSøknadsdata = (
             erAnsatt: yes(forhold.erAnsatt),
             sluttetFørSøknadsperiode:
                 forhold.erAnsatt === YesOrNo.NO ? yesOrNoToBoolean(forhold.sluttetFørSøknadsperiode) : undefined,
-            timerPerUke: forhold.timerPerUke,
+            timerPerUke: forhold.timerPerUke ? durationToISODuration(forhold.timerPerUke) : undefined,
             ansettelsesperioder: forhold.ansettelsesperioder,
         })),
         frilans: {
@@ -293,18 +302,20 @@ export const toArbeidssituasjonSøknadsdata = (
             startdato: frilans.startdato,
             jobberFortsattSomFrilans: yesOrNoToBoolean(frilans.erFortsattFrilanser),
             sluttdato: frilans.sluttdato,
-            timerPerUke: frilans.timerPerUke,
+            timerPerUke: frilans.timerPerUke ? durationToISODuration(frilans.timerPerUke) : undefined,
         },
         selvstendig: {
             harInntektSomSelvstendig: yes(selvstendig.harHattInntektSomSN),
             harFlereVirksomheter: yesOrNoToBoolean(selvstendig.harFlereVirksomheter),
             virksomhet: selvstendig.virksomhet,
-            timerPerUke: selvstendig.timerPerUke,
+            timerPerUke: selvstendig.timerPerUke ? durationToISODuration(selvstendig.timerPerUke) : undefined,
         },
         omsorgsstønad: {
             mottarOmsorgsstønad: yes(omsorgsstønad.mottarOmsorgsstønad),
             mottarHelePerioden: yesOrNoToBoolean(omsorgsstønad.mottarOmsorgsstønadIHelePerioden),
-            antallTimerIUken: omsorgsstønad.antallTimer,
+            antallTimerIUken: omsorgsstønad.antallTimer
+                ? durationToISODuration(omsorgsstønad.antallTimer)
+                : undefined,
             starterUndeveis: yesOrNoToBoolean(omsorgsstønad.starterUndeveis),
             startdato: omsorgsstønad.startdato,
             slutterUnderveis: yesOrNoToBoolean(omsorgsstønad.slutterUnderveis),

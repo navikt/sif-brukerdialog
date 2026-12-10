@@ -10,7 +10,7 @@ import {
     UtenlandskNæringstype,
     UtenlandsoppholdÅrsak,
 } from '@sif/soknad-forms';
-import { dateToISODate } from '@sif/utils';
+import { createISODate, createISODuration } from '@sif/utils';
 import { describe, expect, it } from 'vitest';
 
 import { søknadsdataToSøknadDTO } from '../soknadsdataToSoknadDTO';
@@ -19,7 +19,7 @@ const søker: Søker = {
     aktørId: '123',
     etternavn: 'Søker',
     fornavn: 'Sigrid',
-    fødselsdato: dateToISODate('1990-01-01'),
+    fødselsdato: createISODate('1990-01-01'),
     fødselsnummer: '00000000000',
 };
 
@@ -31,12 +31,12 @@ const søknadsdata = (): Søknadsdata => ({
             aktørId: '2811762539343',
             fornavn: 'Test',
             etternavn: 'Barn',
-            fødselsdato: dateToISODate('2020-01-01'),
+            fødselsdato: createISODate('2020-01-01'),
         },
     },
     [SøknadStepId.TIDSROM]: {
-        fraOgMed: dateToISODate('2026-12-01'),
-        tilOgMed: dateToISODate('2026-12-10'),
+        fraOgMed: createISODate('2026-12-01'),
+        tilOgMed: createISODate('2026-12-10'),
         utenlandsoppholdIPerioden: { skalOppholdeSegIUtlandetIPerioden: false, opphold: [] },
         ferieuttakIPerioden: { skalTaUtFerieIPerioden: false, ferieuttak: [] },
     },
@@ -82,7 +82,7 @@ const aktivArbeidsgiver = {
     navn: 'Aktiv arbeidsgiver',
     organisasjonsnummer: '999999999',
     erAnsatt: true,
-    timerPerUke: { hours: '37', minutes: '30' },
+    timerPerUke: createISODuration('PT37H30M'),
 };
 
 const arbeidstid: Søknadsdata[SøknadStepId.ARBEIDSTID] = {
@@ -137,7 +137,7 @@ describe('søknadsdataToSøknadDTO', () => {
             omsorgsstønad: {
                 mottarOmsorgsstønad: true,
                 mottarHelePerioden: true,
-                antallTimerIUken: { hours: '10', minutes: '0' },
+                antallTimerIUken: createISODuration('PT10H0M'),
             },
             fosterhjemsgodtgjørelse: {
                 mottarFosterhjemsgodtgjørelse: true,
@@ -150,16 +150,16 @@ describe('søknadsdataToSøknadDTO', () => {
             omsorgsstønad: {
                 mottarOmsorgsstønad: true,
                 mottarHelePerioden: false,
-                antallTimerIUken: { hours: '10', minutes: '0' },
-                startdato: dateToISODate('2026-12-02'),
-                sluttdato: dateToISODate('2026-12-08'),
+                antallTimerIUken: createISODuration('PT10H0M'),
+                startdato: createISODate('2026-12-02'),
+                sluttdato: createISODate('2026-12-08'),
             },
             fosterhjemsgodtgjørelse: {
                 mottarFosterhjemsgodtgjørelse: true,
                 erFrikjøptFraJobb: false,
                 mottarHelePerioden: false,
-                startdato: dateToISODate('2026-12-02'),
-                sluttdato: dateToISODate('2026-12-08'),
+                startdato: createISODate('2026-12-02'),
+                sluttdato: createISODate('2026-12-08'),
             },
         },
     ])(
@@ -189,8 +189,8 @@ describe('søknadsdataToSøknadDTO', () => {
                 relasjonTilBarnetBeskrivelse: 'Besteforelder',
             },
             [SøknadStepId.TIDSROM]: {
-                fraOgMed: dateToISODate('2026-12-01'),
-                tilOgMed: dateToISODate('2026-12-31'),
+                fraOgMed: createISODate('2026-12-01'),
+                tilOgMed: createISODate('2026-12-31'),
                 utenlandsoppholdIPerioden: {
                     skalOppholdeSegIUtlandetIPerioden: true,
                     opphold: [
@@ -200,8 +200,8 @@ describe('søknadsdataToSøknadDTO', () => {
                             erUtenforEØS: false,
                             erSammenMedBarnet: true,
                             landkode: 'SWE',
-                            fom: dateToISODate('2026-12-02'),
-                            tom: dateToISODate('2026-12-04'),
+                            fom: createISODate('2026-12-02'),
+                            tom: createISODate('2026-12-04'),
                         },
                         {
                             id: 'utenfor-eøs',
@@ -209,14 +209,14 @@ describe('søknadsdataToSøknadDTO', () => {
                             erUtenforEØS: true,
                             erSammenMedBarnet: true,
                             landkode: 'USA',
-                            fom: dateToISODate('2026-12-14'),
-                            tom: dateToISODate('2026-12-18'),
+                            fom: createISODate('2026-12-14'),
+                            tom: createISODate('2026-12-18'),
                             erBarnetInnlagt: true,
                             barnInnlagtPerioder: [
                                 {
                                     id: 'innlagt',
-                                    fom: dateToISODate('2026-12-15'),
-                                    tom: dateToISODate('2026-12-16'),
+                                    fom: createISODate('2026-12-15'),
+                                    tom: createISODate('2026-12-16'),
                                 },
                             ],
                             årsak: UtenlandsoppholdÅrsak.INNLAGT_DEKKET_NORGE,
@@ -225,7 +225,13 @@ describe('søknadsdataToSøknadDTO', () => {
                 },
                 ferieuttakIPerioden: {
                     skalTaUtFerieIPerioden: true,
-                    ferieuttak: [{ id: 'ferie', from: dateToISODate('2026-12-21'), to: dateToISODate('2026-12-23') }],
+                    ferieuttak: [
+                        {
+                            id: 'ferie',
+                            from: createISODate('2026-12-21'),
+                            to: createISODate('2026-12-23'),
+                        },
+                    ],
                 },
             },
             [SøknadStepId.ARBEIDSSITUASJON]: {
@@ -235,29 +241,29 @@ describe('søknadsdataToSøknadDTO', () => {
                     type: 'FRILANS_HONORAR',
                     misterHonorar: true,
                     startetFørSisteTreHeleMåneder: false,
-                    startdato: dateToISODate('2026-10-01'),
+                    startdato: createISODate('2026-10-01'),
                     jobberFortsattSomFrilans: false,
-                    sluttdato: dateToISODate('2026-12-20'),
-                    timerPerUke: { hours: '10', minutes: '0' },
+                    sluttdato: createISODate('2026-12-20'),
+                    timerPerUke: createISODuration('PT10H0M'),
                 },
                 selvstendig: {
                     harInntektSomSelvstendig: true,
                     harFlereVirksomheter: true,
-                    timerPerUke: { hours: '7', minutes: '30' },
+                    timerPerUke: createISODuration('PT7H30M'),
                     virksomhet: {
                         id: 'virksomhet',
                         næringstype: Næringstype.FISKE,
                         fiskerErPåBladB: YesOrNo.YES,
-                        fom: dateToISODate('2020-01-01'),
+                        fom: createISODate('2020-01-01'),
                         erPågående: true,
                         næringsinntekt: 500000,
                         navnPåVirksomheten: 'Fisk AS',
                         registrertINorge: YesOrNo.NO,
                         registrertILand: 'DNK',
                         harBlittYrkesaktivILøpetAvDeTreSisteFerdigliknedeÅrene: YesOrNo.YES,
-                        blittYrkesaktivDato: dateToISODate('2021-01-01'),
+                        blittYrkesaktivDato: createISODate('2021-01-01'),
                         hattVarigEndringAvNæringsinntektSiste4Kalenderår: YesOrNo.YES,
-                        varigEndringINæringsinntekt_dato: dateToISODate('2025-01-01'),
+                        varigEndringINæringsinntekt_dato: createISODate('2025-01-01'),
                         varigEndringINæringsinntekt_inntektEtterEndring: 600000,
                         varigEndringINæringsinntekt_forklaring: 'Større båt',
                         harRegnskapsfører: YesOrNo.YES,
@@ -270,8 +276,8 @@ describe('søknadsdataToSøknadDTO', () => {
                 opptjeningIUtlandet: [
                     {
                         id: 'opptjening',
-                        fom: dateToISODate('2026-01-01'),
-                        tom: dateToISODate('2026-06-30'),
+                        fom: createISODate('2026-01-01'),
+                        tom: createISODate('2026-06-30'),
                         landkode: 'DEU',
                         opptjeningType: OpptjeningAktivitet.ARBEIDSTAKER,
                         navn: 'Arbeidsgiver GmbH',
@@ -284,7 +290,7 @@ describe('søknadsdataToSøknadDTO', () => {
                         navnPåVirksomheten: 'Dagmamma AB',
                         identifikasjonsnummer: '556677',
                         land: 'SWE',
-                        fraOgMed: dateToISODate('2025-01-01'),
+                        fraOgMed: createISODate('2025-01-01'),
                         erPågående: true,
                     },
                 ],
@@ -300,9 +306,9 @@ describe('søknadsdataToSøknadDTO', () => {
                                 type: 'ULIKE_UKER_TIMER',
                                 arbeidsuker: [
                                     {
-                                        fraOgMed: dateToISODate('2026-12-01'),
-                                        tilOgMed: dateToISODate('2026-12-06'),
-                                        timer: { hours: '20', minutes: '0' },
+                                        fraOgMed: createISODate('2026-12-01'),
+                                        tilOgMed: createISODate('2026-12-06'),
+                                        timer: createISODuration('PT20H0M'),
                                     },
                                 ],
                             },
@@ -311,7 +317,10 @@ describe('søknadsdataToSøknadDTO', () => {
                 ],
                 frilans: {
                     type: 'ARBEIDER_REDUSERT',
-                    redusertArbeid: { type: 'TIMER_I_SNITT_PER_UKE', timerISnittPerUke: { hours: '5', minutes: '0' } },
+                    redusertArbeid: {
+                        type: 'TIMER_I_SNITT_PER_UKE',
+                        timerISnittPerUke: createISODuration('PT5H0M'),
+                    },
                 },
                 selvstendig: { type: 'ARBEIDER_IKKE' },
             },
@@ -330,7 +339,10 @@ describe('søknadsdataToSøknadDTO', () => {
                 utenlandsoppholdSiste12Mnd: [
                     {
                         id: 'siste',
-                        periode: { from: dateToISODate('2026-01-01'), to: dateToISODate('2026-02-01') },
+                        periode: {
+                            from: createISODate('2026-01-01'),
+                            to: createISODate('2026-02-01'),
+                        },
                         landkode: 'ESP',
                         landnavn: 'Spania',
                     },
@@ -339,7 +351,10 @@ describe('søknadsdataToSøknadDTO', () => {
                 utenlandsoppholdNeste12Mnd: [
                     {
                         id: 'neste',
-                        periode: { from: dateToISODate('2027-03-01'), to: dateToISODate('2027-04-01') },
+                        periode: {
+                            from: createISODate('2027-03-01'),
+                            to: createISODate('2027-04-01'),
+                        },
                         landkode: 'ITA',
                         landnavn: 'Italia',
                     },
@@ -360,7 +375,7 @@ describe('søknadsdataToSøknadDTO', () => {
             [SøknadStepId.OPPLYSNINGER_OM_BARNET]: {
                 type: 'annetBarnUtenFnr',
                 barnetsNavn: 'Nyfødt Barn',
-                barnetsFødselsdato: dateToISODate('2026-11-01'),
+                barnetsFødselsdato: createISODate('2026-11-01'),
                 årsakManglerIdentitetsnummer: 'NYFØDT',
                 relasjonTilBarnet: 'MOR',
                 fødselsattest: [vedlegg('fodselsattest')],
@@ -386,12 +401,12 @@ describe('søknadsdataToSøknadDTO', () => {
                 selvstendig: {
                     harInntektSomSelvstendig: true,
                     harFlereVirksomheter: false,
-                    timerPerUke: { hours: '20', minutes: '0' },
+                    timerPerUke: createISODuration('PT20H0M'),
                     virksomhet: {
                         id: 'virksomhet',
                         næringstype: Næringstype.ANNEN,
-                        fom: dateToISODate('2024-01-01'),
-                        tom: dateToISODate('2026-12-31'),
+                        fom: createISODate('2024-01-01'),
+                        tom: createISODate('2026-12-31'),
                         navnPåVirksomheten: 'Konsulent AS',
                         organisasjonsnummer: '999888777',
                         registrertINorge: YesOrNo.YES,
@@ -405,13 +420,16 @@ describe('søknadsdataToSøknadDTO', () => {
                 arbeidsgivere: [],
                 selvstendig: {
                     type: 'ARBEIDER_REDUSERT',
-                    redusertArbeid: { type: 'TIMER_I_SNITT_PER_UKE', timerISnittPerUke: { hours: '10', minutes: '0' } },
+                    redusertArbeid: {
+                        type: 'TIMER_I_SNITT_PER_UKE',
+                        timerISnittPerUke: createISODuration('PT10H0M'),
+                    },
                 },
             },
             [SøknadStepId.OMSORGSTILBUD]: {
                 svarFremtid: 'JA',
                 erLiktHverUke: false,
-                enkeltdager: { [dateToISODate('2026-12-02')]: { hours: '3', minutes: '0' } },
+                enkeltdager: { [createISODate('2026-12-02')]: { hours: '3', minutes: '0' } },
             },
             [SøknadStepId.NATTEVÅK_OG_BEREDSKAP]: nattevåkOgBeredskap,
         };
@@ -464,9 +482,9 @@ describe('søknadsdataToSøknadDTO', () => {
             svarFortid: 'JA',
             erLiktHverUke: false,
             enkeltdager: {
-                [dateToISODate('2026-12-03')]: { hours: '1', minutes: '0' },
-                [dateToISODate('2026-12-02')]: { hours: '2', minutes: '30' },
-                [dateToISODate('2026-12-01')]: { hours: '0', minutes: '0' },
+                [createISODate('2026-12-03')]: { hours: '1', minutes: '0' },
+                [createISODate('2026-12-02')]: { hours: '2', minutes: '30' },
+                [createISODate('2026-12-01')]: { hours: '0', minutes: '0' },
             },
         };
         data[SøknadStepId.NATTEVÅK_OG_BEREDSKAP] = nattevåkOgBeredskap;
