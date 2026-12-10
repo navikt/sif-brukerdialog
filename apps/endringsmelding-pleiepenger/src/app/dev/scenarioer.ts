@@ -90,6 +90,7 @@ export const scenarioer: Scenario[] = [
     {
         name: 'Debug',
         value: 'debug',
+        brukDagensDato: true,
     },
     {
         name: 'Arbeidsaktivitet uten arbeidsgiver',
