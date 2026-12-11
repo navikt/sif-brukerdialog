@@ -1,6 +1,6 @@
 import { createSifFormComponents, datePickerUtils, useSifValidate } from '@sif/rhf';
 import { FormLayout } from '@sif/soknad-ui/components';
-import { dateToISODate, getDateToday } from '@sif/utils';
+import { dateToISODate, getDate99YearsAgo, getDateToday } from '@sif/utils';
 import { getISODateRangeValidator, getRequiredFieldValidator, getStringValidator } from '@sif/validation';
 import { useEffect } from 'react';
 import { FormProvider, useForm, useWatch } from 'react-hook-form';
@@ -74,6 +74,7 @@ export const UtenlandskNæringDialogForm = ({ formId, næring, onValidSubmit }: 
     const navnPåVirksomheten = watch(FormFields.navnPåVirksomheten) || 'virksomheten';
     const erPågående = useWatch({ control: methods.control, name: FormFields.erPågående });
     const maxDate = getDateToday();
+    const minDate = getDate99YearsAgo();
 
     useEffect(() => {
         if (erPågående) {
@@ -163,6 +164,7 @@ export const UtenlandskNæringDialogForm = ({ formId, næring, onValidSubmit }: 
                             fromInputProps={{
                                 name: FormFields.fraOgMed,
                                 label: sifIntl.text('@sifSoknadForms.utenlandskNæring.form.fraOgMed.label'),
+                                minDate,
                                 maxDate,
                                 validate: validateField(
                                     FormFields.fraOgMed,
@@ -183,6 +185,7 @@ export const UtenlandskNæringDialogForm = ({ formId, næring, onValidSubmit }: 
                             toInputProps={{
                                 name: FormFields.tilOgMed,
                                 label: sifIntl.text('@sifSoknadForms.utenlandskNæring.form.tilOgMed.label'),
+                                minDate,
                                 maxDate,
                                 inputDisabled: erPågående,
                                 validate: erPågående
