@@ -313,6 +313,10 @@ const { lagre } = useMellomlagring();
 await lagre();
 ```
 
+Send `stepId` til `useMellomlagring(stepId)` hvis hooken kalles utenfor `SøknadStep`-konteksten, for eksempel i komponenten som selv returnerer `<SøknadStep>`. Da gjenopptas søknaden på steget brukeren lagret fra.
+
+Hvis sletting feiler når brukeren velger «Start på nytt» fra feilsiden, beholdes søknaden og brukeren kan prøve igjen.
+
 ### Innsending
 
 ```tsx
