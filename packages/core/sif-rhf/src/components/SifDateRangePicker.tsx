@@ -79,14 +79,14 @@ export function SifDateRangePicker<T extends FieldValues>({
                     {...fromInputProps}
                     maxDate={resolvedFromMaxDate}
                     dropdownCaption={
-                        dropdownCaption ?? getDateRangeDropdownCaption(fromInputProps.minDate, fromInputProps.maxDate)
+                        dropdownCaption ?? getDateRangeDropdownCaption(fromInputProps.minDate, resolvedFromMaxDate)
                     }
                 />
                 <SifDatepicker<T>
                     {...toInputProps}
                     minDate={resolvedToMinDate}
                     dropdownCaption={
-                        dropdownCaption ?? getDateRangeDropdownCaption(toInputProps.minDate, toInputProps.maxDate)
+                        dropdownCaption ?? getDateRangeDropdownCaption(resolvedToMinDate, toInputProps.maxDate)
                     }
                 />
             </HStack>
