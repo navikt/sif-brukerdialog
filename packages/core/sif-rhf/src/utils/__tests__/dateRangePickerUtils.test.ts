@@ -1,7 +1,20 @@
 import { ISODate } from '@sif/utils';
 import { describe, expect, it } from 'vitest';
 
-import { getDateRangeMaxDate, getDateRangeMinDate } from '../dateRangePickerUtils';
+import { getDateRangeDropdownCaption, getDateRangeMaxDate, getDateRangeMinDate } from '../dateRangePickerUtils';
+
+describe('Måneds- og årsmeny', () => {
+    it.each([
+        ['2024-01-01', '2026-01-01', false],
+        ['2024-01-01', '2026-01-02', true],
+        [undefined, '2026-01-02', false],
+        ['2024-01-01', undefined, false],
+    ] as const)('gir %s til %s menyvisning %s', (minDate, maxDate, expected) => {
+        expect(getDateRangeDropdownCaption(minDate as ISODate | undefined, maxDate as ISODate | undefined)).toBe(
+            expected,
+        );
+    });
+});
 
 describe('getDateRangeMaxDate', () => {
     it('returns undefined when both arguments are undefined', () => {

@@ -4,7 +4,7 @@ import { ReactNode, useEffect, useRef } from 'react';
 import { FieldValues, Path, useFormContext } from 'react-hook-form';
 
 import { datePickerUtils } from '../utils';
-import { getDateRangeMaxDate, getDateRangeMinDate } from '../utils/dateRangePickerUtils';
+import { getDateRangeDropdownCaption, getDateRangeMaxDate, getDateRangeMinDate } from '../utils/dateRangePickerUtils';
 import { DatepickerLimitations, SifDatepicker } from './SifDatepicker';
 import { SifInputGroup } from './SifInputGroup';
 
@@ -75,8 +75,20 @@ export function SifDateRangePicker<T extends FieldValues>({
         <SifInputGroup name={name} legend={legend} hideLegend={hideLegend}>
             {description}
             <HStack gap="space-16" wrap>
-                <SifDatepicker<T> {...fromInputProps} maxDate={resolvedFromMaxDate} dropdownCaption={dropdownCaption} />
-                <SifDatepicker<T> {...toInputProps} minDate={resolvedToMinDate} dropdownCaption={dropdownCaption} />
+                <SifDatepicker<T>
+                    {...fromInputProps}
+                    maxDate={resolvedFromMaxDate}
+                    dropdownCaption={
+                        dropdownCaption ?? getDateRangeDropdownCaption(fromInputProps.minDate, fromInputProps.maxDate)
+                    }
+                />
+                <SifDatepicker<T>
+                    {...toInputProps}
+                    minDate={resolvedToMinDate}
+                    dropdownCaption={
+                        dropdownCaption ?? getDateRangeDropdownCaption(toInputProps.minDate, toInputProps.maxDate)
+                    }
+                />
             </HStack>
         </SifInputGroup>
     );
