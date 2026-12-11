@@ -95,12 +95,14 @@ To flagg med fast betydning i alle apper:
 ```ts
 /** Bygget hostes på GitHub Pages: HashRouter, BASE_URL-navigasjon, SIF-lenke. Impliserer normalt __IS_DEMO__. */
 declare const __IS_GITHUB_PAGES__: boolean;
-/** Demo-UI og mock-scenarioer (f.eks. ScenarioHeader, DemoInfoAlert, .demoMode). Kun true på GitHub Pages og lokalt i dev – aldri i prod, e2e eller test. */
+/** Demo- og scenariotilstand (f.eks. ScenarioHeader og mock-scenarioer). */
 declare const __IS_DEMO__: boolean;
 ```
 
 - `__IS_GITHUB_PAGES__` styrer **hosting**: router, hard navigasjon, MSW-sti.
-- `__IS_DEMO__` styrer **demo-UI**: `ScenarioHeader`, `DemoInfoAlert`, `.demoMode`, mock-scenarioer.
+- `__IS_DEMO__` kan styre lokal scenario- og mocktilstand. Sett den etter om appen skal vise `ScenarioHeader` lokalt.
+- Sett `__IS_DEMO__: true` i demo-configen. En verdi på `true` i dev-configen betyr ikke at alle deler av gh-pages-demoen skal vises lokalt.
+- `DemoInfoAlert` og `DemoWatermark` beskriver at innholdet er en offentlig demo. Monter dem i `DemoAppRouter`, ikke automatisk ved siden av lokal `ScenarioHeader`.
 - Definer begge i **alle** vite- og vitest-configer (også som `false`) og les konstantene direkte — ingen `typeof`-guard eller `isGitHubPages()`-wrapper. Storybook (`@storybook/react-vite`) arver `define` fra `vite.config.ts`.
 - Unntak: `ungdomsytelse-deltaker` kjører Playwright med `__IS_GITHUB_PAGES__: true` og `__IS_DEMO__: false`, derfor sjekker `AppRouter` der `__IS_GITHUB_PAGES__ || __IS_DEMO__`. Ikke kopier dette til nye apper.
 
@@ -140,7 +142,7 @@ gh-pages har ingen server som kan rute på path → **HashRouter kreves**.
 
 ### 7. Demo-markering (obligatorisk — glemmes lett, sjekk eksplisitt før du er ferdig)
 
-Alt fra `@sif/soknad-ui`, vist når `__IS_DEMO__` er true:
+Tre komponenter fra `@sif/soknad-ui` markerer en offentlig gh-pages-demo:
 
 1. **`ScenarioHeader`** — appens egen i `src/demo/ScenarioHeader.tsx` (named export), som bruker
    `ScenarioSelectorHeader` med `isGitHubPages={__IS_GITHUB_PAGES__}` og `appTitle={<AppNavn>App.tittel.nb}`
@@ -155,6 +157,9 @@ To monteringsmønstre:
   `<DemoWatermark enabled={__IS_DEMO__}>` rundt `SoknadApplication`. Se `apps/endringsmelding-pleiepenger/src/app/App.tsx`.
 - **v2 (egen router)**: `src/demo/DemoAppRouter.tsx` med `HashRouter` + `DemoWatermark` + header + alert,
   valgt i `AppRouter` med `__IS_GITHUB_PAGES__`. Se `apps/aktivitetspenger-soknad/src/demo/DemoAppRouter.tsx`.
+
+I v2-apper kan den vanlige grenen i `AppRouter` vise `ScenarioHeader` når `__IS_DEMO__` er true lokalt.
+Behold likevel `DemoInfoAlert` og `DemoWatermark` i `DemoAppRouter`, slik at varsel og vannmerke bare vises i gh-pages-demoen.
 
 **Verifiser visuelt** (`demo:build` + `demo:start`) at header, infoboks og vannmerke vises.
 
@@ -208,7 +213,7 @@ publiserte sider. **Den avledes ikke fra workflowen** — legg derfor inn en ny 
 2. `pnpm build`, `pnpm lint:tsc` og `pnpm test` — bekrefter at `__IS_GITHUB_PAGES__`/`__IS_DEMO__` er definert i alle configer
 3. Sjekk `dist-demo/index.html`: `PUBLIC_PATH` og `src="/sif-brukerdialog/<app-navn>/assets/…"` er riktige, og `mockServiceWorker.js` ligger i `dist-demo/`
 4. Grep i `src/` etter hver nøkkel du overstyret i `demoAppSettings` — bekreft at den faktisk leses
-5. `ScenarioHeader`, `DemoInfoAlert` og `DemoWatermark` er montert bak `__IS_DEMO__` (punkt 7)
+5. `ScenarioHeader`, `DemoInfoAlert` og `DemoWatermark` vises i gh-pages-demoen; en eventuell lokal `ScenarioHeader` kan vises alene
 6. Deploy kjøres kun manuelt: Actions → «Build and deploy gh-pages» → «Run workflow», med branch du vil bygge fra
 
 ## Vanlige feil
