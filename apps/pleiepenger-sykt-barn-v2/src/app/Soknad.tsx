@@ -20,7 +20,7 @@ import {
     OmsorgstilbudSteg,
     OpplysningerOmBarnetSteg,
     OppsummeringSteg,
-    TidsromSteg,
+    SøknadsperiodeSteg,
 } from './steps';
 
 export const Søknad = () => {
@@ -58,7 +58,7 @@ export const Søknad = () => {
                         path={søknadStepConfig[SøknadStepId.OPPLYSNINGER_OM_BARNET].route}
                         element={<OpplysningerOmBarnetSteg />}
                     />
-                    <Route path={søknadStepConfig[SøknadStepId.TIDSROM].route} element={<TidsromSteg />} />
+                    <Route path={søknadStepConfig[SøknadStepId.SOKNADSPERIODE].route} element={<SøknadsperiodeSteg />} />
                     <Route
                         path={søknadStepConfig[SøknadStepId.ARBEIDSSITUASJON].route}
                         element={<ArbeidssituasjonSteg />}

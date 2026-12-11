@@ -8,13 +8,13 @@ import {
     gåTilMedlemskap,
     gåTilNattevåkOgBeredskap,
     gåTilOmsorgstilbud,
-    gåTilTidsrom,
+    gåTilSøknadsperiode,
     gåVidere,
 } from '../utils/soknadsflyt';
 import { testAccessibility } from '../utils/testAccessibility';
 
-test('tidsrom rydder utenlandsopphold når svaret endres til nei', async ({ page }) => {
-    await gåTilTidsrom(page);
+test('søknadsperiode rydder utenlandsopphold når svaret endres til nei', async ({ page }) => {
+    await gåTilSøknadsperiode(page);
     await page.getByLabel('Fra og med', { exact: true }).fill('01.06.2026');
     await page.getByLabel('Til og med', { exact: true }).fill('30.06.2026');
     await page

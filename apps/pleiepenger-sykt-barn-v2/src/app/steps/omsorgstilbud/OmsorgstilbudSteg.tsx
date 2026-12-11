@@ -1,7 +1,7 @@
 import { AppText, useAppIntl } from '@app/i18n';
 import { OmsorgstilbudSøknadsdata } from '@app/types/OmsorgstilbudSoknadsdata';
+import { SøknadsperiodeSøknadsdata } from '@app/types/SøknadsperiodeSoknadsdata';
 import { SøknadStepId } from '@app/types/SoknadStepId';
-import { TidsromSøknadsdata } from '@app/types/TidsromSoknadsdata';
 import { BodyShort, Box, Heading, ReadMore } from '@navikt/ds-react';
 import { createSifFormComponents, SifInputGroup, useSifValidate, YesOrNo } from '@sif/rhf';
 import { SøknadStep, SøknadStepForm, useSøknadStepForm, useStepData } from '@sif/soknad-app';
@@ -34,31 +34,31 @@ const timePerDagValidator = getTimeValidator({
 });
 
 export const OmsorgstilbudSteg = () => {
-    const { lagretData: tidsrom } = useStepData<TidsromSøknadsdata>(SøknadStepId.TIDSROM);
-    return tidsrom ? <OmsorgstilbudStegContent tidsrom={tidsrom} /> : null;
+    const { lagretData: søknadsperiode } = useStepData<SøknadsperiodeSøknadsdata>(SøknadStepId.SOKNADSPERIODE);
+    return søknadsperiode ? <OmsorgstilbudStegContent søknadsperiode={søknadsperiode} /> : null;
 };
 
-const OmsorgstilbudStegContent = ({ tidsrom }: { tidsrom: TidsromSøknadsdata }) => {
+const OmsorgstilbudStegContent = ({ søknadsperiode }: { søknadsperiode: SøknadsperiodeSøknadsdata }) => {
     const { text } = useAppIntl();
     const { validateField } = useSifValidate('omsorgstilbudForm');
     const dagensDato = getDagensDatoIOslo();
-    const periodeType = getOmsorgstilbudPeriodeType(tidsrom, dagensDato);
+    const periodeType = getOmsorgstilbudPeriodeType(søknadsperiode, dagensDato);
     const { methods, onSubmit } = useSøknadStepForm<OmsorgstilbudSøknadsdata, OmsorgstilbudFormValues>({
         stepId,
-        toFormValues: (data) => cleanupOmsorgstilbudFormValues(toOmsorgstilbudFormValues(data), tidsrom, dagensDato),
-        fromDraft: (draft) => cleanupOmsorgstilbudFormValues(draft, tidsrom, dagensDato),
+        toFormValues: (data) => cleanupOmsorgstilbudFormValues(toOmsorgstilbudFormValues(data), søknadsperiode, dagensDato),
+        fromDraft: (draft) => cleanupOmsorgstilbudFormValues(draft, søknadsperiode, dagensDato),
         toSøknadsdata: (values) =>
-            toOmsorgstilbudSøknadsdata(cleanupOmsorgstilbudFormValues(values, tidsrom, dagensDato)),
+            toOmsorgstilbudSøknadsdata(cleanupOmsorgstilbudFormValues(values, søknadsperiode, dagensDato)),
     });
     const values = methods.watch();
     const harFortid = periodeType !== 'fremtid';
     const harFremtid = periodeType !== 'fortid';
     const periodeFortidOgFremtid = periodeType === 'fortidOgFremtid';
     const visTid = skalViseErLiktHverUke(values, periodeType);
-    const inkluderFastPlan = harLangNokPeriodeForFastPlan(tidsrom);
+    const inkluderFastPlan = harLangNokPeriodeForFastPlan(søknadsperiode);
     const visErLiktHverUke = visTid && inkluderFastPlan;
     const visEnkeltdager = visTid && (!inkluderFastPlan || values.erLiktHverUke === YesOrNo.NO);
-    const omsorgstilbudPeriode = getOmsorgstilbudPeriode(tidsrom, values, dagensDato);
+    const omsorgstilbudPeriode = getOmsorgstilbudPeriode(søknadsperiode, values, dagensDato);
     const erLiktHverUkeTekstVariant = getErLiktHverUkeTekstVariant(values);
     const fremtidUsikker = values.erIOmsorgstilbudFremtid === OmsorgstilbudFremtidSvar.DO_NOT_KNOW;
     const visUsikkerMelding =

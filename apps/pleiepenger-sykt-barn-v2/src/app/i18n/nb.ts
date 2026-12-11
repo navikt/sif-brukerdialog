@@ -8,7 +8,7 @@ import { nattevåkOgBeredskapMessages_nb } from '../steps/nattevåk-og-beredskap
 import { omsorgstilbudMessages_nb } from '../steps/omsorgstilbud/i18n/nb';
 import { omBarnetMessages_nb } from '../steps/opplysninger-om-barnet/i18n/nb';
 import { oppsummeringStegMessages_nb } from '../steps/oppsummering/i18n/nb';
-import { tidsromMessages_nb } from '../steps/tidsrom/i18n/nb';
+import { søknadsperiodeMessages_nb } from '../steps/søknadsperiode/i18n/nb';
 
 export const appMessages_nb = {
     ...kvitteringPageMessages_nb,
@@ -21,7 +21,7 @@ export const appMessages_nb = {
     ...omBarnetMessages_nb,
     ...omsorgstilbudMessages_nb,
     ...oppsummeringStegMessages_nb,
-    ...tidsromMessages_nb,
+    ...søknadsperiodeMessages_nb,
     'application.title': 'Søknad om pleiepenger for sykt barn',
     'page.velkommen.guide.ingress': 'Velkommen til søknad om pleiepenger for sykt barn.',
     'page.velkommen.guide.tekst.1':
@@ -29,7 +29,7 @@ export const appMessages_nb = {
     'page.velkommen.guide.tekst.2':
         'Når søknaden gjelder et barn, må barnet ha vært til behandling/utredning i sykehus, eller en annen spesialisthelsetjeneste. Gjelder søknaden en person over 18 år, må personen være utviklingshemmet og svært alvorlig syk.',
     'step.opplysninger-om-barnet.title': 'Barn',
-    'step.tidsrom.title': 'Perioden med pleiepenger',
+    'step.søknadsperiode.title': 'Perioden med pleiepenger',
     'step.arbeidssituasjon.title': 'Arbeidssituasjonen din',
     'step.arbeidstid.title': 'Jobb i søknadsperioden',
     'step.omsorgstilbud.title': 'Omsorgstilbud i søknadsperioden',

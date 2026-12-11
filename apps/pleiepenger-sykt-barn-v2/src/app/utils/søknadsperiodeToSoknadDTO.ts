@@ -1,6 +1,6 @@
-import { TidsromSøknadsdata } from '@app/types/TidsromSoknadsdata';
+import { SøknadsperiodeSøknadsdata } from '@app/types/SøknadsperiodeSoknadsdata';
 import { getCountryName } from '@sif/utils';
-export const tidsromToSoknadDTO = (data: TidsromSøknadsdata, locale: 'nb' | 'nn') => ({
+export const søknadsperiodeToSoknadDTO = (data: SøknadsperiodeSøknadsdata, locale: 'nb' | 'nn') => ({
     fraOgMed: data.fraOgMed,
     tilOgMed: data.tilOgMed,
     utenlandsoppholdIPerioden: {

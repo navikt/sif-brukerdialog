@@ -1,8 +1,8 @@
 import { type AppIntlShape, AppText, useAppIntl } from '@app/i18n';
 import type { ArbeidssituasjonSøknadsdata } from '@app/types/ArbeidssituasjonSoknadsdata';
 import type { ArbeidstidSøknadsdata } from '@app/types/ArbeidstidSoknadsdata';
+import type { SøknadsperiodeSøknadsdata } from '@app/types/SøknadsperiodeSoknadsdata';
 import { SøknadStepId } from '@app/types/SoknadStepId';
-import type { TidsromSøknadsdata } from '@app/types/TidsromSoknadsdata';
 import { BodyLong, Button, Heading, HStack, Modal } from '@navikt/ds-react';
 import {
     CustomAnalyticsEvents,
@@ -42,22 +42,22 @@ const getTittel = ({ text }: AppIntlShape, aktivitet: ArbeidstidAktivitet): stri
 
 export const ArbeidstidSteg = () => {
     const { lagretData: arbeidssituasjon } = useStepData<ArbeidssituasjonSøknadsdata>(SøknadStepId.ARBEIDSSITUASJON);
-    const { lagretData: tidsrom } = useStepData<TidsromSøknadsdata>(SøknadStepId.TIDSROM);
-    return arbeidssituasjon && tidsrom ? (
-        <ArbeidstidStegContent arbeidssituasjon={arbeidssituasjon} tidsrom={tidsrom} />
+    const { lagretData: søknadsperiode } = useStepData<SøknadsperiodeSøknadsdata>(SøknadStepId.SOKNADSPERIODE);
+    return arbeidssituasjon && søknadsperiode ? (
+        <ArbeidstidStegContent arbeidssituasjon={arbeidssituasjon} søknadsperiode={søknadsperiode} />
     ) : null;
 };
 
 const ArbeidstidStegContent = ({
     arbeidssituasjon,
-    tidsrom,
+    søknadsperiode,
 }: {
     arbeidssituasjon: ArbeidssituasjonSøknadsdata;
-    tidsrom: TidsromSøknadsdata;
+    søknadsperiode: SøknadsperiodeSøknadsdata;
 }) => {
     const appIntl = useAppIntl();
     const { logCustom } = useAnalyticsInstance();
-    const aktiviteter = getArbeidstidAktiviteter(arbeidssituasjon, tidsrom);
+    const aktiviteter = getArbeidstidAktiviteter(arbeidssituasjon, søknadsperiode);
     const [venterPåBekreftelse, setVenterPåBekreftelse] = useState<ArbeidstidFormValues>();
     const { methods, onSubmit } = useSøknadStepForm<ArbeidstidSøknadsdata, ArbeidstidFormValues>({
         stepId,
@@ -65,7 +65,7 @@ const ArbeidstidStegContent = ({
         fromDraft: (draft) => cleanupArbeidstidFormValues(draft, aktiviteter),
         toSøknadsdata: (values) => toArbeidstidSøknadsdata(values, aktiviteter),
     });
-    const søkerFremITid = tidsrom.tilOgMed >= getDagensDatoIOslo();
+    const søkerFremITid = søknadsperiode.tilOgMed >= getDagensDatoIOslo();
 
     const handleSubmit = (formValues: ArbeidstidFormValues) => {
         const data = toArbeidstidSøknadsdata(formValues, aktiviteter);

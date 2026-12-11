@@ -28,7 +28,7 @@ export const MinimaltUtfylt: Story = {
 
 const altUtfyltSøknadsdata = {
     ...storySøknadsdata,
-    [SøknadStepId.TIDSROM]: {
+    [SøknadStepId.SOKNADSPERIODE]: {
         fraOgMed: createISODate('2026-12-01'),
         tilOgMed: createISODate('2026-12-31'),
         utenlandsoppholdIPerioden: {
@@ -248,8 +248,8 @@ export const AltUtfylt: Story = {
 
 const treMånederMedVarierendeOmsorgstilbud = {
     ...storySøknadsdata,
-    [SøknadStepId.TIDSROM]: {
-        ...storySøknadsdata[SøknadStepId.TIDSROM]!,
+    [SøknadStepId.SOKNADSPERIODE]: {
+        ...storySøknadsdata[SøknadStepId.SOKNADSPERIODE]!,
         fraOgMed: createISODate('2026-10-01'),
         tilOgMed: createISODate('2026-12-31'),
     },

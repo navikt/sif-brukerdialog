@@ -64,30 +64,30 @@ const Utenlandsopphold = ({ opphold }: { opphold: SøknadDTO['utenlandsoppholdIP
     );
 };
 
-export const TidsromOppsummering = ({ dto }: { dto: SøknadDTO }) => {
+export const SøknadsperiodeOppsummering = ({ dto }: { dto: SøknadDTO }) => {
     const { navigateToStep } = useStepNavigation();
     return (
         <FormSummary>
             <FormSummary.Header>
                 <FormSummary.Heading level="2">
-                    <AppText id="oppsummeringSteg.tidsrom.header" />
+                    <AppText id="oppsummeringSteg.søknadsperiode.header" />
                 </FormSummary.Heading>
             </FormSummary.Header>
             <FormSummary.Answers>
                 <FormSummary.Answer>
                     <FormSummary.Label>
-                        <AppText id="oppsummeringSteg.tidsrom.periode" />
+                        <AppText id="oppsummeringSteg.søknadsperiode.periode" />
                     </FormSummary.Label>
                     <FormSummary.Value>
                         <AppText
-                            id="oppsummeringSteg.tidsrom.fomTom"
+                            id="oppsummeringSteg.søknadsperiode.fomTom"
                             values={{ fom: dateFormatter.full(dto.fraOgMed), tom: dateFormatter.full(dto.tilOgMed) }}
                         />
                     </FormSummary.Value>
                 </FormSummary.Answer>
                 <FormSummary.Answer>
                     <FormSummary.Label>
-                        <AppText id="oppsummeringSteg.tidsrom.utenlandsopphold" />
+                        <AppText id="oppsummeringSteg.søknadsperiode.utenlandsopphold" />
                     </FormSummary.Label>
                     <FormSummary.Value>
                         <JaNeiSvar
@@ -98,7 +98,7 @@ export const TidsromOppsummering = ({ dto }: { dto: SøknadDTO }) => {
                 {dto.utenlandsoppholdIPerioden.opphold.length > 0 && (
                     <FormSummary.Answer>
                         <FormSummary.Label>
-                            <AppText id="oppsummeringSteg.tidsrom.utenlandsoppholdListe" />
+                            <AppText id="oppsummeringSteg.søknadsperiode.utenlandsoppholdListe" />
                         </FormSummary.Label>
                         <FormSummary.Value>
                             <List>
@@ -117,7 +117,7 @@ export const TidsromOppsummering = ({ dto }: { dto: SøknadDTO }) => {
                     <>
                         <FormSummary.Answer>
                             <FormSummary.Label>
-                                <AppText id="oppsummeringSteg.tidsrom.ferie" />
+                                <AppText id="oppsummeringSteg.søknadsperiode.ferie" />
                             </FormSummary.Label>
                             <FormSummary.Value>
                                 <JaNeiSvar harSvartJa={dto.ferieuttakIPerioden.skalTaUtFerieIPerioden} />
@@ -126,7 +126,7 @@ export const TidsromOppsummering = ({ dto }: { dto: SøknadDTO }) => {
                         {dto.ferieuttakIPerioden.ferieuttak.length > 0 && (
                             <FormSummary.Answer>
                                 <FormSummary.Label>
-                                    <AppText id="oppsummeringSteg.tidsrom.ferieListe" />
+                                    <AppText id="oppsummeringSteg.søknadsperiode.ferieListe" />
                                 </FormSummary.Label>
                                 <FormSummary.Value>
                                     <List>
@@ -148,7 +148,7 @@ export const TidsromOppsummering = ({ dto }: { dto: SøknadDTO }) => {
                     href="#"
                     onClick={(evt) => {
                         evt.preventDefault();
-                        navigateToStep(SøknadStepId.TIDSROM);
+                        navigateToStep(SøknadStepId.SOKNADSPERIODE);
                     }}
                 />
             </FormSummary.Footer>

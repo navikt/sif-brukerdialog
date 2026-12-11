@@ -5,8 +5,8 @@ import type {
     ArbeidsukeSøknadsdata,
 } from '@app/types/ArbeidstidSoknadsdata';
 import type { Søknadsdata } from '@app/types/Soknadsdata';
+import type { SøknadsperiodeSøknadsdata } from '@app/types/SøknadsperiodeSoknadsdata';
 import { SøknadStepId } from '@app/types/SoknadStepId';
-import type { TidsromSøknadsdata } from '@app/types/TidsromSoknadsdata';
 import { YesOrNo } from '@sif/rhf';
 import {
     durationToISODuration,
@@ -26,22 +26,22 @@ import {
     type Periode,
 } from './types';
 
-const avgrensPeriode = (tidsrom: TidsromSøknadsdata, start?: ISODate, slutt?: ISODate): Periode | undefined => {
-    const fraOgMed = start && start > tidsrom.fraOgMed ? start : tidsrom.fraOgMed;
-    const tilOgMed = slutt && slutt < tidsrom.tilOgMed ? slutt : tidsrom.tilOgMed;
+const avgrensPeriode = (søknadsperiode: SøknadsperiodeSøknadsdata, start?: ISODate, slutt?: ISODate): Periode | undefined => {
+    const fraOgMed = start && start > søknadsperiode.fraOgMed ? start : søknadsperiode.fraOgMed;
+    const tilOgMed = slutt && slutt < søknadsperiode.tilOgMed ? slutt : søknadsperiode.tilOgMed;
     return fraOgMed <= tilOgMed ? { fraOgMed, tilOgMed } : undefined;
 };
 
 const getAnsattPeriode = (
     forhold: ArbeidssituasjonSøknadsdata['arbeidsgivere'][number],
-    tidsrom: TidsromSøknadsdata,
+    søknadsperiode: SøknadsperiodeSøknadsdata,
 ): Periode | undefined => {
     if (!forhold.ansettelsesperioder?.length) {
-        return avgrensPeriode(tidsrom);
+        return avgrensPeriode(søknadsperiode);
     }
     const perioder = forhold.ansettelsesperioder
-        .filter(({ ansattTom }) => !ansattTom || ansattTom >= tidsrom.fraOgMed)
-        .map(({ ansattFom }) => avgrensPeriode(tidsrom, ansattFom))
+        .filter(({ ansattTom }) => !ansattTom || ansattTom >= søknadsperiode.fraOgMed)
+        .map(({ ansattFom }) => avgrensPeriode(søknadsperiode, ansattFom))
         .filter((periode): periode is NonNullable<typeof periode> => periode !== undefined);
     if (!perioder.length) {
         return undefined;
@@ -57,7 +57,7 @@ const getAnsattPeriode = (
 
 export const getArbeidstidAktiviteter = (
     arbeidssituasjon: ArbeidssituasjonSøknadsdata,
-    tidsrom: TidsromSøknadsdata,
+    søknadsperiode: SøknadsperiodeSøknadsdata,
 ): ArbeidstidAktivitet[] => {
     const aktiviteter: ArbeidstidAktivitet[] = [];
 
@@ -68,7 +68,7 @@ export const getArbeidstidAktiviteter = (
         ) {
             continue;
         }
-        const periode = getAnsattPeriode(forhold, tidsrom);
+        const periode = getAnsattPeriode(forhold, søknadsperiode);
         if (periode) {
             aktiviteter.push({
                 id: forhold.id,
@@ -87,7 +87,7 @@ export const getArbeidstidAktiviteter = (
         frilans.timerPerUke !== undefined &&
         !(frilans.type === 'HONORAR' && frilans.misterHonorar === false)
     ) {
-        const periode = avgrensPeriode(tidsrom, frilans.startdato, frilans.sluttdato);
+        const periode = avgrensPeriode(søknadsperiode, frilans.startdato, frilans.sluttdato);
         if (periode) {
             aktiviteter.push({
                 id: 'frilans',
@@ -102,9 +102,9 @@ export const getArbeidstidAktiviteter = (
 
     if (selvstendig.harInntektSomSelvstendig && selvstendig.timerPerUke !== undefined) {
         const periode =
-            selvstendig.virksomhet?.tom && selvstendig.virksomhet.tom < tidsrom.fraOgMed
+            selvstendig.virksomhet?.tom && selvstendig.virksomhet.tom < søknadsperiode.fraOgMed
                 ? undefined
-                : avgrensPeriode(tidsrom, selvstendig.virksomhet?.fom);
+                : avgrensPeriode(søknadsperiode, selvstendig.virksomhet?.fom);
         if (periode) {
             aktiviteter.push({
                 id: 'selvstendig',
@@ -164,8 +164,8 @@ export const getArbeidstidAktiviteterFraFormValues = (values: ArbeidstidFormValu
 
 export const skalViseArbeidstid = (søknadsdata: Søknadsdata): boolean => {
     const arbeidssituasjon = søknadsdata[SøknadStepId.ARBEIDSSITUASJON];
-    const tidsrom = søknadsdata[SøknadStepId.TIDSROM];
-    return !!arbeidssituasjon && !!tidsrom && getArbeidstidAktiviteter(arbeidssituasjon, tidsrom).length > 0;
+    const søknadsperiode = søknadsdata[SøknadStepId.SOKNADSPERIODE];
+    return !!arbeidssituasjon && !!søknadsperiode && getArbeidstidAktiviteter(arbeidssituasjon, søknadsperiode).length > 0;
 };
 
 export const getArbeidsukerIPerioden = (periode: Periode): ArbeidsukeInfo[] =>

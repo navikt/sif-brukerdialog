@@ -3,7 +3,7 @@ import { ISODate } from '@sif/utils';
 
 export type UtvidetUtenlandsopphold = Exclude<Utenlandsopphold, { type: 'enkel' }>;
 
-export type TidsromSøknadsdata = {
+export type SøknadsperiodeSøknadsdata = {
     fraOgMed: ISODate;
     tilOgMed: ISODate;
     utenlandsoppholdIPerioden: {

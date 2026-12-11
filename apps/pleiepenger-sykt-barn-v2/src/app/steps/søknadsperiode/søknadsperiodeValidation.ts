@@ -1,4 +1,4 @@
-import type { UtvidetUtenlandsopphold } from '@app/types/TidsromSoknadsdata';
+import type { UtvidetUtenlandsopphold } from '@app/types/SøknadsperiodeSoknadsdata';
 import type { Ferieuttak } from '@sif/soknad-forms';
 import {
     DateRange,

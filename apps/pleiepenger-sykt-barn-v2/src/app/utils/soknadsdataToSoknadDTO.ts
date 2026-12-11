@@ -9,7 +9,7 @@ import { legeerklæringToSoknadDTO } from './legeerklæringToSoknadDTO';
 import { medlemskapToSoknadDTO } from './medlemskapToSoknadDTO';
 import { omBarnetToSøknadDTO } from './omBarnetToSoknadDTO';
 import { omsorgstilbudToSoknadDTO } from './omsorgstilbudToSoknadDTO';
-import { tidsromToSoknadDTO } from './tidsromToSoknadDTO';
+import { søknadsperiodeToSoknadDTO } from './søknadsperiodeToSoknadDTO';
 
 export type SøknadDTO = NonNullable<ReturnType<typeof søknadsdataToSøknadDTO>>;
 
@@ -49,14 +49,14 @@ interface Params {
 
 export const søknadsdataToSøknadDTO = ({ søker, søknadsdata, språk }: Params) => {
     const omBarnet = søknadsdata[SøknadStepId.OPPLYSNINGER_OM_BARNET];
-    const tidsrom = søknadsdata[SøknadStepId.TIDSROM];
+    const søknadsperiode = søknadsdata[SøknadStepId.SOKNADSPERIODE];
     const arbeidssituasjon = søknadsdata[SøknadStepId.ARBEIDSSITUASJON];
     const omsorgstilbud = søknadsdata[SøknadStepId.OMSORGSTILBUD];
     const medlemskap = søknadsdata[SøknadStepId.MEDLEMSKAP];
     const legeerklæring = søknadsdata[SøknadStepId.LEGEERKLÆRING];
     const nattevåkOgBeredskap = søknadsdata[SøknadStepId.NATTEVÅK_OG_BEREDSKAP];
 
-    if (!omBarnet || !tidsrom || !arbeidssituasjon || !omsorgstilbud || !medlemskap || !legeerklæring) {
+    if (!omBarnet || !søknadsperiode || !arbeidssituasjon || !omsorgstilbud || !medlemskap || !legeerklæring) {
         return undefined;
     }
     if (
@@ -71,7 +71,7 @@ export const søknadsdataToSøknadDTO = ({ søker, søknadsdata, språk }: Param
         språk,
         harForståttRettigheterOgPlikter: søknadsdata.harForståttRettigheterOgPlikter === true,
         ...omBarnetToSøknadDTO(omBarnet),
-        ...tidsromToSoknadDTO(tidsrom, språk),
+        ...søknadsperiodeToSoknadDTO(søknadsperiode, språk),
         ...arbeidssituasjonToSoknadDTO(arbeidssituasjon, språk, søknadsdata[SøknadStepId.ARBEIDSTID]),
         omsorgstilbud: omsorgstilbudToSoknadDTO(omsorgstilbud),
         nattevåk: nattevåkOgBeredskap?.nattevåk,

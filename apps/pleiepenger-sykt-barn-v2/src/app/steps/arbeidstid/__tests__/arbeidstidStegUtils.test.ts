@@ -1,5 +1,5 @@
 import type { ArbeidssituasjonSøknadsdata } from '@app/types/ArbeidssituasjonSoknadsdata';
-import type { TidsromSøknadsdata } from '@app/types/TidsromSoknadsdata';
+import type { SøknadsperiodeSøknadsdata } from '@app/types/SøknadsperiodeSoknadsdata';
 import { arbeidssituasjonToSoknadDTO } from '@app/utils/arbeidssituasjonToSoknadDTO';
 import { YesOrNo } from '@sif/rhf';
 import { createISODate, createISODuration } from '@sif/utils';
@@ -13,7 +13,7 @@ import {
 } from '../arbeidstidStegUtils';
 import { ArbeiderIPeriodenSvar } from '../types';
 
-const tidsrom: TidsromSøknadsdata = {
+const søknadsperiode: SøknadsperiodeSøknadsdata = {
     fraOgMed: createISODate('2026-06-01'),
     tilOgMed: createISODate('2026-06-28'),
     utenlandsoppholdIPerioden: { skalOppholdeSegIUtlandetIPerioden: false, opphold: [] },
@@ -52,14 +52,14 @@ const arbeidssituasjon: ArbeidssituasjonSøknadsdata = {
 
 describe('arbeidstidStegUtils', () => {
     it('inkluderer arbeid som overlapper perioden, men ikke honorar uten tap', () => {
-        const aktiviteter = getArbeidstidAktiviteter(arbeidssituasjon, tidsrom);
+        const aktiviteter = getArbeidstidAktiviteter(arbeidssituasjon, søknadsperiode);
 
         expect(aktiviteter.map(({ type }) => type)).toEqual(['ANSATT', 'SELVSTENDIG']);
         expect(aktiviteter.find(({ type }) => type === 'SELVSTENDIG')?.periode.fraOgMed).toBe('2026-06-10');
     });
 
     it('rydder bort arbeidsuker som ikke lenger ligger i perioden', () => {
-        const aktivitet = getArbeidstidAktiviteter(arbeidssituasjon, tidsrom)[0];
+        const aktivitet = getArbeidstidAktiviteter(arbeidssituasjon, søknadsperiode)[0];
         const values = cleanupArbeidstidFormValues(
             {
                 ansatt_arbeidsforhold: [
@@ -85,7 +85,7 @@ describe('arbeidstidStegUtils', () => {
     });
 
     it('mapper lik og varierende arbeidstid likt i steget og i konsistenssjekken', () => {
-        const aktiviteter = getArbeidstidAktiviteter(arbeidssituasjon, tidsrom);
+        const aktiviteter = getArbeidstidAktiviteter(arbeidssituasjon, søknadsperiode);
         const values = cleanupArbeidstidFormValues(
             {
                 ansatt_arbeidsforhold: [

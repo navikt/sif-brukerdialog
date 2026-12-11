@@ -34,7 +34,7 @@ const søknadsdata = (): Søknadsdata => ({
             fødselsdato: createISODate('2020-01-01'),
         },
     },
-    [SøknadStepId.TIDSROM]: {
+    [SøknadStepId.SOKNADSPERIODE]: {
         fraOgMed: createISODate('2026-12-01'),
         tilOgMed: createISODate('2026-12-10'),
         utenlandsoppholdIPerioden: { skalOppholdeSegIUtlandetIPerioden: false, opphold: [] },
@@ -188,7 +188,7 @@ describe('søknadsdataToSøknadDTO', () => {
                 relasjonTilBarnet: 'ANNET',
                 relasjonTilBarnetBeskrivelse: 'Besteforelder',
             },
-            [SøknadStepId.TIDSROM]: {
+            [SøknadStepId.SOKNADSPERIODE]: {
                 fraOgMed: createISODate('2026-12-01'),
                 tilOgMed: createISODate('2026-12-31'),
                 utenlandsoppholdIPerioden: {

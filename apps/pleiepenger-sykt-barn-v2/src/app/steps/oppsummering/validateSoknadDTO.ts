@@ -3,7 +3,7 @@ import { SøknadStepId } from '@app/types/SoknadStepId';
 import type { pleiepengerSyktBarnSoknad } from '@sif/k9-brukerdialog-prosessering-api';
 import { durationToDecimalDuration, type ISODate, ISODurationToDuration, summarizeDurations } from '@sif/utils';
 
-import { søkerKunHelgedager } from '../tidsrom/tidsromValidation';
+import { søkerKunHelgedager } from '../søknadsperiode/søknadsperiodeValidation';
 
 export interface ApiValidationError {
     stepId: SøknadStepId;
@@ -40,8 +40,8 @@ export const validateSøknadDTO = (dto: ValidationData): ApiValidationError[] =>
 
     if (søkerKunHelgedager(dto.fraOgMed, dto.tilOgMed)) {
         errors.push({
-            stepId: SøknadStepId.TIDSROM,
-            messageKey: 'oppsummeringSteg.validering.tidsromKunHelg',
+            stepId: SøknadStepId.SOKNADSPERIODE,
+            messageKey: 'oppsummeringSteg.validering.søknadsperiodeKunHelg',
         });
     }
     if (dto.omsorgstilbud && !isOmsorgstilbudValid(dto.omsorgstilbud)) {

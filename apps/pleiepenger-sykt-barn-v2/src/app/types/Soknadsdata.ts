@@ -5,13 +5,13 @@ import { MedlemskapSøknadsdata } from './MedlemskapSoknadsdata';
 import { NattevåkOgBeredskapSøknadsdata } from './NattevåkOgBeredskapSoknadsdata';
 import { OmBarnetSøknadsdata } from './OmBarnetSoknadsdata';
 import { OmsorgstilbudSøknadsdata } from './OmsorgstilbudSoknadsdata';
+import { SøknadsperiodeSøknadsdata } from './SøknadsperiodeSoknadsdata';
 import { SøknadStepId } from './SoknadStepId';
-import { TidsromSøknadsdata } from './TidsromSoknadsdata';
 
 export type Søknadsdata = {
     harForståttRettigheterOgPlikter?: boolean;
     [SøknadStepId.OPPLYSNINGER_OM_BARNET]?: OmBarnetSøknadsdata;
-    [SøknadStepId.TIDSROM]?: TidsromSøknadsdata;
+    [SøknadStepId.SOKNADSPERIODE]?: SøknadsperiodeSøknadsdata;
     [SøknadStepId.ARBEIDSSITUASJON]?: ArbeidssituasjonSøknadsdata;
     [SøknadStepId.ARBEIDSTID]?: ArbeidstidSøknadsdata;
     [SøknadStepId.OMSORGSTILBUD]?: OmsorgstilbudSøknadsdata;

@@ -1,8 +1,8 @@
 import { AppText } from '@app/i18n';
 import { getAppEnv } from '@app/setup/appEnv';
 import type { ArbeidssituasjonSøknadsdata } from '@app/types/ArbeidssituasjonSoknadsdata';
+import type { SøknadsperiodeSøknadsdata } from '@app/types/SøknadsperiodeSoknadsdata';
 import { SøknadStepId } from '@app/types/SoknadStepId';
-import type { TidsromSøknadsdata } from '@app/types/TidsromSoknadsdata';
 import { BodyLong, Box, InlineMessage, Loader } from '@navikt/ds-react';
 import { useArbeidsgivere } from '@sif/api/k9-brukerdialog-prosessering';
 import { SøknadStep, SøknadStepForm, useSøknadStepForm, useStepData } from '@sif/soknad-app';
@@ -26,8 +26,8 @@ import { ArbeidssituasjonFormValues } from './types';
 const stepId = SøknadStepId.ARBEIDSSITUASJON;
 
 export const ArbeidssituasjonSteg = () => {
-    const { lagretData: tidsrom } = useStepData<TidsromSøknadsdata>(SøknadStepId.TIDSROM);
-    return tidsrom ? <ArbeidssituasjonStegContent fraOgMed={tidsrom.fraOgMed} tilOgMed={tidsrom.tilOgMed} /> : null;
+    const { lagretData: søknadsperiode } = useStepData<SøknadsperiodeSøknadsdata>(SøknadStepId.SOKNADSPERIODE);
+    return søknadsperiode ? <ArbeidssituasjonStegContent fraOgMed={søknadsperiode.fraOgMed} tilOgMed={søknadsperiode.tilOgMed} /> : null;
 };
 
 const ArbeidssituasjonStegContent = ({ fraOgMed, tilOgMed }: { fraOgMed: ISODate; tilOgMed: ISODate }) => {

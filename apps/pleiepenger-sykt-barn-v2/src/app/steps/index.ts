@@ -6,4 +6,4 @@ export { NattevåkOgBeredskapSteg } from './nattevåk-og-beredskap/NattevåkOgBe
 export { OmsorgstilbudSteg } from './omsorgstilbud/OmsorgstilbudSteg';
 export * from './opplysninger-om-barnet/OpplysningerOmBarnetSteg';
 export * from './OppsummeringSteg';
-export * from './tidsrom/TidsromSteg';
+export * from './søknadsperiode/SøknadsperiodeSteg';

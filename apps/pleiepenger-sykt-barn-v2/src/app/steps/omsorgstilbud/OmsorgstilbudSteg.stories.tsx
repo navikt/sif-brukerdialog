@@ -19,8 +19,8 @@ type Story = StoryObj<typeof OmsorgstilbudSteg>;
 const idag = dayjs(getDagensDatoIOslo());
 const storyMedPeriode = (fraOgMed: dayjs.Dayjs, tilOgMed: dayjs.Dayjs): Søknadsdata => ({
     ...storySøknadsdata,
-    [SøknadStepId.TIDSROM]: {
-        ...storySøknadsdata[SøknadStepId.TIDSROM]!,
+    [SøknadStepId.SOKNADSPERIODE]: {
+        ...storySøknadsdata[SøknadStepId.SOKNADSPERIODE]!,
         fraOgMed: dateToISODate(fraOgMed),
         tilOgMed: dateToISODate(tilOgMed),
     },

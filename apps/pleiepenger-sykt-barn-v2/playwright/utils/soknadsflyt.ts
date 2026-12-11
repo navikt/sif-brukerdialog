@@ -5,7 +5,7 @@ import { setNow } from './setNow';
 
 const submit = async (page: Page) => page.locator('button[type="submit"]').click();
 
-export const gåTilTidsrom = async (page: Page) => {
+export const gåTilSøknadsperiode = async (page: Page) => {
     await setNow(page);
     await setScenario(page);
     await page.goto('/');
@@ -17,7 +17,7 @@ export const gåTilTidsrom = async (page: Page) => {
     await expect(page.getByRole('heading', { name: 'Perioden med pleiepenger', exact: true })).toBeVisible();
 };
 
-export const fyllUtTidsrom = async (page: Page) => {
+export const fyllUtSøknadsperiode = async (page: Page) => {
     await page.getByLabel('Fra og med', { exact: true }).fill('01.06.2026');
     await page.getByLabel('Til og med', { exact: true }).fill('30.06.2026');
     await page
@@ -31,8 +31,8 @@ export const fyllUtTidsrom = async (page: Page) => {
 };
 
 export const gåTilArbeidssituasjon = async (page: Page) => {
-    await gåTilTidsrom(page);
-    await fyllUtTidsrom(page);
+    await gåTilSøknadsperiode(page);
+    await fyllUtSøknadsperiode(page);
     await submit(page);
     await expect(page.getByRole('heading', { name: 'Arbeidssituasjonen din', exact: true })).toBeVisible();
 };

@@ -45,7 +45,7 @@ describe('Klikkbar søknadsflyt', () => {
                           harUtenlandskNæring: YesOrNo.NO,
                           harVærtEllerErVernepliktig: YesOrNo.NO,
                       }
-                    : stepId === SøknadStepId.TIDSROM
+                    : stepId === SøknadStepId.SOKNADSPERIODE
                       ? {
                             periodeFra: '2026-06-01',
                             periodeTil: '2026-06-10',
@@ -66,7 +66,7 @@ describe('Klikkbar søknadsflyt', () => {
         }
 
         expect(routes).toEqual([
-            'tidsrom',
+            'soknadsperiode',
             'arbeidssituasjon',
             'omsorgstilbud',
             'medlemskap',
@@ -106,7 +106,7 @@ describe('Klikkbar søknadsflyt', () => {
         const store = createStore();
         store.getState().init({
             versjon: MELLOMLAGRING_VERSJON,
-            resumeStepId: SøknadStepId.TIDSROM,
+            resumeStepId: SøknadStepId.SOKNADSPERIODE,
             søknadsdata: {
                 [SøknadStepId.OPPLYSNINGER_OM_BARNET]: { type: 'registrertBarn', registrertBarn: barn },
             },
@@ -115,8 +115,8 @@ describe('Klikkbar søknadsflyt', () => {
         expect(store.getState().includedSteps[0].completed).toBe(true);
         expect(
             store.getState().commitState(
-                SøknadStepId.TIDSROM,
-                formValuesToSøknadsdata(SøknadStepId.TIDSROM, {
+                SøknadStepId.SOKNADSPERIODE,
+                formValuesToSøknadsdata(SøknadStepId.SOKNADSPERIODE, {
                     periodeFra: '2026-06-01',
                     periodeTil: '2026-06-10',
                     skalOppholdeSegIUtlandetIPerioden: YesOrNo.NO,

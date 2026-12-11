@@ -25,7 +25,7 @@ export const storySøknadsdata: Søknadsdata = {
         type: 'registrertBarn',
         registrertBarn: mockRegistrertBarn,
     },
-    [SøknadStepId.TIDSROM]: {
+    [SøknadStepId.SOKNADSPERIODE]: {
         fraOgMed: storyFraOgMed,
         tilOgMed: storyTilOgMed,
         utenlandsoppholdIPerioden: {

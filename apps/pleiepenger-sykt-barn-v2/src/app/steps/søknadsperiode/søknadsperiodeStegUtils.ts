@@ -1,17 +1,17 @@
-import { TidsromSøknadsdata } from '@app/types/TidsromSoknadsdata';
+import { SøknadsperiodeSøknadsdata } from '@app/types/SøknadsperiodeSoknadsdata';
 import { YesOrNo } from '@sif/rhf';
 import { isISODate } from '@sif/utils';
 
-import { TidsromFormValues } from './types';
+import { SøknadsperiodeFormValues } from './types';
 
-export const cleanupTidsromFormValues = (values: TidsromFormValues): TidsromFormValues => ({
+export const cleanupSøknadsperiodeFormValues = (values: SøknadsperiodeFormValues): SøknadsperiodeFormValues => ({
     ...values,
     utenlandsoppholdIPerioden:
         values.skalOppholdeSegIUtlandetIPerioden === YesOrNo.YES ? values.utenlandsoppholdIPerioden : [],
     ferieuttakIPerioden: values.skalTaUtFerieIPerioden === YesOrNo.YES ? values.ferieuttakIPerioden : [],
 });
 
-export const toTidsromFormValues = (data?: TidsromSøknadsdata): TidsromFormValues => {
+export const toSøknadsperiodeFormValues = (data?: SøknadsperiodeSøknadsdata): SøknadsperiodeFormValues => {
     if (!data) {
         return {};
     }
@@ -27,7 +27,7 @@ export const toTidsromFormValues = (data?: TidsromSøknadsdata): TidsromFormValu
     };
 };
 
-export const toTidsromSøknadsdata = (values: TidsromFormValues): TidsromSøknadsdata | undefined => {
+export const toSøknadsperiodeSøknadsdata = (values: SøknadsperiodeFormValues): SøknadsperiodeSøknadsdata | undefined => {
     const fraOgMed = values.periodeFra;
     const tilOgMed = values.periodeTil;
     if (

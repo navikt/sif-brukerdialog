@@ -1,4 +1,4 @@
-import { TidsromSøknadsdata } from '@app/types/TidsromSoknadsdata';
+import { SøknadsperiodeSøknadsdata } from '@app/types/SøknadsperiodeSoknadsdata';
 import { YesOrNo } from '@sif/rhf';
 import { UtenlandsoppholdÅrsak } from '@sif/soknad-forms';
 import { dateToISODate } from '@sif/utils';
@@ -6,10 +6,10 @@ import { describe, expect, it } from 'vitest';
 
 import { SøknadStepId } from '../../../types/SoknadStepId';
 import { createFormValuesToSøknadsdata } from '../../../utils/formValuesToSøknadsdata';
-import { tidsromToSoknadDTO } from '../../../utils/tidsromToSoknadDTO';
-import { cleanupTidsromFormValues, toTidsromFormValues, toTidsromSøknadsdata } from '../tidsromStegUtils';
+import { søknadsperiodeToSoknadDTO } from '../../../utils/søknadsperiodeToSoknadDTO';
+import { cleanupSøknadsperiodeFormValues, toSøknadsperiodeFormValues, toSøknadsperiodeSøknadsdata } from '../søknadsperiodeStegUtils';
 
-const tidsrom: TidsromSøknadsdata = {
+const søknadsperiode: SøknadsperiodeSøknadsdata = {
     fraOgMed: dateToISODate('2026-06-01'),
     tilOgMed: dateToISODate('2026-06-10'),
     utenlandsoppholdIPerioden: {
@@ -47,31 +47,31 @@ const tidsrom: TidsromSøknadsdata = {
     },
 };
 
-describe('Tidsrom', () => {
+describe('Søknadsperiode', () => {
     it('mapper skjema, søknadsdata og mellomlagringskonvertering likt', () => {
-        const values = toTidsromFormValues(tidsrom);
+        const values = toSøknadsperiodeFormValues(søknadsperiode);
 
         expect(values).toEqual({
             periodeFra: '2026-06-01',
             periodeTil: '2026-06-10',
             skalOppholdeSegIUtlandetIPerioden: YesOrNo.YES,
-            utenlandsoppholdIPerioden: tidsrom.utenlandsoppholdIPerioden.opphold,
+            utenlandsoppholdIPerioden: søknadsperiode.utenlandsoppholdIPerioden.opphold,
             skalTaUtFerieIPerioden: YesOrNo.YES,
-            ferieuttakIPerioden: tidsrom.ferieuttakIPerioden.ferieuttak,
+            ferieuttakIPerioden: søknadsperiode.ferieuttakIPerioden.ferieuttak,
         });
-        expect(toTidsromSøknadsdata(values)).toEqual(tidsrom);
-        expect(createFormValuesToSøknadsdata([])(SøknadStepId.TIDSROM, { ...values })).toEqual(tidsrom);
+        expect(toSøknadsperiodeSøknadsdata(values)).toEqual(søknadsperiode);
+        expect(createFormValuesToSøknadsdata([])(SøknadStepId.SOKNADSPERIODE, { ...values })).toEqual(søknadsperiode);
     });
 
     it('rydder lister når spørsmålet er besvart med nei', () => {
         expect(
-            toTidsromSøknadsdata({
+            toSøknadsperiodeSøknadsdata({
                 periodeFra: '2026-06-01',
                 periodeTil: '2026-06-10',
                 skalOppholdeSegIUtlandetIPerioden: YesOrNo.NO,
-                utenlandsoppholdIPerioden: tidsrom.utenlandsoppholdIPerioden.opphold,
+                utenlandsoppholdIPerioden: søknadsperiode.utenlandsoppholdIPerioden.opphold,
                 skalTaUtFerieIPerioden: YesOrNo.NO,
-                ferieuttakIPerioden: tidsrom.ferieuttakIPerioden.ferieuttak,
+                ferieuttakIPerioden: søknadsperiode.ferieuttakIPerioden.ferieuttak,
             }),
         ).toEqual({
             fraOgMed: '2026-06-01',
@@ -88,11 +88,11 @@ describe('Tidsrom', () => {
     });
 
     it('rydder skjulte periodedata når ja-nei-svarene endres', () => {
-        const values = toTidsromFormValues(tidsrom);
+        const values = toSøknadsperiodeFormValues(søknadsperiode);
         values.skalOppholdeSegIUtlandetIPerioden = YesOrNo.NO;
         values.skalTaUtFerieIPerioden = YesOrNo.NO;
 
-        expect(cleanupTidsromFormValues(values)).toEqual({
+        expect(cleanupSøknadsperiodeFormValues(values)).toEqual({
             ...values,
             utenlandsoppholdIPerioden: [],
             ferieuttakIPerioden: [],
@@ -100,9 +100,9 @@ describe('Tidsrom', () => {
     });
 
     it('avviser mapping før perioden og ja-nei-svarene er gyldige', () => {
-        expect(toTidsromSøknadsdata({})).toBeUndefined();
+        expect(toSøknadsperiodeSøknadsdata({})).toBeUndefined();
         expect(
-            toTidsromSøknadsdata({
+            toSøknadsperiodeSøknadsdata({
                 periodeFra: '2026-06-01',
                 periodeTil: '2026-06-10',
                 skalOppholdeSegIUtlandetIPerioden: YesOrNo.UNANSWERED,
@@ -112,7 +112,7 @@ describe('Tidsrom', () => {
     });
 
     it('mapper alle periodedata til generert DTO-format', () => {
-        expect(tidsromToSoknadDTO(tidsrom, 'nb')).toEqual({
+        expect(søknadsperiodeToSoknadDTO(søknadsperiode, 'nb')).toEqual({
             fraOgMed: '2026-06-01',
             tilOgMed: '2026-06-10',
             utenlandsoppholdIPerioden: {

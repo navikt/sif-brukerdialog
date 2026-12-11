@@ -1,4 +1,4 @@
-import { TidsromSøknadsdata } from '@app/types/TidsromSoknadsdata';
+import { SøknadsperiodeSøknadsdata } from '@app/types/SøknadsperiodeSoknadsdata';
 import { omsorgstilbudToSoknadDTO } from '@app/utils/omsorgstilbudToSoknadDTO';
 import { YesOrNo } from '@sif/rhf';
 import { DateDurationMap, dateToISODate } from '@sif/utils';
@@ -17,7 +17,7 @@ import {
 } from '../omsorgstilbudStegUtils';
 import { OmsorgstilbudFremtidSvar } from '../types';
 
-const tidsrom = (fraOgMed: string, tilOgMed: string): TidsromSøknadsdata => ({
+const søknadsperiode = (fraOgMed: string, tilOgMed: string): SøknadsperiodeSøknadsdata => ({
     fraOgMed: dateToISODate(fraOgMed),
     tilOgMed: dateToISODate(tilOgMed),
     utenlandsoppholdIPerioden: { skalOppholdeSegIUtlandetIPerioden: false, opphold: [] },
@@ -31,7 +31,7 @@ describe('omsorgstilbudStegUtils', () => {
     };
 
     it('avgrenser kalenderen til fortid ved usikker fremtid og til fremtid når fortid er nei', () => {
-        const periode = tidsrom('2026-11-01', '2026-12-31');
+        const periode = søknadsperiode('2026-11-01', '2026-12-31');
         expect(
             getOmsorgstilbudPeriode(
                 periode,
@@ -79,7 +79,7 @@ describe('omsorgstilbudStegUtils', () => {
                 fasteDager: { monday: { hours: '2', minutes: '0' } },
                 enkeltdager,
             },
-            tidsrom('2026-11-27', '2026-11-30'),
+            søknadsperiode('2026-11-27', '2026-11-30'),
             dateToISODate('2026-12-01'),
         );
         expect(values.erLiktHverUke).toBeUndefined();
@@ -96,7 +96,7 @@ describe('omsorgstilbudStegUtils', () => {
     it('bevarer ubesvart ukeplanspørsmål når perioden er lang nok til å vise det', () => {
         const values = cleanupOmsorgstilbudFormValues(
             { erIOmsorgstilbudFortid: YesOrNo.YES },
-            tidsrom('2026-11-01', '2026-11-30'),
+            søknadsperiode('2026-11-01', '2026-11-30'),
             dateToISODate('2026-12-01'),
         );
 
@@ -124,14 +124,14 @@ describe('omsorgstilbudStegUtils', () => {
     });
 
     it('finner spørsmålene som gjelder for perioden', () => {
-        expect(getOmsorgstilbudPeriodeType(tidsrom('2026-11-01', '2026-11-30'), dateToISODate('2026-12-01'))).toBe(
+        expect(getOmsorgstilbudPeriodeType(søknadsperiode('2026-11-01', '2026-11-30'), dateToISODate('2026-12-01'))).toBe(
             'fortid',
         );
-        expect(getOmsorgstilbudPeriodeType(tidsrom('2026-12-01', '2026-12-31'), dateToISODate('2026-12-01'))).toBe(
+        expect(getOmsorgstilbudPeriodeType(søknadsperiode('2026-12-01', '2026-12-31'), dateToISODate('2026-12-01'))).toBe(
             'fremtid',
         );
         expect(
-            getOmsorgstilbudPeriodeType(tidsrom('2026-11-15', '2026-12-15'), dateToISODate('2026-12-01')),
+            getOmsorgstilbudPeriodeType(søknadsperiode('2026-11-15', '2026-12-15'), dateToISODate('2026-12-01')),
         ).toBe('fortidOgFremtid');
     });
 
@@ -144,7 +144,7 @@ describe('omsorgstilbudStegUtils', () => {
                     erLiktHverUke: YesOrNo.YES,
                     fasteDager: { monday: { hours: '2', minutes: '0' } },
                 },
-                tidsrom('2026-12-01', '2026-12-31'),
+                søknadsperiode('2026-12-01', '2026-12-31'),
                 dateToISODate('2026-12-01'),
             ),
         ).toEqual({

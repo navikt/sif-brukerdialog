@@ -8,7 +8,7 @@ import { nattevåkOgBeredskapMessages_nn } from '../steps/nattevåk-og-beredskap
 import { omsorgstilbudMessages_nn } from '../steps/omsorgstilbud/i18n/nn';
 import { omBarnetMessages_nn } from '../steps/opplysninger-om-barnet/i18n/nn';
 import { oppsummeringStegMessages_nn } from '../steps/oppsummering/i18n/nn';
-import { tidsromMessages_nn } from '../steps/tidsrom/i18n/nn';
+import { søknadsperiodeMessages_nn } from '../steps/søknadsperiode/i18n/nn';
 import { appMessages_nb } from './nb';
 
 export const appMessages_nn: Record<keyof typeof appMessages_nb, string> = {
@@ -22,7 +22,7 @@ export const appMessages_nn: Record<keyof typeof appMessages_nb, string> = {
     ...omBarnetMessages_nn,
     ...omsorgstilbudMessages_nn,
     ...oppsummeringStegMessages_nn,
-    ...tidsromMessages_nn,
+    ...søknadsperiodeMessages_nn,
     'application.title': 'Søknad om pleiepengar for sjukt barn',
     'page.velkommen.guide.ingress': 'Velkomen til søknad om pleiepengar for sjukt barn.',
     'page.velkommen.guide.tekst.1':
@@ -30,7 +30,7 @@ export const appMessages_nn: Record<keyof typeof appMessages_nb, string> = {
     'page.velkommen.guide.tekst.2':
         'Når søknaden gjeld eit barn, må barnet ha vore til behandling/utgreiing på sjukehus, eller i ein annan spesialisthelseteneste. Gjeld søknaden ein person over 18 år, må personen vere utviklingshemma og svært alvorleg sjuk.',
     'step.opplysninger-om-barnet.title': 'Barn',
-    'step.tidsrom.title': 'Perioden med pleiepengar',
+    'step.søknadsperiode.title': 'Perioden med pleiepengar',
     'step.arbeidssituasjon.title': 'Arbeidssituasjonen din',
     'step.arbeidstid.title': 'Jobb i søknadsperioden',
     'step.omsorgstilbud.title': 'Omsorgstilbod i søknadsperioden',

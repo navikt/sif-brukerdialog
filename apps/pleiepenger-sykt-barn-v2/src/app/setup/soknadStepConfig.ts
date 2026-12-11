@@ -13,9 +13,9 @@ export const søknadStepConfig: Record<SøknadStepId, StepDefinition<Søknadsdat
         route: 'opplysninger-om-barnet',
         isCompleted: (s) => isCompleted(s, SøknadStepId.OPPLYSNINGER_OM_BARNET),
     },
-    [SøknadStepId.TIDSROM]: {
-        route: 'tidsrom',
-        isCompleted: (s) => isCompleted(s, SøknadStepId.TIDSROM),
+    [SøknadStepId.SOKNADSPERIODE]: {
+        route: 'soknadsperiode',
+        isCompleted: (s) => isCompleted(s, SøknadStepId.SOKNADSPERIODE),
     },
     [SøknadStepId.ARBEIDSSITUASJON]: {
         route: 'arbeidssituasjon',
@@ -50,7 +50,7 @@ export const søknadStepConfig: Record<SøknadStepId, StepDefinition<Søknadsdat
 
 export const søknadStepOrder: SøknadStepId[] = [
     SøknadStepId.OPPLYSNINGER_OM_BARNET,
-    SøknadStepId.TIDSROM,
+    SøknadStepId.SOKNADSPERIODE,
     SøknadStepId.ARBEIDSSITUASJON,
     SøknadStepId.ARBEIDSTID,
     SøknadStepId.OMSORGSTILBUD,

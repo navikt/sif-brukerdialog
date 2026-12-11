@@ -1,6 +1,6 @@
 export enum SøknadStepId {
     OPPLYSNINGER_OM_BARNET = 'opplysninger-om-barnet',
-    TIDSROM = 'tidsrom',
+    SOKNADSPERIODE = 'søknadsperiode',
     ARBEIDSSITUASJON = 'arbeidssituasjon',
     ARBEIDSTID = 'arbeidstid',
     OMSORGSTILBUD = 'omsorgstilbud',

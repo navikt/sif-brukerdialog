@@ -17,13 +17,13 @@ export const oppsummeringStegMessages_nb = {
     'oppsummeringSteg.barnet.relasjonBeskrivelse': 'Din beskrivelse av relasjon og tilsynsrolle for barnet:',
     'oppsummeringSteg.barnet.fødselsattest': 'Fødselsattest',
     'oppsummeringSteg.barnet.ingenFødselsattest': 'Ingen fødselsattest er lastet opp',
-    'oppsummeringSteg.tidsrom.header': 'Perioden du søker pleiepenger for',
-    'oppsummeringSteg.tidsrom.periode': 'Periode',
-    'oppsummeringSteg.tidsrom.fomTom': '{fom} - {tom}',
-    'oppsummeringSteg.tidsrom.utenlandsopphold': 'Skal du være i utlandet i perioden?',
-    'oppsummeringSteg.tidsrom.utenlandsoppholdListe': 'Utlandsopphold i perioden',
-    'oppsummeringSteg.tidsrom.ferie': 'Skal du ta ut ferie i perioden?',
-    'oppsummeringSteg.tidsrom.ferieListe': 'Ferie i perioden',
+    'oppsummeringSteg.søknadsperiode.header': 'Perioden du søker pleiepenger for',
+    'oppsummeringSteg.søknadsperiode.periode': 'Periode',
+    'oppsummeringSteg.søknadsperiode.fomTom': '{fom} - {tom}',
+    'oppsummeringSteg.søknadsperiode.utenlandsopphold': 'Skal du være i utlandet i perioden?',
+    'oppsummeringSteg.søknadsperiode.utenlandsoppholdListe': 'Utlandsopphold i perioden',
+    'oppsummeringSteg.søknadsperiode.ferie': 'Skal du ta ut ferie i perioden?',
+    'oppsummeringSteg.søknadsperiode.ferieListe': 'Ferie i perioden',
     'oppsummeringSteg.arbeidssituasjon.header': 'Arbeidssituasjonen din',
     'oppsummeringSteg.arbeidssituasjon.arbeidsgiver.tittel': '{navn} (organisasjonsnummer {organisasjonsnummer})',
     'oppsummeringSteg.arbeidssituasjon.arbeidsgiver.ansatt': 'Er ansatt',
@@ -158,7 +158,7 @@ export const oppsummeringStegMessages_nb = {
     'oppsummeringSteg.validering.navigasjonTilStegInfo':
         'Vennligst gå tilbake og sjekk informasjonen du har fylt ut. Når du har gjort det, trykker du på "Neste steg"-knappen for å gå videre.',
     'oppsummeringSteg.validering.navigasjonTilStegGåTil': 'Gå til',
-    'oppsummeringSteg.validering.tidsromKunHelg':
+    'oppsummeringSteg.validering.søknadsperiodeKunHelg':
         'Oops, noe gikk galt med perioden du søker for. Du kan kun få utbetalt pleiepenger for hverdager. Det utbetales ikke pleiepenger for lørdag eller søndag selv om du har hatt fravær fra jobb for å pleie barn. Du kan derfor ikke søke pleiepenger kun for lørdag og/eller søndag.',
     'oppsummeringSteg.validering.omsorgstilbud.ugyldig': 'Oops, noe gikk galt med omsorgstilbudet som er registrert.',
     'oppsummeringSteg.validering.omsorgstilbud.nattevåkBeskrivelseForLang':

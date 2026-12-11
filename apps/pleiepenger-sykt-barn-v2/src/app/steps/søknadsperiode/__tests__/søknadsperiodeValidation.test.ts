@@ -6,7 +6,7 @@ import {
     søkerKunHelgedager,
     validateFerieuttakIPerioden,
     validateUtenlandsoppholdIPerioden,
-} from '../tidsromValidation';
+} from '../søknadsperiodeValidation';
 
 const periode = { from: dateToISODate('2026-06-01'), to: dateToISODate('2026-06-30') };
 const opphold = {
@@ -21,7 +21,7 @@ const opphold = {
     årsak: UtenlandsoppholdÅrsak.ANNET,
 };
 
-describe('Tidsromsvalidering', () => {
+describe('Søknadsperiodesvalidering', () => {
     it('oppdager en søknadsperiode som bare gjelder helgedager', () => {
         expect(søkerKunHelgedager(dateToISODate('2026-06-06'), dateToISODate('2026-06-07'))).toBe(true);
         expect(søkerKunHelgedager(dateToISODate('2026-06-07'), dateToISODate('2026-06-07'))).toBe(true);

@@ -36,7 +36,7 @@ describe('validateSøknadDTO', () => {
                 fraOgMed: dateToISODate('2026-12-05'),
                 tilOgMed: dateToISODate('2026-12-06'),
             }),
-        ).toEqual([SøknadStepId.TIDSROM]);
+        ).toEqual([SøknadStepId.SOKNADSPERIODE]);
     });
 
     it('avviser omsorgstilbud med over 37,5 timer i uka', () => {

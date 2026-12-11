@@ -7,11 +7,11 @@ import { IntlProvider } from 'react-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { applicationIntlMessages } from '../../../i18n';
-import { TidsromSteg } from '../TidsromSteg';
-import { TidsromFormValues } from '../types';
+import { SøknadsperiodeSteg } from '../SøknadsperiodeSteg';
+import { SøknadsperiodeFormValues } from '../types';
 
-let initialValues: TidsromFormValues;
-let methods: UseFormReturn<TidsromFormValues>;
+let initialValues: SøknadsperiodeFormValues;
+let methods: UseFormReturn<SøknadsperiodeFormValues>;
 
 vi.mock('@sif/soknad-app', () => ({
     SøknadStep: ({ children }: { children: ReactNode }) => children,
@@ -20,11 +20,11 @@ vi.mock('@sif/soknad-app', () => ({
         methods: formMethods,
     }: {
         children: ReactNode;
-        methods: UseFormReturn<TidsromFormValues>;
+        methods: UseFormReturn<SøknadsperiodeFormValues>;
     }) => <FormProvider {...formMethods}>{children}</FormProvider>,
     useStepData: () => ({}),
     useSøknadStepForm: () => {
-        methods = useForm<TidsromFormValues>({ defaultValues: initialValues });
+        methods = useForm<SøknadsperiodeFormValues>({ defaultValues: initialValues });
         return { methods };
     },
 }));
@@ -39,7 +39,7 @@ vi.mock('@sif/soknad-forms', async (importOriginal) => ({
     ),
 }));
 
-describe('TidsromSteg', () => {
+describe('SøknadsperiodeSteg', () => {
     let container: HTMLDivElement;
     let root: Root;
 
@@ -64,7 +64,7 @@ describe('TidsromSteg', () => {
         await act(() =>
             root.render(
                 <IntlProvider locale="nb" messages={applicationIntlMessages.nb}>
-                    <TidsromSteg />
+                    <SøknadsperiodeSteg />
                 </IntlProvider>,
             ),
         );

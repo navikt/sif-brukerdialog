@@ -29,7 +29,7 @@ import { InnsendingFeiletAlert } from './oppsummering/parts/InnsendingFeiletAler
 import { LegeerklæringOppsummering } from './oppsummering/parts/LegeerklæringOppsummering';
 import { NattevåkOgBeredskapOppsummering } from './oppsummering/parts/NattevåkOgBeredskapOppsummering';
 import { OmsorgstilbudOppsummering } from './oppsummering/parts/OmsorgstilbudOppsummering';
-import { TidsromOppsummering } from './oppsummering/parts/TidsromOppsummering';
+import { SøknadsperiodeOppsummering } from './oppsummering/parts/SøknadsperiodeOppsummering';
 import { validateSøknadDTO } from './oppsummering/validateSoknadDTO';
 enum FormFields {
     bekrefterOpplysninger = 'bekrefterOpplysninger',
@@ -110,7 +110,7 @@ export const OppsummeringSteg = () => {
                                     omBarnet={omBarnet}
                                     manglendeVedleggIder={manglendeVedleggIder}
                                 />
-                                <TidsromOppsummering dto={dto} />
+                                <SøknadsperiodeOppsummering dto={dto} />
                                 <ArbeidssituasjonOppsummering dto={dto} søknadsdata={søknadsdata} />
                                 <ArbeidstidOppsummering dto={dto} />
                                 <OmsorgstilbudOppsummering dto={dto} />

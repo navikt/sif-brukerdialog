@@ -1,7 +1,7 @@
 import { useAppIntl } from '@app/i18n';
 import { OmBarnetSøknadsdata } from '@app/types/OmBarnetSoknadsdata';
+import { SøknadsperiodeSøknadsdata } from '@app/types/SøknadsperiodeSoknadsdata';
 import { SøknadStepId } from '@app/types/SoknadStepId';
-import { TidsromSøknadsdata } from '@app/types/TidsromSoknadsdata';
 import { Box, ReadMore } from '@navikt/ds-react';
 import { createSifFormComponents, datePickerUtils, SifInputGroup, useSifValidate, YesOrNo } from '@sif/rhf';
 import { SøknadStep, SøknadStepForm, useSøknadStepForm, useStepData } from '@sif/soknad-app';
@@ -12,27 +12,27 @@ import { getISODateRangeValidator, getYesOrNoValidator } from '@sif/validation';
 import { useEffect } from 'react';
 import { Controller } from 'react-hook-form';
 
-import { cleanupTidsromFormValues, toTidsromFormValues, toTidsromSøknadsdata } from './tidsromStegUtils';
+import { cleanupSøknadsperiodeFormValues, toSøknadsperiodeFormValues, toSøknadsperiodeSøknadsdata } from './søknadsperiodeStegUtils';
 import {
     getPeriodeMaksDato,
     getPeriodeMinDato,
     søkerKunHelgedager,
     validateFerieuttakIPerioden,
     validateUtenlandsoppholdIPerioden,
-} from './tidsromValidation';
-import { TidsromFormValues } from './types';
+} from './søknadsperiodeValidation';
+import { SøknadsperiodeFormValues } from './types';
 
-const { DateRangePicker, YesOrNoQuestion } = createSifFormComponents<TidsromFormValues>();
-const stepId = SøknadStepId.TIDSROM;
+const { DateRangePicker, YesOrNoQuestion } = createSifFormComponents<SøknadsperiodeFormValues>();
+const stepId = SøknadStepId.SOKNADSPERIODE;
 
-export const TidsromSteg = () => {
+export const SøknadsperiodeSteg = () => {
     const { text } = useAppIntl();
-    const { validateField } = useSifValidate('tidsromForm');
+    const { validateField } = useSifValidate('søknadsperiodeForm');
     const { lagretData: omBarnet } = useStepData<OmBarnetSøknadsdata>(SøknadStepId.OPPLYSNINGER_OM_BARNET);
-    const { methods, onSubmit } = useSøknadStepForm<TidsromSøknadsdata, TidsromFormValues>({
+    const { methods, onSubmit } = useSøknadStepForm<SøknadsperiodeSøknadsdata, SøknadsperiodeFormValues>({
         stepId,
-        toFormValues: toTidsromFormValues,
-        toSøknadsdata: toTidsromSøknadsdata,
+        toFormValues: toSøknadsperiodeFormValues,
+        toSøknadsdata: toSøknadsperiodeSøknadsdata,
     });
 
     const periodeFra = methods.watch('periodeFra');
@@ -61,7 +61,7 @@ export const TidsromSteg = () => {
     );
 
     useEffect(() => {
-        const cleanedValues = cleanupTidsromFormValues(methods.getValues());
+        const cleanedValues = cleanupSøknadsperiodeFormValues(methods.getValues());
         methods.setValue('utenlandsoppholdIPerioden', cleanedValues.utenlandsoppholdIPerioden);
         methods.setValue('ferieuttakIPerioden', cleanedValues.ferieuttakIPerioden);
         if (skalOppholdeSegIUtlandetIPerioden !== YesOrNo.YES) {
@@ -78,22 +78,22 @@ export const TidsromSteg = () => {
                 <FormLayout.Content>
                     <DateRangePicker
                         name="søknadsperiode"
-                        legend={text('steg.tidsrom.hvilketTidsrom.spm')}
+                        legend={text('steg.søknadsperiode.hvilketSøknadsperiode.spm')}
                         description={
                             <Box marginBlock="space-0 space-16">
-                                <ReadMore header={text('steg.tidsrom.hvilketTidsrom.info.tittel')}>
-                                    <p>{text('steg.tidsrom.hvilketTidsrom.info.1')}</p>
+                                <ReadMore header={text('steg.søknadsperiode.hvilketSøknadsperiode.info.tittel')}>
+                                    <p>{text('steg.søknadsperiode.hvilketSøknadsperiode.info.1')}</p>
                                     <p>
-                                        <strong>{text('steg.tidsrom.hvilketTidsrom.info.2')}</strong>
+                                        <strong>{text('steg.søknadsperiode.hvilketSøknadsperiode.info.2')}</strong>
                                         <br />
-                                        {text('steg.tidsrom.hvilketTidsrom.info.3')}
+                                        {text('steg.søknadsperiode.hvilketSøknadsperiode.info.3')}
                                     </p>
                                 </ReadMore>
                             </Box>
                         }
                         fromInputProps={{
                             name: 'periodeFra',
-                            label: text('steg.tidsrom.hvilketTidsrom.fom'),
+                            label: text('steg.søknadsperiode.hvilketSøknadsperiode.fom'),
                             minDate: periodeMinDato,
                             validate: validateField('periodeFra', (value) => {
                                 const error = getISODateRangeValidator({
@@ -110,7 +110,7 @@ export const TidsromSteg = () => {
                         }}
                         toInputProps={{
                             name: 'periodeTil',
-                            label: text('steg.tidsrom.hvilketTidsrom.tom'),
+                            label: text('steg.søknadsperiode.hvilketSøknadsperiode.tom'),
                             minDate: periodeMinDato,
                             maxDate: periodeMaksDato,
                             validate: validateField('periodeTil', (value) =>
@@ -126,7 +126,7 @@ export const TidsromSteg = () => {
 
                     {bareHelgedager && (
                         <FormLayout.QuestionRelatedMessage>
-                            <SifInfoCard variant="warning">{text('steg.tidsrom.søkerKunHelgedager.alert')}</SifInfoCard>
+                            <SifInfoCard variant="warning">{text('steg.søknadsperiode.søkerKunHelgedager.alert')}</SifInfoCard>
                         </FormLayout.QuestionRelatedMessage>
                     )}
 
@@ -134,7 +134,7 @@ export const TidsromSteg = () => {
                         <FormLayout.Questions>
                             <YesOrNoQuestion
                                 name="skalOppholdeSegIUtlandetIPerioden"
-                                legend={text('steg.tidsrom.iUtlandetIPerioden.spm')}
+                                legend={text('steg.søknadsperiode.iUtlandetIPerioden.spm')}
                                 validate={validateField('skalOppholdeSegIUtlandetIPerioden', getYesOrNoValidator())}
                             />
 
@@ -150,15 +150,15 @@ export const TidsromSteg = () => {
                                             ),
                                         }}
                                         render={({ field }) => (
-                                            <SifInputGroup<TidsromFormValues>
+                                            <SifInputGroup<SøknadsperiodeFormValues>
                                                 name="utenlandsoppholdIPerioden"
-                                                legend={text('steg.tidsrom.iUtlandetIPerioden.listTitle')}>
+                                                legend={text('steg.søknadsperiode.iUtlandetIPerioden.listTitle')}>
                                                 <UtenlandsoppholdListAndDialog
                                                     variant="utvidet"
                                                     opphold={field.value}
                                                     minDate={søknadsperiode.from}
                                                     maxDate={søknadsperiode.to}
-                                                    addButtonLabel={text('steg.tidsrom.iUtlandetIPerioden.addLabel')}
+                                                    addButtonLabel={text('steg.søknadsperiode.iUtlandetIPerioden.addLabel')}
                                                     onChange={field.onChange}
                                                 />
                                             </SifInputGroup>
@@ -169,13 +169,13 @@ export const TidsromSteg = () => {
 
                             {visInfoOmUtenlandsopphold && (
                                 <FormLayout.QuestionRelatedMessage>
-                                    <SifInfoCard>{text('steg.tidsrom.veileder.utenlandsopphold')}</SifInfoCard>
+                                    <SifInfoCard>{text('steg.søknadsperiode.veileder.utenlandsopphold')}</SifInfoCard>
                                 </FormLayout.QuestionRelatedMessage>
                             )}
 
                             <YesOrNoQuestion
                                 name="skalTaUtFerieIPerioden"
-                                legend={text('steg.tidsrom.ferieuttakIPerioden.spm')}
+                                legend={text('steg.søknadsperiode.ferieuttakIPerioden.spm')}
                                 validate={validateField('skalTaUtFerieIPerioden', getYesOrNoValidator())}
                             />
 
@@ -191,14 +191,14 @@ export const TidsromSteg = () => {
                                             ),
                                         }}
                                         render={({ field }) => (
-                                            <SifInputGroup<TidsromFormValues>
+                                            <SifInputGroup<SøknadsperiodeFormValues>
                                                 name="ferieuttakIPerioden"
-                                                legend={text('steg.tidsrom.ferieuttakIPerioden.listTitle')}>
+                                                legend={text('steg.søknadsperiode.ferieuttakIPerioden.listTitle')}>
                                                 <FerieuttakListAndDialog
                                                     ferieuttak={field.value}
                                                     minDate={søknadsperiode.from}
                                                     maxDate={søknadsperiode.to}
-                                                    addButtonLabel={text('steg.tidsrom.ferieuttakIPerioden.addLabel')}
+                                                    addButtonLabel={text('steg.søknadsperiode.ferieuttakIPerioden.addLabel')}
                                                     onChange={field.onChange}
                                                 />
                                             </SifInputGroup>

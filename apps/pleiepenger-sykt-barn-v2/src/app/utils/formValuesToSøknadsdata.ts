@@ -18,8 +18,8 @@ import { toOmsorgstilbudSøknadsdata } from '../steps/omsorgstilbud/omsorgstilbu
 import { OmsorgstilbudFormValues } from '../steps/omsorgstilbud/types';
 import { toOmBarnetSøknadsdata } from '../steps/opplysninger-om-barnet/omBarnetStegUtils';
 import { OmBarnetFormValues } from '../steps/opplysninger-om-barnet/types';
-import { toTidsromSøknadsdata } from '../steps/tidsrom/tidsromStegUtils';
-import { TidsromFormValues } from '../steps/tidsrom/types';
+import { toSøknadsperiodeSøknadsdata } from '../steps/søknadsperiode/søknadsperiodeStegUtils';
+import { SøknadsperiodeFormValues } from '../steps/søknadsperiode/types';
 import { SøknadStepId } from '../types/SoknadStepId';
 
 export const createFormValuesToSøknadsdata =
@@ -31,8 +31,8 @@ export const createFormValuesToSøknadsdata =
         switch (stepId) {
             case SøknadStepId.OPPLYSNINGER_OM_BARNET:
                 return toOmBarnetSøknadsdata(values as OmBarnetFormValues, barn);
-            case SøknadStepId.TIDSROM:
-                return toTidsromSøknadsdata(values as TidsromFormValues);
+            case SøknadStepId.SOKNADSPERIODE:
+                return toSøknadsperiodeSøknadsdata(values as SøknadsperiodeFormValues);
             case SøknadStepId.ARBEIDSSITUASJON:
                 return toArbeidssituasjonSøknadsdata(
                     values as ArbeidssituasjonFormValues,
