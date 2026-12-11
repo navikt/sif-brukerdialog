@@ -35,7 +35,8 @@ export const SøknadStep = ({ stepId, children }: SøknadStepProps) => {
     const includedSteps = store((s) => s.includedSteps);
     const reset = store((s) => s.reset);
     const { clearAllFormValues } = useSøknadStepFormContext();
-    const { lagre } = useMellomlagring();
+    // SøknadStep ligger utenfor sin egen SøknadStepContext, så stepId sendes inn eksplisitt.
+    const { lagre } = useMellomlagring(stepId);
     const innsendingPågår = useSøknadInnsendingPågår();
 
     const steps: ProgressStep[] = includedSteps.map((s, index) => ({
@@ -87,7 +88,7 @@ export const SøknadStep = ({ stepId, children }: SøknadStepProps) => {
     };
 
     return (
-        <SøknadStepContext.Provider value={{ inconsistentStepId }}>
+        <SøknadStepContext.Provider value={{ stepId, inconsistentStepId }}>
             <StepPage
                 documentTitle={documentTitle}
                 applicationTitle={applicationTitle}

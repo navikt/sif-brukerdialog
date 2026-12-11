@@ -1,5 +1,6 @@
 import { Arbeidsgivere } from '@sif/api/k9-brukerdialog-prosessering';
 import { YesOrNo } from '@sif/rhf';
+import { Næringstype, OpptjeningAktivitet, UtenlandskNæringstype } from '@sif/soknad-forms';
 import { createISODate } from '@sif/utils';
 import { act, ReactNode } from 'react';
 import { createRoot, Root } from 'react-dom/client';
@@ -19,7 +20,7 @@ let visSluttetISøknadsperioden: boolean;
 let visNormalarbeidstidForIkkeFrilanser: boolean;
 let hentingFeilet: boolean;
 const commit = vi.fn();
-const lagre = vi.fn();
+const lagre = vi.fn(() => JSON.parse(JSON.stringify(methods.getValues())));
 
 vi.mock('@app/setup/appEnv', () => ({
     getAppEnv: () => ({
@@ -64,31 +65,6 @@ vi.mock('@sif/soknad-app', () => ({
         methods = useForm<ArbeidssituasjonFormValues>({ defaultValues: initialValues });
         return { methods, onSubmit: (values: ArbeidssituasjonFormValues) => commit(toSøknadsdata(values)) };
     },
-}));
-
-vi.mock('@sif/soknad-forms', async (importOriginal) => ({
-    ...(await importOriginal<typeof import('@sif/soknad-forms')>()),
-    VirksomhetFormAndInfo: ({
-        labels,
-        onChange,
-    }: {
-        labels: { addLabel: string };
-        onChange: (value: unknown) => void;
-    }) => (
-        <button type="button" data-testid="endre-virksomhet" onClick={() => onChange({ navn: 'Virksomhet' })}>
-            {labels.addLabel}
-        </button>
-    ),
-    OpptjeningUtlandListAndDialog: ({ onChange }: { onChange: (value: unknown[]) => void }) => (
-        <button type="button" data-testid="endre-opptjening-utland" onClick={() => onChange([{ id: 'utland' }])}>
-            Oppdatert opptjening utland
-        </button>
-    ),
-    UtenlandskNæringListAndDialog: ({ onChange }: { onChange: (value: unknown[]) => void }) => (
-        <button type="button" data-testid="endre-utenlandsk-næring" onClick={() => onChange([{ id: 'næring' }])}>
-            Oppdatert utenlandsk næring
-        </button>
-    ),
 }));
 
 describe('spørsmålsflyten i arbeidssituasjon', () => {
@@ -211,20 +187,64 @@ describe('spørsmålsflyten i arbeidssituasjon', () => {
         );
     });
 
-    it('mellomlagrer endringer fra dialoger i arbeidssituasjon', async () => {
+    it('fjerner virksomheten fra steget og mellomlagrer slettingen', async () => {
         initialValues.selvstendig = {
             harHattInntektSomSN: YesOrNo.YES,
             harFlereVirksomheter: YesOrNo.NO,
+            virksomhet: {
+                id: 'virksomhet',
+                navnPåVirksomheten: 'Eksempel AS',
+                næringstype: Næringstype.ANNEN,
+                fom: createISODate('2025-01-01'),
+                registrertINorge: YesOrNo.YES,
+                harRegnskapsfører: YesOrNo.NO,
+            },
         };
-        initialValues.harOpptjeningUtland = YesOrNo.YES;
-        initialValues.harUtenlandskNæring = YesOrNo.YES;
         await renderSteg();
 
-        for (const testId of ['endre-virksomhet', 'endre-opptjening-utland', 'endre-utenlandsk-næring']) {
-            await act(() => container.querySelector<HTMLButtonElement>(`[data-testid="${testId}"]`)!.click());
-        }
+        const fjern = [...container.querySelectorAll('button')].find(
+            (button) => button.textContent === 'Fjern virksomhet',
+        );
+        await act(() => fjern!.click());
 
-        expect(lagre).toHaveBeenCalledTimes(3);
+        expect(container.textContent).not.toContain('Eksempel AS');
+        expect(container.textContent).toContain('Registrer virksomhet');
+        expect(lagre).toHaveBeenCalledTimes(1);
+        expect(lagre.mock.results[0].value.selvstendig.virksomhet).toBeUndefined();
+    });
+
+    it('mellomlagrer når siste oppføring fjernes fra hver av utenlandslistene', async () => {
+        initialValues.harOpptjeningUtland = YesOrNo.YES;
+        initialValues.opptjeningUtland = [
+            {
+                id: 'opptjening',
+                navn: 'Eksempel AB',
+                landkode: 'SE',
+                opptjeningType: OpptjeningAktivitet.ARBEIDSTAKER,
+                fom: createISODate('2026-01-01'),
+                tom: createISODate('2026-02-01'),
+            },
+        ];
+        initialValues.harUtenlandskNæring = YesOrNo.YES;
+        initialValues.utenlandskNæring = [
+            {
+                id: 'næring',
+                navnPåVirksomheten: 'Eksempel ApS',
+                land: 'DK',
+                næringstype: UtenlandskNæringstype.ANNEN,
+                fraOgMed: createISODate('2026-01-01'),
+            },
+        ];
+        await renderSteg();
+
+        await act(() =>
+            container.querySelector<HTMLButtonElement>('button[aria-label^="Fjern "][aria-label$="Sverige"]')!.click(),
+        );
+        expect(lagre.mock.results[0].value.opptjeningUtland).toEqual([]);
+
+        await act(() => container.querySelector<HTMLButtonElement>('button[aria-label="Fjern Danmark"]')!.click());
+        expect(lagre.mock.results[1].value.utenlandskNæring).toEqual([]);
+        expect(lagre).toHaveBeenCalledTimes(2);
     });
 
     it('viser fosterhjem før omsorgsstønad og avgrenser honoraroppfølging til dem som mister honorar', async () => {

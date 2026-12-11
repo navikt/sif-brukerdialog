@@ -73,9 +73,9 @@ export const SelvstendigSeksjon = ({ fraOgMed, tilOgMed }: { fraOgMed: ISODate; 
                                         <SifInputGroup
                                             name="selvstendig.virksomhet"
                                             legend={text('selvstendig.infoDialog.infoTittel')}
-                                            hideLegend={!field.value}>
+                                            hideLegend={!selvstendig.virksomhet}>
                                             <VirksomhetFormAndInfo
-                                                virksomhet={field.value}
+                                                virksomhet={selvstendig.virksomhet}
                                                 harFlereVirksomheter={selvstendig.harFlereVirksomheter === YesOrNo.YES}
                                                 labels={{
                                                     addLabel: text('selvstendig.infoDialog.registrerKnapp'),

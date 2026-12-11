@@ -1,16 +1,22 @@
 import { Button } from '@navikt/ds-react';
-import { hentYtelseMellomlagring, slettYtelseMellomlagring } from '@sif/api/k9-brukerdialog-prosessering';
+import {
+    hentYtelseMellomlagring,
+    oppdaterYtelseMellomlagring,
+    slettYtelseMellomlagring,
+} from '@sif/api/k9-brukerdialog-prosessering';
 import { sifSoknadUiMessages } from '@sif/soknad-ui/i18n';
 import { createGrunnlagHash } from '@sif/utils';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { Component, ReactNode, useState } from 'react';
 import { IntlProvider } from 'react-intl';
-import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
+import { Link, MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useAvbryt } from '../../hooks/useAvbryt';
+import { useMellomlagring } from '../../hooks/useMellomlagring';
 import { StepDefinition } from '../../types';
 import { SøknadProvider } from '../SoknadProvider';
+import { SøknadStepContext } from '../SøknadStepContext';
 
 vi.mock('@sif/apm', () => ({ appLogger: { logException: vi.fn() } }));
 
@@ -25,20 +31,33 @@ const LocationDisplay = () => {
     return <div data-testid="location">{pathname}</div>;
 };
 
+const MellomlagreSteg = () => {
+    const { lagre } = useMellomlagring();
+    return <Button onClick={lagre}>Mellomlagre</Button>;
+};
+
+const StartSteg = () => (
+    <SøknadStepContext.Provider value={{ stepId: 'start', inconsistentStepId: undefined }}>
+        <LocationDisplay />
+        <MellomlagreSteg />
+    </SøknadStepContext.Provider>
+);
+
 const renderRouter = (initialPath: string) =>
     render(
         <IntlProvider locale="nb" messages={sifSoknadUiMessages.nb}>
             <MemoryRouter initialEntries={[initialPath]}>
                 <SøknadProvider
-                    config={{ start: { route: 'start' } }}
-                    stepOrder={['start']}
+                    config={{ start: { route: 'start' }, oppsummering: { route: 'oppsummering' } }}
+                    stepOrder={['start', 'oppsummering']}
                     ytelse="PLEIEPENGER_SYKT_BARN"
                     versjon={1}
                     applicationTitle="Test"
                     kvitteringElement={<div>Kvittering</div>}>
                     <Routes>
                         <Route path="/" element={<LocationDisplay />} />
-                        <Route path="/soknad/start" element={<LocationDisplay />} />
+                        <Route path="/soknad/start" element={<StartSteg />} />
+                        <Route path="/soknad/oppsummering" element={<Link to="/soknad/start">Endre start</Link>} />
                     </Routes>
                 </SøknadProvider>
             </MemoryRouter>
@@ -47,6 +66,7 @@ const renderRouter = (initialPath: string) =>
 
 describe('SøknadProvider', () => {
     beforeEach(() => {
+        vi.mocked(oppdaterYtelseMellomlagring).mockReset();
         vi.mocked(hentYtelseMellomlagring).mockResolvedValue({
             versjon: 1,
             resumeStepId: 'start',
@@ -66,6 +86,32 @@ describe('SøknadProvider', () => {
         renderRouter('/');
 
         await waitFor(() => expect(screen.getByTestId('location').textContent).toBe('/soknad/start'));
+    });
+
+    it('åpner steget som ble mellomlagret etter at brukeren gikk tilbake fra oppsummering', async () => {
+        vi.mocked(hentYtelseMellomlagring).mockResolvedValue({
+            versjon: 1,
+            resumeStepId: 'oppsummering',
+            søknadsdata: { start: {} },
+        });
+        vi.mocked(oppdaterYtelseMellomlagring).mockImplementation(async (_ytelse, blob) => {
+            vi.mocked(hentYtelseMellomlagring).mockResolvedValue(blob);
+            return undefined;
+        });
+        const { unmount } = renderRouter('/');
+        fireEvent.click(await screen.findByRole('link', { name: 'Endre start' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Mellomlagre' }));
+        await waitFor(() =>
+            expect(oppdaterYtelseMellomlagring).toHaveBeenCalledWith(
+                'PLEIEPENGER_SYKT_BARN',
+                expect.objectContaining({ resumeStepId: 'start' }),
+            ),
+        );
+
+        unmount();
+        renderRouter('/soknad/start');
+
+        expect(await screen.findByRole('button', { name: 'Mellomlagre' })).toBeTruthy();
     });
 });
 
