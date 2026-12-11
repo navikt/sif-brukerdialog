@@ -101,6 +101,13 @@ export const sider: GhPagesSide[] = [
         v2: true,
     },
     {
+        path: 'v2-psb',
+        type: 'demo',
+        tittel: 'V2: pleiepenger for sykt barn',
+        workspace: 'apps/pleiepenger-sykt-barn-v2',
+        v2: true,
+    },
+    {
         path: 'v2-oms-kronisk-storybook',
         type: 'storybook',
         tittel: 'V2: omsorgspengesøknad',
@@ -112,6 +119,13 @@ export const sider: GhPagesSide[] = [
         type: 'storybook',
         tittel: 'V2: omsorgsdager aleneomsorg',
         workspace: 'apps/omsorgsdager-aleneomsorg-dialog-v2',
+        v2: true,
+    },
+    {
+        path: 'v2-psb-storybook',
+        type: 'storybook',
+        tittel: 'V2: pleiepenger for sykt barn',
+        workspace: 'apps/pleiepenger-sykt-barn-v2',
         v2: true,
     },
 ];

@@ -1,16 +1,16 @@
+import { EnvKey, getRequiredEnv } from '@sif/env';
 import { delay, http, HttpResponse } from 'msw';
 
-import { getDevAppSettings } from '../devAppSettings';
 import { ScenarioType } from '../scenarios/types';
 import { store } from '../state/store';
 
 store.init(ScenarioType.default);
 
 const vedleggStore = new Map<string, { name: string; type: string; content: ArrayBuffer }>();
-const { K9_BRUKERDIALOG_PROSESSERING_FRONTEND_PATH } = getDevAppSettings();
 let nextVedleggId = 0;
 
-const getVedleggUrl = (vedleggId: string) => `${K9_BRUKERDIALOG_PROSESSERING_FRONTEND_PATH}/vedlegg/${vedleggId}`;
+const getVedleggUrl = (vedleggId: string) =>
+    `${getRequiredEnv(EnvKey.K9_BRUKERDIALOG_PROSESSERING_FRONTEND_PATH)}/vedlegg/${vedleggId}`;
 
 export const handlers = [
     http.get('**/oppslag/soker', async () => {

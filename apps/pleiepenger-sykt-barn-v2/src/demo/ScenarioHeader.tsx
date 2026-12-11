@@ -20,11 +20,17 @@ const groups: Array<ScenarioSelectorHeaderGroup<ScenarioType>> = [
 export const ScenarioHeader = () => {
     const setScenario = (scenario: ScenarioType) => {
         store.setScenario(scenario);
-        globalThis.location.assign(getRequiredEnv('PUBLIC_PATH'));
+        if (__IS_GITHUB_PAGES__) {
+            globalThis.location.assign(`${import.meta.env.BASE_URL}#/`);
+            globalThis.location.reload();
+        } else {
+            globalThis.location.assign(getRequiredEnv('PUBLIC_PATH'));
+        }
     };
 
     return (
         <ScenarioSelectorHeader
+            isGitHubPages={__IS_GITHUB_PAGES__}
             appTitle={PleiepengerSyktBarnApp.tittel.nb}
             groups={groups}
             activeScenario={store.getScenario()}

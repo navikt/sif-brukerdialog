@@ -123,6 +123,16 @@ jobs:
           mkdir -p deployment/v2-oms-alene
           mv apps/omsorgsdager-aleneomsorg-dialog-v2/dist-demo/* deployment/v2-oms-alene/
 
+      # Bygg og kopier pleiepenger for sykt barn v2
+      - name: Build pleiepenger-sykt-barn v2
+        run: pnpm gh-pages:rebuild
+        working-directory: apps/pleiepenger-sykt-barn-v2
+
+      - name: Kopier pleiepenger-sykt-barn v2 til gh-pages
+        run: |
+          mkdir -p deployment/v2-psb
+          mv apps/pleiepenger-sykt-barn-v2/dist-demo/* deployment/v2-psb/
+
       # Bygg aktivitetspenger-soknad-storybook
       - name: Build aktivitetspenger-soknad-storybook
         run: pnpm build-storybook
@@ -153,6 +163,16 @@ jobs:
         run: |
           mkdir -p deployment/v2-oms-alene-storybook
           mv apps/omsorgsdager-aleneomsorg-dialog-v2/storybook-static/* deployment/v2-oms-alene-storybook/
+
+      # Bygg og kopier Storybook for pleiepenger for sykt barn v2
+      - name: Build pleiepenger-sykt-barn-v2-storybook
+        run: pnpm build-storybook
+        working-directory: apps/pleiepenger-sykt-barn-v2
+
+      - name: Kopier pleiepenger-sykt-barn-v2-storybook til gh-pages
+        run: |
+          mkdir -p deployment/v2-psb-storybook
+          mv apps/pleiepenger-sykt-barn-v2/storybook-static/* deployment/v2-psb-storybook/
 
       # Bygg ungdomsytelse-deltaker-storybook
       - name: Build ungdomsytelse-deltaker-storybook

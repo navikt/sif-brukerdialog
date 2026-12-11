@@ -3,15 +3,13 @@ import './app.css';
 
 import { PleiepengerSyktBarnApp } from '@sif/app-register';
 import { SøknadAppProvider, SøknadInitialDataLoader } from '@sif/soknad-app';
-import { DemoInfoAlert } from '@sif/soknad-ui';
-import { BrowserRouter } from 'react-router-dom';
 
 import { initApiClients } from './app/api/initApiClients';
+import AppRouter from './app/AppRouter';
 import { AppContextProvider } from './app/context/AppContext';
 import { applicationIntlMessages, useAppIntl } from './app/i18n';
 import { getAppEnv } from './app/setup/appEnv';
 import { Søknad } from './app/Soknad';
-import { ScenarioHeader } from './demo/ScenarioHeader';
 import { useInitialData } from './useInitialData';
 
 const SøknadDataWrapper = () => {
@@ -52,15 +50,9 @@ export const App = () => {
                 intlMessages: applicationIntlMessages,
                 useLanguageSelector: env.SIF_PUBLIC_FEATURE_NYNORSK === 'on',
             }}>
-            <BrowserRouter basename={env.PUBLIC_PATH}>
-                {__IS_DEMO__ ? (
-                    <>
-                        <ScenarioHeader />
-                        <DemoInfoAlert appTitle={PleiepengerSyktBarnApp.tittel.nb} />
-                    </>
-                ) : null}
+            <AppRouter>
                 <SøknadDataWrapper />
-            </BrowserRouter>
+            </AppRouter>
         </SøknadAppProvider>
     );
 };
