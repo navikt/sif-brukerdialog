@@ -13,7 +13,11 @@ const MellomlagringStorageKey = 'mellomlagring-endring-psb';
 
 export const getHandlers = () => {
     const scenario = getScenarioFromLocalStorage();
-    const { sak: scenarioSak, arbeidsgiver, søker } = getScenarioMockData(scenario.value);
+    const { sak: scenarioSak, arbeidsgiver, søker, mellomlagring } = getScenarioMockData(scenario.value);
+
+    if (scenario.value === 'debug' && !localStorage.getItem(MellomlagringStorageKey)) {
+        localStorage.setItem(MellomlagringStorageKey, JSON.stringify(mellomlagring));
+    }
 
     /** Innsendte endringer lagres per scenario, slik at de ligger i saken neste gang dialogen åpnes */
     const SakStorageKey = getInnsendtSakStorageKey(scenario.value);

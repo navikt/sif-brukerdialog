@@ -9,7 +9,7 @@ import actionsCreator from '@app/søknad/context/action/actionCreator';
 import { useStepFormValuesContext } from '@app/søknad/context/StepFormValuesContext';
 import SøknadStep from '@app/søknad/SøknadStep';
 import { SøknadContextState } from '@app/types';
-import { erFeriedagerEndretIPeriode } from '@app/utils';
+import { erFeriedagerEndretIPeriode, getFeriedagerMeta } from '@app/utils';
 import { lagreSøknadState } from '@app/utils/lagreSøknadState';
 import { Box, Heading, List, VStack } from '@navikt/ds-react';
 import { getIntlFormErrorHandler, getTypedFormComponents } from '@navikt/sif-common-formik-ds';
@@ -102,10 +102,7 @@ const LovbestemtFerieStep = () => {
                 onSubmit={handleSubmit}
                 renderForm={({ values, setFieldValue }) => {
                     const feriedager: FeriedagMap = values[LovbestemtFerieFormFields.feriedager] || {};
-                    // Raskere sjekk som sjekker values i stedet for søknadsdata
-                    const harFjernetFerieIValues = Object.keys(feriedager)
-                        .map((key) => feriedager[key])
-                        .some((feriedag) => feriedag.skalHaFerie === false);
+                    const harEndretFerieIValues = getFeriedagerMeta(feriedager).erEndret;
                     return (
                         <>
                             <PersistStepFormValues
@@ -182,13 +179,13 @@ const LovbestemtFerieStep = () => {
                                         }}
                                     />
 
-                                    {harFjernetFerieIValues && (
+                                    {harEndretFerieIValues && (
                                         <SifInfoCard variant="warning">
                                             {valgteEndringerInitielt.arbeidstid === false &&
                                             søknadStepsVedOppsummering == undefined ? (
-                                                <AppText id="lovbestemtFerieStep.ferieFjernet.melding.arbeidstid" />
+                                                <AppText id="lovbestemtFerieStep.ferieEndret.melding.arbeidstid" />
                                             ) : (
-                                                <AppText id="lovbestemtFerieStep.ferieFjernet.melding" />
+                                                <AppText id="lovbestemtFerieStep.ferieEndret.melding" />
                                             )}
                                         </SifInfoCard>
                                     )}

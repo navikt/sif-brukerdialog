@@ -1,5 +1,5 @@
 import { Arbeidsforhold, Søknadsdata, ValgteEndringer } from '@app/types';
-import { harEndretArbeidstid, harFjernetLovbestemtFerie } from '@app/utils';
+import { harEndretArbeidstid, harEndretLovbestemtFerie } from '@app/utils';
 import { SoknadApplicationType, SoknadStepsConfig, soknadStepUtils } from '@navikt/sif-common-soknad-ds';
 
 import { getSøknadStepRoute } from './SøknadRoutes';
@@ -13,7 +13,7 @@ const skalViseArbeidstid = (valgteEndringer: ValgteEndringer, søknadsdata?: Sø
     const { lovbestemtFerie, arbeidstid, ukjentArbeidsforhold } = søknadsdata || {};
     return (
         valgteEndringer.arbeidstid === true ||
-        harFjernetLovbestemtFerie(lovbestemtFerie) ||
+        harEndretLovbestemtFerie(lovbestemtFerie) ||
         harEndretArbeidstid(arbeidstid) ||
         erAnsattIUkjentArbeidsforhold(ukjentArbeidsforhold?.arbeidsforhold)
     );

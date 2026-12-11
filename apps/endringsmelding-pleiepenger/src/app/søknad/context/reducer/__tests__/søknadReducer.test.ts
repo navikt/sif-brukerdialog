@@ -3,6 +3,8 @@ import { SøknadRoutes } from '@app/søknad/config/SøknadRoutes';
 import { getNesteSteg, getStegMedManglendeSvar } from '@app/søknad/config/søknadStepConfig';
 import { StepId } from '@app/søknad/config/StepId';
 import { ArbeiderIPeriodenSvar, SøknadContextState } from '@app/types';
+import { getFeriedagerMapFromPerioder, getFeriedagerMeta } from '@app/utils';
+import { ISODateRangeToDateRange } from '@navikt/sif-common-utils';
 import { describe, expect, it, vi } from 'vitest';
 
 import actionsCreator from '../../action/actionCreator';
@@ -46,6 +48,26 @@ describe('søknadReducer - SET_OPPSUMMERING_VIST', () => {
 });
 
 describe('getSubmitResult', () => {
+    it.each([
+        { endring: 'legges til', skalHaFerie: true, liggerISak: false },
+        { endring: 'fjernes', skalHaFerie: false, liggerISak: true },
+    ])('sender bruker innom arbeidstid når ferie $endring', ({ skalHaFerie, liggerISak }) => {
+        const feriedager = getFeriedagerMapFromPerioder(
+            [ISODateRangeToDateRange('2026-12-21/2026-12-22')],
+            skalHaFerie,
+            liggerISak,
+        );
+        const action = actionsCreator.setSøknadLovbestemtFerie({
+            feriedager,
+            feriedagerMeta: getFeriedagerMeta(feriedager),
+        });
+
+        const result = getSubmitResult(getState(), [action], StepId.LOVBESTEMT_FERIE);
+
+        expect(result.nextStep).toBe(StepId.ARBEIDSTID);
+        expect(result.state.søknadRoute).toBe(SøknadRoutes.ARBEIDSTID);
+    });
+
     it('lagrer arbeidstid som neste route når ukjent arbeidsforhold endres fra nei til ja fra oppsummeringen', () => {
         const state = {
             ...getState(),

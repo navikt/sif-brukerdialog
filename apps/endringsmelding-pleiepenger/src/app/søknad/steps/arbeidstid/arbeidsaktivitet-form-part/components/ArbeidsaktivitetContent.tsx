@@ -18,7 +18,7 @@ import {
     LovbestemtFerieSøknadsdata,
     PeriodeMedArbeidstid,
 } from '@app/types';
-import { harFjernetFerieIPeriode } from '@app/utils';
+import { getArbeidsukeUtenFerie, harFjernetFerieIPeriode } from '@app/utils';
 import { Alert, BodyShort, Heading, VStack } from '@navikt/ds-react';
 import { YesOrNo } from '@navikt/sif-common-core-ds/src/types';
 import { FormikInputGroup, FormikYesOrNoQuestion } from '@navikt/sif-common-formik-ds';
@@ -68,6 +68,7 @@ const ArbeidsaktivitetContent = ({
 
     const erNyArbeidsgiver =
         arbeidsaktivitet.type === ArbeidsaktivitetType.arbeidstaker && arbeidsaktivitet.erUkjentArbeidsforhold;
+    const feriedagerForArbeidstid = erNyArbeidsgiver ? undefined : lovbestemtFerie?.feriedager;
     const arbeiderIPerioden = formValues?.arbeiderIPerioden;
     const mottarOmsorgsstønad = formValues?.mottarOmsorgsstønad;
 
@@ -80,12 +81,17 @@ const ArbeidsaktivitetContent = ({
                     periode.arbeidsuker,
                     endringer,
                     lovbestemtFerie,
+                    erNyArbeidsgiver,
                 )}
                 visEndringSomOpprinnelig={erNyArbeidsgiver}
                 triggerResetValgCounter={resetUkerTabellCounter}
                 arbeidstidKolonneTittel={text('arbeidstidUkeTabell.header.arbeidstid.title')}
                 onEndreUker={(uker: ArbeidstidUkerItem[]) => {
-                    setArbeidsukerForEndring(uker.map((uke) => periode.arbeidsuker[uke.isoDateRange]));
+                    setArbeidsukerForEndring(
+                        uker.map((uke) =>
+                            getArbeidsukeUtenFerie(periode.arbeidsuker[uke.isoDateRange], feriedagerForArbeidstid),
+                        ),
+                    );
                     setDialogErÅpen(true);
                 }}
             />
@@ -228,6 +234,7 @@ const ArbeidsaktivitetContent = ({
                                         ...nyeEndringer,
                                     },
                                     arbeidsaktivitet,
+                                    feriedagerForArbeidstid,
                                 ),
                             );
                             setResetUkerTabellCounter(resetUkerTabellCounter + 1);

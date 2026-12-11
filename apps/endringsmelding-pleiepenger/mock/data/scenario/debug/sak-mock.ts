@@ -1,17 +1,17 @@
 export default [
     {
         barn: {
-            fødselsdato: '2021-02-23',
-            fornavn: 'AKTIV',
+            fødselsdato: '2019-04-30',
+            fornavn: 'DYP',
             mellomnavn: null,
-            etternavn: 'BAND',
-            aktørId: '2976448055179',
-            identitetsnummer: '23422180192',
+            etternavn: 'KOMPOSISJON',
+            aktørId: '2838113210364',
+            identitetsnummer: '30441971652',
         },
         søknad: {
             søknadId: 'generert',
             versjon: '1.0.0',
-            mottattDato: '2026-10-02T08:00:39.563Z',
+            mottattDato: '2026-12-10T10:33:05.848Z',
             søker: {
                 norskIdentitetsnummer: '00000000000',
             },
@@ -24,16 +24,20 @@ export default [
                         {
                             arbeidstidInfo: {
                                 perioder: {
-                                    '2026-07-27/2026-08-02': {
-                                        faktiskArbeidTimerPerDag: 'PT0S',
+                                    '2026-09-01/2026-09-22': {
+                                        faktiskArbeidTimerPerDag: 'PT2H',
                                         jobberNormaltTimerPerDag: 'PT6H',
                                     },
-                                    '2026-08-03/2026-08-07': {
-                                        faktiskArbeidTimerPerDag: 'PT3H',
+                                    '2026-09-23/2026-09-25': {
+                                        faktiskArbeidTimerPerDag: 'PT6H40M',
                                         jobberNormaltTimerPerDag: 'PT6H',
                                     },
-                                    '2026-08-08/2026-08-23': {
-                                        faktiskArbeidTimerPerDag: 'PT0S',
+                                    '2026-09-26/2026-09-28': {
+                                        faktiskArbeidTimerPerDag: 'PT2H',
+                                        jobberNormaltTimerPerDag: 'PT6H',
+                                    },
+                                    '2026-09-29/2026-09-30': {
+                                        faktiskArbeidTimerPerDag: 'PT5H',
                                         jobberNormaltTimerPerDag: 'PT6H',
                                     },
                                 },
@@ -45,28 +49,20 @@ export default [
                         {
                             arbeidstidInfo: {
                                 perioder: {
-                                    '2026-07-27/2026-08-02': {
-                                        faktiskArbeidTimerPerDag: 'PT2H',
-                                        jobberNormaltTimerPerDag: 'PT2H',
-                                    },
-                                    '2026-08-03/2026-08-07': {
-                                        faktiskArbeidTimerPerDag: 'PT0S',
-                                        jobberNormaltTimerPerDag: 'PT2H',
-                                    },
-                                    '2026-08-08/2026-08-23': {
-                                        faktiskArbeidTimerPerDag: 'PT2H',
-                                        jobberNormaltTimerPerDag: 'PT2H',
+                                    '2026-09-28/2026-09-30': {
+                                        faktiskArbeidTimerPerDag: 'PT3H20M',
+                                        jobberNormaltTimerPerDag: 'PT4H',
                                     },
                                 },
                             },
                             norskIdentitetsnummer: null,
                             organisasjonsnavn: null,
-                            organisasjonsnummer: '311536753',
+                            organisasjonsnummer: '315630304',
                         },
                     ],
                     frilanserArbeidstidInfo: {
                         perioder: {
-                            '2026-07-27/2026-08-23': {
+                            '2026-09-01/2026-09-30': {
                                 faktiskArbeidTimerPerDag: 'PT0S',
                                 jobberNormaltTimerPerDag: 'PT0S',
                             },
@@ -91,7 +87,17 @@ export default [
                 erSammenMedBarnet: null,
                 infoFraPunsj: null,
                 lovbestemtFerie: {
-                    perioder: {},
+                    perioder: {
+                        '2026-09-21/2026-09-22': {
+                            skalHaFerie: true,
+                        },
+                        '2026-09-14/2026-09-14': {
+                            skalHaFerie: true,
+                        },
+                        '2026-09-28/2026-09-28': {
+                            skalHaFerie: true,
+                        },
+                    },
                 },
                 nattevåk: {
                     perioder: {},
@@ -102,10 +108,10 @@ export default [
                     relasjonTilBarnet: null,
                 },
                 opptjeningAktivitet: {},
-                søknadsperiode: ['2026-07-27/2026-08-23'],
+                søknadsperiode: ['2026-09-01/2026-09-30'],
                 tilsynsordning: {
                     perioder: {
-                        '2026-07-27/2026-08-23': {
+                        '2026-09-01/2026-09-30': {
                             etablertTilsynTimerPerDag: 'PT0S',
                         },
                     },

@@ -16,7 +16,8 @@ export type ScenarioType =
     | 'barn-mangler-identitetsnummer'
     | 'en-arbeidsgiver-to-ansettelser-samme-uke-med-opphold'
     | 'en-arbeidsgiver-to-ansettelser-samme-uke-uten-opphold'
-    | 'brukertest-2026';
+    | 'brukertest-2026'
+    | 'pr-4855-arbeidstid-og-ferie';
 
 export interface Scenario {
     name: string;
@@ -35,6 +36,12 @@ export const scenarioer: Scenario[] = [
         value: 'brukertest-2026',
         brukDagensDato: true,
         fremhevet: true,
+    },
+    {
+        name: 'PR #4855: ulik arbeidstid per dag og ferie',
+        value: 'pr-4855-arbeidstid-og-ferie',
+        description: 'Se kommentaren øverst i mock/data/scenario/pr-4855-arbeidstid-og-ferie/sak-mock.ts',
+        brukDagensDato: true,
     },
     {
         name: 'Én arbeidsgiver - en periode',
@@ -83,6 +90,7 @@ export const scenarioer: Scenario[] = [
     {
         name: 'Debug',
         value: 'debug',
+        brukDagensDato: true,
     },
     {
         name: 'Arbeidsaktivitet uten arbeidsgiver',

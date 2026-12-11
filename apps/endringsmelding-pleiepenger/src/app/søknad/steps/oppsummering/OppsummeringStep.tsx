@@ -8,6 +8,7 @@ import actionsCreator from '@app/søknad/context/action/actionCreator';
 import SøknadStep from '@app/søknad/SøknadStep';
 import { Søknadsdata } from '@app/types';
 import { getApiDataFromSøknadsdata, harUkjentArbeidsforholdMenHarIkkeBesvartArbeidstid } from '@app/utils';
+import { ArbeidstidUtenArbeidsdagerError } from '@app/utils/søknadsdataToApiData/getArbeidstidApiDataFromSøknadsdata';
 import { BodyLong, ErrorSummary, Link, VStack } from '@navikt/ds-react';
 import { ErrorSummaryItem } from '@navikt/ds-react/ErrorSummary';
 import { getIntlFormErrorHandler, getTypedFormComponents } from '@navikt/sif-common-formik-ds';
@@ -71,15 +72,29 @@ const OppsummeringStep = () => {
         }
     }, [previousSøknadError, sendSøknadError]);
 
-    const apiData = getApiDataFromSøknadsdata(
-        søker.fødselsnummer,
-        søknadsdata,
-        sak,
-        valgteEndringer,
-        arbeidsgivere,
-        locale,
-        tillattEndringsperiode,
-    );
+    let apiData;
+    try {
+        apiData = getApiDataFromSøknadsdata(
+            søker.fødselsnummer,
+            søknadsdata,
+            sak,
+            valgteEndringer,
+            arbeidsgivere,
+            locale,
+            tillattEndringsperiode,
+        );
+    } catch (error) {
+        if (!(error instanceof ArbeidstidUtenArbeidsdagerError)) {
+            throw error;
+        }
+        return (
+            <SøknadStep stepId={stepId} stepConfig={stepConfig} includeBackLink={includeBackLink}>
+                <SifAlert variant="error">
+                    <AppText id="oppsummeringStep.arbeidstid.flereTimerEnnTilgjengelig" />
+                </SifAlert>
+            </SøknadStep>
+        );
+    }
 
     if (!apiData) {
         return <SifAlert variant="error">ApiData er undefined</SifAlert>;
@@ -147,6 +162,7 @@ const OppsummeringStep = () => {
                         {arbeidstid && (
                             <ArbeidstidOppsummering
                                 arbeidstid={arbeidstid}
+                                arbeidsaktiviteter={sak.arbeidsaktiviteter}
                                 arbeidsgivere={[...arbeidsgivere, ...sak.arbeidsgivereIkkeISak]}
                                 harGyldigArbeidstid={harGyldigArbeidstid}
                             />
