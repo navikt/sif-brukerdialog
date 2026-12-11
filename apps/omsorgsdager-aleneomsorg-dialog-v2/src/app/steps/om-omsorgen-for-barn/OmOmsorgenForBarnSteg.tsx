@@ -24,7 +24,7 @@ const stepId = SøknadStepId.OM_OMSORGEN_FOR_BARN;
 export const OmOmsorgenForBarnSteg = () => {
     const { søker, registrerteBarn } = useAppContext();
     const { text } = useAppIntl();
-    const { lagre } = useMellomlagring();
+    const { lagre } = useMellomlagring(stepId);
 
     const { methods, onSubmit } = useSøknadStepForm<OmOmsorgenForBarnSøknadsdata, OmOmsorgenForBarnFormValues>({
         stepId,

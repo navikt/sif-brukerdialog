@@ -1,12 +1,16 @@
 import { createISODate, createISODuration, isISODuration } from '../typeGuardUtilities';
 
 describe('createISODate', () => {
-    it('returnerer en gyldig ISO-dato', () => {
-        expect(createISODate('2026-12-02')).toBe('2026-12-02');
+    it.each(['2026-12-02', '2024-02-29'])('returnerer den gyldige kalenderdatoen %s uendret', (dato) => {
+        expect(createISODate(dato)).toBe(dato);
     });
 
     it('kaster feil for et ugyldig format', () => {
         expect(() => createISODate('02.12.2026')).toThrow('Invalid ISO date');
+    });
+
+    it.each(['2026-02-29', '2026-13-01'])('avviser den ugyldige kalenderdatoen %s', (dato) => {
+        expect(() => createISODate(dato)).toThrow('Invalid ISO date');
     });
 });
 

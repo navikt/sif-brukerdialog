@@ -31,8 +31,8 @@ const LocationDisplay = () => {
     return <div data-testid="location">{pathname}</div>;
 };
 
-const MellomlagreSteg = () => {
-    const { lagre } = useMellomlagring();
+const MellomlagreSteg = ({ stepId }: { stepId?: string }) => {
+    const { lagre } = useMellomlagring(stepId);
     return <Button onClick={lagre}>Mellomlagre</Button>;
 };
 
@@ -43,7 +43,7 @@ const StartSteg = () => (
     </SøknadStepContext.Provider>
 );
 
-const renderRouter = (initialPath: string) =>
+const renderRouter = (initialPath: string, startSteg: ReactNode = <StartSteg />) =>
     render(
         <IntlProvider locale="nb" messages={sifSoknadUiMessages.nb}>
             <MemoryRouter initialEntries={[initialPath]}>
@@ -56,7 +56,7 @@ const renderRouter = (initialPath: string) =>
                     kvitteringElement={<div>Kvittering</div>}>
                     <Routes>
                         <Route path="/" element={<LocationDisplay />} />
-                        <Route path="/soknad/start" element={<StartSteg />} />
+                        <Route path="/soknad/start" element={startSteg} />
                         <Route path="/soknad/oppsummering" element={<Link to="/soknad/start">Endre start</Link>} />
                     </Routes>
                 </SøknadProvider>
@@ -88,7 +88,10 @@ describe('SøknadProvider', () => {
         await waitFor(() => expect(screen.getByTestId('location').textContent).toBe('/soknad/start'));
     });
 
-    it('åpner steget som ble mellomlagret etter at brukeren gikk tilbake fra oppsummering', async () => {
+    it.each([
+        ['fra kontekst', StartSteg],
+        ['som eksplisitt argument utenfor kontekst', () => <MellomlagreSteg stepId="start" />],
+    ])('gjenopptar steget som ble mellomlagret med steg-ID %s', async (_beskrivelse, TestSteg) => {
         vi.mocked(hentYtelseMellomlagring).mockResolvedValue({
             versjon: 1,
             resumeStepId: 'oppsummering',
@@ -98,7 +101,7 @@ describe('SøknadProvider', () => {
             vi.mocked(hentYtelseMellomlagring).mockResolvedValue(blob);
             return undefined;
         });
-        const { unmount } = renderRouter('/');
+        const { unmount } = renderRouter('/', <TestSteg />);
         fireEvent.click(await screen.findByRole('link', { name: 'Endre start' }));
         fireEvent.click(screen.getByRole('button', { name: 'Mellomlagre' }));
         await waitFor(() =>
@@ -109,7 +112,7 @@ describe('SøknadProvider', () => {
         );
 
         unmount();
-        renderRouter('/soknad/start');
+        renderRouter('/', <TestSteg />);
 
         expect(await screen.findByRole('button', { name: 'Mellomlagre' })).toBeTruthy();
     });
@@ -177,12 +180,13 @@ describe('SøknadProvider — feil med mellomlagring', () => {
             .mockResolvedValue(undefined as never);
     });
 
-    it('lar bruker starte på nytt når init av mellomlagring feiler', async () => {
+    it('blir på feilsiden ved mislykket sletting og lar brukeren prøve igjen', async () => {
         vi.mocked(hentYtelseMellomlagring).mockResolvedValue({
             versjon: 1,
             resumeStepId: 'start',
             søknadsdata: { ødelagt: true },
         });
+        vi.mocked(slettYtelseMellomlagring).mockRejectedValueOnce(new Error('Sletting feilet'));
         const config: Record<string, StepDefinition> = {
             start: {
                 route: 'start',
@@ -194,10 +198,13 @@ describe('SøknadProvider — feil med mellomlagring', () => {
         };
         renderMedFeil({ config, steg: <LocationDisplay /> });
 
-        fireEvent.click(await screen.findByRole('button', { name: 'Start på nytt' }));
+        const startPåNytt = await screen.findByRole('button', { name: 'Start på nytt' });
+        fireEvent.click(startPåNytt);
+        expect((await screen.findByRole('alert')).textContent).toContain('prøv igjen litt senere');
+        expect(screen.queryByTestId('location')).toBeNull();
 
-        await waitFor(() => expect(screen.getByTestId('location').textContent).toBe('/'));
-        expect(slettYtelseMellomlagring).toHaveBeenCalled();
+        fireEvent.click(startPåNytt);
+        expect((await screen.findByTestId('location')).textContent).toBe('/');
     });
 
     it('lar bruker starte på nytt når et steg krasjer med mellomlagret data', async () => {

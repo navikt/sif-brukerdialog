@@ -10,6 +10,7 @@ interface Props {
     applicationTitle: string;
     /** Avgjør om brukeren har mellomlagring som kan slettes. Ellers sendes feilen videre. */
     harMellomlagring: () => boolean;
+    slettMellomlagring: () => Promise<void>;
     onStartetPåNytt: () => void;
     children: ReactNode;
 }
@@ -48,12 +49,22 @@ export class MellomlagringErrorBoundary extends Component<Props, State> {
         if (!this.props.harMellomlagring()) {
             throw this.state.error;
         }
-        return <StartPåNytt applicationTitle={this.props.applicationTitle} onReset={this.reset} />;
+        return (
+            <StartPåNytt
+                applicationTitle={this.props.applicationTitle}
+                slettMellomlagring={this.props.slettMellomlagring}
+                onReset={this.reset}
+            />
+        );
     }
 }
 
-const StartPåNytt = ({ applicationTitle, onReset }: { applicationTitle: string; onReset: () => void }) => {
-    const { store, slettMellomlagring } = useSøknadAppContext();
+const StartPåNytt = ({
+    applicationTitle,
+    slettMellomlagring,
+    onReset,
+}: Pick<Props, 'applicationTitle' | 'slettMellomlagring'> & { onReset: () => void }) => {
+    const { store } = useSøknadAppContext();
     const { clearAllFormValues } = useSøknadStepFormContext();
     const navigate = useNavigate();
 

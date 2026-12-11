@@ -9,6 +9,8 @@ export const errorPageMessages_nn: Record<keyof typeof errorPageMessages_nb, str
     '@sifSoknadUi.mellomlagringError.description':
         'Dersom feilen vedvarar, kan du prøve å starte på nytt med eit tomt skjema.',
     '@sifSoknadUi.mellomlagringError.startPåNytt': 'Start på nytt',
+    '@sifSoknadUi.mellomlagringError.slettingFeilet':
+        'Beklagar, her har det dessverre skjedd ein feil. Dersom feilen held fram, prøv igjen litt seinare.',
     '@sifSoknadUi.noAccess.title': 'Ingen tilgang',
     '@sifSoknadUi.noAccess.description': 'Du har ikkje tilgang til denne sida.',
     '@sifSoknadUi.applicationUnavailable.title': 'Søknaden er dessverre ikkje tilgjengeleg',

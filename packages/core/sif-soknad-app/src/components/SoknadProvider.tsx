@@ -157,9 +157,14 @@ export const SøknadProvider = <TSøknadsdata,>({
         [ytelse],
     );
 
-    const slettMellomlagring = useCallback(async () => {
-        await slettYtelseMellomlagring(ytelse as MellomlagringYtelse).catch(() => {});
+    const slettMellomlagringEllerKast = useCallback(async () => {
+        await slettYtelseMellomlagring(ytelse as MellomlagringYtelse);
     }, [ytelse]);
+
+    const slettMellomlagring = useCallback(
+        () => slettMellomlagringEllerKast().catch(() => {}),
+        [slettMellomlagringEllerKast],
+    );
 
     const contextValue = useMemo<SøknadAppContextValue>(
         () => ({
@@ -216,6 +221,7 @@ export const SøknadProvider = <TSøknadsdata,>({
                 <MellomlagringErrorBoundary
                     applicationTitle={applicationTitle}
                     harMellomlagring={harMellomlagring}
+                    slettMellomlagring={slettMellomlagringEllerKast}
                     onStartetPåNytt={() => setInitError(undefined)}>
                     {renderContent()}
                 </MellomlagringErrorBoundary>
