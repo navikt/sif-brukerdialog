@@ -1,0 +1,13 @@
+{
+    "port": 6100,
+    "storybooks": [
+        { "workspace": "apps/omsorgspengesoknad-v2", "port": 6101, "path": "v2-oms-kronisk-storybook" },
+        { "workspace": "apps/omsorgsdager-aleneomsorg-dialog-v2", "port": 6102, "path": "v2-oms-alene-storybook" },
+        { "workspace": "apps/pleiepenger-sykt-barn-v2", "port": 6103, "path": "v2-psb-storybook" },
+        { "workspace": "apps/aktivitetspenger-soknad", "port": 6104, "path": "aktivitetspenger-soknad-storybook" },
+        { "workspace": "packages/core/sif-rhf", "port": 6106, "path": "v2-rhf-storybook" },
+        { "workspace": "packages/core/sif-soknad-forms", "port": 6107, "path": "v2-soknad-forms-storybook" },
+        { "workspace": "packages/core/sif-soknad-ui", "port": 6108, "path": "v2-soknad-ui-storybook" },
+        { "workspace": "packages/core/ung-innsyn", "port": 6109, "path": "ung-innsyn-storybook" }
+    ]
+}

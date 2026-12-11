@@ -174,16 +174,32 @@ jobs:
           mkdir -p deployment/v2-psb-storybook
           mv apps/pleiepenger-sykt-barn-v2/storybook-static/* deployment/v2-psb-storybook/
 
-      # Bygg ungdomsytelse-deltaker-storybook
-      - name: Build ungdomsytelse-deltaker-storybook
+      - name: Build sif-rhf-storybook
         run: pnpm build-storybook
-        working-directory: apps/ungdomsytelse-deltaker
+        working-directory: packages/core/sif-rhf
 
-      # Flytt ungdomsytelse-deltaker-storybook til gh-pages
-      - name: Kopier ungdomsytelse-deltaker-storybook til gh-pages
+      - name: Kopier sif-rhf-storybook til gh-pages
         run: |
-          mkdir -p deployment/ungdomsytelse-deltaker-storybook
-          mv apps/ungdomsytelse-deltaker/storybook-static/* deployment/ungdomsytelse-deltaker-storybook/
+          mkdir -p deployment/v2-rhf-storybook
+          cp -r packages/core/sif-rhf/storybook-static/. deployment/v2-rhf-storybook/
+
+      - name: Build sif-soknad-forms-storybook
+        run: pnpm build-storybook
+        working-directory: packages/core/sif-soknad-forms
+
+      - name: Kopier sif-soknad-forms-storybook til gh-pages
+        run: |
+          mkdir -p deployment/v2-soknad-forms-storybook
+          cp -r packages/core/sif-soknad-forms/storybook-static/. deployment/v2-soknad-forms-storybook/
+
+      - name: Build sif-soknad-ui-storybook
+        run: pnpm build-storybook
+        working-directory: packages/core/sif-soknad-ui
+
+      - name: Kopier sif-soknad-ui-storybook til gh-pages
+        run: |
+          mkdir -p deployment/v2-soknad-ui-storybook
+          cp -r packages/core/sif-soknad-ui/storybook-static/. deployment/v2-soknad-ui-storybook/
 
       # Bygg ung-innsyn-storybook
       - name: Build ung-innsyn-storybook
@@ -195,6 +211,15 @@ jobs:
         run: |
           mkdir -p deployment/ung-innsyn-storybook
           mv packages/core/ung-innsyn/storybook-static/* deployment/ung-innsyn-storybook/
+
+      - name: Build v2-storybook
+        run: pnpm build-storybook
+        working-directory: storybook
+
+      - name: Kopier v2-storybook til gh-pages
+        run: |
+          mkdir -p deployment/v2-storybook
+          cp -r storybook/storybook-static/. deployment/v2-storybook/
 
       # Bygg forsiden som lenker til alle demoer og storybooks
       - name: Build gh-pages-src

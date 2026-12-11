@@ -3,6 +3,7 @@ packages:
   - "apps-intern/*"
   - "packages/*/*"
   - "gh-pages-src"
+  - "storybook"
   - "server"
   - "server-ungdomsytelse-veileder"
 

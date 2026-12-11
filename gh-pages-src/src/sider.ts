@@ -71,14 +71,6 @@ export const sider: GhPagesSide[] = [
         disabled: false,
     },
     {
-        path: 'ungdomsytelse-deltaker-storybook',
-        type: 'storybook',
-        tittel: 'Ungdomsytelse deltaker',
-        beskrivelse: 'Storybook for komponentene i ungdomsytelse-deltaker.',
-        workspace: 'apps/ungdomsytelse-deltaker',
-        disabled: false,
-    },
-    {
         path: 'ung-innsyn-storybook',
         type: 'storybook',
         tittel: 'Varsler og oppgaver (ung-innsyn)',
@@ -105,6 +97,13 @@ export const sider: GhPagesSide[] = [
         type: 'demo',
         tittel: 'V2: pleiepenger for sykt barn',
         workspace: 'apps/pleiepenger-sykt-barn-v2',
+        v2: true,
+    },
+    {
+        path: 'v2-storybook',
+        type: 'storybook',
+        tittel: 'SIF v2',
+        workspace: 'storybook',
         v2: true,
     },
     {
