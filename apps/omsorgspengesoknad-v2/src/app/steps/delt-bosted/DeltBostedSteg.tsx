@@ -28,7 +28,7 @@ export const DeltBostedSteg = () => {
         toSøknadsdata,
     });
 
-    const { lagre } = useMellomlagring();
+    const { lagre } = useMellomlagring(stepId);
 
     const samværsavtale: UploadedFile[] = methods.watch(DeltBostedFormFields.samværsavtale) ?? [];
     const hasPendingUploads = samværsavtale.some((file) => file.pending);

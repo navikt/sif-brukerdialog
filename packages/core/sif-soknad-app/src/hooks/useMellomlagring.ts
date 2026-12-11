@@ -1,5 +1,6 @@
-import { useCallback } from 'react';
+import { useCallback, useContext } from 'react';
 
+import { SøknadStepContext } from '../components/SøknadStepContext';
 import { useSøknadStepFormContext } from '../consistency/SøknadStepFormContext';
 import { useSøknadAppContext } from '../context/SøknadAppContext';
 
@@ -12,18 +13,24 @@ import { useSøknadAppContext } from '../context/SøknadAppContext';
  * - `getAllLiveFormValues()` (ref): verdier for montert steg
  * De er gjensidig utelukkende per stepId, så merge er trygt.
  *
+ * Steget brukeren er på blir gjenopptakingspunkt. Det hentes fra `stepId` eller
+ * SøknadStepContext. Utenfor et steg brukes `resumeStepId` fra storen.
+ *
  * @example
  * ```tsx
  * const { lagre } = useMellomlagring();
  * await lagre();
  * ```
  */
-export function useMellomlagring(): { lagre: () => Promise<void> } {
+export function useMellomlagring(stepId?: string): { lagre: () => Promise<void> } {
     const { store, versjon, lagreMellomlagring } = useSøknadAppContext();
+    const stepContext = useContext(SøknadStepContext);
+    const currentStepId = stepId ?? stepContext?.stepId;
     const { draftFormValues, getAllLiveFormValues } = useSøknadStepFormContext();
 
     const lagre = useCallback(async (): Promise<void> => {
-        const { resumeStepId, søknadsdata, persistedFormValues: existingPersistedFormValues } = store.getState();
+        const state = store.getState();
+        const { resumeStepId, søknadsdata, persistedFormValues: existingPersistedFormValues } = state;
 
         // Hent live verdier fra alle monterte steg (uavhengig av resumeStepId i storen)
         const allLiveValues = getAllLiveFormValues();
@@ -36,15 +43,17 @@ export function useMellomlagring(): { lagre: () => Promise<void> } {
         };
 
         // Oppdater storen umiddelbart så back→forward-navigasjon får riktige defaultValues
-        store.getState().setPersistedFormValues(persistedFormValues);
+        state.setPersistedFormValues(persistedFormValues);
 
-        // resumeStepId er "neste steg å fullføre" — kan avvike fra steget bruker ser på.
-        // Fall tilbake til det monterte stegets ID hvis resumeStepId er undefined.
-        const stepIdForBlob = resumeStepId ?? Object.keys(allLiveValues)[0];
+        const stepIdForBlob = currentStepId ?? resumeStepId ?? Object.keys(allLiveValues)[0];
         if (!stepIdForBlob) return;
 
+        if (currentStepId && currentStepId !== resumeStepId) {
+            state.setResumeStepId(currentStepId);
+        }
+
         await lagreMellomlagring({ versjon, resumeStepId: stepIdForBlob, søknadsdata, persistedFormValues });
-    }, [store, versjon, lagreMellomlagring, draftFormValues, getAllLiveFormValues]);
+    }, [store, currentStepId, versjon, lagreMellomlagring, draftFormValues, getAllLiveFormValues]);
 
     return { lagre };
 }

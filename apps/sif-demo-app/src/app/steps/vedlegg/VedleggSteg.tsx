@@ -20,7 +20,7 @@ export const VedleggSteg = () => {
     });
     const initialVedlegg = defaultValues[VedleggFormFields.vedlegg];
 
-    const { lagre } = useMellomlagring();
+    const { lagre } = useMellomlagring(stepId);
     const vedlegg: UploadedFile[] = methods.watch(VedleggFormFields.vedlegg) ?? [];
     const hasPendingUploads = vedlegg.some((file) => file.pending);
 

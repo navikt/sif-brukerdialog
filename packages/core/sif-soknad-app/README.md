@@ -215,6 +215,7 @@ Gjenopptakingspunktet i storen — steget brukeren skal landes på ved reload. D
 - Settes til `stepOrder[0]` ved `startSøknad()`
 - Avanseres til neste steg etter hver `commit()`
 - `undefined` etter siste commit (ingen flere steg)
+- Settes til steget brukeren er på ved manuell mellomlagring, slik at omlasting åpner samme steg.
 
 ### Draft-verdier — tre lag
 
@@ -311,6 +312,10 @@ Rammeverket lagrer automatisk etter hvert `commit()`. For lagring midt i et steg
 const { lagre } = useMellomlagring();
 await lagre();
 ```
+
+Send `stepId` til `useMellomlagring(stepId)` hvis hooken kalles utenfor `SøknadStep`-konteksten, for eksempel i komponenten som selv returnerer `<SøknadStep>`. Da gjenopptas søknaden på steget brukeren lagret fra.
+
+Hvis sletting feiler når brukeren velger «Start på nytt» fra feilsiden, beholdes søknaden og brukeren kan prøve igjen.
 
 ### Innsending
 

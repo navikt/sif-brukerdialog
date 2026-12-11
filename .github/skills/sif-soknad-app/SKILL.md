@@ -58,6 +58,7 @@ Referanseimplementasjoner: `apps/aktivitetspenger-soknad` og `apps/omsorgspenges
     - Ved mount: henter mellomlagring → kaller `init(blob)` → navigerer til `resumeStepId` hvis gyldig blob
     - Etter initialisering: hvis browser-back sender brukeren til velkommensiden (`/`) mens `resumeStepId` finnes, navigeres brukeren tilbake til gjenopptakingspunktet med `replace`
 - `SøknadProvider` holder `children` tilbake til mellomlagring er hentet (`isInitialized`). Dersom gyldig mellomlagring finnes, navigeres bruker automatisk til `resumeStepId` uten at velkommensiden vises.
+- `MellomlagringErrorBoundary` ligger rundt innholdet i `SøknadProvider`. Feil fra `init(blob)` lagres i state og kastes under render, siden ErrorBoundary ikke fanger feil i async kode. Ved init-feil avgjør bloben om «Start på nytt» vises. Etter vellykket init avgjør storen om en søknad er aktiv, også etter at brukeren har slettet den. «Start på nytt» sletter mellomlagringen, nullstiller storen og draft-verdiene og sender brukeren til `/`. Uten mellomlagring kastes feilen videre til `AppErrorBoundary`.
 - `SøknadStepGuard` styrer redirect basert på `resumeStepId` fra Zustand-storen
 - `SøknadStep` er wrapper for ett steg — henter tittel via `step.${stepId}.title`, bygger progress-stepper, kjører konsistenssjekk
 
@@ -453,6 +454,7 @@ export const formValuesToSøknadsdata: FormValuesToSøknadsdata = (stepId, formV
 | Navigerer til feil steg etter back+re-submit                         | `resumeStepId` peker på et steg lenger frem                                               | `commitState` bruker alltid `includedSteps[fromIndex + 1]` — løst             |
 | Browser forward når oppsummeringen etter re-submit av tidligere steg | Guarden sjekket bare at tidligere steg var fullført                                       | `StepRouteGuard` redirecter til `resumeStepId` for steg etter den — løst      |
 | Velkommensiden blinker ved reload med mellomlagring                  | `children` ble rendret før init + navigate                                                | `SøknadProvider` holder `children` tilbake til `isInitialized = true` — løst    |
+| Evig spinner når mellomlagret data får appen til å kaste             | Feil i async `init(blob)` nådde ikke ErrorBoundary, så `isInitialized` ble aldri satt     | Løst: feilen kastes under render og fanges av `MellomlagringErrorBoundary`    |
 | Bruker sendes til velkommensiden i stedet for riktig steg ved reload | `init(blob)` uten påfølgende `navigate`                                                   | `SøknadProvider` navigerer automatisk til `resumeStepId` etter init — løst      |
 | Browser-back viser velkommensiden selv om søknaden kan gjenopptas    | Routeren reagerer ikke på at URL-en går tilbake til `/`                                   | `SøknadProvider` redirecter fra `/` til `resumeStepId` etter initialisering     |
 | Verdier fra andre steg forsvinner ved manuell lagring                | Blob bygges kun fra aktive in-memory-verdier                                              | Merge `store.persistedFormValues` før draft- og live-verdier                  |

@@ -28,7 +28,7 @@ export const LegeerklæringSteg = () => {
         toSøknadsdata,
     });
 
-    const { lagre } = useMellomlagring();
+    const { lagre } = useMellomlagring(stepId);
 
     const vedlegg: UploadedFile[] = methods.watch(LegeerklæringFormFields.vedlegg) ?? [];
     const hasPendingUploads = vedlegg.some((file) => file.pending);
