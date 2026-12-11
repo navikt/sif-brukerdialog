@@ -2,7 +2,7 @@ import { Heading } from '@navikt/ds-react';
 import { createSifFormComponents, datePickerUtils, useSifValidate, YesOrNo } from '@sif/rhf';
 import { SifInfoCard } from '@sif/soknad-ui';
 import { FormLayout } from '@sif/soknad-ui/components';
-import { getDate3YearsAgo, getDate4YearsAgo, getDateToday } from '@sif/utils';
+import { getDate3YearsAgo, getDate4YearsAgo, getDate99YearsAgo, getDateToday } from '@sif/utils';
 import {
     getISODateRangeValidator,
     getISODateValidator,
@@ -72,6 +72,7 @@ export const VirksomhetDialogForm = ({
     const fomDate = datePickerUtils.parseDatePickerValueToISODate(fomString);
 
     const maxDate = getDateToday();
+    const minDate = getDate99YearsAgo();
     const registrertSomNorsk = registrertINorge === YesOrNo.YES;
     const registrertSomUtenlandsk = registrertINorge === YesOrNo.NO;
     const registreringBesvart = registrertSomNorsk || registrertSomUtenlandsk;
@@ -195,6 +196,7 @@ export const VirksomhetDialogForm = ({
                                     fromInputProps={{
                                         name: 'fom',
                                         label: sifIntl.text('@sifSoknadForms.virksomhet.form.fom.label'),
+                                        minDate,
                                         maxDate,
                                         validate: validateField(
                                             'fom',
@@ -219,6 +221,7 @@ export const VirksomhetDialogForm = ({
                                     toInputProps={{
                                         name: 'tom',
                                         label: sifIntl.text('@sifSoknadForms.virksomhet.form.tom.label'),
+                                        minDate,
                                         maxDate,
                                         inputDisabled: erPågående,
                                         validate: erPågående
