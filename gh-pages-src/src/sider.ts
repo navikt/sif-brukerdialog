@@ -4,8 +4,9 @@ export interface GhPagesSide {
     /** Mappenavn under /sif-brukerdialog/ - må matche steget i .github/workflows/build-gh-pages.yml */
     path: string;
     type: SideType;
+    v2?: boolean;
     tittel: string;
-    beskrivelse: string;
+    beskrivelse?: string;
     /** Workspace siden bygges fra */
     workspace: string;
     /** Om siden er deaktivert */
@@ -84,5 +85,33 @@ export const sider: GhPagesSide[] = [
         beskrivelse: 'Storybook for komponentene i ung-innsyn (varsler).',
         workspace: 'packages/core/ung-innsyn',
         disabled: false,
+    },
+    {
+        path: 'v2-oms-kronisk',
+        type: 'demo',
+        tittel: `V2: omsorgspengesøknad`,
+        workspace: 'apps/omsorgspengesoknad-v2',
+        v2: true,
+    },
+    {
+        path: 'v2-oms-alene',
+        type: 'demo',
+        tittel: `V2: omsorgsdager aleneomsorg`,
+        workspace: 'apps/omsorgsdager-aleneomsorg-dialog-v2',
+        v2: true,
+    },
+    {
+        path: 'v2-oms-kronisk-storybook',
+        type: 'storybook',
+        tittel: 'V2: omsorgspengesøknad',
+        workspace: 'apps/omsorgspengesoknad-v2',
+        v2: true,
+    },
+    {
+        path: 'v2-oms-alene-storybook',
+        type: 'storybook',
+        tittel: 'V2: omsorgsdager aleneomsorg',
+        workspace: 'apps/omsorgsdager-aleneomsorg-dialog-v2',
+        v2: true,
     },
 ];

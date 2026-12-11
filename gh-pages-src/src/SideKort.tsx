@@ -1,10 +1,11 @@
 import { EyeSlashIcon, LaptopIcon, PaletteIcon } from '@navikt/aksel-icons';
-import { BodyLong, Heading, InfoCard, LinkCard } from '@navikt/ds-react';
+import { BodyLong, Heading, InfoCard, LinkCard, Tag } from '@navikt/ds-react';
 
 import { GhPagesSide } from './sider';
 
 const ikon = {
     demo: LaptopIcon,
+    v2: LaptopIcon,
     storybook: PaletteIcon,
 };
 
@@ -21,7 +22,7 @@ const SideKort = ({ side }: Props) => {
                     <Heading level="3" size="small">
                         {side.tittel}
                     </Heading>
-                    <BodyLong>{side.beskrivelse}</BodyLong>
+                    {side.beskrivelse ? <BodyLong>{side.beskrivelse}</BodyLong> : null}
                 </InfoCard.Message>
             </InfoCard>
         );
@@ -34,7 +35,14 @@ const SideKort = ({ side }: Props) => {
             <LinkCard.Title as="h3">
                 <LinkCard.Anchor href={`./${side.path}/`}>{side.tittel}</LinkCard.Anchor>
             </LinkCard.Title>
-            <LinkCard.Description>{side.beskrivelse}</LinkCard.Description>
+            <LinkCard.Description>
+                {side.v2 ? (
+                    <Tag size="small" data-color="danger">
+                        V2
+                    </Tag>
+                ) : null}
+                {side.beskrivelse}
+            </LinkCard.Description>
         </LinkCard>
     );
 };
