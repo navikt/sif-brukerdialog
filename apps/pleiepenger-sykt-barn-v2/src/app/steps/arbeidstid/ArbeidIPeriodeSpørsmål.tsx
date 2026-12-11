@@ -183,7 +183,7 @@ export const ArbeidIPeriodeSpørsmål = (props: Props) => {
                             <TimeInput
                                 name={`${prefix}.snittTimerPerUke`}
                                 label={spørsmål('snittTimerPerUke')}
-                                timeInputLayout={{ justifyContent: 'left' }}
+                                timeInputLayout={{ justifyContent: 'left', compact: true }}
                                 validate={validateField(
                                     'arbeidIPeriode.snittTimerPerUke',
                                     validateArbeidstidTimer(aktivitet.normalarbeidstid),
@@ -211,7 +211,7 @@ export const ArbeidIPeriodeSpørsmål = (props: Props) => {
                                                     </BodyShort>
                                                 </>
                                             }
-                                            timeInputLayout={{ justifyContent: 'left' }}
+                                            timeInputLayout={{ justifyContent: 'left', compact: true }}
                                             validate={validateField(
                                                 'arbeidIPeriode.arbeidsuke',
                                                 validateArbeidstidForUke(

@@ -122,7 +122,7 @@ export const AnsattSeksjon = ({ fraOgMed, visSluttetISøknadsperioden, hentArbei
                                                     )}
                                                     {forhold.erAnsatt && visNormalarbeidstid && (
                                                         <TimeInput
-                                                            timeInputLayout={{ justifyContent: 'left' }}
+                                                            timeInputLayout={{ justifyContent: 'left', compact: true }}
                                                             name={`ansatt_arbeidsforhold.${index}.timerPerUke`}
                                                             label={text(
                                                                 'arbeidsforhold.arbeiderNormaltTimerPerUke.snitt.spm',

@@ -91,7 +91,7 @@ export const SelvstendigSeksjon = ({ fraOgMed, tilOgMed }: { fraOgMed: ISODate; 
                                     name="selvstendig.timerPerUke"
                                     label={text('arbeidsforhold.arbeiderNormaltTimerPerUke.snitt.spm', intlValues)}
                                     description={<InfoArbeiderNormaltTimerSN />}
-                                    timeInputLayout={{ justifyContent: 'left' }}
+                                    timeInputLayout={{ justifyContent: 'left', compact: true }}
                                     validate={validateField(
                                         'arbeidsforhold.arbeiderNormaltTimerPerUke',
                                         validateNormalarbeidstid,

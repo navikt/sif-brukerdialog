@@ -46,7 +46,7 @@ export const OmsorgsstønadSpørsmål = ({ fraOgMed, tilOgMed }: Props) => {
                                     </ReadMore>
                                 </div>
                             }
-                            timeInputLayout={{ justifyContent: 'left' }}
+                            timeInputLayout={{ justifyContent: 'left', compact: true }}
                             validate={validateField('omsorgsstønad.antallTimer', validateOmsorgsstønadTimer, {
                                 min: text('arbeidstid.timer', { timer: MIN_TIMER_OMSORGSSTØNAD }),
                                 max: text('arbeidstid.timer', { timer: MAKS_TIMER_PER_UKE }),

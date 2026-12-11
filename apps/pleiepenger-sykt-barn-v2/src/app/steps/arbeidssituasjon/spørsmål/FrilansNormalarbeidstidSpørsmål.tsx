@@ -45,7 +45,7 @@ export const FrilansNormalarbeidstidSpørsmål = ({ avsluttet = false }: { avslu
                     />
                 ) : undefined
             }
-            timeInputLayout={{ justifyContent: 'left' }}
+            timeInputLayout={{ justifyContent: 'left', compact: true }}
             validate={validateField(
                 'arbeidsforhold.arbeiderNormaltTimerPerUke',
                 (value) => validateNormalarbeidstid(value, mottarOmsorgsstønad ? omsorgsstønad.antallTimer : undefined),
