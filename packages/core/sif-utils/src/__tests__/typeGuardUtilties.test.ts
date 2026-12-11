@@ -1,4 +1,24 @@
-import { isISODuration } from '../typeGuardUtilities';
+import { createISODate, createISODuration, isISODuration } from '../typeGuardUtilities';
+
+describe('createISODate', () => {
+    it('returnerer en gyldig ISO-dato', () => {
+        expect(createISODate('2026-12-02')).toBe('2026-12-02');
+    });
+
+    it('kaster feil for et ugyldig format', () => {
+        expect(() => createISODate('02.12.2026')).toThrow('Invalid ISO date');
+    });
+});
+
+describe('createISODuration', () => {
+    it('returnerer en gyldig ISO-varighet', () => {
+        expect(createISODuration('PT7H30M')).toBe('PT7H30M');
+    });
+
+    it('kaster feil for en ugyldig varighet', () => {
+        expect(() => createISODuration('7 timer')).toThrow('Invalid ISO duration');
+    });
+});
 
 describe('isISODuration', () => {
     it('godtar PT0S', () => {

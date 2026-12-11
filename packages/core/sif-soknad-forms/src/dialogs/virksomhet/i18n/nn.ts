@@ -58,6 +58,12 @@ export const virksomhetMessages_nn: Record<keyof typeof virksomhetMessages_nb, s
     '@sifSoknadForms.virksomhet.summary.pågående': 'pågåande',
     '@sifSoknadForms.virksomhet.summary.fisker.påBladB': 'på Blad B',
     '@sifSoknadForms.virksomhet.summary.fisker.ikkePåBladB': 'ikkje på Blad B',
+    '@sifSoknadForms.virksomhet.summary.næringsinntekt': 'Næringsinntekt',
+    '@sifSoknadForms.virksomhet.summary.varigEndring.dato': 'Dato for varig endring',
+    '@sifSoknadForms.virksomhet.summary.varigEndring.næringsinntekt': 'Næringsinntekt etter endring',
+    '@sifSoknadForms.virksomhet.summary.varigEndring.beskrivelse': 'Skildring av endring',
+    '@sifSoknadForms.virksomhet.summary.regnskapsfører.header': 'Rekneskapsførar',
+    '@sifSoknadForms.virksomhet.summary.regnskapsfører.info': 'Ja, {navn}, telefon {telefon}',
     '@sifSoknadForms.virksomhetForm.validation.næringstype.noValue': 'Vel kva type verksemd du har frå lista.',
     '@sifSoknadForms.virksomhetForm.validation.fiskerErPåBladB.yesOrNoIsUnanswered':
         'Du må svare ja eller nei på spørsmålet om du er fiskar på Blad B.',

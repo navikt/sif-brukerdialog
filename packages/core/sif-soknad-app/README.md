@@ -215,6 +215,7 @@ Gjenopptakingspunktet i storen — steget brukeren skal landes på ved reload. D
 - Settes til `stepOrder[0]` ved `startSøknad()`
 - Avanseres til neste steg etter hver `commit()`
 - `undefined` etter siste commit (ingen flere steg)
+- Settes til steget brukeren er på ved manuell mellomlagring, slik at omlasting åpner samme steg.
 
 ### Draft-verdier — tre lag
 

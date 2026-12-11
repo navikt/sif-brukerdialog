@@ -7,6 +7,8 @@ import { createContext, useContext } from 'react';
  * App-utvikler trenger ikke forholde seg til denne.
  */
 interface SøknadStepContextValue {
+    /** Steget som vises. Brukes av useMellomlagring for å lagre riktig gjenopptakingspunkt. */
+    stepId: string;
     /**
      * Første inkonsistente steg-ID, eller undefined hvis alt er ok.
      * Beregnet én gang i SøknadStep via useCheckConsistency og delt ned

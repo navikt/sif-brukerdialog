@@ -30,6 +30,13 @@ export const isISODateOrNull = (value: any): value is ISODate | null => {
     return value === null || isISODate(value);
 };
 
+export const createISODate = (value: unknown): ISODate => {
+    if (!isISODate(value)) {
+        throw new Error('Invalid ISO date');
+    }
+    return value;
+};
+
 export const isISODateRange = (value: any): value is ISODateRange => {
     if (value && typeof value === 'string') {
         const dates = value.split('/');
@@ -52,4 +59,11 @@ export const isISODuration = (value: any): value is ISODuration => {
     } else {
         return false;
     }
+};
+
+export const createISODuration = (value: unknown): ISODuration => {
+    if (!isISODuration(value)) {
+        throw new Error('Invalid ISO duration');
+    }
+    return value;
 };

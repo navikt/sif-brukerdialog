@@ -1,3 +1,4 @@
+import { PencilIcon, TrashIcon } from '@navikt/aksel-icons';
 import { Box, Button, Fieldset, HStack, VStack } from '@navikt/ds-react';
 import { ReactNode, useEffect, useRef, useState } from 'react';
 
@@ -114,6 +115,7 @@ export function ModalFormAndInfo<DataType>({
                             type="button"
                             size="small"
                             variant="secondary"
+                            icon={<PencilIcon aria-hidden="true" />}
                             onClick={() => setDialogState({ isOpen: true, selectedData: data })}>
                             {labels.editLabel}
                         </Button>
@@ -122,6 +124,7 @@ export function ModalFormAndInfo<DataType>({
                                 type="button"
                                 size="small"
                                 variant="secondary"
+                                icon={<TrashIcon aria-hidden="true" />}
                                 onClick={() => {
                                     onChange(undefined);
                                     setDialogState({ isOpen: false, ensureFocusOnAddButton: true, selectedData: data });

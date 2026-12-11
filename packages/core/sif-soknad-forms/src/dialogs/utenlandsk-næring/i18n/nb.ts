@@ -16,6 +16,10 @@ export const utenlandskNæringMessages_nb = {
     '@sifSoknadForms.utenlandskNæring.form.fraOgMed.label': 'Startdato',
     '@sifSoknadForms.utenlandskNæring.form.tilOgMed.label': 'Sluttdato',
     '@sifSoknadForms.utenlandskNæring.form.erPågående.label': 'Er pågående',
+    '@sifSoknadForms.utenlandskNæring.summary.navn': 'Navn',
+    '@sifSoknadForms.utenlandskNæring.summary.næringstype': 'Næringstype',
+    '@sifSoknadForms.utenlandskNæring.summary.registrertILand': 'Registrert i',
+    '@sifSoknadForms.utenlandskNæring.summary.identifikasjonsnummer': 'Organisasjonsnummer/identifikasjonsnummer',
     '@sifSoknadForms.utenlandskNæring.list.label': '{navn} i {land} ({fraOgMed} - {tilOgMed})',
     '@sifSoknadForms.utenlandskNæring.list.pågående': 'pågående',
     '@sifSoknadForms.utenlandskNæringForm.validation.næringstype.noValue':

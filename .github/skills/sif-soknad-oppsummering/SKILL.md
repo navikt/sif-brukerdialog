@@ -169,6 +169,21 @@ DTO-feltene inneholder backend-URLer (strenger). Lenkelista trenger `name`, `url
 
 Sjekk at vedleggene finnes i backend med `useManglendeVedlegg`, send `manglendeVedleggIder` til `VedleggSummaryList` og sperr submit mens sjekken pågår eller noe mangler. Se `sif-soknad-vedlegg-step`, punkt 8.
 
+### Fritekstsvar fra bruker
+
+Vis fritekstsvar fra textarea-elementer med `FritekstSvar` fra `@sif/soknad-ui/components`. Komponenten viser teksten som et sitat med innrykk og beholder linjeskift med `white-space: pre-wrap`. Den erstatter v1-mønsteret med `Sitat` rundt `TextareaSvar`.
+
+```tsx
+import { FritekstSvar } from '@sif/soknad-ui/components';
+
+<FormSummary.Answer>
+    <FormSummary.Label>Hva har endret seg?</FormSummary.Label>
+    <FormSummary.Value>
+        <FritekstSvar>{forklaring}</FritekstSvar>
+    </FormSummary.Value>
+</FormSummary.Answer>;
+```
+
 ### Feil-tilstand
 
 Hvis DTO ikke kan bygges (`dto === undefined`), vis `SifInfoCard`, sperr innsending og sett `isFinalSubmit`. Velg `warning` eller `error` etter appens faglige alvor, men behold statisk presentasjon uten live region.

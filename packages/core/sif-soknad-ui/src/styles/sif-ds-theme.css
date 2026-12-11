@@ -53,6 +53,9 @@ p:not(.aksel-error-message):not(.aksel-textarea__counter):not(.noPadding) {
 .aksel-list__item > div > p.aksel-body-long--medium:first-child {
     margin: 0.125rem 0 !important;
 }
+.aksel-form-field__description > .aksel-list {
+    padding: 0.25rem 0;
+}
 
 .aksel-combobox__list p {
     margin: 0 !important;
@@ -65,4 +68,12 @@ p:not(.aksel-error-message):not(.aksel-textarea__counter):not(.noPadding) {
 
 .rdp.aksel-date .rdp-cell {
     padding: 1px;
+}
+
+.sif-formSummary-borderless {
+    border: none !important;
+    border-radius: 0;
+}
+.sif-formSummary-borderless .aksel-form-summary__answers {
+    border-top: none !important;
 }

@@ -31,7 +31,7 @@ export const SifGuidePanel = ({
                     </Heading>
                 )}
                 <BodyLong spacing={false} as="div">
-                    {children}
+                    <VStack gap="space-16">{children}</VStack>
                 </BodyLong>
             </VStack>
         </GuidePanel>

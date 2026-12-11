@@ -6,7 +6,7 @@ import {
 } from '@sif/api/k9-brukerdialog-prosessering';
 import { LoadingPage } from '@sif/soknad-ui';
 import { createGrunnlagHash } from '@sif/utils';
-import { useCallback, useEffect, useMemo, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 
 import { SøknadStepFormProvider } from '../consistency/SøknadStepFormContext';
@@ -14,6 +14,8 @@ import { SøknadAppContext, SøknadAppContextValue } from '../context/SøknadApp
 import { createSøknadAppStore } from '../store/createSøknadAppStore';
 import { MellomlagringBlob, SøknadProviderProps, StepDefinition } from '../types';
 import { buildStepPath, KVITTERING_PATH } from '../utils/routeUtils';
+import { MellomlagringErrorBoundary } from './MellomlagringErrorBoundary';
+
 const isMellomlagringBlob = (value: unknown): value is MellomlagringBlob => {
     if (typeof value !== 'object' || value === null) return false;
     const v = value as Record<string, unknown>;
@@ -70,6 +72,7 @@ export const SøknadProvider = <TSøknadsdata,>({
     const søknadSendt = store((s) => s.søknadSendt);
     const isInitialized = store((s) => s.isInitialized);
     const resumeStepId = store((s) => s.resumeStepId);
+    const [initError, setInitError] = useState<{ error: unknown; harMellomlagring: boolean }>();
     const navigate = useNavigate();
     const location = useLocation();
 
@@ -97,13 +100,20 @@ export const SøknadProvider = <TSøknadsdata,>({
                 blob = null;
             }
 
-            if (!cancelled) {
+            if (cancelled) {
+                return;
+            }
+            try {
                 store.getState().init(blob);
-                if (blob !== null) {
-                    const route = config[blob.resumeStepId]?.route;
-                    if (route) {
-                        navigate(buildStepPath(basePath, route), { replace: true });
-                    }
+            } catch (error) {
+                // Feil i async kode når ikke ErrorBoundary. Kastes på nytt under render.
+                setInitError({ error, harMellomlagring: blob !== null });
+                return;
+            }
+            if (blob !== null) {
+                const route = config[blob.resumeStepId]?.route;
+                if (route) {
+                    navigate(buildStepPath(basePath, route), { replace: true });
                 }
             }
         };
@@ -178,8 +188,19 @@ export const SøknadProvider = <TSøknadsdata,>({
         ],
     );
 
+    const harMellomlagring = () => {
+        if (initError) {
+            return initError.harMellomlagring;
+        }
+        const state = store.getState();
+        return !state.søknadSendt && (state.resumeStepId !== undefined || Object.keys(state.søknadsdata).length > 0);
+    };
+
     // URL-en avgjør hva som vises; søknadSendt avgjør kun om kvitteringen er tilgjengelig.
     const renderContent = () => {
+        if (initError) {
+            return <KastFeil error={initError.error} />;
+        }
         if (!isInitialized) {
             return <LoadingPage applicationTitle={applicationTitle} />;
         }
@@ -191,7 +212,19 @@ export const SøknadProvider = <TSøknadsdata,>({
 
     return (
         <SøknadStepFormProvider>
-            <SøknadAppContext.Provider value={contextValue}>{renderContent()}</SøknadAppContext.Provider>
+            <SøknadAppContext.Provider value={contextValue}>
+                <MellomlagringErrorBoundary
+                    applicationTitle={applicationTitle}
+                    harMellomlagring={harMellomlagring}
+                    onStartetPåNytt={() => setInitError(undefined)}>
+                    {renderContent()}
+                </MellomlagringErrorBoundary>
+            </SøknadAppContext.Provider>
         </SøknadStepFormProvider>
     );
+};
+
+/** Kaster feil fra async init under render, slik at ErrorBoundary fanger den. */
+const KastFeil = ({ error }: { error: unknown }): never => {
+    throw error;
 };
