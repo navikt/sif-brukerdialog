@@ -22,6 +22,7 @@ on:
                     - opplaringspenger-soknad
                     - pleiepenger-i-livets-sluttfase-soknad
                     - pleiepenger-sykt-barn
+                    - pleiepenger-sykt-barn-v2
                     - sif-ettersending
                     - ungdomsytelse-deltaker
                 required: true
