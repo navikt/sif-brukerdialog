@@ -7,7 +7,7 @@ import { applicationIntlMessages } from '../../i18n';
 import { KvitteringPage } from './KvitteringPage';
 
 const meta: Meta<typeof KvitteringPage> = {
-    title: 'Pages/KvitteringPage',
+    title: 'Sider/KvitteringPage',
     component: KvitteringPage,
     decorators: [
         (Story) => {

@@ -5,10 +5,15 @@ on:
 
 permissions: {}
 
+concurrency:
+  group: gh-pages-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build-and-deploy-gh-pages-content:
     name: Build and Deploy storybook and demo apps to GitHub Pages
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     permissions:
       contents: read
     steps:
@@ -98,6 +103,26 @@ jobs:
           mkdir -p deployment/aktivitetspenger-soknad
           mv apps/aktivitetspenger-soknad/dist-demo/* deployment/aktivitetspenger-soknad/
 
+      # Bygg og kopier omsorgspengesøknad v2
+      - name: Build omsorgspengesoknad v2
+        run: pnpm gh-pages:rebuild
+        working-directory: apps/omsorgspengesoknad-v2
+
+      - name: Kopier omsorgspengesoknad v2 til gh-pages
+        run: |
+          mkdir -p deployment/v2-oms-kronisk
+          mv apps/omsorgspengesoknad-v2/dist-demo/* deployment/v2-oms-kronisk/
+
+      # Bygg og kopier aleneomsorg v2
+      - name: Build omsorgsdager-aleneomsorg-dialog v2
+        run: pnpm gh-pages:rebuild
+        working-directory: apps/omsorgsdager-aleneomsorg-dialog-v2
+
+      - name: Kopier omsorgsdager-aleneomsorg-dialog v2 til gh-pages
+        run: |
+          mkdir -p deployment/v2-oms-alene
+          mv apps/omsorgsdager-aleneomsorg-dialog-v2/dist-demo/* deployment/v2-oms-alene/
+
       # Bygg aktivitetspenger-soknad-storybook
       - name: Build aktivitetspenger-soknad-storybook
         run: pnpm build-storybook
@@ -108,6 +133,26 @@ jobs:
         run: |
           mkdir -p deployment/aktivitetspenger-soknad-storybook
           mv apps/aktivitetspenger-soknad/storybook-static/* deployment/aktivitetspenger-soknad-storybook/
+
+      # Bygg og kopier Storybook for omsorgspengesøknad v2
+      - name: Build omsorgspengesoknad-v2-storybook
+        run: pnpm build-storybook
+        working-directory: apps/omsorgspengesoknad-v2
+
+      - name: Kopier omsorgspengesoknad-v2-storybook til gh-pages
+        run: |
+          mkdir -p deployment/v2-oms-kronisk-storybook
+          mv apps/omsorgspengesoknad-v2/storybook-static/* deployment/v2-oms-kronisk-storybook/
+
+      # Bygg og kopier Storybook for aleneomsorg v2
+      - name: Build omsorgsdager-aleneomsorg-dialog-v2-storybook
+        run: pnpm build-storybook
+        working-directory: apps/omsorgsdager-aleneomsorg-dialog-v2
+
+      - name: Kopier omsorgsdager-aleneomsorg-dialog-v2-storybook til gh-pages
+        run: |
+          mkdir -p deployment/v2-oms-alene-storybook
+          mv apps/omsorgsdager-aleneomsorg-dialog-v2/storybook-static/* deployment/v2-oms-alene-storybook/
 
       # Bygg ungdomsytelse-deltaker-storybook
       - name: Build ungdomsytelse-deltaker-storybook
@@ -152,6 +197,7 @@ jobs:
     name: Deploy to GitHub Pages
     needs: build-and-deploy-gh-pages-content
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       pages: write
       id-token: write
