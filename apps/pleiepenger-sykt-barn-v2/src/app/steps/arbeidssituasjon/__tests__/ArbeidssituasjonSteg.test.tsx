@@ -19,6 +19,7 @@ let visSluttetISøknadsperioden: boolean;
 let visNormalarbeidstidForIkkeFrilanser: boolean;
 let hentingFeilet: boolean;
 const commit = vi.fn();
+const lagre = vi.fn();
 
 vi.mock('@app/setup/appEnv', () => ({
     getAppEnv: () => ({
@@ -54,6 +55,7 @@ vi.mock('@sif/soknad-app', () => ({
     useStepData: () => ({
         lagretData: { fraOgMed: createISODate('2026-06-01'), tilOgMed: createISODate('2026-06-10') },
     }),
+    useMellomlagring: () => ({ lagre }),
     useSøknadStepForm: ({
         toSøknadsdata,
     }: {
@@ -66,8 +68,26 @@ vi.mock('@sif/soknad-app', () => ({
 
 vi.mock('@sif/soknad-forms', async (importOriginal) => ({
     ...(await importOriginal<typeof import('@sif/soknad-forms')>()),
-    VirksomhetFormAndInfo: ({ labels }: { labels: { addLabel: string } }) => (
-        <button type="button">{labels.addLabel}</button>
+    VirksomhetFormAndInfo: ({
+        labels,
+        onChange,
+    }: {
+        labels: { addLabel: string };
+        onChange: (value: unknown) => void;
+    }) => (
+        <button type="button" data-testid="endre-virksomhet" onClick={() => onChange({ navn: 'Virksomhet' })}>
+            {labels.addLabel}
+        </button>
+    ),
+    OpptjeningUtlandListAndDialog: ({ onChange }: { onChange: (value: unknown[]) => void }) => (
+        <button type="button" data-testid="endre-opptjening-utland" onClick={() => onChange([{ id: 'utland' }])}>
+            Oppdatert opptjening utland
+        </button>
+    ),
+    UtenlandskNæringListAndDialog: ({ onChange }: { onChange: (value: unknown[]) => void }) => (
+        <button type="button" data-testid="endre-utenlandsk-næring" onClick={() => onChange([{ id: 'næring' }])}>
+            Oppdatert utenlandsk næring
+        </button>
     ),
 }));
 
@@ -78,6 +98,7 @@ describe('spørsmålsflyten i arbeidssituasjon', () => {
     beforeEach(() => {
         vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
         commit.mockClear();
+        lagre.mockClear();
         initialValues = {
             frilans: { harHattInntektSomFrilanser: YesOrNo.NO },
             selvstendig: { harHattInntektSomSN: YesOrNo.NO },
@@ -188,6 +209,22 @@ describe('spørsmålsflyten i arbeidssituasjon', () => {
         expect(container.textContent).toContain(
             applicationIntlMessages.nb['selvstendig.veileder.flereAktiveVirksomheter'],
         );
+    });
+
+    it('mellomlagrer endringer fra dialoger i arbeidssituasjon', async () => {
+        initialValues.selvstendig = {
+            harHattInntektSomSN: YesOrNo.YES,
+            harFlereVirksomheter: YesOrNo.NO,
+        };
+        initialValues.harOpptjeningUtland = YesOrNo.YES;
+        initialValues.harUtenlandskNæring = YesOrNo.YES;
+        await renderSteg();
+
+        for (const testId of ['endre-virksomhet', 'endre-opptjening-utland', 'endre-utenlandsk-næring']) {
+            await act(() => container.querySelector<HTMLButtonElement>(`[data-testid="${testId}"]`)!.click());
+        }
+
+        expect(lagre).toHaveBeenCalledTimes(3);
     });
 
     it('viser fosterhjem før omsorgsstønad og avgrenser honoraroppfølging til dem som mister honorar', async () => {

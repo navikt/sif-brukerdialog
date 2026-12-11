@@ -60,7 +60,7 @@ export const arbeidssituasjonMessages_nn: Record<keyof typeof arbeidssituasjonMe
     'selvstendig.harFlereVirksomheter.spm': 'Har du fleire enn ei næringsverksemd som er aktiv?',
     'selvstendig.infoDialog.infoTittel': 'Næringsverksemd som du har lagt inn:',
     'selvstendig.infoDialog.registrerKnapp': 'Registrer verksemd',
-    'selvstendig.infoDialog.endreKnapp': 'Endre opplysningar',
+    'selvstendig.infoDialog.endreKnapp': 'Endre verksemd',
     'selvstendig.infoDialog.fjernKnapp': 'Fjern verksemd',
     'selvstendig.infoDialog.tittel.en': 'Opplysningar om verksemda di',
     'selvstendig.infoDialog.tittel.flere': 'Opplysningar om den eldste verksemda di',

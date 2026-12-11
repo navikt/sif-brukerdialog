@@ -2,6 +2,7 @@ import { useAppIntl } from '@app/i18n';
 import { getLenker } from '@app/lenker';
 import { Link, ReadMore } from '@navikt/ds-react';
 import { SifInputGroup, useSifValidate, YesOrNo } from '@sif/rhf';
+import { useMellomlagring } from '@sif/soknad-app';
 import { VirksomhetFormAndInfo } from '@sif/soknad-forms';
 import { FormLayout, SifInfoCard } from '@sif/soknad-ui/components';
 import { ISODate } from '@sif/utils';
@@ -20,6 +21,7 @@ import { ArbeidssituasjonFormValues } from '../types';
 export const SelvstendigSeksjon = ({ fraOgMed, tilOgMed }: { fraOgMed: ISODate; tilOgMed: ISODate }) => {
     const { text } = useAppIntl();
     const { validateField } = useSifValidate('arbeidssituasjonForm');
+    const { lagre } = useMellomlagring();
     const { watch, control } = useFormContext<ArbeidssituasjonFormValues>();
     const selvstendig = watch('selvstendig');
     const harSvartFlereVirksomheter =
@@ -80,7 +82,10 @@ export const SelvstendigSeksjon = ({ fraOgMed, tilOgMed }: { fraOgMed: ISODate; 
                                                     editLabel: text('selvstendig.infoDialog.endreKnapp'),
                                                     deleteLabel: text('selvstendig.infoDialog.fjernKnapp'),
                                                 }}
-                                                onChange={field.onChange}
+                                                onChange={(virksomhet) => {
+                                                    field.onChange(virksomhet);
+                                                    void lagre();
+                                                }}
                                             />
                                         </SifInputGroup>
                                     )}

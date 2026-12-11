@@ -69,3 +69,11 @@ p:not(.aksel-error-message):not(.aksel-textarea__counter):not(.noPadding) {
 .rdp.aksel-date .rdp-cell {
     padding: 1px;
 }
+
+.sif-formSummary-borderless {
+    border: none !important;
+    border-radius: 0;
+}
+.sif-formSummary-borderless .aksel-form-summary__answers {
+    border-top: none !important;
+}

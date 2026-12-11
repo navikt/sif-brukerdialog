@@ -1,5 +1,6 @@
 import { useAppIntl } from '@app/i18n';
 import { SifInputGroup, useSifValidate, YesOrNo } from '@sif/rhf';
+import { useMellomlagring } from '@sif/soknad-app';
 import { OpptjeningUtlandListAndDialog, UtenlandskNæringListAndDialog } from '@sif/soknad-forms';
 import { FormLayout } from '@sif/soknad-ui/components';
 import { getDate1YearAgo, getDate1YearFromNow } from '@sif/utils';
@@ -12,6 +13,7 @@ import { ArbeidssituasjonFormValues } from '../types';
 export const UtlandSeksjon = () => {
     const { text } = useAppIntl();
     const { validateField } = useSifValidate('arbeidssituasjonForm');
+    const { lagre } = useMellomlagring();
     const { watch, control } = useFormContext<ArbeidssituasjonFormValues>();
     const [harOpptjeningUtland, harUtenlandskNæring] = watch(['harOpptjeningUtland', 'harUtenlandskNæring']);
 
@@ -43,7 +45,10 @@ export const UtlandSeksjon = () => {
                                         addButtonLabel={text(
                                             'steg.arbeidssituasjon.opptjeningUtland.listAndDialog.addLabel',
                                         )}
-                                        onChange={field.onChange}
+                                        onChange={(opptjeninger) => {
+                                            field.onChange(opptjeninger);
+                                            void lagre();
+                                        }}
                                     />
                                 </SifInputGroup>
                             )}
@@ -71,7 +76,10 @@ export const UtlandSeksjon = () => {
                                     <UtenlandskNæringListAndDialog
                                         næringer={field.value}
                                         addButtonLabel={text('arbeidssituasjon.utenlandskNæring.addLabel')}
-                                        onChange={field.onChange}
+                                        onChange={(næringer) => {
+                                            field.onChange(næringer);
+                                            void lagre();
+                                        }}
                                     />
                                 </SifInputGroup>
                             )}

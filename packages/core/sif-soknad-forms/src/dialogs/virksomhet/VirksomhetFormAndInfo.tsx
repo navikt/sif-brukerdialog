@@ -26,6 +26,7 @@ export const VirksomhetFormAndInfo = ({
             labels={labels}
             addButtonId={addButtonId}
             renderEditButtons={true}
+            wrapInfoInPanel={false}
             onChange={onChange}
             infoRenderer={({ data }) => (
                 <VirksomhetSummary virksomhet={data} harFlereVirksomheter={harFlereVirksomheter} />

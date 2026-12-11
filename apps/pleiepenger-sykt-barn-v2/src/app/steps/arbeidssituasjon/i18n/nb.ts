@@ -57,7 +57,7 @@ export const arbeidssituasjonMessages_nb = {
     'selvstendig.harFlereVirksomheter.spm': 'Har du flere enn én næringsvirksomhet som er aktiv?',
     'selvstendig.infoDialog.infoTittel': 'Næringsvirksomhet som du har lagt inn:',
     'selvstendig.infoDialog.registrerKnapp': 'Registrer virksomhet',
-    'selvstendig.infoDialog.endreKnapp': 'Endre opplysninger',
+    'selvstendig.infoDialog.endreKnapp': 'Endre virksomhet',
     'selvstendig.infoDialog.fjernKnapp': 'Fjern virksomhet',
     'selvstendig.infoDialog.tittel.en': 'Opplysninger om virksomheten din',
     'selvstendig.infoDialog.tittel.flere': 'Opplysninger om den eldste virksomheten din',

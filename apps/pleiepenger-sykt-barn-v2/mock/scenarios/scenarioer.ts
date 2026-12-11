@@ -3,6 +3,8 @@ import {
     standardProfilMedArbeidsgiver,
     standardProfilMedArbeidsgiverOgFrilansoppdrag,
 } from '@sif/api/mock-data';
+import { YesOrNo } from '@sif/rhf';
+import { Næringstype } from '@sif/soknad-forms';
 
 import { MELLOMLAGRING_VERSJON } from '../../src/app/setup/constants';
 import { SøknadStepId } from '../../src/app/types/SoknadStepId';
@@ -41,7 +43,22 @@ const ferdigUtfyltMellomlagring: Record<string, unknown> = {
                 },
             ],
             frilans: { harInntektSomFrilanser: false },
-            selvstendig: { harInntektSomSelvstendig: false },
+            selvstendig: {
+                harInntektSomSelvstendig: true,
+                harFlereVirksomheter: false,
+                timerPerUke: 'PT20H',
+                virksomhet: {
+                    id: 'selvstendig-virksomhet',
+                    næringstype: Næringstype.ANNEN,
+                    fom: '2020-01-01',
+                    erPågående: true,
+                    navnPåVirksomheten: 'Scenario Design',
+                    organisasjonsnummer: '896929119',
+                    registrertINorge: YesOrNo.YES,
+                    hattVarigEndringAvNæringsinntektSiste4Kalenderår: YesOrNo.NO,
+                    harRegnskapsfører: YesOrNo.NO,
+                },
+            },
             omsorgsstønad: { mottarOmsorgsstønad: false },
             fosterhjemsgodtgjørelse: { mottarFosterhjemsgodtgjørelse: false },
             harOpptjeningIUtlandet: false,
@@ -57,6 +74,7 @@ const ferdigUtfyltMellomlagring: Record<string, unknown> = {
                     arbeidIPeriode: { type: 'ARBEIDER_IKKE' },
                 },
             ],
+            selvstendig: { type: 'ARBEIDER_IKKE' },
         },
         [SøknadStepId.OMSORGSTILBUD]: {
             svarFortid: 'JA',
