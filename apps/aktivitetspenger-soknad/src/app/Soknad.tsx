@@ -6,14 +6,13 @@ import { SøknadProvider, SøknadStepGuard } from '@sif/soknad-app';
 import { lazy, Suspense } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 
-import { Kvittering } from './content/kvittering/Kvittering';
-import { Velkommen } from './content/velkommen/Velkommen';
 import { useAppContext } from './context/AppContext';
 import { useAppIntl } from './i18n';
+import { Kvittering, Velkommen } from './pages';
 import { getAppEnv } from './setup/appEnv';
 import { BarnSteg, BostedSteg, KontonummerSteg, MedlemskapSteg, OppsummeringSteg } from './steps';
 
-const ApmTestPage = lazy(() => import('./content/apm-test/ApmTestPage'));
+const ApmTestPage = lazy(() => import('./pages/apm-test/ApmTestPage'));
 
 export const Søknad = () => {
     const env = getAppEnv();
