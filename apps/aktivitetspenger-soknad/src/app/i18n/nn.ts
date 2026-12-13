@@ -1,7 +1,7 @@
-import { apmTestPageMessages_nn } from '../content/apm-test/i18n/nn';
-import { kanIkkeSøkePageMessages_nn } from '../content/kan-ikke-soke/i18n/nn';
-import { kvitteringPageMessages_nn } from '../content/kvittering/i18n/nn';
-import { velkommenPageMessages_nn } from '../content/velkommen/i18n/nn';
+import { apmTestPageMessages_nn } from '../pages/apm-test/i18n/nn';
+import { kanIkkeSøkePageMessages_nn } from '../pages/kan-ikke-soke/i18n/nn';
+import { kvitteringPageMessages_nn } from '../pages/kvittering/i18n/nn';
+import { velkommenPageMessages_nn } from '../pages/velkommen/i18n/nn';
 import { barnStegMessages_nn } from '../steps/barn/i18n/nn';
 import { bostedStegMessages_nn } from '../steps/bosted/i18n/nn';
 import { kontonummerStegMessages_nn } from '../steps/kontonummer/i18n/nn';

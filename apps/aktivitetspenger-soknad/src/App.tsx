@@ -7,10 +7,10 @@ import { TilgjengeligSøknadType } from '@sif/ung-brukerdialog-api';
 
 import { initApiClients } from './app/api/initApiClients';
 import AppRouter from './app/AppRouter';
-import { IkkeÅpenPage } from './app/content/ikke-apen/IkkeApenPage';
-import { KanIkkeSøkePage } from './app/content/kan-ikke-soke/KanIkkeSøke';
 import { AppContextProvider } from './app/context/AppContext';
 import { applicationIntlMessages, useAppIntl } from './app/i18n';
+import { IkkeÅpenPage } from './app/pages/ikke-apen/IkkeApenPage';
+import { KanIkkeSøkePage } from './app/pages/kan-ikke-soke/KanIkkeSøke';
 import { getAppEnv } from './app/setup/appEnv';
 import { Søknad } from './app/Soknad';
 import { useInitialData } from './useInitialData';
@@ -68,7 +68,10 @@ export const App = () => {
                     dataset: env.SIF_PUBLIC_APPSTATUS_DATASET,
                 },
             }}
-            intlConfig={{ intlMessages: applicationIntlMessages, useLanguageSelector: true }}>
+            intlConfig={{
+                intlMessages: applicationIntlMessages,
+                useLanguageSelector: env.SIF_PUBLIC_FEATURE_NYNORSK === 'on',
+            }}>
             <AppRouter>
                 <SkyraHandler />
                 <SøknadDataWrapper åpnerDato={env.SIF_PUBLIC_APP_LANSERINGSDATO} />

@@ -19,12 +19,13 @@ type SectionProps = HTMLAttributes<HTMLElement> & {
     title: ReactNode;
     titleIcon?: ReactNode;
     titleLevel?: '1' | '2' | '3';
+    titleSize?: Pick<HeadingProps, 'size'>['size'];
 };
 
-const Section = ({ title, titleIcon, titleLevel = '2', children, ...rest }: SectionProps) => {
+const Section = ({ title, titleIcon, titleLevel = '2', titleSize = 'medium', children, ...rest }: SectionProps) => {
     return (
         <section {...rest}>
-            <SectionHeading level={titleLevel} size="medium" icon={titleIcon} spacing={true}>
+            <SectionHeading level={titleLevel} size={titleSize} icon={titleIcon} spacing={true}>
                 {title}
             </SectionHeading>
             {children}

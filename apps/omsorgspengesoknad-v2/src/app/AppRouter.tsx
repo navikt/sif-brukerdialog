@@ -11,7 +11,7 @@ const AppRouter = ({ children }: { children: ReactNode }) => {
     return __IS_GITHUB_PAGES__ ? (
         <DemoAppRouter>{children}</DemoAppRouter>
     ) : (
-        <BrowserRouter basename={env.PUBLIC_PATH}>
+        <BrowserRouter basename={env.PUBLIC_PATH.replace(/\/$/, '')}>
             {__IS_DEMO__ ? <ScenarioHeader /> : null}
             {children}
         </BrowserRouter>

@@ -46,7 +46,10 @@ export const App = () => {
                     dataset: env.SIF_PUBLIC_APPSTATUS_DATASET,
                 },
             }}
-            intlConfig={{ intlMessages: applicationIntlMessages, useLanguageSelector: true }}>
+            intlConfig={{
+                intlMessages: applicationIntlMessages,
+                useLanguageSelector: env.SIF_PUBLIC_FEATURE_NYNORSK === 'on',
+            }}>
             <AppRouter>
                 <SøknadDataWrapper />
             </AppRouter>
