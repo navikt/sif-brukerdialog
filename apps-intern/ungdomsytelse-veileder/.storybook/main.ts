@@ -12,9 +12,17 @@ export default {
     stories: ['../src/**/*.stories.tsx'],
     addons: [getAbsolutePath('@storybook/addon-a11y'), getAbsolutePath('@storybook/addon-docs')],
     layout: 'fullscreen',
+    storySorts: [
+        {
+            method: 'alphabetical',
+        },
+    ],
     framework: {
         name: getAbsolutePath('@storybook/react-vite'),
         options: {},
+    },
+    features: {
+        docgenServer: false,
     },
     typescript: {
         reactDocgen: false,

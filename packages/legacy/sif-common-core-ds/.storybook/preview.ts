@@ -6,11 +6,13 @@ import '@navikt/ds-css';
 initialize();
 
 const preview: Preview = {
+    initialGlobals: {
+        locale: 'nb',
+    },
     globalTypes: {
         locale: {
             name: 'Språk',
             description: 'Velg språk som skal brukes i komponenten',
-            defaultValue: 'nb',
             toolbar: {
                 icon: 'globe',
                 items: [
@@ -23,11 +25,7 @@ const preview: Preview = {
     loaders: [mswLoader()],
     parameters: {
         actions: { argTypesRegex: '^on[A-Z].*' },
-        options: {
-            storySort: {
-                method: 'alphabetical',
-            },
-        },
+
         controls: {
             matchers: {
                 color: /(background|color)$/i,

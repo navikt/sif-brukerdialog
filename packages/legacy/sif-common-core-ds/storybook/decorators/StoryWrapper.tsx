@@ -1,8 +1,7 @@
 import * as React from 'react';
 import { IntlProvider } from 'react-intl';
-import { BrowserRouter as Router } from 'react-router-dom';
 import { commonMessages } from '../../src/i18n/common.messages';
-import '@navikt/sif-common-core-ds/src/styles/sif-ds-theme.css';
+import '../../src/styles/sif-ds-theme.css';
 import '../storybook.css';
 
 export interface IntlProviderProps {
@@ -15,13 +14,11 @@ const StoryWrapper = ({ children }: IntlProviderProps) => {
     });
 
     return (
-        <Router>
-            <IntlProvider messages={commonMessages.nb} locale="nb">
-                <div id="story-wrapper" style={{ maxWidth: '600px', fontSize: '1rem' }}>
-                    <div style={{ fontSize: '1rem' }}>{children}</div>
-                </div>
-            </IntlProvider>
-        </Router>
+        <IntlProvider messages={commonMessages.nb} locale="nb">
+            <div id="story-wrapper" style={{ maxWidth: '600px', fontSize: '1rem' }}>
+                <div style={{ fontSize: '1rem' }}>{children}</div>
+            </div>
+        </IntlProvider>
     );
 };
 

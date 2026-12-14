@@ -11,9 +11,17 @@ function getAbsolutePath(value) {
 export default {
     stories: ['../src/storybook/**/*.stories.tsx', '../src/app/**/*.stories.tsx'],
     addons: [getAbsolutePath('@storybook/addon-a11y'), getAbsolutePath('@storybook/addon-docs')],
+    storySorts: [
+        {
+            method: 'alphabetical',
+        },
+    ],
     framework: {
         name: getAbsolutePath('@storybook/react-vite'),
         options: {},
+    },
+    features: {
+        docgenServer: false,
     },
     typescript: {
         reactDocgen: false,
