@@ -1,4 +1,4 @@
-import { http, HttpResponse } from 'msw';
+import { http, HttpResponse } from 'msw/http';
 
 import barnMock from '../data/søker1/barn-mock.json';
 import søkerMock from '../data/søker1/søker-mock.json';

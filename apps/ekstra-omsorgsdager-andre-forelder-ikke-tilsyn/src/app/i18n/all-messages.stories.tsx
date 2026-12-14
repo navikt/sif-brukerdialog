@@ -2,7 +2,7 @@ import MessagesPreview from '@navikt/sif-common-core-ds/src/dev-utils/intl/messa
 import { StoryFn } from '@storybook/react-vite';
 
 import { withIntl } from '../../storybook/decorators/withIntl';
-import { applicationIntlMessages } from './';
+import { applicationIntlMessages } from '.';
 
 export default {
     title: 'i18N/Alle tekster',

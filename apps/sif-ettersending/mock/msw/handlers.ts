@@ -1,4 +1,5 @@
-import { http, HttpResponse, passthrough } from 'msw';
+import { http, HttpResponse } from 'msw/http';
+import { passthrough } from 'msw/utils/passthrough';
 
 import { ApiEndpoint } from '../../src/app/types/ApiEndpoint';
 import { mockData } from '../data';

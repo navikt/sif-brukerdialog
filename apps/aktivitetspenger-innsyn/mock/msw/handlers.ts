@@ -1,6 +1,6 @@
 import type { aktivitetspenger } from '@sif/k9-brukerdialog-prosessering-api';
 import { getDagensDatoIOslo } from '@sif/utils';
-import { http, HttpResponse } from 'msw';
+import { http, HttpResponse } from 'msw/http';
 
 import { ScenarioType } from '../scenarios/types';
 import { store } from '../state/store';

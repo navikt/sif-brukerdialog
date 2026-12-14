@@ -1,4 +1,6 @@
-import { delay, http, HttpResponse, passthrough } from 'msw';
+import { http, HttpResponse } from 'msw/http';
+import { delay } from 'msw/utils/delay';
+import { passthrough } from 'msw/utils/passthrough';
 
 import { ScenarioType } from '../scenarios/types';
 import { store } from '../state/store';

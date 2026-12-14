@@ -1,6 +1,6 @@
 import { getRequiredEnv } from '@sif/env';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { http, HttpResponse } from 'msw';
+import { http, HttpResponse } from 'msw/http';
 import { MemoryRouter } from 'react-router-dom';
 
 import { registrertDeltakerScenario } from '../../../mock/scenarioer/registrertDeltaker';

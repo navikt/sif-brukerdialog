@@ -3,7 +3,7 @@ import { Meta, StoryObj } from '@storybook/react-vite';
 import * as React from 'react';
 import { getVedleggValidator } from '@navikt/sif-common-core-ds';
 import { useFormikContext } from 'formik';
-import { http, HttpResponse } from 'msw';
+import { http, HttpResponse } from 'msw/http';
 import { v4 as uuidv4 } from 'uuid';
 import FormikFileUpload from '../../../src/components/formik-file-upload/FormikFileUpload';
 import { Vedlegg } from '../../../src/types/Vedlegg';

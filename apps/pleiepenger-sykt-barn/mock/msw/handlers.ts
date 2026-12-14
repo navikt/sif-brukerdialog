@@ -1,4 +1,4 @@
-import { http, HttpResponse } from 'msw';
+import { http, HttpResponse } from 'msw/http';
 import { v4 } from 'uuid';
 
 import { mockData } from '../data';

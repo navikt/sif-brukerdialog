@@ -1,5 +1,7 @@
 import { getDagensDatoIOslo } from '@sif/utils';
-import { delay, http, HttpResponse, passthrough } from 'msw';
+import { http, HttpResponse } from 'msw/http';
+import { delay } from 'msw/utils/delay';
+import { passthrough } from 'msw/utils/passthrough';
 
 import { getScenarioMockData } from '../scenarios/scenarioer';
 import { ScenarioData, ScenarioType } from '../scenarios/types';

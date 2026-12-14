@@ -8,7 +8,7 @@ import { getDevAppSettings } from '../devAppSettings';
 const baseUrl = `http://localhost${getDevAppSettings().K9_BRUKERDIALOG_PROSESSERING_FRONTEND_PATH}`;
 const server = setupServer();
 
-beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
+beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
 afterAll(() => server.close());
 
 const upload = async (content: string) => {

@@ -7,7 +7,7 @@ export async function enableMocking() {
     if (__IS_DEMO__ && __IS_GITHUB_PAGES__) {
         /** Start MSW med service worker, og angi riktig URL for service worker */
         return worker.start({
-            onUnhandledRequest: 'bypass',
+            onUnhandledFrame: 'bypass',
             serviceWorker: {
                 url: import.meta.env.BASE_URL + 'mockServiceWorker.js',
                 options: {
@@ -17,5 +17,5 @@ export async function enableMocking() {
         });
     }
 
-    return worker.start({ onUnhandledRequest: 'bypass' });
+    return worker.start({ onUnhandledFrame: 'bypass' });
 }

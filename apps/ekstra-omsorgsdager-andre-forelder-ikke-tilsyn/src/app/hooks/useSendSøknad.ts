@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 import søknadEndpoint from '../api/endpoints/søknadEndpoint';
-import { useMellomlagring } from '../hooks/useMellomlagring';
+import { useMellomlagring } from './useMellomlagring';
 import { useAppIntl } from '../i18n';
 import { SøknadApiData } from '../types/søknadApiData/SøknadApiData';
 import { SøknadRoutes } from '../types/SøknadRoutes';

@@ -13,8 +13,8 @@ import PersistStepFormValues from '../../../components/persist-step-form-values/
 import { useOnValidSubmit } from '../../../hooks/useOnValidSubmit';
 import { useStepNavigation } from '../../../hooks/useStepNavigation';
 import { AppText, useAppIntl } from '../../../i18n';
-import { useStepFormValuesContext } from '../../../søknad/context/StepFormValuesContext';
-import { getSøknadStepConfigForStep } from '../../../søknad/søknadStepConfig';
+import { useStepFormValuesContext } from '../../context/StepFormValuesContext';
+import { getSøknadStepConfigForStep } from '../../søknadStepConfig';
 import { AnnenForeldrenSituasjon, AnnenForeldrenSituasjonType } from '../../../types/AnnenForeldrenSituasjon';
 import { SøknadContextState } from '../../../types/SøknadContextState';
 import { StepId } from '../../../types/StepId';

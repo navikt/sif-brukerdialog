@@ -1,4 +1,5 @@
-import { http, HttpResponse, passthrough } from 'msw';
+import { http, HttpResponse } from 'msw/http';
+import { passthrough } from 'msw/utils/passthrough';
 
 import { mockData } from '../data';
 import { getMellomlagringHandlers } from './mellomlagringHandlers';

@@ -1,7 +1,7 @@
 import { getMaybeEnv, getRequiredEnv } from '@sif/env';
 
 interface SetupWorker {
-    start: (options?: { onUnhandledRequest?: 'bypass' | 'warn' | 'error' }) => Promise<unknown>;
+    start: (options?: { onUnhandledFrame?: 'bypass' | 'warn' | 'error' }) => Promise<unknown>;
 }
 
 interface EnableMockingOptions {
@@ -25,7 +25,7 @@ export async function enableMocking({ loadWorker, mode }: EnableMockingOptions) 
     }
 
     try {
-        await worker.start({ onUnhandledRequest: 'warn' });
+        await worker.start({ onUnhandledFrame: 'warn' });
     } catch (error) {
         // Appen skal fortsatt rendres, men uten mock
         // eslint-disable-next-line no-console

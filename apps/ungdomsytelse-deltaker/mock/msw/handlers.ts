@@ -1,5 +1,6 @@
 import type { ungdomsytelse } from '@sif/k9-brukerdialog-prosessering-api';
-import { delay, http, HttpResponse } from 'msw';
+import { http, HttpResponse } from 'msw/http';
+import { delay } from 'msw/utils/delay';
 
 import { ScenarioType } from '../scenarios/types';
 import { store } from '../state/store';

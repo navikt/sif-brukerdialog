@@ -8,9 +8,9 @@ import PersistStepFormValues from '../../../components/persist-step-form-values/
 import { useOnValidSubmit } from '../../../hooks/useOnValidSubmit';
 import { useStepNavigation } from '../../../hooks/useStepNavigation';
 import { useAppIntl } from '../../../i18n';
-import actionsCreator from '../../../søknad/context/action/actionCreator';
-import { useStepFormValuesContext } from '../../../søknad/context/StepFormValuesContext';
-import { getSøknadStepConfigForStep } from '../../../søknad/søknadStepConfig';
+import actionsCreator from '../../context/action/actionCreator';
+import { useStepFormValuesContext } from '../../context/StepFormValuesContext';
+import { getSøknadStepConfigForStep } from '../../søknadStepConfig';
 import { SøknadContextState } from '../../../types/SøknadContextState';
 import { StepId } from '../../../types/StepId';
 import { lagreSøknadState } from '../../../utils/lagreSøknadState';
