@@ -32,7 +32,7 @@
         "@navikt/ds-react": "8.24.0",
         "@navikt/ds-tailwind": "8.24.0",
         "@navikt/fnrvalidator": "2.2.1",
-        "@navikt/nav-dekoratoren-moduler": "4.6.1",
+        "@navikt/nav-dekoratoren-moduler": "5.0.0",
         "@sif/analytics": "workspace:*",
         "@sif/api": "workspace:*",
         "@sif/apm": "workspace:*",

@@ -81,7 +81,7 @@
     "devDependencies": {
         "@axe-core/playwright": "4.14.1",
         "@navikt/ds-tailwind": "8.24.0",
-        "@navikt/nav-dekoratoren-moduler": "4.6.1",
+        "@navikt/nav-dekoratoren-moduler": "5.0.0",
         "@playwright/test": "1.65.2",
         "@sif/config": "workspace:*",
         "@sif/eslint-config": "workspace:*",
