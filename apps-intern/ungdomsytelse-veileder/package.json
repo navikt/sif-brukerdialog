@@ -76,7 +76,7 @@
         "@playwright/test": "1.65.2",
         "@sif/config": "workspace:*",
         "@sif/eslint-config": "workspace:*",
-        "@storybook/react-vite": "10.6.10",
+        "@storybook/react-vite": "11.0.2",
         "@tailwindcss/postcss": "4.3.5",
         "@tailwindcss/vite": "4.3.5",
         "@types/node": "26.6.11",
