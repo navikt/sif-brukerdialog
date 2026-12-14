@@ -43,7 +43,7 @@
         "@sif/validation": "workspace:*",
         "@tanstack/react-query": "5.108.4",
         "dompurify": "3.5.1",
-        "react-hook-form": "7.92.0",
+        "react-hook-form": "7.93.0",
         "react-intl": "12.2.3",
         "react-router-dom": "7.18.7"
     },

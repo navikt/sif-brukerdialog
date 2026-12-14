@@ -45,7 +45,7 @@
         "react": "19.3.1",
         "react-day-picker": "10.0.2",
         "react-dom": "19.3.1",
-        "react-hook-form": "7.92.0",
+        "react-hook-form": "7.93.0",
         "react-intl": "12.2.3",
         "react-router-dom": "7.18.7",
         "uuid": "^14.0.2",
