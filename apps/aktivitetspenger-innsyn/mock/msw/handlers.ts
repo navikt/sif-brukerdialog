@@ -1,6 +1,7 @@
 import type { aktivitetspenger } from '@sif/k9-brukerdialog-prosessering-api';
 import { getDagensDatoIOslo } from '@sif/utils';
-import { http, HttpResponse } from 'msw';
+import { http, HttpResponse } from 'msw/http';
+import { passthrough } from 'msw/utils/passthrough';
 
 import { ScenarioType } from '../scenarios/types';
 import { store } from '../state/store';
@@ -9,6 +10,9 @@ import { mockUtils } from '../utils/mockUtils';
 store.init(ScenarioType.innsynUtenOppgaver);
 
 export const handlers = [
+    http.all('https://cdn.nav.no/*', () => passthrough()),
+    http.all('https://*.api.sanity.io/*', () => passthrough()),
+    http.all('https://widget.uxsignals.com/*', () => passthrough()),
     http.get(`**/oppslag/soker`, () => HttpResponse.json(store.get().søker)),
 
     http.get('**/oppgave/hent/alle', () => {
@@ -38,7 +42,4 @@ export const handlers = [
         mockUtils.setRapportertInntekt(parsed.oppgaveReferanse, parsed);
         return new HttpResponse(null, { status: 200 });
     }),
-
-    http.get(`*`, () => HttpResponse.json({}, { status: 200 })),
-    http.post(`*`, () => HttpResponse.json({}, { status: 200 })),
 ];

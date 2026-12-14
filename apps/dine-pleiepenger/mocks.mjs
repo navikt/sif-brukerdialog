@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable no-undef */
 import { readFileSync } from 'fs';
-import { http, HttpResponse } from 'msw';
+import { http, HttpResponse } from 'msw/http';
 import { setupServer } from 'msw/node';
 import { dirname, join } from 'path';
 import { fileURLToPath } from 'url';
@@ -159,7 +159,7 @@ const handlers = [
 ];
 
 const server = setupServer(...handlers);
-server.listen({ onUnhandledRequest: 'bypass' });
+server.listen({ onUnhandledFrame: 'bypass' });
 
 // eslint-disable-next-line no-console
 console.error(`[MSW] Mock server started with scenario: ${scenario}`);

@@ -26,7 +26,7 @@ describe('enableMocking', () => {
     it('starter worker i msw-modus', async () => {
         const start = vi.fn().mockResolvedValue(undefined);
         await enableMocking({ loadWorker: async () => ({ worker: { start } }), mode: 'msw' });
-        expect(start).toHaveBeenCalledWith({ onUnhandledRequest: 'warn' });
+        expect(start).toHaveBeenCalledWith({ onUnhandledFrame: 'warn' });
     });
 
     it('logger og resolver når worker.start avvises', async () => {

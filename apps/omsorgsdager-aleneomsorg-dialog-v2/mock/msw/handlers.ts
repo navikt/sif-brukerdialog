@@ -1,4 +1,6 @@
-import { delay, http, HttpResponse, passthrough } from 'msw';
+import { http, HttpResponse } from 'msw/http';
+import { delay } from 'msw/utils/delay';
+import { passthrough } from 'msw/utils/passthrough';
 
 import { ScenarioType } from '../scenarios/types';
 import { store } from '../state/store';
@@ -10,6 +12,7 @@ const OPPSTART_DELAY_MS = 500;
 export const handlers = [
     http.all('https://cdn.nav.no/*', () => passthrough()),
     http.all('https://*.api.sanity.io/*', () => passthrough()),
+    http.all('https://widget.uxsignals.com/*', () => passthrough()),
 
     http.get('**/oppslag/soker', async () => {
         await delay(OPPSTART_DELAY_MS);

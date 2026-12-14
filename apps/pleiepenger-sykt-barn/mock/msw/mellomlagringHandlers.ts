@@ -1,4 +1,4 @@
-import { http, HttpResponse } from 'msw';
+import { http, HttpResponse } from 'msw/http';
 
 export const getLocalStorageStore = (STORAGE_KEY: string) => ({
     get: () => {
@@ -23,14 +23,17 @@ export const getMellomlagringHandlers = (STORAGE_KEY: string, mellomlagringYtels
             const text = await request.text();
             const parsed = JSON.parse(text);
             store.set(parsed);
+            return new HttpResponse(null, { status: 200 });
         }),
         http.post(`**/${mellomlagringYtelsePath}`, async ({ request }) => {
             const text = await request.text();
             const parsed = JSON.parse(text);
             store.set(parsed);
+            return new HttpResponse(null, { status: 200 });
         }),
         http.delete(`**/${mellomlagringYtelsePath}`, async () => {
             store.reset();
+            return new HttpResponse(null, { status: 200 });
         }),
     ];
 };

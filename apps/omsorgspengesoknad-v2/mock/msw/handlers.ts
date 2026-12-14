@@ -1,4 +1,6 @@
-import { delay, http, HttpResponse, passthrough } from 'msw';
+import { http, HttpResponse } from 'msw/http';
+import { delay } from 'msw/utils/delay';
+import { passthrough } from 'msw/utils/passthrough';
 import { v4 } from 'uuid';
 
 import { getDevAppSettings } from '../devAppSettings';
@@ -17,6 +19,7 @@ const getVedleggUrl = (vedleggId: string) => `${K9_BRUKERDIALOG_PROSESSERING_FRO
 export const handlers = [
     http.all('https://cdn.nav.no/*', () => passthrough()),
     http.all('https://*.api.sanity.io/*', () => passthrough()),
+    http.all('https://widget.uxsignals.com/*', () => passthrough()),
 
     http.get(`**/oppslag/soker`, async () => {
         await delay(OPPSTART_DELAY_MS);
@@ -129,7 +132,4 @@ export const handlers = [
 
         return HttpResponse.json({ harInnvilgedeBehandlinger: false, saksnummer: null, vedtaksdato: null });
     }),
-
-    http.get(`*`, () => HttpResponse.json({}, { status: 200 })),
-    http.post(`*`, () => HttpResponse.json({}, { status: 200 })),
 ];

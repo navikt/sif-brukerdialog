@@ -1,10 +1,15 @@
 /* eslint-disable no-constant-condition */
-import { delay, http, HttpResponse } from 'msw';
+import { http, HttpResponse } from 'msw/http';
+import { passthrough } from 'msw/utils/passthrough';
+import { delay } from 'msw/utils/delay';
 import { mockUtils } from './mockUtils';
 
 const slowDown = (ms: number) => (1 + 1 === 1 ? Promise.resolve() : delay(ms));
 
 export const handlers = [
+    http.all('https://cdn.nav.no/*', () => passthrough()),
+    http.all('https://*.api.sanity.io/*', () => passthrough()),
+    http.all('https://widget.uxsignals.com/*', () => passthrough()),
     http.post<any, any>('**/oppslag/deltaker', async ({ request }) => {
         const formData = await request.json();
         const deltakerIdent = formData.deltakerIdent;
@@ -86,6 +91,4 @@ export const handlers = [
         const response = mockUtils.endreSluttdato(deltakelseId, utmeldingsdato);
         return HttpResponse.json(response);
     }),
-    // Stopp alle andre kall (Dekoratøren og andre tredjepartstjenester)
-    http.all('*', () => new HttpResponse(null, { status: 200 })),
 ];

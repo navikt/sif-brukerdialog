@@ -2,7 +2,9 @@ import { getInnsendtSakStorageKey, getScenarioFromLocalStorage } from '@app/dev/
 import { SøknadApiData } from '@app/types';
 import { getTillattEndringsperiode } from '@app/utils/endringsperiode';
 import { dateToISODate } from '@navikt/sif-common-utils';
-import { delay, http, HttpResponse, passthrough } from 'msw';
+import { http, HttpResponse } from 'msw/http';
+import { delay } from 'msw/utils/delay';
+import { passthrough } from 'msw/utils/passthrough';
 
 import { getScenarioMockData, getTilgangMockData } from '../data/scenario';
 import { oppdaterSakerMedEndringsmelding } from './oppdaterSakMedEndringsmelding';
@@ -70,8 +72,6 @@ export const getHandlers = () => {
             localStorage.setItem(SakStorageKey, JSON.stringify(oppdaterteSaker));
             return new HttpResponse(null, { status: 200 });
         }),
-        http.post('*', () => new HttpResponse(null, { status: 200 })),
-        http.get('*', () => new HttpResponse(null, { status: 200 })),
     ];
 
     return handlers;

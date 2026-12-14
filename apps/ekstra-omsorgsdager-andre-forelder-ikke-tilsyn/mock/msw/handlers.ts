@@ -1,9 +1,13 @@
-import { http, HttpResponse } from 'msw';
+import { http, HttpResponse } from 'msw/http';
+import { passthrough } from 'msw/utils/passthrough';
 
 import { mockData } from '../data';
 import { getMellomlagringHandlers } from './mellomlagringHandlers';
 
 export const getHandlers = () => [
+    http.all('https://cdn.nav.no/*', () => passthrough()),
+    http.all('https://*.api.sanity.io/*', () => passthrough()),
+    http.all('https://widget.uxsignals.com/*', () => passthrough()),
     http.get('**/oppslag/soker', () => {
         return HttpResponse.json(mockData.søker);
     }),
@@ -39,7 +43,4 @@ export const getHandlers = () => [
         );
     }),
     ...getMellomlagringHandlers('OMSORGSPENGER_MIDLERTIDIG_ALENE', 'mellomlagring/OMSORGSPENGER_MIDLERTIDIG_ALENE'),
-
-    // Stopp alle andre kall (Dekoratøren og andre tredjepartstjenester)
-    http.all('*', () => new HttpResponse(null, { status: 200 })),
 ];

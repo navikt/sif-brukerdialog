@@ -1,4 +1,5 @@
-import { http, HttpResponse, passthrough } from 'msw';
+import { http, HttpResponse } from 'msw/http';
+import { passthrough } from 'msw/utils/passthrough';
 
 import { ApiEndpoint } from '../../src/app/types/ApiEndpoint';
 import { mockData } from '../data';
@@ -14,6 +15,7 @@ const getVedleggUrl = (vedleggId: string) => `${K9_BRUKERDIALOG_PROSESSERING_FRO
 export const getHandlers = () => [
     http.all('https://cdn.nav.no/*', () => passthrough()),
     http.all('https://*.api.sanity.io/*', () => passthrough()),
+    http.all('https://widget.uxsignals.com/*', () => passthrough()),
 
     http.get('**/oppslag/soker', () => {
         return HttpResponse.json(mockData.søker);
@@ -71,7 +73,4 @@ export const getHandlers = () => [
     ...getMellomlagringHandlers('ettersending-pils', ApiEndpoint.MELLOMLAGRING_PLEIEPENGER_LIVETS_SLUTTFASE),
     ...getMellomlagringHandlers('ettersending-omp', ApiEndpoint.MELLOMLAGRING_OMP),
     ...getMellomlagringHandlers('ettersending-opplaringspenger', ApiEndpoint.MELLOMLAGRING_OPPLARINGSPENGER),
-
-    // Stopp alle andre kall (Dekoratøren og andre tredjepartstjenester)
-    http.all('*', () => new HttpResponse(null, { status: 200 })),
 ];

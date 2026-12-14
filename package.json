@@ -25,6 +25,7 @@
         "lint:tsc": "turbo lint:tsc",
         "prepare": "husky install",
         "sort-package-json": "sort-package-json \"package.json\" \"apps/*/package.json\" \"apps-intern/*/package.json\" \"packages/*/*/package.json\" \"server*/package.json\"",
+        "storybook:v2": "pnpm --dir storybook dev",
         "test": "turbo test"
     },
     "lint-staged": {

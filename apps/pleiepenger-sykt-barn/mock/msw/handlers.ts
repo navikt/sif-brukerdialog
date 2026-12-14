@@ -1,4 +1,5 @@
-import { http, HttpResponse } from 'msw';
+import { http, HttpResponse } from 'msw/http';
+import { passthrough } from 'msw/utils/passthrough';
 import { v4 } from 'uuid';
 
 import { mockData } from '../data';
@@ -12,6 +13,9 @@ const vedleggStore = new Map<string, { name: string; type: string; content: Arra
 const getVedleggUrl = (vedleggId: string) => `${K9_BRUKERDIALOG_PROSESSERING_FRONTEND_PATH}/vedlegg/${vedleggId}`;
 
 export const getHandlers = () => [
+    http.all('https://cdn.nav.no/*', () => passthrough()),
+    http.all('https://*.api.sanity.io/*', () => passthrough()),
+    http.all('https://widget.uxsignals.com/*', () => passthrough()),
     http.get('**/oppslag/soker', () => {
         return HttpResponse.json(mockData.søker);
     }),
@@ -69,7 +73,4 @@ export const getHandlers = () => [
     }),
 
     ...getMellomlagringHandlers('PLEIEPENGER_SYKT_BARN', 'mellomlagring/PLEIEPENGER_SYKT_BARN'),
-
-    // Stopp alle andre kall (Dekoratøren og andre tredjepartstjenester)
-    http.all('*', () => new HttpResponse(null, { status: 200 })),
 ];

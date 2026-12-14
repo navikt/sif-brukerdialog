@@ -1,6 +1,6 @@
 import { VStack } from '@navikt/ds-react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { http, HttpResponse } from 'msw';
+import { http, HttpResponse } from 'msw/http';
 
 import { mockUtils } from '../../../../mock/msw/mockUtils';
 import { registrertDeltakerScenario } from '../../../../mock/scenarioer/registrertDeltaker';

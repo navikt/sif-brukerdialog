@@ -1,5 +1,7 @@
 import type { ungdomsytelse } from '@sif/k9-brukerdialog-prosessering-api';
-import { delay, http, HttpResponse } from 'msw';
+import { http, HttpResponse } from 'msw/http';
+import { passthrough } from 'msw/utils/passthrough';
+import { delay } from 'msw/utils/delay';
 
 import { ScenarioType } from '../scenarios/types';
 import { store } from '../state/store';
@@ -8,6 +10,9 @@ import { mockUtils } from '../utils/mockUtils';
 store.init(ScenarioType.søknad);
 
 export const handlers = [
+    http.all('https://cdn.nav.no/*', () => passthrough()),
+    http.all('https://*.api.sanity.io/*', () => passthrough()),
+    http.all('https://widget.uxsignals.com/*', () => passthrough()),
     http.get('**/deltaker/hent-kontonummer', () => {
         return HttpResponse.json({ harKontonummer: true, kontonummer: '12345678901' });
     }),
@@ -73,7 +78,4 @@ export const handlers = [
         mockUtils.setRapportertInntekt(parsed.oppgaveReferanse, parsed);
         return new HttpResponse(null, { status: 200 });
     }),
-
-    http.get('*', () => new HttpResponse(null, { status: 200 })),
-    http.post('*', () => new HttpResponse(null, { status: 200 })),
 ];
