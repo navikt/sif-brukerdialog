@@ -35,7 +35,7 @@
         "axios": "1.22.0",
         "csp-header": "6.4.0",
         "html-react-parser": "6.1.10",
-        "jsdom": "^30.1.1",
+        "jsdom": "^31.0.1",
         "lodash.sortby": "4.7.0",
         "lodash.uniq": "4.5.0",
         "next": "16.5.0",
