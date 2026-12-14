@@ -4,11 +4,13 @@ import { withIntl } from './withIntl';
 
 const preview = {
     decorators: [withIntl],
+    initialGlobals: {
+        locale: 'nb',
+    },
     globalTypes: {
         locale: {
             name: 'Språk',
             description: 'Velg språk som skal brukes i komponenten',
-            defaultValue: 'nb',
             toolbar: {
                 icon: 'globe',
                 items: [

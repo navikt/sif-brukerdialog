@@ -18,6 +18,11 @@ const config: StorybookConfig = {
         getAbsolutePath('@storybook/addon-docs'),
         getAbsolutePath('@storybook/addon-onboarding'),
     ],
+    storySorts: [
+        {
+            method: 'alphabetical',
+        },
+    ],
     framework: getAbsolutePath('@storybook/react-vite'),
 };
 export default config;

@@ -14,11 +14,7 @@ if (typeof window !== 'undefined') {
 const preview: Preview = {
     parameters: {
         layout: 'fullscreen',
-        options: {
-            storySort: {
-                method: 'alphabetical',
-            },
-        },
+
         controls: {
             matchers: {
                 color: /(background|color)$/i,

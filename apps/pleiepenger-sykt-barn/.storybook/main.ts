@@ -18,6 +18,11 @@ const config: StorybookConfig = {
 
     addons: [getAbsolutePath('@storybook/addon-docs')],
 
+    storySorts: [
+        {
+            method: 'alphabetical',
+        },
+    ],
     framework: {
         name: getAbsolutePath('@storybook/react-vite'),
         options: {},

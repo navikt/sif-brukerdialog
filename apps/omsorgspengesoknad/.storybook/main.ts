@@ -13,9 +13,19 @@ const config = {
 
     addons: [getAbsolutePath('@storybook/addon-docs')],
 
+    storySorts: [
+        {
+            method: 'alphabetical',
+            order: ['Components', 'Steps', ['OmBarnet', 'Legeerklæring', 'DeltBosted', 'Oppsummering'], 'Pages'],
+        },
+    ],
     framework: {
         name: getAbsolutePath('@storybook/react-vite'),
         options: {},
+    },
+
+    features: {
+        docgenServer: false,
     },
 
     typescript: {

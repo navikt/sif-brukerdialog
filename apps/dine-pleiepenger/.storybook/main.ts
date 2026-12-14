@@ -19,6 +19,11 @@ const config = {
     stories: ['../src/**/*.stories.@(ts|tsx)'],
     addons: [],
 
+    storySorts: [
+        {
+            method: 'alphabetical',
+        },
+    ],
     framework: {
         name: getAbsolutePath('@storybook/nextjs-vite'),
         options: {},

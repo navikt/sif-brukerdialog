@@ -11,9 +11,32 @@ function getAbsolutePath(value) {
 export default {
     stories: ['../src/storybook/**/*.stories.tsx', '../src/app/**/*.stories.tsx'],
     addons: [getAbsolutePath('@storybook/addon-a11y'), getAbsolutePath('@storybook/addon-docs')],
+    storySorts: [
+        {
+            method: 'alphabetical',
+            order: [
+                'Components',
+                'Steps',
+                [
+                    'Opplysninger om pleietrengende',
+                    'Tidsrom',
+                    'Arbeidssituasjon',
+                    'Arbeidstid',
+                    'Medlemskap',
+                    'Legeerklæring',
+                    'Oppsummering',
+                ],
+                'Pages',
+            ],
+        },
+    ],
     framework: {
         name: getAbsolutePath('@storybook/react-vite'),
         options: {},
+    },
+
+    features: {
+        docgenServer: false,
     },
 
     typescript: {
