@@ -19,10 +19,11 @@ if (!storedScenarioData.tilgjengeligSøknad) {
 const OPPSTART_DELAY_MS = 500;
 
 export const handlers = [
-    // cdn.nav.no leverer bl.a. fonter (SourceSans3-normal.woff2) - catch-all-handlerne under
-    // ville ellers matchet disse cross-origin-kallene og svart med falsk JSON i stedet for fonten.
     http.all('https://cdn.nav.no/*', () => passthrough()),
     http.all('https://*.api.sanity.io/*', () => passthrough()),
+    http.all('https://widget.uxsignals.com/*', () => passthrough()),
+    // cdn.nav.no leverer bl.a. fonter (SourceSans3-normal.woff2) - catch-all-handlerne under
+    // ville ellers matchet disse cross-origin-kallene og svart med falsk JSON i stedet for fonten.
 
     http.get(`**/oppslag/soker`, async () => {
         await delay(OPPSTART_DELAY_MS);
@@ -124,7 +125,4 @@ export const handlers = [
         store.update({ mellomlagring: undefined });
         return HttpResponse.json({});
     }),
-
-    http.get(`*`, () => HttpResponse.json({}, { status: 200 })),
-    http.post(`*`, () => HttpResponse.json({}, { status: 200 })),
 ];

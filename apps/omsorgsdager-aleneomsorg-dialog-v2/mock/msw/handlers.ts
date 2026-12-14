@@ -12,6 +12,7 @@ const OPPSTART_DELAY_MS = 500;
 export const handlers = [
     http.all('https://cdn.nav.no/*', () => passthrough()),
     http.all('https://*.api.sanity.io/*', () => passthrough()),
+    http.all('https://widget.uxsignals.com/*', () => passthrough()),
 
     http.get('**/oppslag/soker', async () => {
         await delay(OPPSTART_DELAY_MS);

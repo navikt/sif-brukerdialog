@@ -1,4 +1,5 @@
 import { http, HttpResponse } from 'msw/http';
+import { passthrough } from 'msw/utils/passthrough';
 import { delay } from 'msw/utils/delay';
 
 import { ScenarioType } from '../scenarios/types';
@@ -12,6 +13,9 @@ const vedleggStore = new Map<string, { name: string; type: string; content: Arra
 const getVedleggUrl = (vedleggId: string) => `/vedlegg/${vedleggId}`;
 
 export const handlers = [
+    http.all('https://cdn.nav.no/*', () => passthrough()),
+    http.all('https://*.api.sanity.io/*', () => passthrough()),
+    http.all('https://widget.uxsignals.com/*', () => passthrough()),
     http.get(`**/oppslag/soker`, () => HttpResponse.json(store.get().søker)),
 
     http.get(`**/oppslag/barn`, () => {
@@ -90,7 +94,4 @@ export const handlers = [
         store.update({ mellomlagring: undefined });
         return HttpResponse.json({});
     }),
-
-    http.get(`*`, () => HttpResponse.json({}, { status: 200 })),
-    http.post(`*`, () => HttpResponse.json({}, { status: 200 })),
 ];

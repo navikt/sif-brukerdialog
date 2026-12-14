@@ -72,8 +72,6 @@ export const getHandlers = () => {
             localStorage.setItem(SakStorageKey, JSON.stringify(oppdaterteSaker));
             return new HttpResponse(null, { status: 200 });
         }),
-        http.post('*', () => new HttpResponse(null, { status: 200 })),
-        http.get('*', () => new HttpResponse(null, { status: 200 })),
     ];
 
     return handlers;
