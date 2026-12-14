@@ -31,7 +31,7 @@
         "@sif/soknad-ui": "workspace:*",
         "@sif/utils": "workspace:*",
         "@sif/validation": "workspace:*",
-        "react-hook-form": "7.92.0",
+        "react-hook-form": "7.93.0",
         "react-intl": "12.2.3"
     },
     "devDependencies": {
@@ -41,7 +41,7 @@
         "@storybook/addon-a11y": "10.6.10",
         "@storybook/addon-docs": "10.6.10",
         "@storybook/react-vite": "10.6.10",
-        "@types/node": "26.6.11",
+        "@types/node": "26.6.12",
         "@types/react": "19.3.3",
         "@types/react-dom": "19.3.0",
         "@vitejs/plugin-react": "6.3.1",
@@ -52,7 +52,7 @@
         "react-dom": "19.3.1",
         "storybook": "10.6.10",
         "typescript": "6.0.3",
-        "vite": "8.4.1",
+        "vite": "8.4.2",
         "vitest": "5.1.2"
     },
     "peerDependencies": {
