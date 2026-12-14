@@ -23,14 +23,17 @@ export const getMellomlagringHandlers = (STORAGE_KEY: string) => {
             const text = await request.text();
             const parsed = JSON.parse(text);
             store.set(parsed);
+            return new HttpResponse(null, { status: 200 });
         }),
         http.post('**/mellomlagring/OPPLARINGSPENGER', async ({ request }) => {
             const text = await request.text();
             const parsed = JSON.parse(text);
             store.set(parsed);
+            return new HttpResponse(null, { status: 200 });
         }),
         http.delete('**/mellomlagring/OPPLARINGSPENGER', async () => {
             store.reset();
+            return new HttpResponse(null, { status: 200 });
         }),
     ];
 };
