@@ -35,7 +35,7 @@ spec:
                namespace: {{rule.namespace}}
             {{/each}}
              - application: nav-dekoratoren
-               namespace: personbruker
+               namespace: navno
             {{#if externalHosts}}
             external:
             {{#each externalHosts as |host|}}
