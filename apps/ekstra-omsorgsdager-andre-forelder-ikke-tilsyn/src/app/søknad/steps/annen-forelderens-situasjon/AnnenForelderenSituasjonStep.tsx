@@ -13,8 +13,6 @@ import PersistStepFormValues from '../../../components/persist-step-form-values/
 import { useOnValidSubmit } from '../../../hooks/useOnValidSubmit';
 import { useStepNavigation } from '../../../hooks/useStepNavigation';
 import { AppText, useAppIntl } from '../../../i18n';
-import { useStepFormValuesContext } from '../../context/StepFormValuesContext';
-import { getSøknadStepConfigForStep } from '../../søknadStepConfig';
 import { AnnenForeldrenSituasjon, AnnenForeldrenSituasjonType } from '../../../types/AnnenForeldrenSituasjon';
 import { SøknadContextState } from '../../../types/SøknadContextState';
 import { StepId } from '../../../types/StepId';
@@ -22,7 +20,9 @@ import { lagreSøknadState } from '../../../utils/lagreSøknadState';
 import { validateFraDato, validateTextArea, validateTildato } from '../../../validation/fieldValidations';
 import actionsCreator from '../../context/action/actionCreator';
 import { useSøknadContext } from '../../context/hooks/useSøknadContext';
+import { useStepFormValuesContext } from '../../context/StepFormValuesContext';
 import SøknadStep from '../../SøknadStep';
+import { getSøknadStepConfigForStep } from '../../søknadStepConfig';
 import {
     getAnnenForelderenSituasjonSøknadsdataFromFormValues,
     getAnnenForelderenSituasjonStepInitialValues,

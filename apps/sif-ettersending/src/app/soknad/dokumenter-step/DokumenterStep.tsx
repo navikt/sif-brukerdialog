@@ -4,6 +4,7 @@ import { getVedleggValidator } from '@navikt/sif-common-core-ds/src/components/f
 import { Vedlegg } from '@navikt/sif-common-core-ds/src/types/Vedlegg';
 import { FormLayout } from '@navikt/sif-common-ui';
 import { useFormikContext } from 'formik';
+import { useState } from 'react';
 
 import { AppText, useAppIntl } from '../../i18n';
 import { SoknadFormData, SoknadFormField } from '../../types/SoknadFormData';
@@ -12,7 +13,6 @@ import { getFeaturesHashString } from '../../utils/featureToggleUtils';
 import SoknadFormStep from '../SoknadFormStep';
 import { StepID } from '../soknadStepsConfig';
 import SøknadTempStorage from '../soknadTempStorage';
-import { useState } from 'react';
 
 interface Props {
     søknadstype: Søknadstype;
