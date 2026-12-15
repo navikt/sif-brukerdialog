@@ -3,6 +3,7 @@ import './oppsummeringStep.css';
 import { isFailure, isPending } from '@devexperts/remote-data-ts';
 import { Alert, FormSummary, VStack } from '@navikt/ds-react';
 import { RegistrertBarn, Søker } from '@navikt/sif-common-api';
+import { getVedleggIder, useManglendeVedlegg } from '@navikt/sif-common-core-ds';
 import VedleggSummaryList from '@navikt/sif-common-core-ds/src/components/vedlegg-summary-list/VedleggSummaryList';
 import { formatName } from '@navikt/sif-common-core-ds/src/utils/personUtils';
 import { FormLayout, Sitat, TextareaSvar } from '@navikt/sif-common-ui';
@@ -20,7 +21,6 @@ import { useSoknadContext } from '../SoknadContext';
 import SoknadFormComponents from '../SoknadFormComponents';
 import SoknadFormStep from '../SoknadFormStep';
 import { inkluderDokumentTypeSteg, StepID } from '../soknadStepsConfig';
-import { getVedleggIder, useManglendeVedlegg } from '@navikt/sif-common-core-ds';
 
 interface Props {
     soknadId: string;

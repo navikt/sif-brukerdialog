@@ -1,11 +1,11 @@
 import { http, HttpResponse } from 'msw/http';
 import { passthrough } from 'msw/utils/passthrough';
+import { v4 } from 'uuid';
 
 import { ApiEndpoint } from '../../src/app/types/ApiEndpoint';
 import { mockData } from '../data';
-import { getMellomlagringHandlers } from './mellomlagringHandlers';
 import { getDevAppSettings } from '../devAppSettings';
-import { v4 } from 'uuid';
+import { getMellomlagringHandlers } from './mellomlagringHandlers';
 
 const { K9_BRUKERDIALOG_PROSESSERING_FRONTEND_PATH } = getDevAppSettings();
 

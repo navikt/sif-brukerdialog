@@ -21,7 +21,11 @@ describe('AppRouter', () => {
         ['/', '/', 'velkommen'],
         ['/soknad/barn', '/soknad/barn', 'barn'],
     ])('viser riktig side på rotadressen med suffiks "%s"', (suffix, route, content) => {
-        globalThis.history.replaceState(null, '', `/familie/sykdom-i-familien/soknad/omsorgsdager-aleneomsorg${suffix}`);
+        globalThis.history.replaceState(
+            null,
+            '',
+            `/familie/sykdom-i-familien/soknad/omsorgsdager-aleneomsorg${suffix}`,
+        );
 
         const html = renderToStaticMarkup(
             createElement(AppRouter, {
