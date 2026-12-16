@@ -201,7 +201,8 @@ jobs:
 
 ### ✅ Always
 
-- Pin actions til SHA med kommentar for versjon
+- Pin actions til full commit-SHA med versjonskommentar, eller bruk tag-referanser for action-avhengigheter som dekkes av `.github/workflows/actions.lock`
+- Pin eksterne reusable workflows til full commit-SHA og container-images til `@sha256:`-digest
 - Sett eksplisitte `permissions` per job
 - Bruk `timeout-minutes` på alle jobs
 - Bruk `concurrency` for deploy-workflows
@@ -215,6 +216,6 @@ jobs:
 ### 🚫 Never
 
 - `permissions: write-all`
-- Upinnede action-versjoner (`@v4`)
+- Action-referanser som verken er pinnet til full commit-SHA eller dekkes av `.github/workflows/actions.lock` (for eksempel `@v4` uten lockfile-dekning)
 - Logg secrets i workflow-output
 - `pull_request_target` med `actions/checkout` av PR-branch (code injection)

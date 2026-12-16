@@ -6,7 +6,7 @@ license: "MIT"
 
 # Deliberate AI Use
 
-The always-on rules (explain choices, mark red-zone code, ask before delegating fully) are in `deliberate-ai-use.instructions.md`. This skill holds the rest of the framework: why it exists, how to classify a task, and how a developer works with generated code.
+The always-on rules for classification, implementation and review are in `deliberate-ai-use.instructions.md`. This skill explains why the framework exists, how to classify a task, and how a developer works with generated code.
 
 ## Why
 
@@ -23,13 +23,13 @@ The framework makes sure AI tools strengthen developers' skills instead of weake
 - [MIT/Microsoft: The Effects of Generative AI on High-Skilled Work](https://economics.mit.edu/sites/default/files/inline-files/draft_copilot_experiments.pdf) (2025)
 - Nav developer survey 2026: 59 % are worried about losing skills
 
-## Green and red zone
+## Zones: learn × risk
 
-Classify a task before using AI on it.
+Classify every plan item on two independent axes: Learn or Do, and low or high risk. When in doubt, classify up. Use what the developer says in this chat about their experience; never store it.
 
-### 🟢 Green zone: suited to AI
+### 🟢 Do: suited to AI
 
-Tasks where AI adds the most value without weakening understanding:
+Tasks suited to AI when the developer understands the technology:
 
 - Boilerplate and repetitive code (Nais manifest, CRUD endpoints, Dockerfile)
 - Technology the developer already knows well
@@ -37,19 +37,33 @@ Tasks where AI adds the most value without weakening understanding:
 - Refactoring with a known goal (rename, extract, move)
 - Test data and fixtures
 
-### 🔴 Red zone: code by hand first
+### 🔴 Learn: code by hand first
 
 Tasks where coding by hand builds critical skill:
 
 - **Debugging**: troubleshooting is the strongest learning mechanism
 - **New concepts**: technology the developer has not used before (learn first, generate afterwards)
 - **Core business logic**: business rules, calculations, state machines
-- **Security-critical code**: authentication, authorization, input validation
 - **Architecture decisions**: system design, data models, API contracts
 
-**Three-attempt rule:** try to solve the problem yourself, with at least three attempts (approaches), before asking AI for help. Each attempt builds understanding that makes you better able to judge the AI's suggestions.
+For Learn items, give hints, `TODO` stubs and test skeletons, not finished code, unless the developer explicitly asks for implementation in this session. Follow the always-on exception for urgent debugging.
 
-**Experience level:** junior developers should keep more in the red zone. Research shows they gain the most productivity from AI, but are also the most vulnerable to losing skills. Experienced developers can have a wider green zone for technology they already know well.
+**Three-attempt rule:** for Learn items, try at least three approaches before asking AI for help. Each attempt builds understanding that makes you better able to judge the AI's suggestions. This does not delay an urgent fix.
+
+**Experience level:** junior developers should keep more in Learn. Research shows they gain the most productivity from AI, but are also the most vulnerable to losing skills. Experienced developers can use Do for more technology they already know well. Experience never lowers risk.
+
+### Risk is a separate axis
+
+Authentication, authorization, input validation, signing, encryption, keys, secrets, network access, production, personal data, MCP servers, configuration, infrastructure, CI/CD, permissions and migrations are high risk. Medium risk counts as high: write «høy», never «middels». Tests and supporting code inherit the item's risk. A task that touches auth has no low-risk part.
+
+Known authentication, authorization or input-validation patterns can be Do + high risk. New concepts remain Learn + high risk.
+
+- **Do + low risk**: write the code.
+- **Do + high risk**: write it in small, verified steps and end with «Krever menneskelig review før merge».
+- **Learn + low risk**: give hints, stubs and test skeletons unless explicitly asked to implement.
+- **Learn + high risk**: the same Learn restriction applies. Review the developer's code against the security checklist and end with «Krever menneskelig review før merge».
+
+A classification can only move up. Follow the always-on rules for zone declarations, explicit implementation requests and review questions.
 
 ## Generate-then-understand
 
