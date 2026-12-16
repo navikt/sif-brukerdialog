@@ -4,7 +4,7 @@ import { dateRangeFormatter, getCountryName, getValidLocale, Locale } from '@sif
 import { ReactNode } from 'react';
 
 import { SifSoknadFormsText, useSifSoknadFormsIntl } from '../../i18n';
-import { ArbeidUtlandFormData, ArbeidUtlandVariant } from './';
+import { ArbeidUtlandFormData, ArbeidUtlandVariant } from '.';
 
 interface Props {
     arbeidssteder: ArbeidUtlandFormData[];

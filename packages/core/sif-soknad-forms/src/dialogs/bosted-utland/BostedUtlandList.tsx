@@ -4,7 +4,7 @@ import { dateRangeFormatter, getCountryName, getValidLocale, Locale } from '@sif
 import { ReactNode } from 'react';
 
 import { useSifSoknadFormsIntl } from '../../i18n';
-import { BostedUtland } from './';
+import { BostedUtland } from '.';
 
 interface Props {
     bosteder: BostedUtland[];
