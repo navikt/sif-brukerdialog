@@ -29,7 +29,12 @@ export const VirksomhetFormAndInfo = ({
             wrapInfoInPanel={false}
             onChange={onChange}
             infoRenderer={({ data }) => (
-                <VirksomhetSummary virksomhet={data} harFlereVirksomheter={harFlereVirksomheter} />
+                <VirksomhetSummary
+                    virksomhet={data}
+                    harFlereVirksomheter={harFlereVirksomheter}
+                    variant="expansion-card"
+                    labelStyle="short"
+                />
             )}
             dialogRenderer={({ data, isOpen, onSubmit, onCancel }) => (
                 <VirksomhetFormDialog
