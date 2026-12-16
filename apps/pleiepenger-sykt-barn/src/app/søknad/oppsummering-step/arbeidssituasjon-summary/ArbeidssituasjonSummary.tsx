@@ -30,7 +30,7 @@ const ArbeidssituasjonSummary = ({
         opptjeningIUtlandet,
         utenlandskNæring,
         omsorgsstønad,
-        fosterhjemgodtgjørelse,
+        fosterhjemsgodtgjørelse,
     },
     søknadsperiode,
     frilansoppdrag,
@@ -47,7 +47,7 @@ const ArbeidssituasjonSummary = ({
                 <FormSummary.Answers>
                     <ArbeidsgivereSummary arbeidsgivere={arbeidsgivere} søknadsperiode={søknadsperiode} />
 
-                    <FosterhjemsgodtgjørelseSummary fosterhjemsgodtgjørelse={fosterhjemgodtgjørelse} />
+                    <FosterhjemsgodtgjørelseSummary fosterhjemsgodtgjørelse={fosterhjemsgodtgjørelse} />
 
                     <OmsorgsstønadSummary omsorgsstønad={omsorgsstønad} />
 
