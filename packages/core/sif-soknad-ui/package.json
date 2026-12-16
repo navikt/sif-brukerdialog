@@ -9,6 +9,7 @@
     "type": "module",
     "sideEffects": [
         "**/*.css",
+        "./src/components/borderless-form-summary/BorderlessFormSummary.tsx",
         "./src/components/progress-stepper/ProgressStepper.tsx",
         "./src/components/item-list-darkside/ItemListDarkside.tsx",
         "./src/components/info-list/InfoList.tsx",

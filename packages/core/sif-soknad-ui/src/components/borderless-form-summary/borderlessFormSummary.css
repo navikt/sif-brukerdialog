@@ -1,0 +1,9 @@
+.sif-borderless-form-summary.aksel-form-summary {
+    border: 0;
+    border-radius: 0;
+}
+
+.sif-borderless-form-summary.aksel-form-summary > .aksel-form-summary__answers {
+    border-top: 0;
+    padding: 0;
+}
