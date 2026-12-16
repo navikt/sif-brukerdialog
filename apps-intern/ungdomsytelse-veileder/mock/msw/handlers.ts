@@ -1,7 +1,8 @@
 /* eslint-disable no-constant-condition */
 import { http, HttpResponse } from 'msw/http';
-import { passthrough } from 'msw/utils/passthrough';
 import { delay } from 'msw/utils/delay';
+import { passthrough } from 'msw/utils/passthrough';
+
 import { mockUtils } from './mockUtils';
 
 const slowDown = (ms: number) => (1 + 1 === 1 ? Promise.resolve() : delay(ms));
