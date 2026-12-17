@@ -12,25 +12,28 @@ describe('Feilmeldinger for datogrenser', () => {
 
     it.each([
         ['nb', 'etter dagens dato'],
-        ['nn', 'seinare enn i dag'],
-    ] as const)('viser «%s» med riktig ordlyd for dagens dato og en konkret dato ellers', (locale, forventetMaksgrense) => {
-        vi.useFakeTimers();
-        vi.setSystemTime(new Date('2026-12-16T23:30:00Z'));
+        ['nn', 'seinare enn dags dato'],
+    ] as const)(
+        'viser «%s» med riktig ordlyd for dagens dato og en konkret dato ellers',
+        (locale, forventetMaksgrense) => {
+            vi.useFakeTimers();
+            vi.setSystemTime(new Date('2026-12-16T23:30:00Z'));
 
-        const intl = createIntl({ locale, messages: sifSoknadFormsMessages[locale], timeZone: 'Europe/Oslo' });
-        const min = dateToISODate('2026-12-01');
-        const max = dateToISODate('2026-12-17');
-        const { validateFromDate } = getISODateRangeValidator({ min, max });
-        const validate = sifValidate(
-            validateFromDate,
-            'fom',
-            intl,
-            '@sifSoknadForms.ferieuttakForm',
-            getDateLimitErrorValues(typedIntlHelper(intl), min, max),
-        );
+            const intl = createIntl({ locale, messages: sifSoknadFormsMessages[locale], timeZone: 'Europe/Oslo' });
+            const min = dateToISODate('2026-12-01');
+            const max = dateToISODate('2026-12-17');
+            const { validateFromDate } = getISODateRangeValidator({ min, max });
+            const validate = sifValidate(
+                validateFromDate,
+                'fom',
+                intl,
+                '@sifSoknadForms.ferieuttakForm',
+                getDateLimitErrorValues(typedIntlHelper(intl), min, max),
+            );
 
-        expect(validate('2026-12-18')).toContain(forventetMaksgrense);
-        expect(validate('2026-11-30')).toContain('før 01.12.2026');
-        expect(validate('2026-12-17')).toBeUndefined();
-    });
+            expect(validate('2026-12-18')).toContain(forventetMaksgrense);
+            expect(validate('2026-11-30')).toContain('før 01.12.2026');
+            expect(validate('2026-12-17')).toBeUndefined();
+        },
+    );
 });
