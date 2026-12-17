@@ -1,6 +1,5 @@
 export { ApplicationPage } from './application-page/ApplicationPage';
 export { ApplicationUnavailableContent } from './error-page/content/ApplicationUnavailableContent';
-export { InitialDataErrorContent } from './error-page/content/InitialDataErrorContent';
 export { ErrorPage } from './error-page/ErrorPage';
 export { IngenTilgangPage, type IngenTilgangVeiledning } from './error-page/IngenTilgangPage';
 export { InitialDataErrorPage } from './error-page/InitialDataErrorPage';

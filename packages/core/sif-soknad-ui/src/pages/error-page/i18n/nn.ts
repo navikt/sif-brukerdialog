@@ -11,8 +11,8 @@ export const errorPageMessages_nn: Record<keyof typeof errorPageMessages_nb, str
     '@sifSoknadUi.mellomlagringError.startPåNytt': 'Start på nytt',
     '@sifSoknadUi.mellomlagringError.slettingFeilet':
         'Beklagar, her har det dessverre skjedd ein feil. Dersom feilen held fram, prøv igjen litt seinare.',
-    '@sifSoknadUi.ingenTilgang.tittel': 'Ingen tilgang',
-    '@sifSoknadUi.ingenTilgang.beskrivelse': 'Du har ikkje tilgang til denne sida.',
+    '@sifSoknadUi.ingenTilgang.title': 'Ingen tilgang',
+    '@sifSoknadUi.ingenTilgang.description': 'Du har ikkje tilgang til denne sida.',
     '@sifSoknadUi.ingenTilgang.under18.papirsøknadBeskrivelse':
         'Du har ikkje tilgang til denne sida. Dersom du er under 18 år, må ein av foreldra dine eller ein føresett skrive under på søknaden saman med deg. Du må derfor fylle ut søknaden på papir og sende han i posten.',
     '@sifSoknadUi.ingenTilgang.under18.kontaktBeskrivelse':
