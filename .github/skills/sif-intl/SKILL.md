@@ -330,6 +330,8 @@ I komponenten sendes taggen inn som en `values`-funksjon:
 - Bruk spread (`...`) for å samle meldinger fra steg og sider i `i18n/nb.ts`.
 - `i18n/nn.ts` typecheckes mot `keyof typeof appMessages_nb` når appen tilbyr nynorsk.
 - `index.tsx` i appen sprer lib-meldinger først, så app-meldinger.
+- Ikke kopier eller overstyr tekstnøkler fra `@sif/soknad-ui` eller `@sif/soknad-forms` lokalt i en app. Appen skal bare eie appspesifikke tekster. Hvis standardteksten ikke passer, endres den i eierpakken og vurderes for alle apper.
+- Valideringstekst for en delkomponent skal beskrive den faktiske grensen som komponenten får inn. Ikke overstyr den i appen bare fordi én call-site sender en bestemt min- eller maxdato.
 
 ### Eksport fra pakker
 
