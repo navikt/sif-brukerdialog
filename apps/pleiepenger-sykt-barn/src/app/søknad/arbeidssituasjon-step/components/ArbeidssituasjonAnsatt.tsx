@@ -11,10 +11,8 @@ import {
     ArbeidsforholdFormField,
     ArbeidsforholdFormValues,
 } from '../../../types/søknad-form-values/ArbeidsforholdFormValues';
-import { getFeatureToggles } from '../../../utils/featureToggleUtils';
 import AnsattNormalarbeidstidSpørsmål from './ansatt-spørsmål/AnsattNormalarbeidstidSpørsmål';
 import ErAnsattIArbeidsforholdSpørsmål from './ansatt-spørsmål/ErAnsattIArbeidsforholdSpørsmål';
-import SluttetIArbeidsforholdFørSøknadsperiodeSpørsmål from './ansatt-spørsmål/SluttetIArbeidsforholdFørSøknadsperiodeSpørsmål';
 import ArbeidssituasjonPanel from './arbeidssituasjon-panel/ArbeidssituasjonPanel';
 
 interface Props {
@@ -23,9 +21,7 @@ interface Props {
     søknadsperiode: DateRange;
 }
 
-const ArbeidssituasjonAnsatt = ({ arbeidsforhold, parentFieldName, søknadsperiode }: Props) => {
-    const { spørOmSluttetISøknadsperiode } = getFeatureToggles();
-
+const ArbeidssituasjonAnsatt = ({ arbeidsforhold, parentFieldName }: Props) => {
     const getFieldName = (field: ArbeidsforholdFormField): ArbeidsforholdFormField =>
         `${parentFieldName}.${field}` as any;
 
@@ -63,16 +59,9 @@ const ArbeidssituasjonAnsatt = ({ arbeidsforhold, parentFieldName, søknadsperio
                                     <Alert variant="info">
                                         <AppText id="arbeidsforhold.ikkeAnsatt.info" />
                                     </Alert>
-                                    {spørOmSluttetISøknadsperiode ? (
-                                        <SluttetIArbeidsforholdFørSøknadsperiodeSpørsmål
-                                            søknadsperiode={søknadsperiode}
-                                            arbeidsforhold={arbeidsforhold}
-                                            fieldName={getFieldName(ArbeidsforholdFormField.sluttetFørSøknadsperiode)}
-                                        />
-                                    ) : null}
                                 </FormLayout.QuestionBleedTop>
                             )}
-                            {(!spørOmSluttetISøknadsperiode || erFortsattAnsattEllerSluttetISøknadsperioden) && (
+                            {erFortsattAnsattEllerSluttetISøknadsperioden && (
                                 <AnsattNormalarbeidstidSpørsmål
                                     arbeidsforhold={arbeidsforhold}
                                     fieldName={getFieldName(ArbeidsforholdFormField.normalarbeidstid_TimerPerUke)}

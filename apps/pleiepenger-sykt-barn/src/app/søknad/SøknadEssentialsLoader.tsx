@@ -14,7 +14,6 @@ import getLenker from '../lenker';
 import { Søkerdata } from '../types/Søkerdata';
 import { initialValues, SøknadFormField, SøknadFormValues } from '../types/søknad-form-values/SøknadFormValues';
 import { MellomlagringMetadata, SøknadTempStorageData } from '../types/SøknadTempStorageData';
-import { getFeatureToggles } from '../utils/featureToggleUtils';
 import { relocateToLoginPage } from '../utils/navigationUtils';
 import { fjernTvetydigeRegistrerteBarn } from '../utils/registrerteBarnUtils';
 
@@ -50,7 +49,6 @@ const isMellomlagringValid = (
     if (metadata) {
         const isValid =
             metadata.version === MELLOMLAGRING_VERSJON &&
-            metadata.featureToggles.spørOmSluttetISøknadsperiode === getFeatureToggles().spørOmSluttetISøknadsperiode &&
             formValues?.harForståttRettigheterOgPlikter === true &&
             !fjernedeBarn.some(({ aktørId }) => aktørId === formValues.barnetSøknadenGjelder);
         return isValid;

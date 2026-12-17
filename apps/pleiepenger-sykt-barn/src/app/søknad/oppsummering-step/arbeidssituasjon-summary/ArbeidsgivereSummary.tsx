@@ -3,7 +3,6 @@ import { dateFormatter, DateRange } from '@navikt/sif-common-utils';
 
 import { AppText } from '../../../i18n';
 import { ArbeidsgiverAnsattApiData } from '../../../types/søknad-api-data/SøknadApiData';
-import { getFeatureToggles } from '../../../utils/featureToggleUtils';
 import NormalarbeidstidSummary from './NormalarbeidstidSummary';
 
 interface Props {
@@ -30,8 +29,6 @@ const ArbeidsgivereSummary = ({ arbeidsgivere, søknadsperiode }: Props) => {
             </FormSummary.Answer>
         );
     }
-
-    const { spørOmSluttetISøknadsperiode } = getFeatureToggles();
 
     return (
         <>
@@ -64,7 +61,7 @@ const ArbeidsgivereSummary = ({ arbeidsgivere, søknadsperiode }: Props) => {
                                         />
                                     </List.Item>
                                 )}
-                                {spørOmSluttetISøknadsperiode && erAnsatt === false && (
+                                {erAnsatt === false && (
                                     <List.Item>
                                         <AppText
                                             id={

@@ -14,7 +14,6 @@ export const getPlaywrightAppSettings = (): AppEnv => ({
     SIF_PUBLIC_MINSIDE_URL: 'https://www.intern.dev.nav.no/minside',
     SIF_PUBLIC_USE_ANALYTICS: 'false',
     SIF_PUBLIC_FEATURE_NYNORSK: 'on',
-    SIF_PUBLIC_FEATURE_VIS_SPM_SLUTTET_I_PERIODE: 'off',
     SIF_PUBLIC_FEATURE_NORMALARBEIDST_IKKE_FRILANSER: 'off',
     MOCK_DATE: '2023-01-02T12:00:00Z',
     USE_MOCK_DATE: 'true',
