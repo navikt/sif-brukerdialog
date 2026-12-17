@@ -1,6 +1,8 @@
 import { BodyShort, Box, Heading, HGrid, Link, List, Page, VStack } from '@navikt/ds-react';
 import { ReactNode } from 'react';
 
+import { useSifSoknadUiIntl } from '../../i18n';
+
 interface Props {
     preTitle?: string;
     title?: string;
@@ -8,7 +10,9 @@ interface Props {
     children?: ReactNode;
 }
 
-export const FallbackErrorPage = ({ preTitle, title = 'Beklager, noe gikk galt.', feilId }: Props) => {
+export const FallbackErrorPage = ({ preTitle, title, feilId }: Props) => {
+    const { text } = useSifSoknadUiIntl();
+
     return (
         <Page>
             <Page.Block as="main" width="xl" gutters>
@@ -23,23 +27,20 @@ export const FallbackErrorPage = ({ preTitle, title = 'Beklager, noe gikk galt.'
                                         </BodyShort>
                                     )}
                                     <Heading level="1" size="large">
-                                        {title}
+                                        {title ?? text('@sifSoknadUi.fallbackErrorPage.title')}
                                     </Heading>
                                 </div>
-                                <BodyShort>
-                                    En teknisk feil gjør at siden er utilgjengelig. Dette skyldes ikke noe du gjorde.
-                                </BodyShort>
-                                <BodyShort>Du kan prøve å</BodyShort>
+                                <BodyShort>{text('@sifSoknadUi.fallbackErrorPage.description')}</BodyShort>
+                                <BodyShort>{text('@sifSoknadUi.fallbackErrorPage.tryIntro')}</BodyShort>
                                 <List>
                                     <List.Item>
-                                        vente noen minutter og{' '}
                                         <Link
                                             href="#"
                                             onClick={(evt) => {
                                                 evt.preventDefault();
                                                 location.reload();
                                             }}>
-                                            laste siden på nytt
+                                            {text('@sifSoknadUi.fallbackErrorPage.waitAndReload')}
                                         </Link>
                                     </List.Item>
                                     <List.Item>
@@ -49,14 +50,14 @@ export const FallbackErrorPage = ({ preTitle, title = 'Beklager, noe gikk galt.'
                                                 evt.preventDefault();
                                                 history.back();
                                             }}>
-                                            gå tilbake til forrige side
+                                            {text('@sifSoknadUi.fallbackErrorPage.goBack')}
                                         </Link>
                                     </List.Item>
                                 </List>
                                 <BodyShort>
-                                    Hvis problemet vedvarer, kan du{' '}
+                                    {text('@sifSoknadUi.fallbackErrorPage.contactIntro')}{' '}
                                     <Link href="https://nav.no/kontaktoss" target="_blank" rel="noopener noreferrer">
-                                        kontakte oss (åpnes i ny fane)
+                                        {text('@sifSoknadUi.fallbackErrorPage.contactLink')}
                                     </Link>
                                     .
                                 </BodyShort>
@@ -64,7 +65,7 @@ export const FallbackErrorPage = ({ preTitle, title = 'Beklager, noe gikk galt.'
 
                             {feilId && (
                                 <BodyShort size="small" textColor="subtle">
-                                    Feil-id: {feilId}
+                                    {text('@sifSoknadUi.fallbackErrorPage.errorId', { feilId })}
                                 </BodyShort>
                             )}
                         </VStack>

@@ -41,6 +41,7 @@ import { velgRegistrertBarnPanelMessages_nb } from '../panels/velg-registrert-ba
 import { velgRegistrertBarnPanelMessages_nn } from '../panels/velg-registrert-barn/i18n/nn';
 
 const nb = {
+    '@sifSoknadForms.dateLimit.dagensDato': 'dagens dato',
     ...annetBarnMessages_nb,
     ...medlemskapFormMessages_nb,
     ...bostedUtlandMessages_nb,
@@ -63,6 +64,7 @@ const nb = {
 };
 
 const nn: Record<keyof typeof nb, string> = {
+    '@sifSoknadForms.dateLimit.dagensDato': 'dags dato',
     ...annetBarnMessages_nn,
     ...medlemskapFormMessages_nn,
     ...arbeidUtlandMessages_nn,

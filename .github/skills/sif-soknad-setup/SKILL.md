@@ -398,6 +398,13 @@ export const App = () => {
 };
 ```
 
+Ved oppsettet må du avgjøre om tilgangssiden skal gi veiledning til søkere under 18 år. Det er opt-in og settes eksplisitt på `SøknadInitialDataLoader`:
+
+- `veiledningForSøkereUnder18År={{ variant: 'papirsøknad', papirsøknadUrl: '<URL>' }}` når det finnes papirsøknad
+- `veiledningForSøkereUnder18År={{ variant: 'kontaktOss' }}` når brukeren skal til kontaktsiden
+
+Uten `veiledningForSøkereUnder18År` beholder tilgangssiden standardteksten. Ikke bruk 403- eller 451-svaret til å anta at brukeren er under 18 år.
+
 ### 13. `src/main.tsx`
 
 APM initialiseres her — utenfor React-treet — slik at telemetri er aktiv fra første render.
@@ -428,6 +435,12 @@ enableMocking().then(() => {
 ### 14. `src/useInitialData.ts`
 
 Se `sif-initial-data-loader` for fullt mønster. Mellomlagring håndteres av `SøknadProvider` — ikke i `useInitialData`.
+
+### Storybook viser alle helsidesvisninger
+
+Appens Storybook skal ha stories for alle helsider som brukeren kan møte. Det gjelder også sider som kommer fra `@sif/soknad-app` eller `@sif/soknad-ui`, for eksempel loading, ingen tilgang, feil ved henting av initialdata, mellomlagringsfeil, utilgjengelig tjeneste og uventet feil.
+
+Den appspesifikke Storybook-en skal bruke samme tittel, tekster, lenker og valg som den kjørende appen. Fellespakkens egne stories erstatter ikke denne koblingen. Én representativ tilstand per helside er nok når siden ikke har flere appspesifikke varianter.
 
 ## Tilpasningspunkter per app
 
@@ -546,6 +559,8 @@ Kaller `useStartSøknad` internt. Ingen manuell navigering eller `lagreSøknad()
 - [ ] `pages/index.ts` og `steps/index.ts` som barrel-eksport
 - [ ] `app/Soknad.tsx` med `SøknadProvider` og `SøknadStepGuard`
 - [ ] `App.tsx` med `SøknadAppProvider` og `SøknadDataWrapper`
+- [ ] `veiledningForSøkereUnder18År` er vurdert og eksplisitt satt på `SøknadInitialDataLoader` når søknaden skal støtte søkere under 18 år
+- [ ] Appens Storybook viser alle helsider brukeren kan møte, også loading, tilgang, tjenestestatus og feilsider fra fellespakkene
 - [ ] `appStatusConfig` og `useLanguageSelector` er koblet til env, ikke hardkodet
 - [ ] `Dockerfile` har samme images og struktur som `apps/omsorgspengesoknad-v2`; bare `APP` og `SCOPE` er appspesifikke
 - [ ] `pnpm check:types` passerer

@@ -248,7 +248,21 @@ Ren funksjon som slår sammen React Query-resultater til `SøknadInitialDataResu
 </SøknadInitialDataLoader>
 ```
 
-Rendrer `LoadingPage`, `NoAccessPage` eller `InitialDataErrorPage` fra `@sif/soknad-ui`, og ellers `children(data)`. Ved `error` logges hver feil én gang via `appLogger` med prefikset `fetchInitialData`. Bruksmønsteret i appen står i `sif-initial-data-loader`.
+Rendrer `LoadingPage`, `IngenTilgangPage` eller `InitialDataErrorPage` fra `@sif/soknad-ui`, og ellers `children(data)`. Ved `error` logges hver feil én gang via `appLogger` med prefikset `fetchInitialData`. Bruksmønsteret i appen står i `sif-initial-data-loader`.
+
+`IngenTilgangPage` viser standardteksten uten tillegg. Søknader som skal veilede søkere under 18 år må gjøre dette eksplisitt med `veiledningForSøkereUnder18År`:
+
+```tsx
+<SøknadInitialDataLoader
+    applicationTitle={text('application.title')}
+    result={result}
+    veiledningForSøkereUnder18År={{ variant: 'papirsøknad', papirsøknadUrl }}
+>
+    {children}
+</SøknadInitialDataLoader>
+```
+
+Bruk `{ variant: 'papirsøknad', papirsøknadUrl }` når brukeren kan laste ned søknaden. Bruk `{ variant: 'kontaktOss' }` når brukeren skal til kontaktsiden. Konfigurasjonen sier ikke at 403- eller 451-svaret gjelder alder. Veiledningen er betinget av teksten «Hvis du er under 18 år …».
 
 ---
 
@@ -287,7 +301,9 @@ Setter opp (i denne rekkefølgen, ytterst først):
 - `AnalyticsProvider` — analytics-instans (aktiv når `useAnalytics` er true)
 - `UxSignalsLoaderProvider` — laster UxSignals
 - `AppIntlProvider` — `IntlProvider` med språkvelger mot dekoratøren. Rendres kun når `intlConfig` er satt
-- `AppStatusWrapper` — Sanity-basert av/på-styring. Rendres kun når `appStatusConfig` er satt; ellers rendres children direkte
+- `AppStatusWrapper` — Sanity-basert av/på-styring. Rendres kun når `appStatusConfig` er satt; ellers rendres children direkte.
+  Sett `appStatusConfig.unavailableContent` for å vise appens egen melding i det felles varselkortet,
+  for eksempel med lenke til papirsøknaden. Siden bruker da appens `application.title`.
 - `DevBranchInfo` — vises kun i dev/PR-bygg
 
 `SøknadAppProvider` inneholder ingen router. Appen må selv legge `<BrowserRouter>` mellom provideren og `SøknadProvider`.

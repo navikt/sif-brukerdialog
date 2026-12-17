@@ -120,7 +120,7 @@ export const virksomhetMessages_nn: Record<keyof typeof virksomhetMessages_nb, s
     '@sifSoknadForms.virksomhetForm.validation.blittYrkesaktivDato.dateHasNoValue':
         'Du må oppgje dato for når du byrja i arbeidslivet.',
     '@sifSoknadForms.virksomhetForm.validation.blittYrkesaktivDato.dateHasInvalidFormat':
-        'Du må oppgje dato i eit gyldig format. Gyldig format er dd.mm.åååå.',
+        'Du må oppgje dato for når du byrja i arbeidslivet i eit gyldig format. Gyldig format er dd.mm.åååå.',
     '@sifSoknadForms.virksomhetForm.validation.blittYrkesaktivDato.dateIsAfterMax':
         'Datoen kan ikkje vera etter dags dato.',
     '@sifSoknadForms.virksomhetForm.validation.blittYrkesaktivDato.dateIsBeforeMin':

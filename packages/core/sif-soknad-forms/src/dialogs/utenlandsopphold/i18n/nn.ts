@@ -26,7 +26,7 @@ export const utenlandsoppholdMessages_nn: Record<keyof typeof utenlandsoppholdMe
     '@sifSoknadForms.utenlandsoppholdForm.validation.fom.dateIsBeforeMin':
         'Datoen utanlandsopphaldet starta kan ikkje vera før {dato}. Skriv inn eller vel dato frå datoveljaren.',
     '@sifSoknadForms.utenlandsoppholdForm.validation.fom.dateIsAfterMax':
-        'Datoen utanlandsopphaldet starta kan ikkje vera etter {dato}. Skriv inn eller vel dato frå datoveljaren.',
+        'Datoen utanlandsopphaldet starta kan ikkje vera seinare enn {dato}. Skriv inn eller vel dato frå datoveljaren.',
     '@sifSoknadForms.utenlandsoppholdForm.validation.fom.fromDateIsAfterToDate':
         'Startdatoen for utanlandsopphaldet må vera før sluttdatoen, eller på same dag som sluttdatoen. Skriv inn eller vel dato frå datoveljaren.',
     '@sifSoknadForms.utenlandsoppholdForm.validation.tom.dateHasNoValue':
@@ -36,7 +36,7 @@ export const utenlandsoppholdMessages_nn: Record<keyof typeof utenlandsoppholdMe
     '@sifSoknadForms.utenlandsoppholdForm.validation.tom.dateIsBeforeMin':
         'Datoen utanlandsopphaldet slutta kan ikkje vera før {dato}. Skriv inn eller vel dato frå datoveljaren.',
     '@sifSoknadForms.utenlandsoppholdForm.validation.tom.dateIsAfterMax':
-        'Datoen utanlandsopphaldet slutta kan ikkje vera etter {dato}. Skriv inn eller vel dato frå datoveljaren.',
+        'Datoen utanlandsopphaldet slutta kan ikkje vera seinare enn {dato}. Skriv inn eller vel dato frå datoveljaren.',
     '@sifSoknadForms.utenlandsoppholdForm.validation.tom.toDateIsBeforeFromDate':
         'Sluttdatoen for utanlandsopphaldet kan ikkje vera før startdatoen. Skriv inn eller vel dato frå datoveljaren.',
     '@sifSoknadForms.utenlandsoppholdForm.validation.landkode.noValue': 'Du må velja land.',

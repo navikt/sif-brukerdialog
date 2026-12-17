@@ -45,12 +45,12 @@ src/
 
 Rammeverket eier statuslogikken, sidene og loggingen. Appen eier bare hvilke queries som trengs og hvordan dataene formes.
 
-| Status      | Kilde                                                       | Rendres av `SøknadInitialDataLoader` |
-| ----------- | ----------------------------------------------------------- | ------------------------------------ |
-| `loading`   | En påkrevd eller valgfri query har `isLoading`              | `LoadingPage`                        |
-| `forbidden` | En påkrevd query feilet med 401/403 (`isForbiddenApiError`) | `NoAccessPage`                       |
-| `error`     | En påkrevd query feilet, eller data mangler                 | `InitialDataErrorPage` + logging     |
-| `success`   | Alle påkrevde queries har data                              | `children(data)`                     |
+| Status      | Kilde                                          | Rendres av `SøknadInitialDataLoader` |
+| ----------- | ---------------------------------------------- | ------------------------------------ |
+| `loading`   | En påkrevd eller valgfri query har `isLoading` | `LoadingPage`                        |
+| `forbidden` | En påkrevd query feilet med 403 eller 451      | `IngenTilgangPage`                   |
+| `error`     | En påkrevd query feilet, eller data mangler    | `InitialDataErrorPage` + logging     |
+| `success`   | Alle påkrevde queries har data                 | `children(data)`                     |
 
 `Søknad` mottar ikke props. Data leveres via `AppContext`.
 
@@ -108,6 +108,17 @@ const SøknadDataWrapper = () => {
     );
 };
 ```
+
+Sett `veiledningForSøkereUnder18År` i loaderen når søknaden skal vise veiledning for brukere under 18 år ved manglende tilgang. Valget er opt-in og skal være synlig i appens `App.tsx`:
+
+```tsx
+<SøknadInitialDataLoader
+    applicationTitle={text('application.title')}
+    result={result}
+    veiledningForSøkereUnder18År={{ variant: 'kontaktOss' }}>
+```
+
+Bruk `{ variant: 'papirsøknad', papirsøknadUrl: '<URL>' }` når appen har et papirsøknadsskjema. Uten prop viser tilgangssiden den generelle meldingen, som før. Siden må ikke utlede alder fra tilgangsfeilen.
 
 Appspesifikke sider som avhenger av data (for eksempel «ikke åpen ennå» eller «kan ikke søke»), avgjøres inne i render-funksjonen. Se `apps/aktivitetspenger-soknad/src/App.tsx`.
 

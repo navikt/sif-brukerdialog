@@ -1,6 +1,11 @@
 import { ApiErrorType, isApiAxiosError, isApiError } from '@sif/api';
 import { appLogger } from '@sif/apm';
-import { InitialDataErrorPage, LoadingPage, NoAccessPage } from '@sif/soknad-ui';
+import {
+    IngenTilgangPage,
+    type IngenTilgangVeiledning,
+    InitialDataErrorPage,
+    LoadingPage,
+} from '@sif/soknad-ui';
 import { type ReactNode, useEffect, useRef } from 'react';
 
 import type { SøknadInitialDataResult } from '../initialData/getSøknadInitialDataResult';
@@ -8,6 +13,8 @@ import type { SøknadInitialDataResult } from '../initialData/getSøknadInitialD
 interface Props<TData> {
     applicationTitle: string;
     result: SøknadInitialDataResult<TData>;
+    /** Viser veiledning om underskrift og vei videre for søkere under 18 år ved manglende tilgang. */
+    veiledningForSøkereUnder18År?: IngenTilgangVeiledning;
     children: (data: TData) => ReactNode;
 }
 
@@ -36,12 +43,22 @@ const InitialDataError = ({ errors, applicationTitle }: { errors: unknown[]; app
     return <InitialDataErrorPage applicationTitle={applicationTitle} />;
 };
 
-export const SøknadInitialDataLoader = <TData,>({ applicationTitle, result, children }: Readonly<Props<TData>>) => {
+export const SøknadInitialDataLoader = <TData,>({
+    applicationTitle,
+    result,
+    veiledningForSøkereUnder18År,
+    children,
+}: Readonly<Props<TData>>) => {
     switch (result.status) {
         case 'loading':
             return <LoadingPage applicationTitle={applicationTitle} />;
         case 'forbidden':
-            return <NoAccessPage applicationTitle={applicationTitle} />;
+            return (
+                <IngenTilgangPage
+                    applicationTitle={applicationTitle}
+                    veiledningForSøkereUnder18År={veiledningForSøkereUnder18År}
+                />
+            );
         case 'error':
             return <InitialDataError errors={result.errors} applicationTitle={applicationTitle} />;
         case 'success':
