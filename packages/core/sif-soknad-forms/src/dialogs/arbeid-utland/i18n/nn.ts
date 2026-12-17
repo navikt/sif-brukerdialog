@@ -1,7 +1,7 @@
 import { arbeidUtlandMessages_nb } from './nb';
 
 export const arbeidUtlandMessages_nn: Record<keyof typeof arbeidUtlandMessages_nb, string> = {
-    '@sifSoknadForms.arbeidUtland.dialog.tittel.generell': 'Utenlandsopphald',
+    '@sifSoknadForms.arbeidUtland.dialog.tittel.generell': 'Utanlandsopphald',
     '@sifSoknadForms.arbeidUtland.dialog.generell.beskrivelse.1':
         'Oppgi land og periode du har budd, studert eller jobba utanfor Noreg.',
     '@sifSoknadForms.arbeidUtland.dialog.generell.beskrivelse.2': 'Ta med alle periodar sidan du var 16 år.',
@@ -12,10 +12,10 @@ export const arbeidUtlandMessages_nn: Record<keyof typeof arbeidUtlandMessages_n
     '@sifSoknadForms.arbeidUtland.dialog.avbrytKnapp': 'Avbryt',
     '@sifSoknadForms.arbeidUtland.dialog.leggTilKnapp': 'Legg til',
     '@sifSoknadForms.arbeidUtland.dialog.oppdaterKnapp': 'Oppdater',
-    '@sifSoknadForms.arbeidUtland.form.tidsperiode.legend': 'Velg periode',
+    '@sifSoknadForms.arbeidUtland.form.tidsperiode.legend': 'Vel periode',
     '@sifSoknadForms.arbeidUtland.form.fom.label': 'Frå og med',
     '@sifSoknadForms.arbeidUtland.form.tom.label': 'Til og med',
-    '@sifSoknadForms.arbeidUtland.form.land.label': 'Velg land',
+    '@sifSoknadForms.arbeidUtland.form.land.label': 'Vel land',
     '@sifSoknadForms.arbeidUtland.form.jobbetIPerioden.label': 'Jobba du i dette landet i denne perioden?',
     '@sifSoknadForms.arbeidUtland.form.utenlandskNasjonalId.label': 'ID-nummer/personnummer for det landet (valfritt)',
     '@sifSoknadForms.arbeidUtlandForm.validation.fom.dateHasNoValue':

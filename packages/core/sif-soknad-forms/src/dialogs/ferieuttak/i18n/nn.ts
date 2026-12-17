@@ -15,7 +15,7 @@ export const ferieuttakMessages_nn: Record<keyof typeof ferieuttakMessages_nb, s
     '@sifSoknadForms.ferieuttakForm.validation.fom.dateIsBeforeMin':
         'Datoen for når ferien startar kan ikkje vera før {dato}. Skriv inn eller vel dato frå datoveljaren.',
     '@sifSoknadForms.ferieuttakForm.validation.fom.dateIsAfterMax':
-        'Datoen for når ferien startar kan ikkje vera etter {dato}. Skriv inn eller vel dato frå datoveljaren.',
+        'Datoen for når ferien startar kan ikkje vera seinare enn {dato}. Skriv inn eller vel dato frå datoveljaren.',
     '@sifSoknadForms.ferieuttakForm.validation.fom.fromDateIsAfterToDate':
         'Startdatoen for ferien må vera før sluttdatoen, eller på same dag som sluttdatoen. Skriv inn eller vel dato frå datoveljaren.',
     '@sifSoknadForms.ferieuttakForm.validation.fom.dateIsNotWeekday':
@@ -27,7 +27,7 @@ export const ferieuttakMessages_nn: Record<keyof typeof ferieuttakMessages_nb, s
     '@sifSoknadForms.ferieuttakForm.validation.tom.dateIsBeforeMin':
         'Datoen for når ferien sluttar kan ikkje vera før {dato}. Skriv inn eller vel dato frå datoveljaren.',
     '@sifSoknadForms.ferieuttakForm.validation.tom.dateIsAfterMax':
-        'Datoen for når ferien sluttar kan ikkje vera etter {dato}. Skriv inn eller vel dato frå datoveljaren.',
+        'Datoen for når ferien sluttar kan ikkje vera seinare enn {dato}. Skriv inn eller vel dato frå datoveljaren.',
     '@sifSoknadForms.ferieuttakForm.validation.tom.toDateIsBeforeFromDate':
         'Sluttdatoen for ferien kan ikkje vera før startdatoen. Skriv inn eller vel dato frå datoveljaren.',
     '@sifSoknadForms.ferieuttakForm.validation.tom.dateIsNotWeekday':

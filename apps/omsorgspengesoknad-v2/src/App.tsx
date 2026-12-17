@@ -17,7 +17,10 @@ const SøknadDataWrapper = () => {
     const { text } = useAppIntl();
 
     return (
-        <SøknadInitialDataLoader applicationTitle={text('application.title')} result={result}>
+        <SøknadInitialDataLoader
+            applicationTitle={text('application.title')}
+            result={result}
+            veiledningForSøkereUnder18År={{ variant: 'kontaktOss' }}>
             {(data) => (
                 <AppContextProvider value={{ søker: data.søker, barn: data.barn }}>
                     <Søknad />

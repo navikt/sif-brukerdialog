@@ -7,6 +7,7 @@ import { useEffect, useState } from 'react';
 import { FormProvider, useFieldArray, useForm, useWatch } from 'react-hook-form';
 
 import { useSifSoknadFormsIntl } from '../../i18n';
+import { getDateLimitErrorValues } from '../getDateLimitErrorValues';
 import { TidsperiodeFormDialog } from '../tidsperiode/TidsperiodeDialog';
 import { TidsperiodeList } from '../tidsperiode/TidsperiodeList';
 import { DateTidsperiode } from '../tidsperiode/types';
@@ -177,6 +178,7 @@ export const UtenlandsoppholdDialogForm = ({
     onValidSubmit,
 }: Props) => {
     const sifIntl = useSifSoknadFormsIntl();
+    const dateLimitErrorValues = getDateLimitErrorValues(sifIntl, minDate, maxDate);
     const { validateField } = useSifValidate('@sifSoknadForms.utenlandsoppholdForm');
 
     const defaultValues: UtenlandsoppholdFormValues = {
@@ -313,12 +315,7 @@ export const UtenlandsoppholdDialogForm = ({
                                                 getValues(UtenlandsoppholdFormFields.tom),
                                             ),
                                         }).validateFromDate(value),
-                                    (errorCode) => {
-                                        if (errorCode === 'dateIsBeforeMin')
-                                            return { dato: sifIntl.date(minDate, 'compact') };
-                                        if (errorCode === 'dateIsAfterMax')
-                                            return { dato: sifIntl.date(maxDate, 'compact') };
-                                    },
+                                    dateLimitErrorValues,
                                 ),
                             }}
                             toInputProps={{
@@ -338,12 +335,7 @@ export const UtenlandsoppholdDialogForm = ({
                                                 getValues(UtenlandsoppholdFormFields.fom),
                                             ),
                                         }).validateToDate(value),
-                                    (errorCode) => {
-                                        if (errorCode === 'dateIsBeforeMin')
-                                            return { dato: sifIntl.date(minDate, 'compact') };
-                                        if (errorCode === 'dateIsAfterMax')
-                                            return { dato: sifIntl.date(maxDate, 'compact') };
-                                    },
+                                    dateLimitErrorValues,
                                 ),
                             }}
                         />

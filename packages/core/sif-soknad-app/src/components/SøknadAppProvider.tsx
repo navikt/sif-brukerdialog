@@ -2,7 +2,7 @@ import { AnalyticsProvider } from '@sif/analytics';
 import { AppStatusWrapper, NoticeRenderers, SanityConfig } from '@sif/appstatus-react-ds';
 import { ApplicationPage, ApplicationUnavailableContent, DevBranchInfo, LoadingPage } from '@sif/soknad-ui';
 import { UxSignalsLoaderProvider } from '@sif/surveys';
-import { PropsWithChildren } from 'react';
+import { PropsWithChildren, ReactNode } from 'react';
 import { useIntl } from 'react-intl';
 
 import { AppErrorBoundary } from './AppErrorBoundary';
@@ -13,6 +13,7 @@ export type { SanityConfig };
 
 interface AppStatusConfig {
     sanityConfig: SanityConfig;
+    unavailableContent?: ReactNode;
     /** Overstyrer standardtekster for forhåndsdefinerte meldinger */
     noticeRenderers?: NoticeRenderers;
 }
@@ -21,6 +22,19 @@ interface AppStatusConfig {
 const AppStatusLoadingPage = () => {
     const intl = useIntl();
     return <LoadingPage applicationTitle={intl.formatMessage({ id: 'application.title' })} />;
+};
+
+const AppStatusUnavailablePage = ({ children }: PropsWithChildren) => {
+    const intl = useIntl();
+    return (
+        <ApplicationPage
+            applicationTitle={intl.formatMessage({
+                id: children ? 'application.title' : '@sifSoknadUi.applicationUnavailable.pageTitle',
+            })}
+            headerLevel="1">
+            <ApplicationUnavailableContent>{children}</ApplicationUnavailableContent>
+        </ApplicationPage>
+    );
 };
 
 /**
@@ -66,9 +80,9 @@ export const SøknadAppProvider = ({
                                     noticeRenderers={appStatusConfig.noticeRenderers}
                                     contentRenderer={() => children}
                                     unavailableContentRenderer={() => (
-                                        <ApplicationPage applicationTitle="Tjeneste ikke tilgjengelig" headerLevel="1">
-                                            <ApplicationUnavailableContent />
-                                        </ApplicationPage>
+                                        <AppStatusUnavailablePage>
+                                            {appStatusConfig.unavailableContent}
+                                        </AppStatusUnavailablePage>
                                     )}
                                 />
                             ) : (
