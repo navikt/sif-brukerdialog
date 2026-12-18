@@ -1,0 +1,349 @@
+import { FormSummary, Heading, List } from '@navikt/ds-react';
+import { YesOrNo } from '@sif/rhf';
+import { Næringstype, UtenlandskNæringFormSummaryAnswers, type Virksomhet, VirksomhetSummary } from '@sif/soknad-forms';
+import { dateFormatter, type ISODate } from '@sif/utils';
+
+import type { SøknadApiData } from '../../../types/SoknadApiData';
+import type { ArbeidssituasjonSøknadsdata, SelvstendigVirksomhet } from '../../../types/Soknadsdata';
+import { SøknadStepId } from '../../../types/SoknadStepId';
+import { OppsummeringText, useOppsummeringIntl } from '../i18n';
+import { SummaryEditFooter } from './SummaryEditFooter';
+
+type Dto = Omit<SøknadApiData, 'harBekreftetOpplysninger'>;
+
+const yesOrNo = (value: boolean | undefined) => (value === undefined ? undefined : value ? YesOrNo.YES : YesOrNo.NO);
+
+const toVirksomhet = (virksomhet: SelvstendigVirksomhet): Virksomhet => ({
+    id: virksomhet.organisasjonsnummer ?? virksomhet.navnPåVirksomheten,
+    navnPåVirksomheten: virksomhet.navnPåVirksomheten,
+    fom: virksomhet.fraOgMed as ISODate,
+    tom: virksomhet.tilOgMed as ISODate | undefined,
+    erPågående: !virksomhet.tilOgMed,
+    registrertINorge: virksomhet.registrertINorge ? YesOrNo.YES : YesOrNo.NO,
+    registrertILand: virksomhet.registrertIUtlandet?.landkode,
+    organisasjonsnummer: virksomhet.organisasjonsnummer,
+    næringstype: virksomhet.næringstype as Næringstype,
+    fiskerErPåBladB: yesOrNo(virksomhet.fiskerErPåBladB),
+    næringsinntekt: virksomhet.næringsinntekt,
+    harBlittYrkesaktivILøpetAvDeTreSisteFerdigliknedeÅrene: yesOrNo(
+        virksomhet.harBlittYrkesaktivILøpetAvDeTreSisteFerdigliknedeÅrene,
+    ),
+    blittYrkesaktivDato: virksomhet.blittYrkesaktivDato as ISODate | undefined,
+    hattVarigEndringAvNæringsinntektSiste4Kalenderår: yesOrNo(
+        virksomhet.hattVarigEndringAvNæringsinntektSiste4Kalenderår,
+    ),
+    varigEndringINæringsinntekt_dato: virksomhet.varigEndringINæringsinntekt_dato as ISODate | undefined,
+    varigEndringINæringsinntekt_inntektEtterEndring: virksomhet.varigEndringINæringsinntekt_inntektEtterEndring,
+    varigEndringINæringsinntekt_forklaring: virksomhet.varigEndringINæringsinntekt_forklaring,
+    harRegnskapsfører: yesOrNo(virksomhet.harRegnskapsfører) ?? YesOrNo.NO,
+    regnskapsfører_navn: virksomhet.regnskapsfører_navn,
+    regnskapsfører_telefon: virksomhet.regnskapsfører_telefon,
+});
+
+interface Props {
+    data: Dto;
+    arbeidssituasjon: ArbeidssituasjonSøknadsdata;
+}
+
+export const ArbeidssituasjonOppsummering = ({
+    data: {
+        arbeidsgivere,
+        frilans,
+        selvstendigNæringsdrivende,
+        opptjeningIUtlandet,
+        utenlandskNæring,
+        harVærtEllerErVernepliktig,
+    },
+    arbeidssituasjon,
+}: Props) => {
+    const { locale, text } = useOppsummeringIntl();
+
+    return (
+        <FormSummary>
+            <FormSummary.Header>
+                <FormSummary.Heading level="2">
+                    <OppsummeringText id="oppsummering.arbeid.header" />
+                </FormSummary.Heading>
+            </FormSummary.Header>
+            <FormSummary.Answers>
+                {arbeidsgivere.length === 0 ? (
+                    <FormSummary.Answer>
+                        <FormSummary.Label>
+                            <OppsummeringText id="oppsummering.arbeid.arbeidsgivere" />
+                        </FormSummary.Label>
+                        <FormSummary.Value>
+                            <List>
+                                <List.Item>
+                                    <OppsummeringText id="oppsummering.arbeid.ingenArbeidsgiver" />
+                                </List.Item>
+                            </List>
+                        </FormSummary.Value>
+                    </FormSummary.Answer>
+                ) : (
+                    arbeidsgivere.map((arbeidsgiver) => (
+                        <FormSummary.Answer key={arbeidsgiver.organisasjonsnummer ?? arbeidsgiver.navn}>
+                            <FormSummary.Label>
+                                <Heading level="3" size="small">
+                                    <OppsummeringText
+                                        id="oppsummering.arbeid.arbeidsgiverTittel"
+                                        values={{
+                                            navn: arbeidsgiver.navn,
+                                            organisasjonsnummer: arbeidsgiver.organisasjonsnummer,
+                                        }}
+                                    />
+                                </Heading>
+                            </FormSummary.Label>
+                            <FormSummary.Value>
+                                <List>
+                                    <List.Item>
+                                        <OppsummeringText
+                                            id={
+                                                arbeidsgiver.erAnsatt
+                                                    ? 'oppsummering.arbeid.ansatt'
+                                                    : 'oppsummering.arbeid.ikkeAnsatt'
+                                            }
+                                        />
+                                    </List.Item>
+                                    {arbeidsgiver.arbeidsforhold && (
+                                        <List.Item>
+                                            <OppsummeringText
+                                                id={
+                                                    arbeidsgiver.erAnsatt
+                                                        ? 'oppsummering.arbeid.normalTid'
+                                                        : 'oppsummering.arbeid.normalTidAvsluttet'
+                                                }
+                                                values={{
+                                                    timer: arbeidsgiver.arbeidsforhold.jobberNormaltTimer,
+                                                }}
+                                            />
+                                        </List.Item>
+                                    )}
+                                </List>
+                            </FormSummary.Value>
+                        </FormSummary.Answer>
+                    ))
+                )}
+
+                <FormSummary.Answer>
+                    <FormSummary.Label>
+                        <Heading level="3" size="small">
+                            <OppsummeringText id="oppsummering.arbeid.frilans" />
+                        </Heading>
+                    </FormSummary.Label>
+                    <FormSummary.Value>
+                        <List>
+                            {!frilans ? (
+                                <List.Item>
+                                    <OppsummeringText id="oppsummering.arbeid.ikkeFrilanser" />
+                                </List.Item>
+                            ) : (
+                                <>
+                                    <List.Item>
+                                        <OppsummeringText
+                                            id="oppsummering.arbeid.frilansStart"
+                                            values={{
+                                                dato: dateFormatter.compact(frilans.startdato as ISODate, locale),
+                                            }}
+                                        />
+                                    </List.Item>
+                                    {frilans.sluttdato && (
+                                        <List.Item>
+                                            <OppsummeringText
+                                                id="oppsummering.arbeid.frilansSlutt"
+                                                values={{
+                                                    dato: dateFormatter.compact(frilans.sluttdato as ISODate, locale),
+                                                }}
+                                            />
+                                        </List.Item>
+                                    )}
+                                    {frilans.jobberFortsattSomFrilans && (
+                                        <List.Item>
+                                            <OppsummeringText id="oppsummering.arbeid.fortsattFrilanser" />
+                                        </List.Item>
+                                    )}
+                                    {frilans.arbeidsforhold && (
+                                        <List.Item>
+                                            <OppsummeringText
+                                                id="oppsummering.arbeid.normalTid"
+                                                values={{
+                                                    timer: frilans.arbeidsforhold.jobberNormaltTimer,
+                                                }}
+                                            />
+                                        </List.Item>
+                                    )}
+                                </>
+                            )}
+                        </List>
+                    </FormSummary.Value>
+                </FormSummary.Answer>
+
+                <FormSummary.Answer>
+                    <FormSummary.Label>
+                        <Heading level="3" size="small">
+                            <OppsummeringText id="oppsummering.arbeid.selvstendig" />
+                        </Heading>
+                    </FormSummary.Label>
+                    <FormSummary.Value>
+                        <List>
+                            {!selvstendigNæringsdrivende ? (
+                                <List.Item>
+                                    <OppsummeringText id="oppsummering.arbeid.ikkeSelvstendig" />
+                                </List.Item>
+                            ) : (
+                                <>
+                                    <List.Item>
+                                        <OppsummeringText id="oppsummering.arbeid.erSelvstendig" />
+                                    </List.Item>
+                                    <List.Item>
+                                        <OppsummeringText
+                                            id={
+                                                selvstendigNæringsdrivende.virksomhet.harFlereAktiveVirksomheter
+                                                    ? 'oppsummering.arbeid.flereVirksomheter'
+                                                    : 'oppsummering.arbeid.enVirksomhet'
+                                            }
+                                        />
+                                    </List.Item>
+                                    <List.Item>
+                                        <OppsummeringText
+                                            id="oppsummering.arbeid.normalTid"
+                                            values={{
+                                                timer: selvstendigNæringsdrivende.arbeidsforhold.jobberNormaltTimer,
+                                            }}
+                                        />
+                                    </List.Item>
+                                    {arbeidssituasjon.selvstendig.type === 'erSN' && (
+                                        <List.Item title={text('oppsummering.arbeid.virksomhet')}>
+                                            <VirksomhetSummary
+                                                variant="expansion-card"
+                                                virksomhet={toVirksomhet(arbeidssituasjon.selvstendig.virksomhet)}
+                                                harFlereVirksomheter={arbeidssituasjon.selvstendig.harFlereVirksomheter}
+                                            />
+                                        </List.Item>
+                                    )}
+                                </>
+                            )}
+                        </List>
+                    </FormSummary.Value>
+                </FormSummary.Answer>
+
+                <FormSummary.Answer>
+                    <FormSummary.Label>
+                        <Heading level="3" size="small">
+                            <OppsummeringText id="oppsummering.arbeid.opptjeningUtland" />
+                        </Heading>
+                    </FormSummary.Label>
+                    <FormSummary.Value>
+                        <List>
+                            <List.Item>
+                                <OppsummeringText
+                                    id={
+                                        opptjeningIUtlandet.length === 0
+                                            ? 'oppsummering.arbeid.opptjeningUtlandNei'
+                                            : 'oppsummering.arbeid.opptjeningUtlandJa'
+                                    }
+                                />
+                            </List.Item>
+                            {opptjeningIUtlandet.length > 0 && (
+                                <List.Item
+                                    title={text(
+                                        opptjeningIUtlandet.length === 1
+                                            ? 'oppsummering.arbeid.opptjeningPeriode'
+                                            : 'oppsummering.arbeid.opptjeningPerioder',
+                                    )}>
+                                    <List>
+                                        {opptjeningIUtlandet.map((item, index) => (
+                                            <List.Item key={`${item.navn}-${index}`}>
+                                                <div>
+                                                    <strong>
+                                                        <OppsummeringText
+                                                            id="oppsummering.arbeid.opptjeningPeriodeTittel"
+                                                            values={{
+                                                                periode: `${dateFormatter.dateShortMonthYear(
+                                                                    item.fraOgMed,
+                                                                    locale,
+                                                                )} - ${dateFormatter.dateShortMonthYear(
+                                                                    item.tilOgMed,
+                                                                    locale,
+                                                                )}`,
+                                                            }}
+                                                        />
+                                                    </strong>
+                                                </div>
+                                                <OppsummeringText
+                                                    id="oppsummering.arbeid.opptjeningInfo"
+                                                    values={{
+                                                        land: item.land.landnavn,
+                                                        type: item.opptjeningType.toLowerCase(),
+                                                        hvor: item.navn,
+                                                    }}
+                                                />
+                                            </List.Item>
+                                        ))}
+                                    </List>
+                                </List.Item>
+                            )}
+                        </List>
+                    </FormSummary.Value>
+                </FormSummary.Answer>
+
+                <FormSummary.Answer>
+                    <FormSummary.Label>
+                        <Heading level="3" size="small">
+                            <OppsummeringText id="oppsummering.arbeid.utenlandskNæring" />
+                        </Heading>
+                    </FormSummary.Label>
+                    <FormSummary.Value>
+                        <List>
+                            <List.Item>
+                                <OppsummeringText
+                                    id={
+                                        utenlandskNæring.length === 0
+                                            ? 'oppsummering.arbeid.utenlandskNæringNei'
+                                            : 'oppsummering.arbeid.utenlandskNæringJa'
+                                    }
+                                />
+                            </List.Item>
+                            {utenlandskNæring.length > 0 && (
+                                <List.Item
+                                    title={text(
+                                        utenlandskNæring.length === 1
+                                            ? 'oppsummering.arbeid.utenlandskNæringEn'
+                                            : 'oppsummering.arbeid.utenlandskNæringFlere',
+                                    )}>
+                                    {utenlandskNæring.map((næring, index) => (
+                                        <FormSummary key={`${næring.navnPåVirksomheten}-${index}`}>
+                                            <FormSummary.Header>
+                                                <FormSummary.Heading level="4">
+                                                    {næring.navnPåVirksomheten}
+                                                </FormSummary.Heading>
+                                            </FormSummary.Header>
+                                            <UtenlandskNæringFormSummaryAnswers næring={næring} />
+                                        </FormSummary>
+                                    ))}
+                                </List.Item>
+                            )}
+                        </List>
+                    </FormSummary.Value>
+                </FormSummary.Answer>
+
+                {harVærtEllerErVernepliktig !== undefined && (
+                    <FormSummary.Answer>
+                        <FormSummary.Label>
+                            <OppsummeringText id="oppsummering.arbeid.verneplikt" />
+                        </FormSummary.Label>
+                        <FormSummary.Value>
+                            <OppsummeringText
+                                id={
+                                    harVærtEllerErVernepliktig
+                                        ? 'oppsummering.arbeid.vernepliktJa'
+                                        : 'oppsummering.arbeid.vernepliktNei'
+                                }
+                            />
+                        </FormSummary.Value>
+                    </FormSummary.Answer>
+                )}
+            </FormSummary.Answers>
+            <SummaryEditFooter stepId={SøknadStepId.ARBEIDSSITUASJON} />
+        </FormSummary>
+    );
+};

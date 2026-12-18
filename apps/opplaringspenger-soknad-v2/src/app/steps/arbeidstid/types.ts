@@ -1,0 +1,37 @@
+import type { Duration } from '@sif/utils';
+
+export enum JobberIPeriodeSvar {
+    somVanlig = 'SOM_VANLIG',
+    redusert = 'REDUSERT',
+    heltFravær = 'HELT_FRAVÆR',
+}
+
+export type ArbeidstidAktivitet = {
+    id: string;
+    type: 'ANSATT' | 'FRILANSER' | 'SELVSTENDIG';
+    navn: string;
+    normalarbeidstid: number;
+    fieldPrefix: `ansattArbeidstid.${number}` | 'frilansArbeidstid' | 'selvstendigArbeidstid';
+};
+
+export type ArbeidIPeriodeFormValues = {
+    jobberIPerioden?: JobberIPeriodeSvar;
+    enkeltdager?: Record<string, Duration>;
+};
+
+export type ArbeidstidAktivitetFormValue = {
+    id: string;
+    navn: string;
+    jobberNormaltTimer: number;
+    arbeidIPeriode?: ArbeidIPeriodeFormValues;
+};
+
+export interface ArbeidstidFormValues {
+    context?: {
+        aktiviteter: ArbeidstidAktivitet[];
+        søknadsdatoer: string[];
+    };
+    ansattArbeidstid?: ArbeidstidAktivitetFormValue[];
+    frilansArbeidstid?: ArbeidstidAktivitetFormValue;
+    selvstendigArbeidstid?: ArbeidstidAktivitetFormValue;
+}
