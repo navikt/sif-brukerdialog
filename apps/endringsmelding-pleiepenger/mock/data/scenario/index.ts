@@ -14,6 +14,7 @@ import { EnArbeidsgiverToAnsettelserSammeUkeUtenOpphold } from './en-arbeidsgive
 import { EnArbeidsgiverToPerioder } from './en-arbeidsgiver-to-perioder/EnArbeidsgiverToPerioder';
 import { FlereSaker } from './flere-saker/FlereSaker';
 import { IngenSak } from './ingen-sak/IngenSak';
+import { Pr4855ArbeidstidOgFerie } from './pr-4855-arbeidstid-og-ferie/Pr4855ArbeidstidOgFerie';
 import { SelvstendigNæringsdrivende } from './selvstendig-næringsdrivende/SelvstendigNæringsdrivende';
 import { UtenArbeidsforhold } from './uten-arbeidsforhold/UtenArbeidsforhold';
 
@@ -36,6 +37,7 @@ export const mockData: ScenarioMap = {
     ['en-arbeidsgiver-to-ansettelser-samme-uke-med-opphold']: EnArbeidsgiverToAnsettelserSammeUkeMedOpphold,
     ['en-arbeidsgiver-to-ansettelser-samme-uke-uten-opphold']: EnArbeidsgiverToAnsettelserSammeUkeUtenOpphold,
     ['brukertest-2026']: Brukertest2026,
+    ['pr-4855-arbeidstid-og-ferie']: Pr4855ArbeidstidOgFerie,
 };
 
 export interface ScenarioData {

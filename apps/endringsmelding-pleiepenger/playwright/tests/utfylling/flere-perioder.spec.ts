@@ -48,7 +48,7 @@ test('test', async ({ page }) => {
     /** Oppsummering */
     await expect(page.getByText('fredag 23.12.2022 - torsdag')).toBeVisible();
     await expect(page.getByText('mandag 07.08.2023 - søndag')).toBeVisible();
-    await expect(page.getByText('- 23.12.2022')).toBeVisible();
+    await expect(page.getByText('- 25.12.2022')).toBeVisible();
     await page.getByText('Jeg bekrefter at').click();
     await page.getByTestId('arbeidstid-faktisk').click();
     await page.getByRole('main').getByTestId('typedFormikForm-submitButton').click();

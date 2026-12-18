@@ -1,232 +1,104 @@
 export default {
-    søknadHashString: 'bdf00efd00aa1fbe10291ade1fa7294910ffaca1',
+    søknadHashString: 'b0529b4ab1fdc9bb905d0dd64f12e45ca64c4e27',
     søknadsdata: {
-        velkommen: {
-            harForståttRettigheterOgPlikter: true,
-        },
-        arbeidstid: {
-            arbeidsaktivitet: {
-                a_967170232: {
-                    endringer: {
-                        '2026-02-23/2026-03-01': {
-                            timer: 7.5,
-                        },
-                    },
-                },
-            },
-        },
-        id: '76b5eeb2-6300-4395-ada7-edd78a7dbd41',
         lovbestemtFerie: {
             feriedager: {
-                '2026-02-20': {
-                    liggerISak: false,
-                    dato: '2026-02-20T00:00:00.000Z',
-                    skalHaFerie: true,
-                },
-                '2026-02-10': {
-                    liggerISak: false,
-                    dato: '2026-02-10T00:00:00.000Z',
-                    skalHaFerie: true,
-                },
-                '2026-02-21': {
-                    liggerISak: false,
-                    dato: '2026-02-21T00:00:00.000Z',
-                    skalHaFerie: true,
-                },
-                '2026-02-19': {
-                    liggerISak: false,
-                    dato: '2026-02-19T00:00:00.000Z',
-                    skalHaFerie: true,
-                },
-                '2026-02-09': {
-                    liggerISak: false,
-                    dato: '2026-02-09T00:00:00.000Z',
-                    skalHaFerie: true,
-                },
-                '2026-02-06': {
+                '2026-09-22': {
                     liggerISak: true,
-                    dato: '2026-02-06T00:00:00.000Z',
-                    skalHaFerie: false,
-                },
-                '2026-02-17': {
-                    liggerISak: false,
-                    dato: '2026-02-17T00:00:00.000Z',
+                    dato: '2026-09-21T22:00:00.000Z',
                     skalHaFerie: true,
                 },
-                '2026-02-18': {
-                    liggerISak: false,
-                    dato: '2026-02-18T00:00:00.000Z',
-                    skalHaFerie: true,
-                },
-                '2026-02-04': {
+                '2026-09-21': {
                     liggerISak: true,
-                    dato: '2026-02-04T00:00:00.000Z',
+                    dato: '2026-09-20T22:00:00.000Z',
                     skalHaFerie: true,
                 },
-                '2026-02-15': {
-                    liggerISak: false,
-                    dato: '2026-02-15T00:00:00.000Z',
-                    skalHaFerie: true,
-                },
-                '2026-02-05': {
+                '2026-09-14': {
                     liggerISak: true,
-                    dato: '2026-02-05T00:00:00.000Z',
+                    dato: '2026-09-13T22:00:00.000Z',
                     skalHaFerie: true,
                 },
-                '2026-02-16': {
-                    liggerISak: false,
-                    dato: '2026-02-16T00:00:00.000Z',
-                    skalHaFerie: true,
-                },
-                '2026-02-13': {
-                    liggerISak: false,
-                    dato: '2026-02-13T00:00:00.000Z',
-                    skalHaFerie: true,
-                },
-                '2026-02-03': {
+                '2026-09-28': {
                     liggerISak: true,
-                    dato: '2026-02-03T00:00:00.000Z',
-                    skalHaFerie: true,
-                },
-                '2026-02-14': {
-                    liggerISak: false,
-                    dato: '2026-02-14T00:00:00.000Z',
-                    skalHaFerie: true,
-                },
-                '2026-02-11': {
-                    liggerISak: false,
-                    dato: '2026-02-11T00:00:00.000Z',
-                    skalHaFerie: true,
-                },
-                '2026-02-22': {
-                    liggerISak: false,
-                    dato: '2026-02-22T00:00:00.000Z',
-                    skalHaFerie: true,
-                },
-                '2026-02-12': {
-                    liggerISak: false,
-                    dato: '2026-02-12T00:00:00.000Z',
+                    dato: '2026-09-27T22:00:00.000Z',
                     skalHaFerie: true,
                 },
             },
             feriedagerMeta: {
-                datoerFjernet: ['2026-02-06T00:00:00.000Z'],
-                perioderFjernet: [
-                    {
-                        from: '2026-02-06T00:00:00.000Z',
-                        to: '2026-02-06T00:00:00.000Z',
-                    },
-                ],
+                datoerFjernet: [],
+                perioderFjernet: [],
                 perioderUendret: [
                     {
-                        from: '2026-02-03T00:00:00.000Z',
-                        to: '2026-02-05T00:00:00.000Z',
+                        from: '2026-09-13T22:00:00.000Z',
+                        to: '2026-09-13T22:00:00.000Z',
                     },
-                ],
-                perioderLagtTil: [
                     {
-                        from: '2026-02-09T00:00:00.000Z',
-                        to: '2026-02-22T00:00:00.000Z',
+                        from: '2026-09-20T22:00:00.000Z',
+                        to: '2026-09-21T22:00:00.000Z',
+                    },
+                    {
+                        from: '2026-09-27T22:00:00.000Z',
+                        to: '2026-09-27T22:00:00.000Z',
                     },
                 ],
-                datoerUendret: ['2026-02-03T00:00:00.000Z', '2026-02-04T00:00:00.000Z', '2026-02-05T00:00:00.000Z'],
+                perioderLagtTil: [],
+                datoerUendret: [
+                    '2026-09-13T22:00:00.000Z',
+                    '2026-09-20T22:00:00.000Z',
+                    '2026-09-21T22:00:00.000Z',
+                    '2026-09-27T22:00:00.000Z',
+                ],
                 ferieperioder: [
                     {
-                        from: '2026-02-03T00:00:00.000Z',
-                        to: '2026-02-05T00:00:00.000Z',
+                        from: '2026-09-13T22:00:00.000Z',
+                        to: '2026-09-13T22:00:00.000Z',
                         liggerISak: true,
                         skalHaFerie: true,
                     },
                     {
-                        from: '2026-02-06T00:00:00.000Z',
-                        to: '2026-02-06T00:00:00.000Z',
+                        from: '2026-09-20T22:00:00.000Z',
+                        to: '2026-09-21T22:00:00.000Z',
                         liggerISak: true,
-                        skalHaFerie: false,
+                        skalHaFerie: true,
                     },
                     {
-                        from: '2026-02-09T00:00:00.000Z',
-                        to: '2026-02-22T00:00:00.000Z',
-                        liggerISak: false,
+                        from: '2026-09-27T22:00:00.000Z',
+                        to: '2026-09-27T22:00:00.000Z',
+                        liggerISak: true,
                         skalHaFerie: true,
                     },
                 ],
                 datoerMedFerie: [
-                    '2026-02-03T00:00:00.000Z',
-                    '2026-02-04T00:00:00.000Z',
-                    '2026-02-05T00:00:00.000Z',
-                    '2026-02-09T00:00:00.000Z',
-                    '2026-02-10T00:00:00.000Z',
-                    '2026-02-11T00:00:00.000Z',
-                    '2026-02-12T00:00:00.000Z',
-                    '2026-02-13T00:00:00.000Z',
-                    '2026-02-14T00:00:00.000Z',
-                    '2026-02-15T00:00:00.000Z',
-                    '2026-02-16T00:00:00.000Z',
-                    '2026-02-17T00:00:00.000Z',
-                    '2026-02-18T00:00:00.000Z',
-                    '2026-02-19T00:00:00.000Z',
-                    '2026-02-20T00:00:00.000Z',
-                    '2026-02-21T00:00:00.000Z',
-                    '2026-02-22T00:00:00.000Z',
+                    '2026-09-13T22:00:00.000Z',
+                    '2026-09-20T22:00:00.000Z',
+                    '2026-09-21T22:00:00.000Z',
+                    '2026-09-27T22:00:00.000Z',
                 ],
-                erEndret: true,
-                datoerLagtTil: [
-                    '2026-02-09T00:00:00.000Z',
-                    '2026-02-10T00:00:00.000Z',
-                    '2026-02-11T00:00:00.000Z',
-                    '2026-02-12T00:00:00.000Z',
-                    '2026-02-13T00:00:00.000Z',
-                    '2026-02-14T00:00:00.000Z',
-                    '2026-02-15T00:00:00.000Z',
-                    '2026-02-16T00:00:00.000Z',
-                    '2026-02-17T00:00:00.000Z',
-                    '2026-02-18T00:00:00.000Z',
-                    '2026-02-19T00:00:00.000Z',
-                    '2026-02-20T00:00:00.000Z',
-                    '2026-02-21T00:00:00.000Z',
-                    '2026-02-22T00:00:00.000Z',
-                ],
-            },
-        },
-        tilsynsordning: {
-            enkeltdager: {
-                '2026-02-10': {
-                    hours: '2',
-                    minutes: '0',
-                },
-                '2026-02-13': {
-                    hours: '2',
-                    minutes: '0',
-                },
-                '2026-02-11': {
-                    hours: '2',
-                    minutes: '0',
-                },
-                '2026-02-09': {
-                    hours: '2',
-                    minutes: '0',
-                },
-                '2026-02-12': {
-                    hours: '2',
-                    minutes: '0',
-                },
-            },
-            enkeltdagerMeta: {
                 erEndret: false,
+                datoerLagtTil: [],
             },
         },
+        velkommen: {
+            harForståttRettigheterOgPlikter: true,
+        },
+        id: '79ae55eb-bdee-4eb3-8e79-2b4ac88f6a34',
     },
     metadata: {
-        updatedTimestamp: '2026-02-06T12:10:12.453Z',
+        updatedTimestamp: '2026-12-10T09:55:46.101Z',
     },
-    søknadRoute: '/melding/omsorgstilbud',
-    søknadSteps: ['lovbestemtFerie', 'arbeidstid', 'omsorgstilbud', 'oppsummering'],
-    harArbeidsgivereIkkeISak: false,
-    versjon: '1.2.0',
-    valgteEndringer: {
-        lovbestemtFerie: true,
-        tilsynsordning: true,
+    søknadRoute: '/melding/arbeidstid',
+    valgteEndringerInitielt: {
+        lovbestemtFerie: false,
         arbeidstid: true,
+        tilsynsordning: false,
     },
-    barnAktørId: '2977843645893',
+    søknadSteps: ['arbeidstid', 'oppsummering'],
+    harArbeidsgivereIkkeISak: false,
+    versjon: '2.1.0',
+    valgteEndringer: {
+        lovbestemtFerie: false,
+        arbeidstid: true,
+        tilsynsordning: false,
+    },
+    barnAktørId: '2838113210364',
 };

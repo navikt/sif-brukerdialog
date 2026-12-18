@@ -5,15 +5,24 @@ import {
     Arbeidsaktiviteter,
     ArbeidsaktivitetType,
     ArbeidstidArbeidsaktivitetMap,
+    ArbeidstidEndring,
     ArbeidstidEndringMap,
     ArbeidstidSøknadsdata,
+    Arbeidsuke,
     ArbeidsukeMap,
     Søknadsdata,
 } from '@app/types';
-import { beregnEndretArbeidstidForUke } from '@app/utils';
+import { beregnEndretArbeidstidForUke, getArbeidsukeUtenFerie } from '@app/utils';
 import { IntlErrorObject } from '@navikt/sif-common-formik-ds';
-import { durationsAreEqual, ISODateRange } from '@navikt/sif-common-utils';
+import {
+    decimalDurationToDuration,
+    durationsAreEqual,
+    durationUtils,
+    ISODateRange,
+    numberDurationAsDuration,
+} from '@navikt/sif-common-utils';
 
+import { FeriedagMap } from '../lovbestemt-ferie/LovbestemtFerieStep';
 import { ArbeidstidFormValues } from './ArbeidstidForm';
 
 const arbeidstidInitialFormValues: ArbeidstidFormValues = {
@@ -64,29 +73,57 @@ export const getArbeidstidSøknadsdataFromFormValues = (values: ArbeidstidFormVa
     return { arbeidsaktivitet };
 };
 
+const erEndringLikOpprinnelig = (
+    endring: ArbeidstidEndring,
+    arbeidsuke: Arbeidsuke,
+    feriedager?: FeriedagMap,
+): boolean => {
+    const ukeUtenFerie = getArbeidsukeUtenFerie(arbeidsuke, feriedager);
+    const antallDager = ukeUtenFerie.antallDagerMedArbeidstid;
+    if (
+        (antallDager === 0 && endring.timer > 0) ||
+        Object.entries(arbeidsuke.arbeidstidEnkeltdager).some(
+            ([dato, dag]) => feriedager?.[dato]?.skalHaFerie && durationUtils.durationIsGreatherThanZero(dag.faktisk),
+        )
+    ) {
+        return false;
+    }
+    const faktiskPerDag = Object.values(ukeUtenFerie.arbeidstidEnkeltdager).map((dag) => dag.faktisk);
+    const endretUke =
+        antallDager === arbeidsuke.antallDagerMedArbeidstid && antallDager > 0
+            ? beregnEndretArbeidstidForUke(endring, antallDager)
+            : decimalDurationToDuration(endring.timer);
+    return durationsAreEqual(endretUke, numberDurationAsDuration(durationUtils.summarizeDurations(faktiskPerDag)));
+};
+
+/**
+ * Fjerner endringer som gir samme arbeidstid som opprinnelig på dagene uten ferie, med mindre
+ * endringen også må nullstille faktisk arbeidstid på en feriedag.
+ * Nye arbeidsforhold har ingen opprinnelig arbeidstid fra sak, så alle endringer beholdes.
+ */
 export const cleanupArbeidsaktivitetEndringer = (
     endringer: ArbeidstidEndringMap,
     arbeidsaktivitet: Arbeidsaktivitet,
+    feriedager?: FeriedagMap,
 ): ArbeidstidEndringMap => {
+    if (arbeidsaktivitet.type === ArbeidsaktivitetType.arbeidstaker && arbeidsaktivitet.erUkjentArbeidsforhold) {
+        return endringer;
+    }
     const arbeidsuker = getArbeidsukerIArbeidsaktivitet(arbeidsaktivitet);
     const cleanedEndringer: ArbeidstidEndringMap = {};
     Object.keys(endringer).forEach((key) => {
         const endring = endringer[key];
-        const opprinnelig = arbeidsuker[key];
-        const endretArbeidstid = beregnEndretArbeidstidForUke(endring, opprinnelig.antallDagerMedArbeidstid);
-        if (!durationsAreEqual(endretArbeidstid, opprinnelig.faktisk?.uke)) {
+        if (!erEndringLikOpprinnelig(endring, arbeidsuker[key], feriedager)) {
             cleanedEndringer[key] = endring;
         }
     });
     return cleanedEndringer;
 };
 
-export const getArbeidsukerIArbeidsaktivitet = (arbeidAktvitet: Arbeidsaktivitet): ArbeidsukeMap => {
+export const getArbeidsukerIArbeidsaktivitet = (arbeidsaktivitet: Arbeidsaktivitet): ArbeidsukeMap => {
     const arbeidsukerMap: ArbeidsukeMap = {};
-    arbeidAktvitet.perioderMedArbeidstid.forEach(({ arbeidsuker }) => {
-        Object.keys(arbeidsuker).forEach((key) => {
-            arbeidsukerMap[key] = arbeidsuker[key];
-        });
+    arbeidsaktivitet.perioderMedArbeidstid.forEach(({ arbeidsuker }) => {
+        Object.assign(arbeidsukerMap, arbeidsuker);
     });
     return arbeidsukerMap;
 };

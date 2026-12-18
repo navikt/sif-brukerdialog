@@ -4,6 +4,7 @@ import {
     ArbeidstidApiData,
     ArbeidstidPeriodeApiData,
     ArbeidstidPeriodeApiDataMap,
+    ArbeidsukeMap,
     LovbestemtFerieApiData,
     TilsynsordningApiData,
     UkjentArbeidsforholdApiData,
@@ -18,10 +19,13 @@ import {
 import {
     dateFormatter,
     getDatesInDateRange,
+    isDateInDateRange,
     ISODateRange,
     ISODateRangeToDateRange,
     ISODurationToDecimalDuration,
     ISODurationToDuration,
+    numberDurationAsDuration,
+    summarizeDurations,
 } from '@navikt/sif-common-utils';
 
 const harEndringerIArbeidstid = (arbeidstid?: ArbeidstidApiData): boolean => {
@@ -87,23 +91,63 @@ const getArbeidsukeListItemFromArbeidstidPeriodeApiData = (
     return arbeidsuke;
 };
 
-const getArbeidstidUkerItems = (perioder: ArbeidstidPeriodeApiDataMap): ArbeidstidUkerItem[] => {
-    const arbeidsuker: ArbeidstidUkerItem[] = [];
-    Object.keys(perioder)
-        .sort()
-        .forEach((isoDateRange) => {
-            arbeidsuker.push(getArbeidsukeListItemFromArbeidstidPeriodeApiData(perioder[isoDateRange], isoDateRange));
+/**
+ * Perioder i samme uke vises som én uke, med periode og opprinnelig arbeidstid fra k9, likt arbeidstidsteget.
+ * Perioden tar med feriedager, slik at uka bare er kort når pleiepengeperioden kutter den.
+ */
+const slåSammenPerUke = (items: ArbeidstidUkerItem[], arbeidsukerFraSak: ArbeidsukeMap): ArbeidstidUkerItem[] => {
+    const uker = new Map<string, ArbeidstidUkerItem>();
+    items.forEach((item) => {
+        const uke = Object.values(arbeidsukerFraSak).find((u) => isDateInDateRange(item.periode.from, u.periode));
+        if (!uke) {
+            uker.set(item.id, item);
+            return;
+        }
+        const eksisterende = uker.get(uke.isoDateRange);
+        if (!eksisterende) {
+            uker.set(uke.isoDateRange, {
+                ...item,
+                id: uke.isoDateRange,
+                isoDateRange: uke.isoDateRange,
+                periode: uke.periode,
+                erKortUke: erKortArbeidsuke(uke.periode),
+                opprinnelig: { normalt: uke.normalt.uke, faktisk: uke.faktisk?.uke },
+            });
+            return;
+        }
+        uker.set(uke.isoDateRange, {
+            ...eksisterende,
+            antallDagerMedArbeidstid: eksisterende.antallDagerMedArbeidstid + item.antallDagerMedArbeidstid,
+            endret: {
+                faktisk: numberDurationAsDuration(
+                    summarizeDurations([eksisterende.endret?.faktisk, item.endret?.faktisk]),
+                ),
+            },
         });
-    return arbeidsuker;
+    });
+    return Array.from(uker.values());
 };
 
+const getArbeidstidUkerItems = (
+    perioder: ArbeidstidPeriodeApiDataMap,
+    arbeidsukerFraSak?: ArbeidsukeMap,
+): ArbeidstidUkerItem[] => {
+    const items = Object.keys(perioder)
+        .sort()
+        .map((isoDateRange) => getArbeidsukeListItemFromArbeidstidPeriodeApiData(perioder[isoDateRange], isoDateRange));
+    return arbeidsukerFraSak ? slåSammenPerUke(items, arbeidsukerFraSak) : items;
+};
+
+/** Alle periodene må ha gyldig arbeidstid per dag, ellers kan én gyldig periode skjule en ugyldig */
 const erArbeidstidInfoGyldig = (perioderMap: ArbeidstidPeriodeApiDataMap): boolean => {
-    return Object.keys(perioderMap)
-        .map((key) => perioderMap[key])
-        .some((value) => {
+    const perioder = Object.values(perioderMap);
+    return (
+        perioder.length > 0 &&
+        perioder.every((value) => {
             const duration = ISODurationToDecimalDuration(value.faktiskArbeidTimerPerDag);
             return duration !== undefined && duration <= 24;
-        });
+        })
+    );
 };
 
 const erArbeidstidEndringerGyldig = (arbeidstid?: ArbeidstidApiData): boolean => {

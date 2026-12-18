@@ -1,8 +1,8 @@
 export default {
-    aktørId: '2870453157308',
-    etternavn: 'MUÑECO',
-    fornavn: 'FRUKTBAR',
-    fødselsdato: '1996-07-23',
-    fødselsnummer: '23479647747',
+    aktørId: '2687747584045',
+    etternavn: 'BRUDGOM',
+    fornavn: 'ALVORLIG',
+    fødselsdato: '1996-10-06',
+    fødselsnummer: '06509645890',
     mellomnavn: null,
 };

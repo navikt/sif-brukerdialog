@@ -1,7 +1,10 @@
+import { getFeriedagerMapFromPerioder } from '@app/utils/ferieUtils';
+import { getArbeidsukeFromEnkeltdagerIUken } from '@app/utils/getSakFromK9Sak';
+import { ISODateRangeToDateRange } from '@navikt/sif-common-utils';
 import { vi } from 'vitest';
 
-import { ArbeiderIPeriodenSvar } from '../../../../types';
-import { getArbeidstidSøknadsdataFromFormValues } from '../arbeidstidStepUtils';
+import { ArbeiderIPeriodenSvar, Arbeidsaktivitet, ArbeidsaktivitetType } from '../../../../types';
+import { cleanupArbeidsaktivitetEndringer, getArbeidstidSøknadsdataFromFormValues } from '../arbeidstidStepUtils';
 
 vi.mock('@sif/env', () => {
     return {
@@ -94,6 +97,73 @@ describe('arbeidstidStepUtils', () => {
                 expect(arbg.endringer[isoDateRange]).toBeDefined();
                 expect(arbg.arbeiderIPerioden).toEqual(ArbeiderIPeriodenSvar.redusert);
             });
+        });
+    });
+
+    describe('cleanupArbeidsaktivitetEndringer', () => {
+        const ukeKey = '2026-12-21/2026-12-23';
+        const getArbeidsaktivitet = (faktiskTimer: [string, string, string]): Arbeidsaktivitet => {
+            const periode = ISODateRangeToDateRange(ukeKey);
+            const dag = (hours: string) => ({
+                normalt: { hours: '7', minutes: '30' },
+                faktisk: { hours, minutes: '0' },
+            });
+            const uke = getArbeidsukeFromEnkeltdagerIUken(periode, {
+                '2026-12-21': dag(faktiskTimer[0]),
+                '2026-12-22': dag(faktiskTimer[1]),
+                '2026-12-23': dag(faktiskTimer[2]),
+            });
+            return {
+                perioderMedArbeidstid: [{ ...periode, arbeidsuker: { [uke.isoDateRange]: uke } }],
+            } as Arbeidsaktivitet;
+        };
+
+        it('fjerner endring med lik ukesum selv om arbeidstiden er fordelt ulikt på dagene', () => {
+            const endringer = { [ukeKey]: { timer: 3 } };
+            expect(cleanupArbeidsaktivitetEndringer(endringer, getArbeidsaktivitet(['3', '0', '0']))).toEqual({});
+        });
+
+        it('beholder endring med ulik ukesum', () => {
+            const endringer = { [ukeKey]: { timer: 4 } };
+            expect(cleanupArbeidsaktivitetEndringer(endringer, getArbeidsaktivitet(['1', '1', '1']))).toEqual(
+                endringer,
+            );
+        });
+
+        it('beholder endringen når den må nullstille faktisk arbeidstid på en feriedag', () => {
+            const endringer = { [ukeKey]: { timer: 10 } };
+            const feriedager = getFeriedagerMapFromPerioder(
+                [ISODateRangeToDateRange('2026-12-21/2026-12-21')],
+                true,
+                true,
+            );
+
+            expect(
+                cleanupArbeidsaktivitetEndringer(endringer, getArbeidsaktivitet(['2', '5', '5']), feriedager),
+            ).toEqual(endringer);
+        });
+
+        it('fjerner endringen når feriedagen allerede har 0 timer', () => {
+            const endringer = { [ukeKey]: { timer: 10 } };
+            const feriedager = getFeriedagerMapFromPerioder(
+                [ISODateRangeToDateRange('2026-12-21/2026-12-21')],
+                true,
+                true,
+            );
+
+            expect(
+                cleanupArbeidsaktivitetEndringer(endringer, getArbeidsaktivitet(['0', '5', '5']), feriedager),
+            ).toEqual({});
+        });
+
+        it('beholder alle endringer for nytt arbeidsforhold, også 0 timer', () => {
+            const endringer = { [ukeKey]: { timer: 0 } };
+            const nyttArbeidsforhold = {
+                ...getArbeidsaktivitet(['0', '0', '0']),
+                type: ArbeidsaktivitetType.arbeidstaker,
+                erUkjentArbeidsforhold: true,
+            } as Arbeidsaktivitet;
+            expect(cleanupArbeidsaktivitetEndringer(endringer, nyttArbeidsforhold)).toEqual(endringer);
         });
     });
 });

@@ -4,6 +4,7 @@ export * from './beregnUtils';
 export * from './endringsperiode';
 export * from './featureToggleUtils';
 export * from './ferieUtils';
+export * from './getArbeidsukeUtenFerie';
 export * from './getSakFromK9Sak';
 export * from './getSakOgArbeidsgivereDebugInfo';
 export * from './k9SakUtils';
