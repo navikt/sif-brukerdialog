@@ -6,7 +6,7 @@ import {
     FosterhjemsgodtgjørelseType,
 } from '../../types/søknadsdata/FosterhjemsgodtgjørelseSøknadsdata';
 
-type FosterhjemsgodtgjørelseApiDataPart = Pick<SøknadApiData, 'fosterhjemsgodtgjørelse'>;
+type FosterhjemsgodtgjørelseApiDataPart = Pick<SøknadApiData, 'fosterhjemgodtgjørelse'>;
 
 export const getFosterhjemsgodtgjørelseApiDataFromSøknadsdata = (
     fosterhjemsgodtgjørelse?: FosterhjemsgodtgjørelseSøknadsdata,
@@ -18,7 +18,7 @@ export const getFosterhjemsgodtgjørelseApiDataFromSøknadsdata = (
     switch (type) {
         case FosterhjemsgodtgjørelseType.mottarIkke:
             return {
-                fosterhjemsgodtgjørelse: {
+                fosterhjemgodtgjørelse: {
                     type,
                     mottarFosterhjemsgodtgjørelse: false,
                 },
@@ -26,7 +26,7 @@ export const getFosterhjemsgodtgjørelseApiDataFromSøknadsdata = (
 
         case FosterhjemsgodtgjørelseType.mottarFrikjøpt:
             return {
-                fosterhjemsgodtgjørelse: {
+                fosterhjemgodtgjørelse: {
                     type,
                     mottarFosterhjemsgodtgjørelse: true,
                     erFrikjøptFraJobb: true,
@@ -36,7 +36,7 @@ export const getFosterhjemsgodtgjørelseApiDataFromSøknadsdata = (
 
         case FosterhjemsgodtgjørelseType.mottarIHelePerioden:
             return {
-                fosterhjemsgodtgjørelse: {
+                fosterhjemgodtgjørelse: {
                     type,
                     mottarFosterhjemsgodtgjørelse: true,
                     erFrikjøptFraJobb: false,
@@ -46,7 +46,7 @@ export const getFosterhjemsgodtgjørelseApiDataFromSøknadsdata = (
 
         case FosterhjemsgodtgjørelseType.mottarIDelerAvPerioden:
             return {
-                fosterhjemsgodtgjørelse: {
+                fosterhjemgodtgjørelse: {
                     type,
                     mottarFosterhjemsgodtgjørelse: true,
                     erFrikjøptFraJobb: false,
