@@ -44,7 +44,9 @@ Hvis verdiene ikke er identiske, havner telemetrien ikke under deployment-navnet
 
 Under en kontrollert overgang kan v1 og v2 deployes under forskjellige NAIS-navn mens de beholder samme produktnøkkel i analytics og app-status. Dette er et midlertidig, dokumentert unntak fra en direkte nøkkelkobling i `@sif/app-register`.
 
-Ikke endre produktnøkkelen eller NAIS-navnet bare for å få verdiene til å se like ut. Ved overgangen der v2 erstatter v1, verifiser dev- og prod-navn på nytt og koble `initApm` til v2-ens endelige deployment-navn. Fjern den midlertidige avgrensningen som del av cutover.
+Når v2 overtar v1 sitt Nais-navn i dev før produksjonssetting, behold `-v2` i `app`-nøkkelen som sendes til `initApm`. Søk etter v2-nøkkelen i Grafana for å skille nettlesertelemetri fra v1 og v2. Dette skiller ikke server- eller podlogger.
+
+Ikke endre produktnøkkelen eller NAIS-navnet for å få verdiene til å se like ut. Ved produksjonssetting av v2, verifiser dev- og prod-navn på nytt og koble `initApm` til v2-ens endelige deployment-navn.
 
 ---
 

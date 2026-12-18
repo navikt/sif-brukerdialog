@@ -226,6 +226,7 @@ export const applicationIntlMessages = {
 - Ikke krev en separat kilde for tekst utvikleren selv har lagt inn i PR-diffen. Manglende kilde er ikke alene grunnlag for en review-kommentar.
 - Hvis utvikleren ber AI skrive ny tekst uten å oppgi ordlyd eller tekstgrunnlag, be om dette før teksten legges inn.
 - Ved migrering eller refaktorering er hovedregelen at eksisterende tekster skal være identiske før og etter endringen.
+- Ved migrering skal du portere tekster fra aktive kallsteder i v1, ikke fra i18n-filen alene. En ubrukt v1-nøkkel må ikke gjøre en tidligere usynlig tekst synlig i v2.
 - Storybook-tekster, demo-tekster og labels i `preview.js` eller stories er også brukervendte tekster og skal holde korrekt norsk rettskrivning.
 - Ikke erstatt norske tegn med ASCII-varianter i tekster. Bruk `æ`, `ø` og `å` når teksten er norsk, med mindre teksten eksplisitt kommer fra en kilde som allerede mangler disse tegnene.
 
@@ -410,6 +411,16 @@ Når du skal opprette eller oppdatere i18n-filer:
 5. Sjekk at `applicationIntlMessages` eksporterer `{ nb, nn }`.
 
 Hvis oppgaven gjelder uttrekk fra hardkodede tekster i komponenter, skal `nb.ts` gjengi nøyaktig samme tekst som stod i komponenten før uttrekket.
+
+Ved migrering fra v1 til v2 skal du først lage en liste over aktivt brukte tekster i v1:
+
+1. Les v1-komponenten og noter `text()`, `<AppText>`, `FormattedMessage` og andre i18n-kall.
+2. Følg hver nøkkel til verdien i `nb.ts` og `nn.ts`.
+3. Portér bare nøklene som rendres i v1.
+4. I v2 kontrollerer du at hver porterte nøkkel har et faktisk kallsted. Fjern nøkler som bare ble med fordi hele i18n-filen ble kopiert.
+5. Skill v2-rammeverkstekster fra app-eide tekster. Rammeverkstekster skal dokumenteres som tilsiktede v2-unntak, ikke fremstilles som v1-paritet.
+
+Eksistensen av en tekst i v1 sin i18n-fil er ikke bevis for at teksten vises. Sammenlign alltid synlig bruk i komponenten, også når en nøkkel har en korrekt oversettelse.
 
 ---
 

@@ -51,6 +51,7 @@ For targeted work, run commands from the affected workspace where possible.
 
 ### Ask First
 
+- Spør utvikleren hvilket branchnavn som skal brukes før du oppretter en arbeidsbranch eller gir den nytt navn. Hvis utvikleren ikke allerede har oppgitt navnet, vent på svar før du fortsetter med branchendringen. Dette gjelder også når appen har gitt worktreet et automatisk branchnavn.
 - New dependencies
 - Cross-workspace refactors
 - Changes to deployment workflows
