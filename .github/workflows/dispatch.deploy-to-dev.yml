@@ -13,17 +13,18 @@ on:
                     - ekstra-omsorgsdager-andre-forelder-ikke-tilsyn
                     - endringsmelding-pleiepenger
                     - omsorgsdager-aleneomsorg-dialog
-                    - omsorgsdager-aleneomsorg-dialog-v2
                     - omsorgsdager-kalkulator
                     - omsorgspengerutbetaling-arbeidstaker-soknad
                     - omsorgspengerutbetaling-soknad
                     - omsorgspengesoknad
-                    - omsorgspengesoknad-v2
                     - opplaringspenger-soknad
                     - pleiepenger-i-livets-sluttfase-soknad
                     - pleiepenger-sykt-barn
                     - sif-ettersending
                     - ungdomsytelse-deltaker
+                    - omsorgsdager-aleneomsorg-dialog-v2
+                    - omsorgspengesoknad-v2
+                    - pleiepenger-sykt-barn-v2
                 required: true
 
 permissions: {}

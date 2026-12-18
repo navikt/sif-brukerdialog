@@ -1,0 +1,10 @@
+{
+    "extends": "@sif/config/tsconfig-base.json",
+    "compilerOptions": {
+        "noEmit": true,
+        "strict": true,
+        "types": ["node"]
+    },
+    "include": [".storybook/**/*.ts", "storybooks.json"],
+    "exclude": ["node_modules", "storybook-static"]
+}
