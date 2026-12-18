@@ -5,9 +5,7 @@ import { SifSoknadUiText } from '../../i18n';
 import { sifLenkerBokmal } from '../../lenker';
 import { ErrorPage } from './ErrorPage';
 
-export type IngenTilgangVeiledning =
-    | { variant: 'papirsøknad'; papirsøknadUrl: string }
-    | { variant: 'kontaktOss' };
+export type IngenTilgangVeiledning = { variant: 'papirsøknad'; papirsøknadUrl: string } | { variant: 'kontaktOss' };
 
 interface Props {
     applicationTitle: string;

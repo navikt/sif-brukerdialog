@@ -1,0 +1,24 @@
+{
+    "name": "@sif/storybook",
+    "version": "0.0.0",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "build-storybook": "storybook build --disable-telemetry",
+        "dev": "node dev.mjs",
+        "lint:tsc": "tsc --noEmit"
+    },
+    "devDependencies": {
+        "@sif/config": "workspace:*",
+        "@storybook/addon-docs": "11.0.5",
+        "@storybook/react-vite": "11.0.5",
+        "@types/node": "26.6.12",
+        "@types/react": "19.3.3",
+        "@types/react-dom": "19.3.0",
+        "react": "19.3.1",
+        "react-dom": "19.3.1",
+        "storybook": "11.0.5",
+        "typescript": "6.0.3",
+        "vite": "8.4.2"
+    }
+}

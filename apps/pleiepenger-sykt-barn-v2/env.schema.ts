@@ -1,0 +1,9 @@
+import { commonEnvSchema } from '@sif/env';
+import * as z from 'zod';
+
+export const appEnvSchema = commonEnvSchema.extend({
+    SIF_PUBLIC_INNSYN_URL: z.string(),
+    SIF_PUBLIC_FEATURE_NORMALARBEIDST_IKKE_FRILANSER: z.enum(['on', 'off']).optional(),
+});
+
+export type AppEnv = z.infer<typeof appEnvSchema>;
