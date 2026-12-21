@@ -40,10 +40,10 @@
         ]
     },
     "dependencies": {
-        "@changesets/cli": "3.1.0",
-        "glob": "15.0.3",
+        "@changesets/cli": "3.2.0",
+        "glob": "15.0.8",
         "tailwindcss": "4.3.5",
-        "turbo": "2.11.14"
+        "turbo": "2.11.17"
     },
     "devDependencies": {
         "@sif/config": "workspace:*",
@@ -51,7 +51,7 @@
         "gh-pages": "6.3.0",
         "husky": "9.1.7",
         "lint-staged": "17.7.0",
-        "prettier": "3.10.2",
+        "prettier": "3.10.3",
         "sort-package-json": "4.1.0",
         "typescript": "6.0.3",
         "vitest": "5.1.2"
