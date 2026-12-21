@@ -1,5 +1,13 @@
 # Gjennomgang av medlemskapssteget (v1 mot v2)
 
+## Oppfølging
+
+Medlemskapssteget bruker nå pakketekstene, med «Ok» som eneste lokale knappetekst. Søknadsdata lagrer `BostedUtland[]` direkte, som i pleiepengesøknaden for sykt barn. DTO-en sjekker ikke lenger datoene i oppholdene, fordi typen allerede sikrer ISO-datoer. Oppsummeringen har samme tekster og datoformat som før, og API-feltene er uendret. «Må avklares» står fortsatt åpent.
+
+Mellomlagringsversjonen er ikke endret. Playwright-flyten lagrer et utkast med ett tidligere opphold i Bahamas og gjenopptar det. Deretter legger testen til et framtidig opphold og sjekker begge oppholdene i oppsummeringen og ved innsending.
+
+## Opprinnelig gjennomgang
+
 Rapporten sammenligner medlemskapssteget i `opplaringspenger-soknad-v2` med v1 (`opplaringspenger-soknad`). V1 bruker `MedlemskapForm` fra `@navikt/sif-common-forms-ds`, og v2 bruker `MedlemskapForm` fra `@sif/soknad-forms`. Referanse for v2-mønsteret er `pleiepenger-sykt-barn-v2/src/app/steps/medlemskap` (PSB-v2).
 
 Steget følger v2-mønsteret. Komponenten er identisk med PSB-v2, og spørsmål, betingelser, validering og tekster i skjema og oppsummering er like v1. Avvikene ligger i appens egen tekstoverstyring og i søknadsdatamodellen. Appen kopierer 36 tekstnøkler fra pakken, men bare fem av dem avviker. To av de fem gjeninnfører en feil fra v1, og én brukes ikke. Søknadsdata beholder v1-modellen med `type` og egne datotyper. Det gir to mappingfunksjoner og flere casts som PSB-v2 klarer seg uten. Ingen tester eller mockdata dekker utenlandsopphold i v2.

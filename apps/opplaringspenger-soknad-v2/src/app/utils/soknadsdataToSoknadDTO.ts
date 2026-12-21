@@ -1,6 +1,7 @@
 import type { Søker } from '@sif/api/k9-brukerdialog-prosessering';
 import type { opplaeringspenger } from '@sif/k9-brukerdialog-prosessering-api';
 import type { k9Sak } from '@sif/k9-sak-innsyn-api';
+import type { BostedUtland } from '@sif/soknad-forms';
 import { decimalDurationToISODuration, formatName, isISODate, type ISODate } from '@sif/utils';
 
 import { getArbeidstidsdatoer } from '../steps/arbeidstid/arbeidstidStegUtils';
@@ -11,7 +12,6 @@ import {
     type OmBarnetSøknadsdata,
     type SelvstendigVirksomhet,
     type Søknadsdata,
-    type Utenlandsopphold,
 } from '../types/Soknadsdata';
 import { SøknadStepId } from '../types/SoknadStepId';
 
@@ -149,17 +149,12 @@ const toBarn = (barn: OmBarnetSøknadsdata): opplaeringspenger.BarnDetaljer | un
           };
 };
 
-const toBosted = (opphold: Utenlandsopphold): opplaeringspenger.Bosted | undefined => {
-    if (!isISODate(opphold.fraOgMed) || !isISODate(opphold.tilOgMed)) {
-        return undefined;
-    }
-    return {
-        fraOgMed: opphold.fraOgMed as ISODate,
-        tilOgMed: opphold.tilOgMed as ISODate,
-        landkode: opphold.landkode,
-        landnavn: opphold.landnavn,
-    };
-};
+const toBosted = ({ periode, landkode, landnavn }: BostedUtland): opplaeringspenger.Bosted => ({
+    fraOgMed: periode.from,
+    tilOgMed: periode.to,
+    landkode,
+    landnavn,
+});
 
 export const søknadsdataToSøknadDTO = ({
     søker,
@@ -267,13 +262,8 @@ export const søknadsdataToSøknadDTO = ({
 
     const courseInstitution = institusjoner.find(({ navn }) => navn === kursData.kursholder);
     const kursperioder = kursData.kursperioder.map(({ fraOgMed, tilOgMed }) => `${fraOgMed}/${tilOgMed}`);
-    const utenlandsoppholdSiste12Mnd =
-        'utenlandsoppholdSiste12Mnd' in medlemskapData ? medlemskapData.utenlandsoppholdSiste12Mnd.map(toBosted) : [];
-    const utenlandsoppholdNeste12Mnd =
-        'utenlandsoppholdNeste12Mnd' in medlemskapData ? medlemskapData.utenlandsoppholdNeste12Mnd.map(toBosted) : [];
-    if (utenlandsoppholdSiste12Mnd.some((item) => !item) || utenlandsoppholdNeste12Mnd.some((item) => !item)) {
-        return undefined;
-    }
+    const utenlandsoppholdSiste12Mnd = medlemskapData.utenlandsoppholdSiste12Mnd.map(toBosted);
+    const utenlandsoppholdNeste12Mnd = medlemskapData.utenlandsoppholdNeste12Mnd.map(toBosted);
 
     const opptjeningIUtlandet: opplaeringspenger.OpptjeningIUtlandet[] =
         arbeidData.opptjeningUtland.type === 'harOpptjeningUtland'
@@ -389,10 +379,10 @@ export const søknadsdataToSøknadDTO = ({
                   ? false
                   : undefined,
         medlemskap: {
-            harBoddIUtlandetSiste12Mnd: medlemskapData.harBoddUtenforNorgeSiste12Mnd,
-            skalBoIUtlandetNeste12Mnd: medlemskapData.skalBoUtenforNorgeNeste12Mnd,
-            utenlandsoppholdSiste12Mnd: utenlandsoppholdSiste12Mnd as opplaeringspenger.Bosted[],
-            utenlandsoppholdNeste12Mnd: utenlandsoppholdNeste12Mnd as opplaeringspenger.Bosted[],
+            harBoddIUtlandetSiste12Mnd: medlemskapData.harBoddIUtlandetSiste12Mnd,
+            skalBoIUtlandetNeste12Mnd: medlemskapData.skalBoIUtlandetNeste12Mnd,
+            utenlandsoppholdSiste12Mnd,
+            utenlandsoppholdNeste12Mnd,
         },
         opptjeningIUtlandet,
         utenlandskNæring,

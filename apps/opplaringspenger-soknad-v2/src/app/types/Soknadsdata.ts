@@ -1,5 +1,5 @@
 import type { RegistrertBarn } from '@sif/api/k9-brukerdialog-prosessering';
-import type { PersistedVedlegg } from '@sif/soknad-forms';
+import type { BostedUtland, PersistedVedlegg } from '@sif/soknad-forms';
 
 import { SøknadStepId } from './SoknadStepId';
 
@@ -227,31 +227,12 @@ export interface ArbeidstidSøknadsdata {
     selvstendig?: ArbeidIPeriodeSøknadsdata;
 }
 
-export type MedlemskapSøknadsdata =
-    | {
-          type: 'harIkkeBoddSkalIkkeBo';
-          harBoddUtenforNorgeSiste12Mnd: false;
-          skalBoUtenforNorgeNeste12Mnd: false;
-      }
-    | {
-          type: 'harBodd';
-          harBoddUtenforNorgeSiste12Mnd: true;
-          utenlandsoppholdSiste12Mnd: Utenlandsopphold[];
-          skalBoUtenforNorgeNeste12Mnd: false;
-      }
-    | {
-          type: 'skalBo';
-          harBoddUtenforNorgeSiste12Mnd: false;
-          skalBoUtenforNorgeNeste12Mnd: true;
-          utenlandsoppholdNeste12Mnd: Utenlandsopphold[];
-      }
-    | {
-          type: 'harBoddSkalBo';
-          harBoddUtenforNorgeSiste12Mnd: true;
-          utenlandsoppholdSiste12Mnd: Utenlandsopphold[];
-          skalBoUtenforNorgeNeste12Mnd: true;
-          utenlandsoppholdNeste12Mnd: Utenlandsopphold[];
-      };
+export type MedlemskapSøknadsdata = {
+    harBoddIUtlandetSiste12Mnd: boolean;
+    utenlandsoppholdSiste12Mnd: BostedUtland[];
+    skalBoIUtlandetNeste12Mnd: boolean;
+    utenlandsoppholdNeste12Mnd: BostedUtland[];
+};
 
 export enum VedleggType {
     LEGEERKLÆRING = 'LEGEERKLÆRING',

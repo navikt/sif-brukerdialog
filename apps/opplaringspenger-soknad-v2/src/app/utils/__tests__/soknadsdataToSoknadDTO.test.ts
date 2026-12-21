@@ -166,21 +166,20 @@ describe('søknadsdataToSøknadDTO', () => {
                 },
             },
             [SøknadStepId.MEDLEMSKAP]: {
-                type: 'harBoddSkalBo',
-                harBoddUtenforNorgeSiste12Mnd: true,
+                harBoddIUtlandetSiste12Mnd: true,
                 utenlandsoppholdSiste12Mnd: [
                     {
-                        fraOgMed: '2025-03-01',
-                        tilOgMed: '2025-04-01',
+                        id: 'bosted-danmark',
+                        periode: { from: '2025-03-01' as ISODate, to: '2025-04-01' as ISODate },
                         landkode: 'DNK',
                         landnavn: 'Danmark',
                     },
                 ],
-                skalBoUtenforNorgeNeste12Mnd: true,
+                skalBoIUtlandetNeste12Mnd: true,
                 utenlandsoppholdNeste12Mnd: [
                     {
-                        fraOgMed: '2026-05-01',
-                        tilOgMed: '2026-06-01',
+                        id: 'bosted-finland',
+                        periode: { from: '2026-05-01' as ISODate, to: '2026-06-01' as ISODate },
                         landkode: 'FIN',
                         landnavn: 'Finland',
                     },
@@ -443,9 +442,10 @@ describe('søknadsdataToSøknadDTO', () => {
                 },
             },
             [SøknadStepId.MEDLEMSKAP]: {
-                type: 'harIkkeBoddSkalIkkeBo',
-                harBoddUtenforNorgeSiste12Mnd: false,
-                skalBoUtenforNorgeNeste12Mnd: false,
+                harBoddIUtlandetSiste12Mnd: false,
+                skalBoIUtlandetNeste12Mnd: false,
+                utenlandsoppholdSiste12Mnd: [],
+                utenlandsoppholdNeste12Mnd: [],
             },
             [SøknadStepId.LEGEERKLÆRING]: {
                 vedlegg: [],
@@ -562,9 +562,10 @@ describe('søknadsdataToSøknadDTO', () => {
                 vernepliktig: { type: 'harVærtEllerErVernepliktigNo' },
             },
             [SøknadStepId.MEDLEMSKAP]: {
-                type: 'harIkkeBoddSkalIkkeBo',
-                harBoddUtenforNorgeSiste12Mnd: false,
-                skalBoUtenforNorgeNeste12Mnd: false,
+                harBoddIUtlandetSiste12Mnd: false,
+                skalBoIUtlandetNeste12Mnd: false,
+                utenlandsoppholdSiste12Mnd: [],
+                utenlandsoppholdNeste12Mnd: [],
             },
             [SøknadStepId.LEGEERKLÆRING]: { vedlegg: [], skalEttersendeVedlegg: false },
         };

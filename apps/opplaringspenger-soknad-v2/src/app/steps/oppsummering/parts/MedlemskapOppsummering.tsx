@@ -7,8 +7,25 @@ import { SøknadStepId } from '../../../types/SoknadStepId';
 import { OppsummeringText, useOppsummeringIntl } from '../i18n';
 import { SummaryEditFooter } from './SummaryEditFooter';
 
-export const MedlemskapOppsummering = ({ medlemskap }: { medlemskap: opplaeringspenger.Medlemskap }) => {
+const UtenlandsoppholdListe = ({ opphold }: { opphold: opplaeringspenger.Bosted[] }) => {
     const { locale } = useOppsummeringIntl();
+    return (
+        <List>
+            {opphold.map(({ fraOgMed, tilOgMed, landkode, landnavn }) => (
+                <List.Item key={`${landkode}-${fraOgMed}`}>
+                    <HStack gap="space-8">
+                        <span>
+                            {dateFormatter.full(fraOgMed, locale)} - {dateFormatter.full(tilOgMed, locale)}
+                        </span>
+                        <span>{landnavn}</span>
+                    </HStack>
+                </List.Item>
+            ))}
+        </List>
+    );
+};
+
+export const MedlemskapOppsummering = ({ medlemskap }: { medlemskap: opplaeringspenger.Medlemskap }) => {
     return (
         <FormSummary>
             <FormSummary.Header>
@@ -31,21 +48,7 @@ export const MedlemskapOppsummering = ({ medlemskap }: { medlemskap: opplaerings
                             <OppsummeringText id="oppsummering.medlemskap.siste12Liste" />
                         </FormSummary.Label>
                         <FormSummary.Value>
-                            <List>
-                                {medlemskap.utenlandsoppholdSiste12Mnd.map(
-                                    ({ fraOgMed, tilOgMed, landkode, landnavn }) => (
-                                        <List.Item key={`${landkode}-${fraOgMed}`}>
-                                            <HStack gap="space-8">
-                                                <span>
-                                                    {dateFormatter.full(fraOgMed, locale)} -{' '}
-                                                    {dateFormatter.full(tilOgMed, locale)}
-                                                </span>
-                                                <span>{landnavn}</span>
-                                            </HStack>
-                                        </List.Item>
-                                    ),
-                                )}
-                            </List>
+                            <UtenlandsoppholdListe opphold={medlemskap.utenlandsoppholdSiste12Mnd} />
                         </FormSummary.Value>
                     </FormSummary.Answer>
                 )}
@@ -63,21 +66,7 @@ export const MedlemskapOppsummering = ({ medlemskap }: { medlemskap: opplaerings
                             <OppsummeringText id="oppsummering.medlemskap.neste12Liste" />
                         </FormSummary.Label>
                         <FormSummary.Value>
-                            <List>
-                                {medlemskap.utenlandsoppholdNeste12Mnd.map(
-                                    ({ fraOgMed, tilOgMed, landkode, landnavn }) => (
-                                        <List.Item key={`${landkode}-${fraOgMed}`}>
-                                            <HStack gap="space-8">
-                                                <span>
-                                                    {dateFormatter.full(fraOgMed, locale)} -{' '}
-                                                    {dateFormatter.full(tilOgMed, locale)}
-                                                </span>
-                                                <span>{landnavn}</span>
-                                            </HStack>
-                                        </List.Item>
-                                    ),
-                                )}
-                            </List>
+                            <UtenlandsoppholdListe opphold={medlemskap.utenlandsoppholdNeste12Mnd} />
                         </FormSummary.Value>
                     </FormSummary.Answer>
                 )}
