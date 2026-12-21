@@ -3,6 +3,7 @@ import type { opplaeringspenger } from '@sif/k9-brukerdialog-prosessering-api';
 import type { k9Sak } from '@sif/k9-sak-innsyn-api';
 import { decimalDurationToISODuration, formatName, isISODate, type ISODate } from '@sif/utils';
 
+import { getArbeidstidsdatoer } from '../steps/arbeidstid/arbeidstidStegUtils';
 import type { SøknadApiData } from '../types/SoknadApiData';
 import {
     type ArbeidIPeriodeSøknadsdata,
@@ -183,7 +184,6 @@ export const søknadsdataToSøknadDTO = ({
     ) {
         return undefined;
     }
-    const søknadsdatoer = kursData.søknadsdatoer.filter(isISODate);
     if (!isISODate(kursData.søknadsperiode.fraOgMed) || !isISODate(kursData.søknadsperiode.tilOgMed)) {
         return undefined;
     }
@@ -202,12 +202,13 @@ export const søknadsdataToSøknadDTO = ({
         return undefined;
     }
 
+    const arbeidstidsdatoer = getArbeidstidsdatoer(kursData.søknadsdatoer);
     const arbeidsgivere: opplaeringspenger.ArbeidsgiverOlpWritable[] = [];
     for (const [id, forhold] of Object.entries(arbeidData.arbeidsgivere ?? {})) {
         const arbeidsforhold = toArbeidsforhold(
             forhold.erAnsattISøknadsperiode ? arbeidstidData?.arbeidsgivere?.[id]?.arbeidIPeriode : undefined,
             forhold.jobberNormaltTimer,
-            søknadsdatoer,
+            arbeidstidsdatoer,
         );
         if (!arbeidsforhold) {
             return undefined;
@@ -221,15 +222,23 @@ export const søknadsdataToSøknadDTO = ({
     }
 
     let frilans: opplaeringspenger.FrilansOlp | undefined;
-    if (arbeidData.frilans.type === 'pågående' || arbeidData.frilans.type === 'sluttetISøknadsperiode') {
-        const frilansData = arbeidData.frilans;
+    const frilansData = arbeidData.frilans;
+    // Som v1: frilans som har sluttet, sendes bare når arbeidstid er oppgitt.
+    if (
+        frilansData.type === 'pågående' ||
+        (frilansData.type === 'sluttetISøknadsperiode' && arbeidstidData?.frilans !== undefined)
+    ) {
         if (!isISODate(frilansData.startdato)) {
             return undefined;
         }
         if ('sluttdato' in frilansData && frilansData.sluttdato && !isISODate(frilansData.sluttdato)) {
             return undefined;
         }
-        const arbeidsforhold = toArbeidsforhold(arbeidstidData?.frilans, frilansData.jobberNormaltTimer, søknadsdatoer);
+        const arbeidsforhold = toArbeidsforhold(
+            arbeidstidData?.frilans,
+            frilansData.jobberNormaltTimer,
+            arbeidstidsdatoer,
+        );
         if (!arbeidsforhold) {
             return undefined;
         }
@@ -248,7 +257,7 @@ export const søknadsdataToSøknadDTO = ({
         const arbeidsforhold = toArbeidsforhold(
             arbeidstidData?.selvstendig,
             arbeidData.selvstendig.jobberNormaltTimer,
-            søknadsdatoer,
+            arbeidstidsdatoer,
         );
         if (!virksomhet || !arbeidsforhold) {
             return undefined;

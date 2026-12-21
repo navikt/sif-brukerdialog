@@ -2,7 +2,21 @@
 
 Gjennomgangen følger `codereview-steg.md`. v1 er `apps/opplaringspenger-soknad`, og PSB-v2 er brukt som referanse for v2-mønster.
 
-Steget er ikke klart for merge. Dataflyten fra skjema til søknadsdata er solid, og tekstene er i hovedsak ordrett like v1. To feil påvirker innsendingen. En frilanser som sluttet samme dag som kurset starter, blir stående fast på oppsummeringen. Helgedager blir sendt med fravær, noe v1 ikke gjorde. I tillegg bryter intl-oppsettet med v2-mønsteret, og seksjonstitlene for frilans og SN er hardkodet på bokmål.
+**Status etter utbedring:** Punkt 1–7 er fulgt opp, og v1 er fasit for alle punktene. Skjemaet og innsendingen bruker samme regel for ukedager. Kurssteget avviser perioder som kun består av helgedager, slik v1 gjorde.
+
+- Punkt 1 følger v1: Steget vises bare når frilansen slutter etter kursstart. Frilansseksjonen vises når frilansen overlapper søknadsperioden, også når den slutter på kursstart. Frilans som har sluttet og mangler arbeidstid, utelates fra innsendingen.
+- Frilans og SN viser bare dager innenfor sin egen periode, slik v1 gjorde. SN-seksjonen skjules når virksomheten starter etter kurset.
+- Tidsfeltene er gruppert per uke med v1-overskriften, og ukene deles ved månedsskifte. Dager det ikke er søkt for, vises gjennomstreket og skjules på smale skjermer.
+- Maksgrensen på 24 timer er fjernet. Som i v1 stopper validatoren bare timer over 24.
+
+## Gjenstår
+
+- **Porte ukekomponenten til core.** v1 brukte `DurationWeekdaysInput` fra `@navikt/sif-common-ui`. Den er bygd på Formik og kan ikke brukes i v2. `ArbeidIPeriodeUke` og `getArbeidsuker` er en midlertidig løsning i appen. Komponenten skal portes til RHF i `packages/core` i en egen runde, og appen skal deretter bruke den.
+- **Ukevisning i oppsummeringen.** Oppsummeringen viser dagene som en flat liste. v1 grupperte dem per uke med `TidEnkeltdager`. Tas når oppsummeringssteget gjennomgås.
+- **Playwright og visuell sjekk.** Ikke kjørt. Se scenarioene nederst.
+- **Mockdata** for frilansoppdrag og søker uten arbeid mangler. Se egen del.
+
+Ved første gjennomgang fant vi to feil som kunne stoppe eller gi feil data ved innsending. En frilanser som sluttet samme dag som kurset startet, ble stående fast på oppsummeringen. Innsendingen tok med fravær på helgedager, noe v1 ikke gjorde. Steget hadde også eget intl-oppsett og hardkodede seksjonstitler for frilans og selvstendig næringsdrivende.
 
 ## Må utbedres
 
@@ -14,12 +28,10 @@ Steget er ikke klart for merge. Dataflyten fra skjema til søknadsdata er solid,
 6. **Død og duplisert kode.** `skalViseArbeidstid` i `arbeidstidStegUtils.ts:264–268` brukes ikke. Steg-config har sin egen versjon med en annen regel. Aliasene `getArbeidstidStepInitialValues` og `getArbeidstidSøknadsdataFromFormValues` (`:270–271`) brukes ikke. `index.ts` eksporterer også `cleanupArbeidstidFormValues`, `getArbeidstidAktiviteter`, `harKunValgtJobberSomNormalt`, `toArbeidIPeriodeSøknadsdata` og `toArbeidstidFormValues`, som ingen bruker utenfor steget.
 7. **Struktur.** `ArbeidIPeriodeSpørsmål` ligger inline i stegfila (`ArbeidstidSteg.tsx:38–145`). PSB-v2 har den i egen fil. `dato as ISODate` (`:118`, `:130`) skjuler at `søknadsdatoer` er typet som `string[]`.
 
-## Må avklares
+## Avklart
 
-- **Ukevis visning eller flat liste.** v1 viste tidsfeltene gruppert per uke med overskriften `{månedOgÅr} - uke {ukenummer}` og sperret dager det ikke var søkt for. v2 viser én flat liste. Ved et kurs på tre måneder blir det over 60 felt uten gruppering. Må avklares med design.
-- **Maks 24 timer per dag.** v2 setter `max: 24t` (`ArbeidstidSteg.tsx:127`). v1 hadde ingen `max`, så validatoren stoppet bare timer over 24 (`tooManyHours`), og 24:30 var lov. v2 er strengere og bruker feilmeldingen `durationIsTooLong`. Trolig ønsket.
-- **Skal sluttdato lik kursstart gi spørsmål om fravær?** v1 var selv inkonsekvent: steg-config brukte `isAfter`, mens seksjonen brukte et inkluderende overlapp. Svaret avgjør hvilken regel punkt 1 skal samles om.
-- **DTO når arbeidstid mangler.** v2 returnerer `undefined`, mens v1 sendte `HELT_FRAVÆR` med 0 timer. Arbeidssituasjon-rapporten tok opp det samme. Med stegvakten når brukeren bare dette via punkt 1.
+- v1 er fasit for ukevisning, maks timer per dag, regelen for sluttdato og innsending når arbeidstid mangler.
+- Avvik fra v1: Dager det ikke er søkt for, vises som gjennomstreket dato uten tidsfelt. I v1 var de deaktiverte tidsfelt. Ved månedsskifte står samme dag i to uker. v1 hadde da to felt med samme navn, men det ene var deaktivert, og Formik validerer ikke deaktiverte felt. I RHF må dette løses bevisst. Avviket vurderes på nytt når komponenten portes til core.
 
 ## Bekreftet og mistanker
 
@@ -40,7 +52,6 @@ Bekreftet ved kodelesing:
 Mistanker som ikke er verifisert:
 
 - nn-tekstene i oppsummeringen er ikke sammenlignet med v1.
-- Oppsummeringen viser dagene som en flat liste. v1 brukte `TidEnkeltdager` gruppert per uke. Henger sammen med avklaringen om ukevis visning.
 - `shouldUnregister: true` sammen med `methods.register('context')` beholder trolig `context` i utkastet, men det er ikke testet ved gjenopptak.
 
 ## Mockdata
@@ -49,8 +60,8 @@ v2 har bare én arbeidsgiver i scenarioene (`mock/scenarios/scenarioer.ts:8–17
 
 ## Testresultat
 
-- `cd apps/opplaringspenger-soknad-v2 && npx vitest run src/app/steps/arbeidstid src/app/utils src/app/setup`: 3 testfiler og 9 tester består.
-- Testene for arbeidstid dekker bare mapping og opprydding for ansatte. Frilans, SN, `harKunValgtJobberSomNormalt` og grensen for sluttdato er ikke testet.
+- `cd apps/opplaringspenger-soknad-v2 && npx vitest run src/app`: 9 testfiler og 50 tester består.
+- Testene dekker periode for frilans og SN, ukegruppering, stegregelen for frilansslutt og innsending når frilans mangler arbeidstid.
 - Playwright er ikke kjørt.
 
 ## Scenarioer å teste manuelt eller i Playwright
@@ -63,4 +74,5 @@ v2 har bare én arbeidsgiver i scenarioene (`mock/scenarios/scenarioer.ts:8–17
 - Fjern en arbeidsgiver i arbeidssituasjon. Sjekk at svarene for de andre beholdes.
 - Nynorsk: seksjonstitler for frilans og SN.
 - Gjenopptak fra mellomlagring med redusert arbeidstid.
-- Langt kurs (over 4 uker). Vurder lesbarheten i den flate listen.
+- Langt kurs over et månedsskifte. Sjekk ukeoverskriftene og at uka deles ved månedsskiftet.
+- Frilans som sluttet midt i kurset. Sjekk at bare dagene fram til sluttdato vises.

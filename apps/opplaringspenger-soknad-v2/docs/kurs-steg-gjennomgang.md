@@ -101,5 +101,8 @@ Oppsummeringssteget er bare sett kort på.
 - Holder konsistenssjekken som erstatning for `syncArbeidstidMedKursperioder`? Det bør verifiseres med en test.
 - Skal reisedager ha varselikonet for datoer utenfor perioden, slik v1 har?
 - I ENKELTDAG-modus kjører v1 periodevalidatoren på kursdagene, og den gjør i praksis ingenting. Skal v2 fortsatt stoppe like datoer?
-- Skal en periode med bare helgedager gi feil i v2? I v1 gir den bare en advarsel.
 - Avvikene i oppsummeringen bør tas når oppsummeringssteget gjennomgås.
+
+## Avklart
+
+- En periode med bare helgedager gir feil, slik den gjorde i v1. Dette hindrer at søkeren får et arbeidstidssteg uten ukedager å registrere fravær på.

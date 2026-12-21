@@ -1,0 +1,116 @@
+import { type AppIntlShape, AppText, useAppIntl } from '@app/i18n';
+import { Heading, VStack } from '@navikt/ds-react';
+import { SifInputGroup, useSifValidate } from '@sif/rhf';
+import { FormLayout, SifInfoCard } from '@sif/soknad-ui/components';
+import { durationToDecimalDuration, type ISODate } from '@sif/utils';
+import { getRequiredFieldValidator } from '@sif/validation';
+import { useEffect } from 'react';
+import { Controller, useFormContext } from 'react-hook-form';
+
+import { ArbeidIPeriodeUke } from './ArbeidIPeriodeUke';
+import { RadioGroup } from './arbeidstidFormComponents';
+import { getArbeidsuker } from './arbeidstidStegUtils';
+import { type ArbeidstidAktivitet, type ArbeidstidFormValues, JobberIPeriodeSvar } from './types';
+
+const getHvor = (aktivitet: ArbeidstidAktivitet, text: AppIntlShape['text']) => {
+    switch (aktivitet.type) {
+        case 'ANSATT':
+            return text('arbeidstid.hosArbeidsgiver', { navn: aktivitet.navn });
+        case 'FRILANSER':
+            return text('arbeidstid.somFrilanser');
+        case 'SELVSTENDIG':
+            return text('arbeidstid.somSelvstendig');
+    }
+};
+
+interface Props {
+    aktivitet: ArbeidstidAktivitet;
+    periode: { fraOgMed: string; tilOgMed: string };
+    datoer: ISODate[];
+}
+
+export const ArbeidIPeriodeSpørsmål = ({ aktivitet, periode, datoer }: Props) => {
+    const { text } = useAppIntl();
+    const { validateField } = useSifValidate('arbeidstidForm');
+    const { control, watch, clearErrors } = useFormContext<ArbeidstidFormValues>();
+    const prefix = `${aktivitet.fieldPrefix}.arbeidIPeriode` as const;
+    const value = watch(prefix);
+    const erRedusert = value?.jobberIPerioden === JobberIPeriodeSvar.redusert;
+    const hvor = getHvor(aktivitet, text);
+
+    useEffect(() => {
+        if (!erRedusert) {
+            clearErrors(`${prefix}.enkeltdager`);
+        }
+    }, [clearErrors, erRedusert, prefix]);
+
+    return (
+        <FormLayout.Questions>
+            <RadioGroup
+                name={`${prefix}.jobberIPerioden`}
+                legend={text('fraværIPeriode.jobberIPerioden.spm', { hvor })}
+                radios={[
+                    {
+                        value: JobberIPeriodeSvar.heltFravær,
+                        label: text('fraværIPeriode.jobberIPerioden.jobberIkke'),
+                    },
+                    {
+                        value: JobberIPeriodeSvar.redusert,
+                        label: text('fraværIPeriode.jobberIPerioden.jobberRedusert'),
+                    },
+                    {
+                        value: JobberIPeriodeSvar.somVanlig,
+                        label: text('fraværIPeriode.jobberIPerioden.jobberVanlig'),
+                    },
+                ]}
+                validate={validateField('arbeidIPeriode.jobberIPerioden', getRequiredFieldValidator(), { hvor })}
+            />
+            {erRedusert && (
+                <FormLayout.Panel bleedTop>
+                    <FormLayout.Questions>
+                        <SifInfoCard>
+                            <VStack gap="space-4">
+                                <Heading level="3" size="xsmall">
+                                    <AppText id="fraværIPeriode.endring.tittel" />
+                                </Heading>
+                                <AppText id="fraværIPeriode.endring.info" />
+                            </VStack>
+                        </SifInfoCard>
+                        <Controller
+                            name={`${prefix}.enkeltdager`}
+                            control={control}
+                            defaultValue={{}}
+                            rules={{
+                                validate: (enkeltdager) =>
+                                    Object.values(enkeltdager ?? {}).some(
+                                        (duration) => durationToDecimalDuration(duration) > 0,
+                                    )
+                                        ? undefined
+                                        : text('fraværIPeriode.validation.ingenTidRegistrert', {
+                                              hvor,
+                                              ingenFraværSpørsmål: text('fraværIPeriode.jobberIPerioden.jobberVanlig'),
+                                          }),
+                            }}
+                            render={() => (
+                                <SifInputGroup
+                                    name={`${prefix}.enkeltdager`}
+                                    legend={text('fraværIPeriode.enkeltdager_gruppe.legend')}>
+                                    <VStack gap="space-32">
+                                        {getArbeidsuker(periode, datoer).map((uke) => (
+                                            <ArbeidIPeriodeUke
+                                                key={uke.dager[uke.dager.length - 1].dato}
+                                                uke={uke}
+                                                fieldPrefix={aktivitet.fieldPrefix}
+                                                hvor={hvor}
+                                            />
+                                        ))}
+                                    </VStack>
+                                </SifInputGroup>
+                            )}
+                        />
+                    </FormLayout.Questions>
+                </FormLayout.Panel>
+            )}
+        </FormLayout.Questions>
+    );
+};

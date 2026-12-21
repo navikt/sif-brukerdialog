@@ -23,7 +23,7 @@ const institusjoner = [
 ];
 
 describe('søknadsdataToSøknadDTO', () => {
-    it('genererer hele request-bodyen med alle aktive opplysninger', () => {
+    it('genererer hele request-bodyen med aktive opplysninger og fravær bare på ukedager', () => {
         const søknadsdata: Søknadsdata = {
             harForståttRettigheterOgPlikter: true,
             [SøknadStepId.OM_BARNET]: {
@@ -35,21 +35,21 @@ describe('søknadsdataToSøknadDTO', () => {
                 relasjonTilBarnetBeskrivelse: 'Besteforelder',
             },
             [SøknadStepId.KURS]: {
-                søknadsperiode: { fraOgMed: '2026-01-05', tilOgMed: '2026-01-06' },
-                søknadsdatoer: ['2026-01-05', '2026-01-06'],
+                søknadsperiode: { fraOgMed: '2026-01-03', tilOgMed: '2026-01-06' },
+                søknadsdatoer: ['2026-01-03', '2026-01-04', '2026-01-05', '2026-01-06'],
                 kursholder: 'Testinstitusjon',
                 enkeltdagEllerPeriode: 'PERIODE',
                 kursperioder: [
                     {
                         id: 'periode-1',
-                        fraOgMed: '2026-01-05',
+                        fraOgMed: '2026-01-03',
                         tilOgMed: '2026-01-06',
                     },
                 ],
                 kursdager: [],
                 reisedager: {
                     reiserUtenforKursdager: true,
-                    reisedager: [{ id: 'reise-1', dato: '2026-01-04' }],
+                    reisedager: [{ id: 'reise-1', dato: '2026-01-02' }],
                     reisedagerBeskrivelse: 'Lang reisevei',
                 },
                 ferieuttakIPerioden: {
@@ -214,7 +214,7 @@ describe('søknadsdataToSøknadDTO', () => {
             søkerNorskIdent: '01019012345',
             språk: 'nb',
             harForståttRettigheterOgPlikter: true,
-            fraOgMed: '2026-01-05',
+            fraOgMed: '2026-01-03',
             tilOgMed: '2026-01-06',
             barn: {
                 navn: 'Ola Barn',
@@ -226,11 +226,11 @@ describe('søknadsdataToSøknadDTO', () => {
             kurs: {
                 enkeltdagEllerPeriode: 'PERIODE',
                 kursholder: { navn: 'Testinstitusjon', uuid: 'institusjon-id' },
-                kursperioder: ['2026-01-05/2026-01-06'],
+                kursperioder: ['2026-01-03/2026-01-06'],
                 kursdager: [],
                 reise: {
                     reiserUtenforKursdager: true,
-                    reisedager: ['2026-01-04'],
+                    reisedager: ['2026-01-02'],
                     reisedagerBeskrivelse: 'Lang reisevei',
                 },
             },
@@ -522,5 +522,56 @@ describe('søknadsdataToSøknadDTO', () => {
             },
             dataBruktTilUtledningAnnetData: '',
         });
+    });
+
+    it('utelater frilans som har sluttet når arbeidstid ikke er oppgitt, som i v1', () => {
+        const søknadsdata: Søknadsdata = {
+            [SøknadStepId.OM_BARNET]: {
+                type: 'annetBarn',
+                barnetsNavn: 'Ola Barn',
+                barnetsFødselsdato: '2015-04-03',
+                barnetsFødselsnummer: '03041512345',
+                relasjonTilBarnet: 'MOR',
+            },
+            [SøknadStepId.KURS]: {
+                søknadsperiode: { fraOgMed: '2026-02-02', tilOgMed: '2026-02-02' },
+                søknadsdatoer: ['2026-02-02'],
+                kursholder: 'Testinstitusjon',
+                enkeltdagEllerPeriode: 'ENKELTDAG',
+                kursperioder: [],
+                kursdager: [{ id: 'dag-1', dato: '2026-02-02' }],
+                reisedager: { reiserUtenforKursdager: false },
+                ferieuttakIPerioden: { type: 'skalIkkeTaUtFerie', skalTaUtFerieIPerioden: false },
+                utenlandsoppholdIPerioden: {
+                    type: 'harIkkeUtenlandsopphold',
+                    skalOppholdeSegIUtlandetIPerioden: false,
+                },
+            },
+            [SøknadStepId.ARBEIDSSITUASJON]: {
+                frilans: {
+                    type: 'sluttetISøknadsperiode',
+                    erFrilanser: true,
+                    startdato: '2025-01-01',
+                    sluttdato: '2026-02-02',
+                    jobberFortsattSomFrilans: false,
+                    jobberNormaltTimer: 20,
+                },
+                selvstendig: { type: 'erIkkeSN', erSelvstendigNæringsdrivende: false },
+                opptjeningUtland: { type: 'harIkkeOpptjeningUtland' },
+                utenlandskNæring: { type: 'harIkkeUtenlandskNæring' },
+                vernepliktig: { type: 'harVærtEllerErVernepliktigNo' },
+            },
+            [SøknadStepId.MEDLEMSKAP]: {
+                type: 'harIkkeBoddSkalIkkeBo',
+                harBoddUtenforNorgeSiste12Mnd: false,
+                skalBoUtenforNorgeNeste12Mnd: false,
+            },
+            [SøknadStepId.LEGEERKLÆRING]: { vedlegg: [], skalEttersendeVedlegg: false },
+        };
+
+        const dto = søknadsdataToSøknadDTO({ søker, institusjoner, søknadsdata, språk: 'nb' });
+
+        expect(dto).toBeDefined();
+        expect(dto?.frilans).toBeUndefined();
     });
 });

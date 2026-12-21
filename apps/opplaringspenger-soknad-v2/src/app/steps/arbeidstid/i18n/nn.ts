@@ -1,6 +1,8 @@
 import { arbeidstidStegMessages_nb } from './nb';
 
 export const arbeidstidStegMessages_nn: Record<keyof typeof arbeidstidStegMessages_nb, string> = {
+    'fraværIPeriode.FrilansLabel': 'Frilans',
+    'fraværIPeriode.SNLabel': 'Sjølvstendig næringsdrivande',
     'fraværIPeriode.StepInfo.1': 'Her skal du svare på kor mykje du er borte frå jobb i tida du er på opplæring',
     'fraværIPeriode.StepInfo.1.b': 'Du får dekt tida du brukar på opplæringa, og tida du brukar på reise.',
     'fraværIPeriode.StepInfo.2':
@@ -16,8 +18,9 @@ export const arbeidstidStegMessages_nn: Record<keyof typeof arbeidstidStegMessag
     'fraværIPeriode.endring.info': 'Me har endra frå å spørje om kor mykje du jobbar, til kor mykje fråvær du har.',
     'fraværIPeriode.enkeltdager_gruppe.legend':
         'Fyll inn talet på timar du er borte frå jobb på grunn av opplæring og reisetid',
-    'fraværIPeriode.arbeidIPeriodeSpørsmål.monthHeader.noAccordion':
-        'Timar med fråvær frå jobb {date} på grunn av kurs og reise',
+    'fraværIPeriode.arbeidIPeriodeSpørsmål.weekHeader': '{månedOgÅr} - veke {ukenummer}',
+    'fraværIPeriode.arbeidIPeriodeSpørsmål.timer': 'Timar',
+    'fraværIPeriode.arbeidIPeriodeSpørsmål.minutter': 'Minutt',
     'fraværIPeriode.validation.ingenTidRegistrert':
         'Du har ikkje fylt inn timar med fråvær {hvor} på dagane du har søkt om. Dersom dette stemmer, skal du velje "{ingenFraværSpørsmål}" på spørsmålet ovanfor.',
     'arbeidstid.hosArbeidsgiver': 'hos {navn}',

@@ -45,6 +45,8 @@ export const kursStegMessages_nb = {
         'Du må oppgi dato for når perioden sluttet i et gyldig format. Gyldig format er dd.mm.åååå{harFlerePerioder, select, true { (periode {periodeNr})} other{}}.',
     'steg.kurs.kursperioder.tom.toDateIsBeforeFromDate':
         'Sluttdatoen for perioden kan ikke være før startdatoen. Skriv inn eller velg dato fra datovelgeren{harFlerePerioder, select, true { (periode {periodeNr})} other{}}.',
+    'steg.kurs.kursperioder.validation.helg.enPeriode': 'Kursperioden er bare helgedager.',
+    'steg.kurs.kursperioder.validation.helg.flerePerioder': 'Kursperiode {periodeNr} er bare helgedager.',
     'steg.kurs.kursperioder.validation.startOgSluttErSammeHelg.info':
         'Du kan kun få utbetalt opplæringspenger for hverdager. Det utbetales ikke opplæringspenger for lørdag eller søndag selv om du har er borte fra jobb. Du kan derfor ikke søke opplæringspenger kun for lørdag og/eller søndag.',
     'steg.kurs.kursdager.dato.label': 'Velg dato',

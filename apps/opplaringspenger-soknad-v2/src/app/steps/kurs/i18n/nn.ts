@@ -47,6 +47,8 @@ export const kursStegMessages_nn: Record<keyof typeof kursStegMessages_nb, strin
         'Du må oppgi dato for når perioden slutta i eit gyldig format. Gyldig format er dd.mm.åååå{harFlerePerioder, select, true { (periode {periodeNr})} other{}}.',
     'steg.kurs.kursperioder.tom.toDateIsBeforeFromDate':
         'Sluttdatoen for perioden kan ikkje vere før startdatoen. Skriv inn eller vel dato frå datoveljaren{harFlerePerioder, select, true { (periode {periodeNr})} other{}}.',
+    'steg.kurs.kursperioder.validation.helg.enPeriode': 'Kursperioden er berre helgedagar.',
+    'steg.kurs.kursperioder.validation.helg.flerePerioder': 'Kursperiode {periodeNr} er berre helgedagar.',
     'steg.kurs.kursperioder.validation.startOgSluttErSammeHelg.info':
         'Du kan berre få utbetalt opplæringspengar for vekedagar. Det blir ikkje utbetalt opplæringspengar for laurdag eller sundag sjølv om du har hatt fråvær frå jobb. Du kan difor ikkje søkje opplæringspengar berre for laurdag og/eller sundag.',
     'steg.kurs.kursdager.dato.label': 'Vel dato',

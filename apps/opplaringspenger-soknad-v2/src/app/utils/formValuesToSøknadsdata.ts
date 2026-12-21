@@ -4,7 +4,7 @@ import { useCallback } from 'react';
 import { useAppContext } from '../context/AppContext';
 import { toArbeidssituasjonSøknadsdata } from '../steps/arbeidssituasjon';
 import type { ArbeidssituasjonFormValues } from '../steps/arbeidssituasjon/types';
-import { toArbeidstidSøknadsdata } from '../steps/arbeidstid';
+import { toArbeidstidSøknadsdata } from '../steps/arbeidstid/arbeidstidStegUtils';
 import type { ArbeidstidFormValues } from '../steps/arbeidstid/types';
 import type { KursFormValues } from '../steps/kurs/types';
 import { toKursSøknadsdata } from '../steps/kurs/utils';

@@ -6,7 +6,17 @@ import {
     type Søknadsdata,
 } from '@app/types/Soknadsdata';
 import { SøknadStepId } from '@app/types/SoknadStepId';
-import { durationToISODuration, ISODurationToDuration } from '@sif/utils';
+import {
+    durationToISODuration,
+    getDatesInDateRange,
+    getMonthsInDateRange,
+    getWeekDateRange,
+    getWeeksInDateRange,
+    isDateWeekDay,
+    isISODate,
+    type ISODate,
+    ISODurationToDuration,
+} from '@sif/utils';
 
 import {
     type ArbeidIPeriodeFormValues,
@@ -15,6 +25,9 @@ import {
     type ArbeidstidFormValues,
     JobberIPeriodeSvar,
 } from './types';
+
+export const getArbeidstidsdatoer = (søknadsdatoer: string[]): ISODate[] =>
+    søknadsdatoer.filter(isISODate).filter(isDateWeekDay);
 
 const toArbeidIPeriodeFormValues = (data?: ArbeidIPeriodeSøknadsdata): ArbeidIPeriodeFormValues | undefined => {
     if (!data) {
@@ -54,29 +67,76 @@ export const getArbeidstidAktiviteter = (
     });
 
     const frilans = arbeidssituasjon.frilans;
-    if (
-        frilans.type === 'pågående' ||
-        (frilans.type === 'sluttetISøknadsperiode' && (!søknadsperiode || frilans.sluttdato > søknadsperiode.fraOgMed))
-    ) {
-        aktiviteter.push({
-            id: 'frilans',
-            type: 'FRILANSER',
-            navn: 'Frilans',
-            normalarbeidstid: frilans.jobberNormaltTimer,
-            fieldPrefix: 'frilansArbeidstid',
-        });
+    if (frilans.type === 'pågående' || frilans.type === 'sluttetISøknadsperiode') {
+        const sluttdato = frilans.type === 'sluttetISøknadsperiode' ? frilans.sluttdato : undefined;
+        const periode = søknadsperiode && getOverlapp(søknadsperiode, frilans.startdato, sluttdato);
+        if (!søknadsperiode || periode) {
+            aktiviteter.push({
+                id: 'frilans',
+                type: 'FRILANSER',
+                normalarbeidstid: frilans.jobberNormaltTimer,
+                periode,
+                fieldPrefix: 'frilansArbeidstid',
+            });
+        }
     }
-    if (arbeidssituasjon.selvstendig.type === 'erSN') {
-        aktiviteter.push({
-            id: 'selvstendig',
-            type: 'SELVSTENDIG',
-            navn: 'Selvstendig næringsdrivende',
-            normalarbeidstid: arbeidssituasjon.selvstendig.jobberNormaltTimer,
-            fieldPrefix: 'selvstendigArbeidstid',
-        });
+    const selvstendig = arbeidssituasjon.selvstendig;
+    if (selvstendig.type === 'erSN') {
+        const periode = søknadsperiode && getOverlapp(søknadsperiode, selvstendig.virksomhet.fraOgMed);
+        if (!søknadsperiode || periode) {
+            aktiviteter.push({
+                id: 'selvstendig',
+                type: 'SELVSTENDIG',
+                normalarbeidstid: selvstendig.jobberNormaltTimer,
+                periode,
+                fieldPrefix: 'selvstendigArbeidstid',
+            });
+        }
     }
     return aktiviteter;
 };
+
+/** Som v1: frilans og SN vises bare når de overlapper søknadsperioden, og bare for overlappet. */
+const getOverlapp = (
+    søknadsperiode: { fraOgMed: string; tilOgMed: string },
+    startdato: string,
+    sluttdato?: string,
+): ArbeidstidAktivitet['periode'] => {
+    if (startdato > søknadsperiode.tilOgMed || (sluttdato && sluttdato < søknadsperiode.fraOgMed)) {
+        return undefined;
+    }
+    return {
+        fraOgMed: startdato > søknadsperiode.fraOgMed ? startdato : søknadsperiode.fraOgMed,
+        tilOgMed: sluttdato && sluttdato < søknadsperiode.tilOgMed ? sluttdato : søknadsperiode.tilOgMed,
+    };
+};
+
+export const getAktivitetsdatoer = <T extends string>(aktivitet: ArbeidstidAktivitet, datoer: T[]): T[] => {
+    const { periode } = aktivitet;
+    return periode ? datoer.filter((dato) => dato >= periode.fraOgMed && dato <= periode.tilOgMed) : datoer;
+};
+
+export type Arbeidsuke = {
+    mandag: ISODate;
+    dager: Array<{ dato: ISODate; erSøktFor: boolean }>;
+};
+
+/**
+ * Samme visning som v1: ukene deles ved månedsskifte og viser mandag til fredag fram til uke- og
+ * månedsslutt. Dager det ikke er søkt for, vises som deaktiverte. Uker uten søkte dager vises ikke.
+ */
+export const getArbeidsuker = (periode: { fraOgMed: string; tilOgMed: string }, datoer: ISODate[]): Arbeidsuke[] =>
+    getMonthsInDateRange({ from: periode.fraOgMed as ISODate, to: periode.tilOgMed as ISODate })
+        .flatMap((måned) => getWeeksInDateRange(måned))
+        .map((uke) => {
+            const { from: mandag } = getWeekDateRange(uke.from, true);
+            const dager = getDatesInDateRange({ from: mandag, to: uke.to }, true).map((dato) => ({
+                dato,
+                erSøktFor: dato >= uke.from && datoer.includes(dato),
+            }));
+            return { mandag, dager };
+        })
+        .filter(({ dager }) => dager.some(({ erSøktFor }) => erSøktFor));
 
 const getLagretArbeidIPeriode = (data: ArbeidstidSøknadsdata | undefined, aktivitet: ArbeidstidAktivitet) => {
     switch (aktivitet.type) {
@@ -146,7 +206,10 @@ export const cleanupArbeidstidFormValues = (
                 id: aktivitet.id,
                 navn: aktivitet.navn,
                 jobberNormaltTimer: aktivitet.normalarbeidstid,
-                arbeidIPeriode: cleanupArbeidIPeriode(value?.arbeidIPeriode, søknadsdatoer),
+                arbeidIPeriode: cleanupArbeidIPeriode(
+                    value?.arbeidIPeriode,
+                    getAktivitetsdatoer(aktivitet, søknadsdatoer),
+                ),
             };
         });
     const frilans = aktiviteter.find(({ type }) => type === 'FRILANSER');
@@ -155,11 +218,10 @@ export const cleanupArbeidstidFormValues = (
         aktivitet
             ? {
                   id: aktivitet.id,
-                  navn: aktivitet.navn,
                   jobberNormaltTimer: aktivitet.normalarbeidstid,
                   arbeidIPeriode: cleanupArbeidIPeriode(
                       getAktivitetFormValue(values, aktivitet)?.arbeidIPeriode,
-                      søknadsdatoer,
+                      getAktivitetsdatoer(aktivitet, søknadsdatoer),
                   ),
               }
             : undefined;
@@ -200,7 +262,7 @@ const toAktivitet = (
     data?: ArbeidstidSøknadsdata,
 ): ArbeidstidAktivitetFormValue | undefined => (aktivitet ? toAktivitetFormValue(aktivitet, data) : undefined);
 
-export const toArbeidIPeriodeSøknadsdata = (
+const toArbeidIPeriodeSøknadsdata = (
     values: ArbeidIPeriodeFormValues | undefined,
 ): ArbeidIPeriodeSøknadsdata | undefined => {
     if (values?.jobberIPerioden === JobberIPeriodeSvar.heltFravær) {
@@ -261,11 +323,22 @@ export const harKunValgtJobberSomNormalt = (values: ArbeidstidFormValues): boole
     );
 };
 
+/**
+ * Samme regel som stegkonfigurasjonen i v1. Frilans som slutter samme dag som kurset starter,
+ * gir ikke eget arbeidstidssteg, men vises i steget hvis det vises av andre grunner.
+ */
 export const skalViseArbeidstid = (data: Søknadsdata): boolean => {
     const arbeidssituasjon = data[SøknadStepId.ARBEIDSSITUASJON];
+    if (!arbeidssituasjon) {
+        return false;
+    }
     const søknadsperiode = data[SøknadStepId.KURS]?.søknadsperiode;
-    return !!arbeidssituasjon && getArbeidstidAktiviteter(arbeidssituasjon, søknadsperiode).length > 0;
+    const { frilans, selvstendig, arbeidsgivere } = arbeidssituasjon;
+    return (
+        selvstendig.type === 'erSN' ||
+        frilans.type === 'pågående' ||
+        (frilans.type === 'sluttetISøknadsperiode' &&
+            (!søknadsperiode || frilans.sluttdato > søknadsperiode.fraOgMed)) ||
+        Object.values(arbeidsgivere ?? {}).some(({ erAnsattISøknadsperiode }) => erAnsattISøknadsperiode)
+    );
 };
-
-export const getArbeidstidStepInitialValues = toArbeidstidFormValues;
-export const getArbeidstidSøknadsdataFromFormValues = toArbeidstidSøknadsdata;

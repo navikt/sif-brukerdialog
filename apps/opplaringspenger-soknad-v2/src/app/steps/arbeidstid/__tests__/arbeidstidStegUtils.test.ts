@@ -1,7 +1,15 @@
+import type { ISODate } from '@sif/utils';
 import { describe, expect, it } from 'vitest';
 
-import { ArbeidIPeriodeType } from '../../../types/Soknadsdata';
-import { cleanupArbeidstidFormValues, toArbeidstidSøknadsdata } from '../arbeidstidStegUtils';
+import { ArbeidIPeriodeType, type ArbeidssituasjonSøknadsdata } from '../../../types/Soknadsdata';
+import {
+    cleanupArbeidstidFormValues,
+    getAktivitetsdatoer,
+    getArbeidstidAktiviteter,
+    getArbeidstidsdatoer,
+    getArbeidsuker,
+    toArbeidstidSøknadsdata,
+} from '../arbeidstidStegUtils';
 import { type ArbeidstidAktivitet, JobberIPeriodeSvar } from '../types';
 
 const aktiviteter: ArbeidstidAktivitet[] = [
@@ -16,6 +24,13 @@ const aktiviteter: ArbeidstidAktivitet[] = [
 const datoer = ['2026-10-01', '2026-10-02'];
 
 describe('arbeidstid mapping', () => {
+    it('lar søkeren bare registrere fravær på ukedagene i kursperioden', () => {
+        expect(getArbeidstidsdatoer(['2026-10-02', '2026-10-03', '2026-10-04', '2026-10-05'])).toEqual([
+            '2026-10-02',
+            '2026-10-05',
+        ]);
+    });
+
     it('mapper redusert arbeidstid til daglige ISO-varigheter', () => {
         const result = toArbeidstidSøknadsdata(
             {
@@ -110,5 +125,98 @@ describe('arbeidstid mapping', () => {
             id: '456',
             arbeidIPeriode: { jobberIPerioden: JobberIPeriodeSvar.somVanlig },
         });
+    });
+});
+
+const utenArbeid: ArbeidssituasjonSøknadsdata = {
+    frilans: { type: 'erIkkeFrilanser', erFrilanser: false },
+    selvstendig: { type: 'erIkkeSN', erSelvstendigNæringsdrivende: false },
+    opptjeningUtland: { type: 'harIkkeOpptjeningUtland' },
+    utenlandskNæring: { type: 'harIkkeUtenlandskNæring' },
+};
+const kursperiode = { fraOgMed: '2026-03-02', tilOgMed: '2026-03-13' };
+
+const medSN = (fraOgMed: string): ArbeidssituasjonSøknadsdata => ({
+    ...utenArbeid,
+    selvstendig: {
+        type: 'erSN',
+        erSelvstendigNæringsdrivende: true,
+        harFlereVirksomheter: false,
+        jobberNormaltTimer: 30,
+        virksomhet: {
+            navnPåVirksomheten: 'Virksomhet',
+            fraOgMed,
+            registrertINorge: true,
+            næringstype: 'ANNEN',
+            harFlereAktiveVirksomheter: false,
+            erNyoppstartet: true,
+        },
+    },
+});
+
+describe('arbeidstidsperiode for frilans og selvstendig', () => {
+    it('viser frilans som slutter samme dag som kurset starter, bare for den dagen', () => {
+        const [frilans] = getArbeidstidAktiviteter(
+            {
+                ...utenArbeid,
+                frilans: {
+                    type: 'sluttetISøknadsperiode',
+                    erFrilanser: true,
+                    startdato: '2025-01-01',
+                    sluttdato: '2026-03-02',
+                    jobberFortsattSomFrilans: false,
+                    jobberNormaltTimer: 20,
+                },
+            },
+            kursperiode,
+        );
+
+        expect(frilans.periode).toEqual({ fraOgMed: '2026-03-02', tilOgMed: '2026-03-02' });
+        expect(getAktivitetsdatoer(frilans, ['2026-03-02', '2026-03-03'])).toEqual(['2026-03-02']);
+    });
+
+    it('viser selvstendig fra virksomheten startet', () => {
+        const [selvstendig] = getArbeidstidAktiviteter(medSN('2026-03-10'), kursperiode);
+
+        expect(selvstendig.periode).toEqual({ fraOgMed: '2026-03-10', tilOgMed: '2026-03-13' });
+    });
+
+    it('skjuler selvstendig når virksomheten starter etter kurset', () => {
+        expect(getArbeidstidAktiviteter(medSN('2026-03-14'), kursperiode)).toEqual([]);
+    });
+});
+
+describe('getArbeidsuker', () => {
+    it('deler uka ved månedsskifte og viser dager det ikke er søkt for som deaktiverte', () => {
+        const uker = getArbeidsuker({ fraOgMed: '2026-03-30', tilOgMed: '2026-04-03' }, [
+            '2026-03-31',
+            '2026-04-02',
+        ] as ISODate[]);
+
+        expect(uker).toEqual([
+            {
+                mandag: '2026-03-30',
+                dager: [
+                    { dato: '2026-03-30', erSøktFor: false },
+                    { dato: '2026-03-31', erSøktFor: true },
+                ],
+            },
+            {
+                mandag: '2026-03-30',
+                dager: [
+                    { dato: '2026-03-30', erSøktFor: false },
+                    { dato: '2026-03-31', erSøktFor: false },
+                    { dato: '2026-04-01', erSøktFor: false },
+                    { dato: '2026-04-02', erSøktFor: true },
+                    { dato: '2026-04-03', erSøktFor: false },
+                ],
+            },
+        ]);
+    });
+
+    it('viser ikke uker uten dager det er søkt for', () => {
+        const uker = getArbeidsuker({ fraOgMed: '2026-03-02', tilOgMed: '2026-03-13' }, ['2026-03-10'] as ISODate[]);
+
+        expect(uker.map(({ mandag }) => mandag)).toEqual(['2026-03-09']);
     });
 });

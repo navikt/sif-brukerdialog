@@ -9,7 +9,7 @@ import { useEffect } from 'react';
 import { Controller, type Path, useFieldArray, useForm, useWatch } from 'react-hook-form';
 
 import type { KursFormValues } from '../types';
-import { focusInput, isoDate, validateKursperioder } from '../utils';
+import { focusInput, isoDate, isWeekendOnlyPeriod, validateKursperioder } from '../utils';
 
 const { DateRangePicker } = createSifFormComponents<KursFormValues>();
 
@@ -143,19 +143,35 @@ export const KursperioderSpørsmål = ({ methods, minDate, maxDate }: Props) => 
                                                 maxDate,
                                                 disableWeekends: true,
                                                 disabledDateRanges: disabledRanges,
-                                                validate: (value) =>
-                                                    getDateError(
+                                                validate: (value) => {
+                                                    const fraOgMed = current?.fraOgMed;
+                                                    const error = getDateError(
                                                         'tom',
                                                         index,
                                                         getISODateRangeValidator({
                                                             required: true,
                                                             min: minDate,
                                                             max: maxDate,
-                                                            fromDate: current?.fraOgMed
-                                                                ? isoDate(current.fraOgMed)
-                                                                : undefined,
+                                                            fromDate: fraOgMed ? isoDate(fraOgMed) : undefined,
                                                         }).validateToDate(value),
-                                                    ),
+                                                    );
+                                                    if (error) {
+                                                        return error;
+                                                    }
+                                                    if (
+                                                        fraOgMed &&
+                                                        isWeekendOnlyPeriod({ fraOgMed, tilOgMed: value })
+                                                    ) {
+                                                        return fields.length === 1
+                                                            ? text('steg.kurs.kursperioder.validation.helg.enPeriode')
+                                                            : text(
+                                                                  'steg.kurs.kursperioder.validation.helg.flerePerioder',
+                                                                  {
+                                                                      periodeNr: index + 1,
+                                                                  },
+                                                              );
+                                                    }
+                                                },
                                             }}
                                         />
                                         {fields.length > 1 && (

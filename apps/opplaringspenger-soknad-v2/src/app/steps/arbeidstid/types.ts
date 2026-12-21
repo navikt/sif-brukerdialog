@@ -8,11 +8,11 @@ export enum JobberIPeriodeSvar {
 
 export type ArbeidstidAktivitet = {
     id: string;
-    type: 'ANSATT' | 'FRILANSER' | 'SELVSTENDIG';
-    navn: string;
     normalarbeidstid: number;
+    /** Del av søknadsperioden aktiviteten gjelder for. Mangler når hele perioden gjelder. */
+    periode?: { fraOgMed: string; tilOgMed: string };
     fieldPrefix: `ansattArbeidstid.${number}` | 'frilansArbeidstid' | 'selvstendigArbeidstid';
-};
+} & ({ type: 'ANSATT'; navn: string } | { type: 'FRILANSER' | 'SELVSTENDIG'; navn?: never });
 
 export type ArbeidIPeriodeFormValues = {
     jobberIPerioden?: JobberIPeriodeSvar;
@@ -21,7 +21,7 @@ export type ArbeidIPeriodeFormValues = {
 
 export type ArbeidstidAktivitetFormValue = {
     id: string;
-    navn: string;
+    navn?: string;
     jobberNormaltTimer: number;
     arbeidIPeriode?: ArbeidIPeriodeFormValues;
 };

@@ -1,4 +1,6 @@
 export const arbeidstidStegMessages_nb = {
+    'fraværIPeriode.FrilansLabel': 'Frilans',
+    'fraværIPeriode.SNLabel': 'Selvstendig næringsdrivende',
     'fraværIPeriode.StepInfo.1': 'Her skal du svare på hvor mye du er borte fra jobb mens du er på opplæring.',
     'fraværIPeriode.StepInfo.1.b': 'Du får dekket tiden du bruker på opplæringen, og tiden du bruker på reise.',
     'fraværIPeriode.StepInfo.2':
@@ -13,8 +15,9 @@ export const arbeidstidStegMessages_nb = {
     'fraværIPeriode.endring.tittel': 'Obs! Vi har endret søknaden.',
     'fraværIPeriode.endring.info': 'Vi har endret fra å spørre om hvor mye du jobber, til hvor mye fravær du har.',
     'fraværIPeriode.enkeltdager_gruppe.legend': 'Fyll inn timer med fravær',
-    'fraværIPeriode.arbeidIPeriodeSpørsmål.monthHeader.noAccordion':
-        'Timer med fravær {date} på grunn av kurs og reise',
+    'fraværIPeriode.arbeidIPeriodeSpørsmål.weekHeader': '{månedOgÅr} -  uke {ukenummer}',
+    'fraværIPeriode.arbeidIPeriodeSpørsmål.timer': 'Timer',
+    'fraværIPeriode.arbeidIPeriodeSpørsmål.minutter': 'Minutt',
     'fraværIPeriode.validation.ingenTidRegistrert':
         'Du har ikke fylt inn timer med fravær {hvor} på dagene du har søkt om. Hvis dette stemmer, skal du velge "{ingenFraværSpørsmål}" på spørsmålet ovenfor.',
     'arbeidstid.hosArbeidsgiver': 'hos {navn}',

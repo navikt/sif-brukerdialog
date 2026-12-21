@@ -71,6 +71,26 @@ describe('søknadStepConfig', () => {
         expect(skalViseArbeidstid(søknadsdata)).toBe(true);
     });
 
+    it('skjuler arbeidstid når frilans er eneste aktivitet og slutter samme dag som kurset starter', () => {
+        const søknadsdata: Søknadsdata = {
+            [SøknadStepId.KURS]: {
+                søknadsperiode: { fraOgMed: '2026-03-01', tilOgMed: '2026-03-10' },
+            } as Søknadsdata[typeof SøknadStepId.KURS],
+            [SøknadStepId.ARBEIDSSITUASJON]: {
+                ...ingenArbeid,
+                frilans: {
+                    type: 'sluttetISøknadsperiode',
+                    erFrilanser: true,
+                    startdato: '2025-01-01',
+                    sluttdato: '2026-03-01',
+                    jobberFortsattSomFrilans: false,
+                    jobberNormaltTimer: 20,
+                },
+            },
+        };
+        expect(skalViseArbeidstid(søknadsdata)).toBe(false);
+    });
+
     it('krever arbeidstid for en ny aktiv arbeidsgiver', () => {
         const søknadsdata: Søknadsdata = {
             [SøknadStepId.ARBEIDSSITUASJON]: {
