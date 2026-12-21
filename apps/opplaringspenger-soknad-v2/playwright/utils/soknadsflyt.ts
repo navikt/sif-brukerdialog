@@ -18,8 +18,13 @@ const velgNei = async (page: Page, name: string | RegExp) => {
     await gruppe.getByRole('radio', { name: 'Nei' }).check();
 };
 
+export const velgKursholder = async (page: Page) => {
+    await page.getByLabel('Hvor foregår opplæringen?').fill('Ahus');
+    await page.getByRole('option', { name: 'Ahus (Akershus universitetssykehus)', exact: true }).click();
+};
+
 export const fyllUtKurs = async (page: Page) => {
-    await page.getByLabel('Hvor foregår opplæringen?').fill('Ahus (Akershus universitetssykehus)');
+    await velgKursholder(page);
     await page
         .getByRole('radiogroup', {
             name: 'Gjelder søknaden enkeltdag eller sammenhengende periode?',
@@ -29,7 +34,7 @@ export const fyllUtKurs = async (page: Page) => {
     await page.getByLabel('Fra og med').fill('02.03.2026');
     await page.getByLabel('Til og med').fill('06.03.2026');
     await velgNei(page, /Er noen av dagene i perioden/);
-    await velgNei(page, 'Skal du ta ut ferie i perioden?');
+    await velgNei(page, 'Skal du ha ferie i løpet av søknadsperioden?');
     await velgNei(page, /Oppholder du deg i utlandet i noen av dagene/);
     await page.getByRole('button', { name: 'Neste steg' }).click();
     await expect(page.getByRole('heading', { name: 'Din arbeidssituasjon', level: 1 })).toBeVisible();

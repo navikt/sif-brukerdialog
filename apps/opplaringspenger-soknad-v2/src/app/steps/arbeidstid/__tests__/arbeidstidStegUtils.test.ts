@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { ArbeidIPeriodeType } from '../../../types/Soknadsdata';
 import { cleanupArbeidstidFormValues, toArbeidstidSøknadsdata } from '../arbeidstidStegUtils';
 import { type ArbeidstidAktivitet, JobberIPeriodeSvar } from '../types';
 
@@ -38,7 +39,7 @@ describe('arbeidstid mapping', () => {
         );
 
         expect(result?.arbeidsgivere?.['123'].arbeidIPeriode).toEqual({
-            type: 'arbeiderUlikeUkerTimer',
+            type: ArbeidIPeriodeType.ARBEIDER_ULIKE_UKER_TIMER,
             arbeiderIPerioden: true,
             arbeiderRedusert: true,
             enkeltdager: {

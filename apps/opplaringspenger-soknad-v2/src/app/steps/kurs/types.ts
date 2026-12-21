@@ -11,6 +11,10 @@ import { YesOrNo } from '@sif/rhf';
 
 export type { Enkeltdato, Ferieuttak, Kursdag, Kursmodus, Kursperiode, KursSøknadsdata, Utenlandsopphold };
 
+export interface UtenlandsoppholdFormValue extends Utenlandsopphold {
+    id: string;
+}
+
 export interface KursFormValues {
     kursholder: string;
     modus?: Kursmodus;
@@ -22,7 +26,7 @@ export interface KursFormValues {
     skalTaUtFerieIPerioden: YesOrNo;
     ferieuttak: Ferieuttak[];
     skalOppholdeSegIUtlandetIPerioden: YesOrNo;
-    utenlandsoppholdIPerioden: Utenlandsopphold[];
+    utenlandsoppholdIPerioden: UtenlandsoppholdFormValue[];
 }
 
 export const initialKursFormValues: KursFormValues = {

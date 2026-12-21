@@ -1,6 +1,6 @@
 import { arbeidssituasjonStegMessages_nb } from '../steps/arbeidssituasjon/i18n/nb';
 import { arbeidstidStegMessages_nb } from '../steps/arbeidstid/i18n/nb';
-import { kursStegMessages_nb } from '../steps/kurs/messages';
+import { kursStegMessages_nb } from '../steps/kurs/i18n/nb';
 import { legeerklaeringStegMessages_nb } from '../steps/legeerklaring/i18n/nb';
 import { medlemskapStegMessages_nb } from '../steps/medlemskap/i18n/nb';
 import { omBarnetStegMessages_nb } from '../steps/om-barnet/i18n/nb';

@@ -1,0 +1,105 @@
+# Gjennomgang av kurssteget (v1 mot v2)
+
+Rapporten sammenligner steget «Om opplæringen» i `opplaringspenger-soknad-v2` med v1 (`opplaringspenger-soknad`). Vi har sjekket v2-standarder, intl, mockdata og paritet i funksjon, tekst, validering, dataflyt, skjemadata og søknadsdata.
+
+Datagrunnlaget stemmer med v1. Det som sendes til API er likt, og datogrensene følger v1. Steget bygger likevel ikke på v2-standardene, intl-bruken er feil, og flere tekster og valideringer avviker fra v1. Testene for kurssteget består (4 av 4), men dekker bare utils.
+
+## Funn
+
+### Struktur
+
+- `KursSteg.tsx` er på 1321 linjer i én fil, med flere komponenter og mye validering inline. Den bør deles i `seksjoner/`, `spørsmål/` og `info/`.
+- Steget har egne dialoger for ferie, utenlandsopphold og reisedager. `@sif/soknad-forms` har allerede `FerieuttakListAndDialog`, `UtenlandsoppholdListAndDialog` og `EnkeltdatoerListAndDialog`, og pleiepenger-sykt-barn-v2 bruker de to første. v1 brukte tilsvarende felleskomponenter.
+- Startverdiene er definert to steder: `initialKursFormValues` i `types.ts` og `initialKursValues` i `utils.ts`.
+- Feltene nullstilles to ganger, både med `useEffect`/`setValue` og i `cleanupKursFormValues`.
+- `toKursSøknadsdata` validerer alt på nytt. Den har også en egen regex for ugyldige tegn, som dupliserer `@sif/validation`.
+
+### Intl
+
+- Steget har en egen `useKursText()` som bruker `useIntl()` direkte, med `defaultMessage` som reserve. `RangeList` bruker også `useIntl()`.
+- Ingen steder brukes `useAppIntl`/`AppText`.
+- Dynamiske nøkler castes med `as KursMessageKey`.
+- `dateFormatter` kalles uten `locale`.
+- Tekstene ligger i `messages.ts`, og `i18n/nb.ts`/`nn.ts` bare videreeksporterer. I om-barnet-steget er det motsatt: tekstene ligger i `i18n/nb.ts` og `nn.ts`.
+- `steg.kurs.dialog.cancel`/`submit` er egne kopier av tekster som rammeverket allerede har.
+
+### Tekstparitet
+
+Tekstene er sammenlignet maskinelt for nb og nn. De fleste er like, men har fått nye nøkkelnavn, for eksempel `kursperiode.form.*` → `steg.kurs.kursperioder.*`.
+
+Disse tekstene avviker fra v1:
+
+| Nøkkel | Språk | v1 | v2 |
+| --- | --- | --- | --- |
+| `counsellorPanel.avsnitt.2` | nb | «kompetansenter» | «kompetansesenter» |
+| `reiserUtenforKursdager.yesOrNoIsUnanswered` | nb | «Du må svare på noen av dagene i periodene som du søker for, kun er reisedager.» | «Du må svare på om noen av dagene i periodene du søker for, kun er reisedager.» |
+| `reiserUtenforKursdager.yesOrNoIsUnanswered` | nn | «Du må svare på om du reiser på dagar du ikkje har kurs eller opplæring.» | «Du må svare på om nokon av dagane i periodane du søkjer for, berre er reisedagar.» |
+| `reisedagerBeskrivelse.stringIsTooLong` | nn | «Beskrivinga» | «Skildringa» |
+| `startOgSluttErSammeHelg.flerePerioder` | nn | «helgedagar» | «helgedager» |
+
+Disse nøklene finnes ikke i v1:
+
+- `kursperioder.invalidDate`, `weekendOnly` og `dateHasNoValue`
+- `kursdager.listIsEmpty`, `invalidDate` og `duplicateDate`
+- `reisedager.duplicateDate`
+- `form.invalidTravelDescription`
+
+`kursperioder.invalidDate` lover også en regel som ikke er implementert: «Sluttdato kan ikke være mer enn ett år etter startdato».
+
+Disse nøklene brukes ikke: `enkeltdager.tekst`, `enkeltdager.dag.tittel`, `kursperioder.tekst.1` og `reisedagerFormPart.dato.label`.
+
+### UI og validering
+
+- Overskriften «Periode N» vises alltid. v1 viser den bare når det er flere perioder.
+- Overskriften «Dag N» vises aldri. v1 viser den når det er flere dager.
+- Kursdager mangler feilmeldingene `dateIsBeforeMin`/`dateIsAfterMax`. Listevalideringen `invalidDate` returnerer `true`, så feilen vises ikke. `toKursSøknadsdata` kan da returnere `undefined` uten at brukeren ser noen feil.
+- Fra- og til-dato validerer ikke hverandre på nytt når den ene endres, slik v1 gjør.
+- Kursholder mangler feilmeldingen `stringIsTooLong`. v1 brukte `getStringValidator` med maks 100 tegn.
+- Reisedager har flere avvik:
+  - Etiketten er formatert med `dateRangeFormatter`. v1 brukte `capsFirstCharacter(dayCompactDate)`.
+  - Varselikonet for datoer utenfor perioden mangler.
+  - Tom eller ugyldig dato viser teksten for tom liste.
+  - Vi har ikke bekreftet at datoene mellom kursperiodene er sperret (`disabledDateRanges`).
+- Utenlandsopphold får id fra indeks. De andre listene får id fra `crypto.randomUUID()`.
+
+### Dataflyt, søknadsdata og DTO
+
+- Kursdelen av API-dataene er lik v1: kursholder med uuid, `kursperioder`/`kursdager` etter modus, og `reise` bare for PERIODE. Det samme gjelder `ferieuttakIPerioden` og `utenlandsoppholdIPerioden`.
+- `getKursDatoLimits` gir samme resultat som `getTillattSøknadsperiode`/`getBarnetsFødselsdato` i v1. Annet barn med fnr gir ingen nedre grense i noen av versjonene.
+- v1 kjører `syncArbeidstidMedKursperioder` når kurssteget lagres. v2 har ikke noe tilsvarende, men filtrerer på søknadsdatoer når arbeidstidsteget lastes. Hvis brukeren endrer kursdatoene etter å ha fylt ut arbeidstid, fyller DTO-en nye datoer med `PT0H0M` uten å si fra. Konsistenssjekken i rammeverket fanger trolig dette opp, men det er ikke verifisert.
+
+### Mockdata
+
+- v1 har 76 institusjoner. v2-scenariet har 2.
+- Ett navn avviker: v1 har «Barnas Fysioterapisenter i Bergen», v2 har «Barnas fysioterapisenter i Bergen».
+- Periodene slutter i 2026 i v1 og i 2027 i v2.
+
+### Oppsummering
+
+Oppsummeringssteget er bare sett kort på.
+
+- v2 bruker andre tekstnøkler enn v1.
+- Datoene for ferie og utenlandsopphold formateres annerledes (`getDateRangeText`).
+- Reisedager mangler `capsFirstCharacter`.
+
+## Må utbedres
+
+1. Bytt ut `useKursText`/`useIntl` med `useAppIntl`/`AppText`, send med `locale` til formatterne og fjern castene.
+2. Flytt tekstene til `i18n/nb.ts`/`nn.ts`. Fjern `messages.ts` og nøklene som ikke brukes.
+3. Kopier tekstene fra v1 ordrett. Det gjelder `yesOrNoIsUnanswered` (nb og nn) og nn-tekstene for `stringIsTooLong` og `flerePerioder`. Nøklene som er nye i v2, fjernes eller erstattes med v1-tekst.
+4. Erstatt de egne dialogene med `FerieuttakListAndDialog`, `UtenlandsoppholdListAndDialog` og `EnkeltdatoerListAndDialog` fra `@sif/soknad-forms`.
+5. Del opp `KursSteg.tsx` i `seksjoner/`, `spørsmål/` og `info/`.
+6. Valider kursdager med min og max, og la fra- og til-dato validere hverandre på nytt.
+7. Bruk `getStringValidator` på kursholder, slik at for lang tekst gir feilmelding.
+8. Vis overskriftene «Periode N» og «Dag N» bare når det er flere, slik v1 gjør.
+9. Ha én kilde for startverdier og én måte å nullstille felter på. Fjern dobbeltvalideringen i `toKursSøknadsdata`.
+10. Kopier institusjonslisten fra v1 til v2-scenariet.
+
+## Må avklares
+
+- Skal skrivefeilen «kompetansenter» fra v1 beholdes, eller rettes i v2?
+- Holder konsistenssjekken som erstatning for `syncArbeidstidMedKursperioder`? Det bør verifiseres med en test.
+- Skal reisedager ha varselikonet for datoer utenfor perioden, slik v1 har?
+- I ENKELTDAG-modus kjører v1 periodevalidatoren på kursdagene, og den gjør i praksis ingenting. Skal v2 fortsatt stoppe like datoer?
+- Skal en periode med bare helgedager gi feil i v2? I v1 gir den bare en advarsel.
+- Avvikene i oppsummeringen bør tas når oppsummeringssteget gjennomgås.

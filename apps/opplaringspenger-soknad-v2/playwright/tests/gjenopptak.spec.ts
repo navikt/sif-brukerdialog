@@ -14,7 +14,10 @@ test('gjenopptar et v2-utkast på neste steg', async ({ page }) => {
     await page.goto('/');
     await expect(page.getByRole('heading', { name: 'Din arbeidssituasjon', level: 1 })).toBeVisible();
     await page.getByRole('button', { name: 'Forrige steg' }).click();
-    await expect(page.getByLabel('Hvor foregår opplæringen?')).toHaveValue(
-        'Ahus (Akershus universitetssykehus)',
-    );
+    await expect(
+        page
+            .locator('div')
+            .filter({ hasText: /^Ahus \(Akershus universitetssykehus\)$/ })
+            .first(),
+    ).toBeVisible();
 });

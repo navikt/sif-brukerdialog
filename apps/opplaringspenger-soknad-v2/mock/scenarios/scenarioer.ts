@@ -3,6 +3,7 @@ import type { ISODate } from '@sif/utils';
 
 import type { ScenarioData } from './types';
 import { ScenarioType } from './types';
+import { institusjoner } from './institusjoner';
 
 const arbeidsgivere = {
     organisasjoner: [
@@ -14,19 +15,6 @@ const arbeidsgivere = {
     ],
     privateArbeidsgivere: [],
 };
-
-const institusjoner = [
-    {
-        uuid: '95a3b805-416a-4839-bffe-5c344f79b886',
-        navn: 'Ahus (Akershus universitetssykehus)',
-        perioder: [{ fom: '2025-01-01', tom: '2027-12-31' }],
-    },
-    {
-        uuid: 'beffc539-1bc6-4756-a357-952eeea96ab3',
-        navn: 'Barnas fysioterapisenter i Bergen',
-        perioder: [{ fom: '2025-01-01', tom: '2027-12-31' }],
-    },
-];
 
 const defaultScenarioData: ScenarioData = {
     ...standardProfil,

@@ -19,5 +19,5 @@ test('starter v1-utkast på velkomstsiden', async ({ page }) => {
 
     await expect(page.getByRole('heading', { name: 'Søknad om opplæringspenger', level: 1 })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Start søknad' })).toBeVisible();
-    await expect(page).not.toHaveURL(/\/soknad\//);
+    await expect(page.getByRole('heading', { name: 'Hei Test' })).toBeVisible();
 });

@@ -2,14 +2,26 @@ import { YesOrNo } from '@sif/rhf';
 import {
     getDate1YearFromNow,
     getDate3YearsAgo,
+    getDateRangesBetweenDateRangesWithinDateRange,
     getDatesInDateRange,
+    getISOWeekdayFromISODate,
     getMonthDateRange,
     isDateWeekDay,
     isISODateString,
     type ISODate,
 } from '@sif/utils';
 
-import type { Kursdag, KursFormValues, Kursperiode, KursSøknadsdata } from './types';
+import {
+    initialKursFormValues,
+    type Kursdag,
+    type KursFormValues,
+    type Kursperiode,
+    type KursSøknadsdata,
+} from './types';
+
+export type KursperiodeFormValue = Pick<Kursperiode, 'fraOgMed' | 'tilOgMed'>;
+
+export const isoDate = (value: string): ISODate => value as ISODate;
 
 const toDate = (value: string): ISODate | undefined => (isISODateString(value) ? value : undefined);
 
@@ -17,6 +29,23 @@ const isWeekday = (value: string): boolean => {
     const date = toDate(value);
     return !!date && isDateWeekDay(date);
 };
+
+const isWeekend = (value: string): boolean => isISODateString(value) && getISOWeekdayFromISODate(value) > 5;
+
+export const isWeekendOnlyPeriod = ({ fraOgMed, tilOgMed }: KursperiodeFormValue): boolean =>
+    isWeekend(fraOgMed) && isWeekend(tilOgMed) && getDatesInRange(fraOgMed, tilOgMed).length <= 2;
+
+/** Forventer perioder sortert på fraOgMed. */
+export const rangesToDisabledGaps = (periods: KursperiodeFormValue[]) =>
+    periods.length === 0
+        ? []
+        : getDateRangesBetweenDateRangesWithinDateRange(
+              isoDate(periods[0].fraOgMed),
+              isoDate(periods.at(-1)!.tilOgMed),
+              periods.map(({ fraOgMed, tilOgMed }) => ({ from: isoDate(fraOgMed), to: isoDate(tilOgMed) })),
+          );
+
+export const focusInput = (id: string) => requestAnimationFrame(() => document.getElementById(id)?.focus());
 
 export const getKursDatoLimits = (barnetsFødselsdato?: string): { minDate: ISODate; maxDate: ISODate } => {
     const from = `${getDate3YearsAgo().slice(0, 7)}-01`;
@@ -46,44 +75,11 @@ const rangesOverlap = (ranges: Array<{ fraOgMed: string; tilOgMed: string }>): b
     return sorted.some((range, index) => index > 0 && range.fraOgMed <= sorted[index - 1].tilOgMed);
 };
 
-export const validateKursdager = (dager: Array<Partial<Kursdag>>, limits = getKursDatoLimits()): string | undefined => {
-    if (dager.length === 0 || dager.some(({ dato }) => !dato)) {
-        return 'listIsEmpty';
-    }
-    const datoer = dager.map(({ dato }) => dato as string);
-    if (datoer.some((dato) => !toDate(dato) || dato < limits.minDate || dato > limits.maxDate || !isWeekday(dato))) {
-        return 'invalidDate';
-    }
-    return new Set(datoer).size === datoer.length ? undefined : 'duplicateDate';
-};
-
-export const validateKursperioder = (
-    perioder: Array<Partial<Kursperiode>>,
-    limits = getKursDatoLimits(),
-): string | undefined => {
-    if (perioder.length === 0 || perioder.some(({ fraOgMed, tilOgMed }) => !fraOgMed || !tilOgMed)) {
-        return 'listIsEmpty';
-    }
-    const ranges = perioder.map(({ fraOgMed, tilOgMed }) => ({
-        fraOgMed: fraOgMed as string,
-        tilOgMed: tilOgMed as string,
-    }));
-    if (
-        ranges.some(
-            ({ fraOgMed, tilOgMed }) =>
-                !toDate(fraOgMed) ||
-                !toDate(tilOgMed) ||
-                fraOgMed < limits.minDate ||
-                fraOgMed > limits.maxDate ||
-                tilOgMed < fraOgMed ||
-                tilOgMed > limits.maxDate,
-        )
-    ) {
-        return 'invalidDate';
-    }
-    if (ranges.some(({ fraOgMed, tilOgMed }) => !getDatesInRange(fraOgMed, tilOgMed).some(isWeekday))) {
-        return 'weekendOnly';
-    }
+/** Feltene validerer hver dato. Her sjekkes bare overlapp mellom ferdig utfylte perioder. */
+export const validateKursperioder = (perioder: Array<Partial<Kursperiode>>): 'overlap' | undefined => {
+    const ranges = perioder.filter((periode): periode is KursperiodeFormValue =>
+        Boolean(periode.fraOgMed && periode.tilOgMed && toDate(periode.fraOgMed) && toDate(periode.tilOgMed)),
+    );
     return rangesOverlap(ranges) ? 'overlap' : undefined;
 };
 
@@ -110,6 +106,9 @@ export const validateEnkeltdatoer = (
     }
     if (dates.some(({ dato }) => !isWeekday(dato))) {
         return 'weekend';
+    }
+    if (new Set(dates.map(({ dato }) => dato)).size !== dates.length) {
+        return 'duplicateDate';
     }
     return validateDatesWithinKursperioder(
         dates.map(({ dato }) => dato),
@@ -141,7 +140,7 @@ export const validateDateRangesWithinKursperioder = (
 
 export const toKursFormValues = (data?: KursSøknadsdata): KursFormValues => {
     if (!data) {
-        return structuredClone(initialKursValues);
+        return structuredClone(initialKursFormValues);
     }
     const periodeModus = data.enkeltdagEllerPeriode === 'PERIODE';
     const ferie = periodeModus ? data.ferieuttakIPerioden : undefined;
@@ -163,23 +162,9 @@ export const toKursFormValues = (data?: KursSøknadsdata): KursFormValues => {
                 : YesOrNo.NO
             : YesOrNo.UNANSWERED,
         utenlandsoppholdIPerioden: utenlandsopphold?.skalOppholdeSegIUtlandetIPerioden
-            ? utenlandsopphold.utenlandsopphold.map((opphold) => ({ ...opphold }))
+            ? utenlandsopphold.utenlandsopphold.map((opphold) => ({ ...opphold, id: crypto.randomUUID() }))
             : [],
     };
-};
-
-const initialKursValues: KursFormValues = {
-    kursholder: '',
-    modus: undefined,
-    kursperioder: [{}],
-    kursdager: [{}],
-    reiserUtenforKursdager: YesOrNo.UNANSWERED,
-    reisedager: [],
-    reisedagerBeskrivelse: '',
-    skalTaUtFerieIPerioden: YesOrNo.UNANSWERED,
-    ferieuttak: [],
-    skalOppholdeSegIUtlandetIPerioden: YesOrNo.UNANSWERED,
-    utenlandsoppholdIPerioden: [],
 };
 
 export const cleanupKursFormValues = (values: KursFormValues): KursFormValues => {
@@ -197,28 +182,41 @@ export const cleanupKursFormValues = (values: KursFormValues): KursFormValues =>
         };
     }
     if (values.modus === 'PERIODE') {
-        return { ...values, kursdager: [{}] };
+        return {
+            ...values,
+            kursdager: [{}],
+            reisedager: values.reiserUtenforKursdager === YesOrNo.YES ? values.reisedager : [],
+            reisedagerBeskrivelse: values.reiserUtenforKursdager === YesOrNo.YES ? values.reisedagerBeskrivelse : '',
+            ferieuttak: values.skalTaUtFerieIPerioden === YesOrNo.YES ? values.ferieuttak : [],
+            utenlandsoppholdIPerioden:
+                values.skalOppholdeSegIUtlandetIPerioden === YesOrNo.YES ? values.utenlandsoppholdIPerioden : [],
+        };
     }
     return values;
 };
 
+export const fromKursDraft = (draft: Partial<KursFormValues>): KursFormValues => ({
+    ...structuredClone(initialKursFormValues),
+    ...draft,
+    utenlandsoppholdIPerioden: (draft.utenlandsoppholdIPerioden ?? []).map((opphold) => ({
+        ...opphold,
+        id: opphold.id ?? crypto.randomUUID(),
+    })),
+});
+
 const toId = (id?: string): string => id || crypto.randomUUID();
 
 export const toKursSøknadsdata = (values: KursFormValues): KursSøknadsdata | undefined => {
-    const cleaned = cleanupKursFormValues(values);
-    const kursholder = cleaned.kursholder;
-    if (kursholder.trim().length < 2 || kursholder.length > 100 || !cleaned.modus) {
+    if (!values.modus) {
         return undefined;
     }
+    const kursholder = values.kursholder;
 
-    if (cleaned.modus === 'ENKELTDAG') {
-        const kursdager = cleaned.kursdager
+    if (values.modus === 'ENKELTDAG') {
+        const kursdager = values.kursdager
             .filter((dag): dag is Partial<Kursdag> & { dato: string } => Boolean(dag.dato))
             .map((dag) => ({ id: toId(dag.id), dato: dag.dato }))
             .sort((a, b) => a.dato.localeCompare(b.dato));
-        if (validateKursdager(kursdager)) {
-            return undefined;
-        }
         const søknadsdatoer = kursdager.map(({ dato }) => dato);
         return {
             enkeltdagEllerPeriode: 'ENKELTDAG',
@@ -231,7 +229,7 @@ export const toKursSøknadsdata = (values: KursFormValues): KursSøknadsdata | u
         };
     }
 
-    const kursperioder = cleaned.kursperioder
+    const kursperioder = values.kursperioder
         .filter((periode): periode is Partial<Kursperiode> & { fraOgMed: string; tilOgMed: string } =>
             Boolean(periode.fraOgMed && periode.tilOgMed),
         )
@@ -241,61 +239,43 @@ export const toKursSøknadsdata = (values: KursFormValues): KursSøknadsdata | u
             tilOgMed: periode.tilOgMed,
         }))
         .sort((a, b) => a.fraOgMed.localeCompare(b.fraOgMed));
-    if (validateKursperioder(kursperioder)) {
-        return undefined;
-    }
-
     let reisedager: KursSøknadsdata['reisedager'] = { reiserUtenforKursdager: false };
-    if (cleaned.reiserUtenforKursdager === YesOrNo.YES) {
-        const validText = /^[\p{L}\p{N}\p{P}\p{Zs}\n\r$=]+$/u.test(cleaned.reisedagerBeskrivelse);
-        if (
-            cleaned.reisedagerBeskrivelse.trim().length < 5 ||
-            cleaned.reisedagerBeskrivelse.length > 250 ||
-            !validText ||
-            cleaned.reisedagerBeskrivelse.includes('@') ||
-            validateEnkeltdatoer(cleaned.reisedager, kursperioder)
-        ) {
-            return undefined;
-        }
+    if (values.reiserUtenforKursdager === YesOrNo.YES) {
         reisedager = {
             reiserUtenforKursdager: true,
-            reisedager: cleaned.reisedager.map((dag) => ({ ...dag })),
-            reisedagerBeskrivelse: cleaned.reisedagerBeskrivelse,
+            reisedager: values.reisedager.map((dag) => ({ ...dag })),
+            reisedagerBeskrivelse: values.reisedagerBeskrivelse,
         };
     }
 
     const ferieuttakIPerioden =
-        cleaned.skalTaUtFerieIPerioden === YesOrNo.YES
-            ? cleaned.ferieuttak.length > 0 && !validateDateRangesWithinKursperioder(cleaned.ferieuttak, kursperioder)
-                ? {
-                      type: 'skalTaUtFerie' as const,
-                      skalTaUtFerieIPerioden: true as const,
-                      ferieuttak: cleaned.ferieuttak.map((uttak) => ({ ...uttak })),
-                  }
-                : undefined
-            : cleaned.skalTaUtFerieIPerioden === YesOrNo.NO
+        values.skalTaUtFerieIPerioden === YesOrNo.YES
+            ? {
+                  type: 'skalTaUtFerie' as const,
+                  skalTaUtFerieIPerioden: true as const,
+                  ferieuttak: values.ferieuttak.map((uttak) => ({ ...uttak })),
+              }
+            : values.skalTaUtFerieIPerioden === YesOrNo.NO
               ? { type: 'skalIkkeTaUtFerie' as const, skalTaUtFerieIPerioden: false as const }
               : undefined;
-    if (cleaned.skalTaUtFerieIPerioden === YesOrNo.YES && !ferieuttakIPerioden) {
-        return undefined;
-    }
 
     const utenlandsoppholdIPerioden =
-        cleaned.skalOppholdeSegIUtlandetIPerioden === YesOrNo.YES
-            ? cleaned.utenlandsoppholdIPerioden.length > 0 &&
-              !validateDateRangesWithinKursperioder(cleaned.utenlandsoppholdIPerioden, kursperioder)
-                ? {
-                      type: 'harUtenlandsopphold' as const,
-                      skalOppholdeSegIUtlandetIPerioden: true as const,
-                      utenlandsopphold: cleaned.utenlandsoppholdIPerioden.map((opphold) => ({ ...opphold })),
-                  }
-                : undefined
-            : cleaned.skalOppholdeSegIUtlandetIPerioden === YesOrNo.NO
+        values.skalOppholdeSegIUtlandetIPerioden === YesOrNo.YES
+            ? {
+                  type: 'harUtenlandsopphold' as const,
+                  skalOppholdeSegIUtlandetIPerioden: true as const,
+                  utenlandsopphold: values.utenlandsoppholdIPerioden.map(
+                      ({ fraOgMed, tilOgMed, landkode, landnavn }) => ({
+                          fraOgMed,
+                          tilOgMed,
+                          landkode,
+                          landnavn,
+                      }),
+                  ),
+              }
+            : values.skalOppholdeSegIUtlandetIPerioden === YesOrNo.NO
               ? { type: 'harIkkeUtenlandsopphold' as const, skalOppholdeSegIUtlandetIPerioden: false as const }
               : undefined;
-    if (cleaned.skalOppholdeSegIUtlandetIPerioden === YesOrNo.YES && !utenlandsoppholdIPerioden) {
-        return undefined;
-    }
 
     return {
         enkeltdagEllerPeriode: 'PERIODE',

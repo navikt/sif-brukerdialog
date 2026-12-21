@@ -1,6 +1,6 @@
 import { FormSummary, HStack, List } from '@navikt/ds-react';
 import { FritekstSvar, JaNeiSvar } from '@sif/soknad-ui/components';
-import { dateFormatter, dateRangeFormatter, type ISODate } from '@sif/utils';
+import { capsFirstCharacter, dateFormatter, dateRangeFormatter, type ISODate } from '@sif/utils';
 
 import type { KursSøknadsdata } from '../../../types/Soknadsdata';
 import { SøknadStepId } from '../../../types/SoknadStepId';
@@ -75,7 +75,7 @@ export const KursOppsummering = ({ kurs }: { kurs: KursSøknadsdata }) => {
                                         <List>
                                             {kurs.reisedager.reisedager.map(({ id, dato }) => (
                                                 <List.Item key={id}>
-                                                    {dateFormatter.full(dato as ISODate, locale)}
+                                                    {capsFirstCharacter(dateFormatter.full(dato as ISODate, locale))}
                                                 </List.Item>
                                             ))}
                                         </List>
@@ -111,14 +111,8 @@ export const KursOppsummering = ({ kurs }: { kurs: KursSøknadsdata }) => {
                                                 {kurs.ferieuttakIPerioden.ferieuttak.map(
                                                     ({ id, fraOgMed, tilOgMed }) => (
                                                         <List.Item key={id}>
-                                                            {dateRangeFormatter.getDateRangeText(
-                                                                {
-                                                                    from: fraOgMed as ISODate,
-                                                                    to: tilOgMed as ISODate,
-                                                                },
-                                                                locale,
-                                                                { compact: false },
-                                                            )}
+                                                            {dateFormatter.full(fraOgMed as ISODate, locale)} -{' '}
+                                                            {dateFormatter.full(tilOgMed as ISODate, locale)}
                                                         </List.Item>
                                                     ),
                                                 )}
@@ -154,17 +148,8 @@ export const KursOppsummering = ({ kurs }: { kurs: KursSøknadsdata }) => {
                                                         <List.Item key={`${landkode}-${fraOgMed}`}>
                                                             <HStack gap="space-8">
                                                                 <span>
-                                                                    {dateRangeFormatter.getDateRangeText(
-                                                                        {
-                                                                            from: fraOgMed as ISODate,
-                                                                            to: tilOgMed as ISODate,
-                                                                        },
-                                                                        locale,
-                                                                        {
-                                                                            compact: false,
-                                                                        },
-                                                                    )}
-                                                                    :
+                                                                    {dateFormatter.full(fraOgMed as ISODate, locale)} -{' '}
+                                                                    {dateFormatter.full(tilOgMed as ISODate, locale)}:
                                                                 </span>
                                                                 <span>{landnavn}</span>
                                                             </HStack>
