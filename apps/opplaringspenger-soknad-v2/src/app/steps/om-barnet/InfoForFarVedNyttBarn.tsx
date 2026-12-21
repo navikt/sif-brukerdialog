@@ -1,14 +1,13 @@
+import { AppText, useAppIntl } from '@app/i18n';
 import { BodyLong, Link, ReadMore } from '@navikt/ds-react';
 
-import { OmBarnetText, useOmBarnetIntl } from './i18n';
-
 export const InfoForFarVedNyttBarn = () => {
-    const { text } = useOmBarnetIntl();
+    const { text } = useAppIntl();
 
     return (
         <ReadMore header={text('omBarnetSteg.infoForFarVedNyttBarn.tittel')}>
             <BodyLong spacing>
-                <OmBarnetText
+                <AppText
                     id="omBarnetSteg.infoForFarVedNyttBarn.info.1"
                     values={{
                         Lenke: (children) => (
@@ -20,7 +19,7 @@ export const InfoForFarVedNyttBarn = () => {
                 />
             </BodyLong>
             <BodyLong>
-                <OmBarnetText id="omBarnetSteg.infoForFarVedNyttBarn.info.2" />
+                <AppText id="omBarnetSteg.infoForFarVedNyttBarn.info.2" />
             </BodyLong>
         </ReadMore>
     );

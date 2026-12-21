@@ -52,6 +52,8 @@ export const omBarnetStegMessages_nb = {
         'Barnets fødselsdato er ugyldig. Gyldig format er dd.mm.åååå.',
     'omBarnetForm.validation.barnetsFødselsdato.dateIsAfterMax':
         'Fødselsdato kan ikke være etter dagens dato. Skriv inn eller velg dato fra datovelgeren.',
+    'omBarnetForm.validation.barnetsFødselsdato.dateIsBeforeMin':
+        'Fødselsdato kan ikke være før {minDato}. Skriv inn eller velg dato fra datovelgeren.',
     'omBarnetForm.validation.barnetsNavn.stringHasNoValue': 'Skriv inn barnets navn.',
     'omBarnetForm.validation.barnetsNavn.stringIsTooLong': 'Navnet på barnet kan ikke inneholde flere enn {maks} tegn.',
     'omBarnetForm.validation.årsakManglerIdentitetsnummer.noValue':

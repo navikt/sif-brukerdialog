@@ -54,7 +54,14 @@ describe('Om barnet mapping', () => {
     });
 
     it('mapper et annet barn med fødselsnummer og fødselsdato', () => {
-        const søknadsdata = toOmBarnetSøknadsdata(annetBarn, [registrertBarn]);
+        const søknadsdata = toOmBarnetSøknadsdata(
+            {
+                ...annetBarn,
+                årsakManglerIdentitetsnummer: 'BARNET_BOR_I_UTLANDET',
+                fødselsattest: [toUploadedFile(fødselsattest)],
+            },
+            [registrertBarn],
+        );
 
         expect(søknadsdata).toEqual({
             type: 'annetBarn',
@@ -70,6 +77,8 @@ describe('Om barnet mapping', () => {
             barnetsFødselsnummer: '12345678901',
             barnetsFødselsdato: '2020-01-01',
         });
+        expect(toOmBarnetFormValues(søknadsdata)).not.toHaveProperty('årsakManglerIdentitetsnummer');
+        expect(toOmBarnetFormValues(søknadsdata)).not.toHaveProperty('fødselsattest');
     });
 
     it('mapper barn uten fødselsnummer med relasjonsbeskrivelse og ferdig opplastede fødselsattester', () => {

@@ -1,4 +1,5 @@
 import { useAppContext } from '@app/context/AppContext';
+import { AppText, useAppIntl } from '@app/i18n';
 import type { OmBarnetSøknadsdata, RelasjonTilBarnet } from '@app/types/Soknadsdata';
 import { SøknadStepId } from '@app/types/SoknadStepId';
 import { BodyLong, ReadMore } from '@navikt/ds-react';
@@ -7,7 +8,7 @@ import { createSifFormComponents, useSifValidate } from '@sif/rhf';
 import { SøknadStep, SøknadStepForm, useSøknadStepForm } from '@sif/soknad-app';
 import { VelgRegistrertBarnPanel } from '@sif/soknad-forms';
 import { FormLayout, SifInfoCard } from '@sif/soknad-ui/components';
-import { getDagensDatoIOslo, type ISODate } from '@sif/utils';
+import { dateFormatter, getDagensDatoIOslo, type ISODate } from '@sif/utils';
 import {
     getFødselsnummerValidator,
     getISODateValidator,
@@ -17,7 +18,6 @@ import {
 import { useEffect, useRef } from 'react';
 
 import { FødselsattestPart } from './FødselsattestPart';
-import { OmBarnetText, useOmBarnetIntl } from './i18n';
 import { InfoForFarVedNyttBarn } from './InfoForFarVedNyttBarn';
 import { getBarnetsAlder, toOmBarnetFormValues, toOmBarnetSøknadsdata } from './omBarnetStegUtils';
 import { ANNET_BARN, type OmBarnetFormValues } from './types';
@@ -34,7 +34,7 @@ const getMinFødselsdato = (): ISODate => {
 };
 
 export const OmBarnetSteg = () => {
-    const { text } = useOmBarnetIntl();
+    const { text, locale } = useAppIntl();
     const { validateField } = useSifValidate('omBarnetForm');
     const { registrerteBarn, søker } = useAppContext();
     const { methods, onSubmit, defaultValues } = useSøknadStepForm<OmBarnetSøknadsdata, OmBarnetFormValues>({
@@ -85,7 +85,6 @@ export const OmBarnetSteg = () => {
             methods.resetField('barnetsFødselsnummer');
         } else {
             methods.resetField('årsakManglerIdentitetsnummer');
-            methods.resetField('barnetsFødselsdato');
         }
         tidligereBarnetHarIkkeFnr.current = barnetHarIkkeFnr;
     }, [barnetHarIkkeFnr, methods]);
@@ -114,13 +113,14 @@ export const OmBarnetSteg = () => {
                         min: minFødselsdato,
                         max: dagensDato,
                     }),
+                    { minDato: dateFormatter.compact(minFødselsdato, locale) },
                 )}
             />
 
             {barnErOver20År && (
                 <FormLayout.QuestionRelatedMessage>
                     <SifInfoCard>
-                        <OmBarnetText id="omBarnetSteg.varsel20år" />
+                        <AppText id="omBarnetSteg.varsel20år" />
                     </SifInfoCard>
                 </FormLayout.QuestionRelatedMessage>
             )}
@@ -149,7 +149,7 @@ export const OmBarnetSteg = () => {
 
             <FormLayout.QuestionBleedTop>
                 <Checkbox name="barnetHarIkkeFnr">
-                    <OmBarnetText id="omBarnetSteg.spørsmål.barnetHarIkkeFnr" />
+                    <AppText id="omBarnetSteg.spørsmål.barnetHarIkkeFnr" />
                 </Checkbox>
             </FormLayout.QuestionBleedTop>
 
@@ -197,7 +197,7 @@ export const OmBarnetSteg = () => {
                     description={
                         <>
                             <BodyLong>
-                                <OmBarnetText id="omBarnetSteg.relasjonAnnet.tekst" />
+                                <AppText id="omBarnetSteg.relasjonAnnet.tekst" />
                             </BodyLong>
                             <ReadMoreDescription />
                         </>
@@ -221,7 +221,7 @@ export const OmBarnetSteg = () => {
                     title={text('omBarnetSteg.fødselsattest.tittel')}
                     titleLevel={harRegistrerteBarn ? '3' : '2'}>
                     <BodyLong spacing>
-                        <OmBarnetText id="omBarnetSteg.fødselsattest.info" />
+                        <AppText id="omBarnetSteg.fødselsattest.info" />
                     </BodyLong>
                     <FødselsattestPart
                         initialFiles={defaultValues.fødselsattest}
@@ -270,15 +270,15 @@ export const OmBarnetSteg = () => {
 };
 
 const ReadMoreDescription = () => {
-    const { text } = useOmBarnetIntl();
+    const { text } = useAppIntl();
 
     return (
         <ReadMore header={text('omBarnetSteg.relasjonAnnet.info.tittel')}>
             <BodyLong>
-                <OmBarnetText id="omBarnetSteg.relasjonAnnet.info.hjelpetekst.1" />
+                <AppText id="omBarnetSteg.relasjonAnnet.info.hjelpetekst.1" />
             </BodyLong>
             <BodyLong spacing>
-                <OmBarnetText id="omBarnetSteg.relasjonAnnet.info.hjelpetekst.2" />
+                <AppText id="omBarnetSteg.relasjonAnnet.info.hjelpetekst.2" />
             </BodyLong>
         </ReadMore>
     );

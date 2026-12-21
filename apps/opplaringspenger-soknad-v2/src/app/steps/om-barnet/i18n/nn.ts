@@ -54,6 +54,8 @@ export const omBarnetStegMessages_nn: Record<keyof typeof omBarnetStegMessages_n
         'Fødselsdato til barnet er ugyldig. Gyldig format er dd.mm.åååå.',
     'omBarnetForm.validation.barnetsFødselsdato.dateIsAfterMax':
         'Fødselsdato kan ikkje vere etter dagens dato. Skriv inn eller vel dato frå datoveljar.',
+    'omBarnetForm.validation.barnetsFødselsdato.dateIsBeforeMin':
+        'Fødselsdato kan ikkje vere før {minDato}. Skriv inn eller vel dato frå datoveljar.',
     'omBarnetForm.validation.barnetsNavn.stringHasNoValue': 'Skriv inn namn til barnet.',
     'omBarnetForm.validation.barnetsNavn.stringIsTooLong':
         'Namnet til barnet kan ikkje innehalde meir enn {maks} teikn.',

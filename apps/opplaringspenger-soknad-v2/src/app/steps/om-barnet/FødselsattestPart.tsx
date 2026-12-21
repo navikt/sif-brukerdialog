@@ -1,3 +1,4 @@
+import { useAppIntl } from '@app/i18n';
 import { getLenker } from '@app/lenker';
 import type { Søknadsdata } from '@app/types/Soknadsdata';
 import { SøknadStepId } from '@app/types/SoknadStepId';
@@ -6,9 +7,7 @@ import { type UploadedFile, useSifValidate } from '@sif/rhf';
 import { useMellomlagring, useSøknadsdata } from '@sif/soknad-app';
 import { toUploadedFile, VedleggPanel } from '@sif/soknad-forms';
 import { getVedleggValidator } from '@sif/validation';
-import { useIntl } from 'react-intl';
 
-import { useOmBarnetIntl } from './i18n';
 import type { OmBarnetFormValues } from './types';
 
 interface Props {
@@ -17,10 +16,9 @@ interface Props {
 }
 
 export const FødselsattestPart = ({ initialFiles = [], headingLevel }: Props) => {
-    const { text } = useOmBarnetIntl();
+    const { text, locale } = useAppIntl();
     const { validateField } = useSifValidate('omBarnetForm');
     const { lagre } = useMellomlagring();
-    const { locale } = useIntl();
     const søknadsdata = useSøknadsdata<Søknadsdata>();
     const andreVedlegg = (søknadsdata[SøknadStepId.LEGEERKLÆRING]?.vedlegg ?? []).map(toUploadedFile);
     const { data: manglendeVedleggIder } = useManglendeVedlegg(
