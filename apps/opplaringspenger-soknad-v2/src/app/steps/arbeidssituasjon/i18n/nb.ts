@@ -10,6 +10,10 @@ export const arbeidssituasjonStegMessages_nb = {
     'steg.arbeidssituasjon.veileder.manglerDetArbeidsgiver':
         'Hvis du i noen av dagene du søker for er, eller var, ansatt hos en arbeidsgiver som ikke vises her, må du be arbeidsgiveren om å sende en ny A-melding. Det gjør de enten via eget lønns- og personalsystem, eller via Altinn.',
     'steg.arbeidssituasjon.frilanser.tittel': 'Frilans',
+    'arbeidssituasjonFrilanser.frilanserPart.tittel': 'Om deg som frilanser',
+    'frilansoppdragListe.oppdrag': 'Periode: {kurs}',
+    'frilansoppdragListe.kurs.avsluttet': 'fra {fra} til {til}',
+    'frilansoppdragListe.kurs.pågående': 'fra {fra} - pågående',
     'frilansoppdragInfo.tittel': 'Registrerte frilansoppdrag i perioden:',
     'frilansoppdragInfo.tekst':
         'Dette er frilansoppdrag registrert i AA-registeret i perioden du søker om opplæringspenger. Hvis informasjonen ikke stemmer, må du ta kontakt med oppdragsgiver og be de oppdatere informasjonen i AA-registeret.',
@@ -58,7 +62,6 @@ export const arbeidssituasjonStegMessages_nb = {
     'arbeidsforhold.part.hosArbeidsgiver': 'hos {navn}',
     'arbeidsforhold.part.som.FRILANSER': 'som frilanser',
     'arbeidsforhold.part.som.SELVSTENDIG': 'som selvstendig næringsdrivende',
-    'arbeidsforhold.timer.suffix': 'timer per uke',
     'arbeidsforhold.normalTimer.info.tittel': 'Jobber du turnus, varierende eller mottar ytelse?',
     'arbeidsforhold.ansatt.normalTimer.info':
         'Hvis du er usikker på hvor mange timer du jobber per uke, finner du som regel svaret i arbeidskontrakten din. Du kan også høre med arbeidsgiveren din.',
@@ -128,7 +131,7 @@ export const arbeidssituasjonStegMessages_nb = {
     'sn.arbeidsforhold.spm':
         'Hvor mange timer jobber du normalt per uke som selvstendig næringsdrivende når du ikke har fravær?',
     'arbeidssituasjonForm.validation.arbeidsforhold.erAnsatt.yesOrNoIsUnanswered':
-        'Du må svare på på om du er ansatt hos {navn} i perioden du søker opplæringspenger.',
+        'Du må svare på om du er ansatt hos {navn} i perioden du søker opplæringspenger.',
     'arbeidssituasjonForm.validation.arbeidsforhold.jobberNormaltTimer.numberHasNoValue':
         'Du må oppgi hvor mange timer du {jobber} {hvor} i perioden, når du ikke har fravær.',
     'arbeidssituasjonForm.validation.arbeidsforhold.jobberNormaltTimer.numberHasInvalidFormat':
@@ -138,9 +141,9 @@ export const arbeidssituasjonStegMessages_nb = {
     'arbeidssituasjonForm.validation.arbeidsforhold.jobberNormaltTimer.numberIsTooLarge':
         'Antall timer du {jobber} per uke {hvor} kan ikke være mer enn {max}.',
     'arbeidssituasjonForm.validation.frilans.harHattInntektSomFrilanser.yesOrNoIsUnanswered':
-        'Du må svare på på om du er frilanser i perioden du søker for.',
+        'Du må svare på om du er frilanser i perioden du søker for.',
     'arbeidssituasjonForm.validation.frilans.jobberFortsattSomFrilans.yesOrNoIsUnanswered':
-        'Du må svare på på om du fortsatt jobber som frilanser.',
+        'Du må svare på om du fortsatt jobber som frilanser.',
     'arbeidssituasjonForm.validation.frilans.startdato.dateHasNoValue':
         'Du må oppgi hvilken dato du startet som frilanser. Skriv inn eller velg dato fra kalenderen.',
     'arbeidssituasjonForm.validation.frilans.startdato.dateHasInvalidFormat':
@@ -160,22 +163,22 @@ export const arbeidssituasjonStegMessages_nb = {
     'arbeidssituasjonForm.validation.frilans.sluttdato.sluttetFørSøknadsperiode':
         'Du har oppgitt at du sluttet som frilanser før perioden du søker for. Hvis dette stemmer, kan du svare "Nei" på spørsmålet om du var frilanser i perioden du søker for.',
     'arbeidssituasjonForm.validation.selvstendig.harHattInntektSomSN.yesOrNoIsUnanswered':
-        'Du må svare på på om du er selvstendig næringsdrivende i perioden du søker for.',
+        'Du må svare på om du er selvstendig næringsdrivende i perioden du søker for.',
     'arbeidssituasjonForm.validation.selvstendig.harFlereVirksomheter.yesOrNoIsUnanswered':
-        'Du må svare på på om du har flere enn én virksomhet som er aktiv.',
+        'Du må svare på om du har flere enn én virksomhet som er aktiv.',
     'arbeidssituasjonForm.validation.selvstendig.virksomhet.noValue':
         'Du må oppgi informasjon om virksomheten din som selvstendig næringsdrivende.',
     'arbeidssituasjonForm.validation.selvstendig.virksomhet.sluttetFørSøknadsperiode':
-        'Du har oppgitt at du sluttet som selvstendig næringsdrivende før perioden du søker for. Hvis dette stemmer,  svarer du "Nei" på spørsmålet om du var selvstendig næringsdrivende i perioden du søker for.',
+        'Du har oppgitt at du sluttet som selvstendig næringsdrivende før perioden du søker for. Hvis dette stemmer, svarer du "Nei" på spørsmålet om du var selvstendig næringsdrivende i perioden du søker for.',
     'arbeidssituasjonForm.validation.selvstendig.virksomhet.startetEtterSøknadsperiode':
-        'Du har oppgitt at du startet som selvstendig næringsdrivende etter perioden du søker for. Hvis dette stemmer,  svarer du "Nei" på spørsmålet om du var selvstendig næringsdrivende i perioden du søker for.',
+        'Du har oppgitt at du startet som selvstendig næringsdrivende etter perioden du søker for. Hvis dette stemmer, svarer du "Nei" på spørsmålet om du var selvstendig næringsdrivende i perioden du søker for.',
     'arbeidssituasjonForm.validation.harOpptjeningUtland.yesOrNoIsUnanswered':
-        'Du må svare på på om du har jobbet som arbeidstaker eller frilanser i et annet EØS-land i løpet av de 3 siste månedene før første dag med opplæringspenger.',
+        'Du må svare på om du har jobbet som arbeidstaker eller frilanser i et annet EØS-land i løpet av de 3 siste månedene før første dag med opplæringspenger.',
     'arbeidssituasjonForm.validation.opptjeningUtland.listIsEmpty': 'Du må legge til jobb i et annet EØS-land.',
     'arbeidssituasjonForm.validation.harUtenlandskNæring.yesOrNoIsUnanswered':
-        'Du må svare på på om du har jobbet som selvstendig næringsdrivende i et annet EØS-land i løpet av de 3 siste årene før perioden du søker om.',
+        'Du må svare på om du har jobbet som selvstendig næringsdrivende i et annet EØS-land i løpet av de 3 siste årene før perioden du søker om.',
     'arbeidssituasjonForm.validation.utenlandskNæring.listIsEmpty':
         'Du må legge til næringsvirksomhet i et annet EØS-land.',
     'arbeidssituasjonForm.validation.harVærtEllerErVernepliktig.yesOrNoIsUnanswered':
-        'Du må svare på på om du utøvde verneplikt på tidspunktet du søker opplæringspenger fra.',
+        'Du må svare på om du utøvde verneplikt på tidspunktet du søker opplæringspenger fra.',
 } as const;

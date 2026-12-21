@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
+import { skalViseArbeidstid } from '../../steps/arbeidstid/arbeidstidStegUtils';
 import { ArbeidsgiverType, type ArbeidssituasjonSøknadsdata, type Søknadsdata } from '../../types/Soknadsdata';
 import { SøknadStepId } from '../../types/SoknadStepId';
-import { skalViseArbeidstid, søknadStepOrder } from '../soknadStepConfig';
+import { erArbeidstidKomplett, søknadStepOrder } from '../soknadStepConfig';
 
 const ingenArbeid: ArbeidssituasjonSøknadsdata = {
     frilans: { type: 'erIkkeFrilanser', erFrilanser: false },
@@ -68,5 +69,31 @@ describe('søknadStepConfig', () => {
             },
         };
         expect(skalViseArbeidstid(søknadsdata)).toBe(true);
+    });
+
+    it('krever arbeidstid for en ny aktiv arbeidsgiver', () => {
+        const søknadsdata: Søknadsdata = {
+            [SøknadStepId.ARBEIDSSITUASJON]: {
+                ...ingenArbeid,
+                arbeidsgivere: {
+                    nyArbeidsgiver: {
+                        type: 'pågående',
+                        erAnsattISøknadsperiode: true,
+                        jobberNormaltTimer: 37.5,
+                        arbeidsgiver: {
+                            id: 'nyArbeidsgiver',
+                            type: ArbeidsgiverType.ORGANISASJON,
+                            navn: 'Ny arbeidsgiver',
+                            organisasjonsnummer: '987654321',
+                        },
+                    },
+                },
+            },
+            [SøknadStepId.ARBEIDSTID]: {
+                arbeidsgivere: {},
+            },
+        };
+
+        expect(erArbeidstidKomplett(søknadsdata)).toBe(false);
     });
 });

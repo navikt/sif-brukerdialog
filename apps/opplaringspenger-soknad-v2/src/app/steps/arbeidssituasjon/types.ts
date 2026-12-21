@@ -1,4 +1,4 @@
-import type { Arbeidsgiver, OpptjeningUtland, UtenlandskNæring } from '@app/types/Soknadsdata';
+import type { Arbeidsgiver } from '@app/types/Soknadsdata';
 import type { YesOrNo } from '@sif/rhf';
 import type {
     OpptjeningUtland as OpptjeningUtlandForm,
@@ -42,6 +42,3 @@ export interface ArbeidssituasjonFormValues {
     harUtenlandskNæring?: YesOrNo;
     utenlandskNæring?: UtenlandskNæringForm[];
 }
-
-export type OpptjeningUtlandSøknadsdata = OpptjeningUtland;
-export type UtenlandskNæringSøknadsdata = UtenlandskNæring;

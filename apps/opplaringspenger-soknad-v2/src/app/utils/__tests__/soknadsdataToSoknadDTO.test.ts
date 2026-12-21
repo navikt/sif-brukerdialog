@@ -142,7 +142,6 @@ describe('søknadsdataToSøknadDTO', () => {
                         },
                     ],
                 },
-                vernepliktig: { type: 'harVærtEllerErVernepliktigYes' },
             },
             [SøknadStepId.ARBEIDSTID]: {
                 arbeidsgivere: {

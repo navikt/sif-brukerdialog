@@ -12,6 +12,10 @@ export const arbeidssituasjonStegMessages_nn: Record<keyof typeof arbeidssituasj
     'steg.arbeidssituasjon.veileder.manglerDetArbeidsgiver':
         'Dersom du i nokre av dagane du søkjer for er, eller var, tilsett hos ein arbeidsgivar som ikkje visast her, må du be arbeidsgivaren om å sende ei ny A-melding. Det gjer dei anten via sitt eige lønns- og personalsystem eller via Altinn.',
     'steg.arbeidssituasjon.frilanser.tittel': 'Frilans',
+    'arbeidssituasjonFrilanser.frilanserPart.tittel': 'Om deg som frilanser',
+    'frilansoppdragListe.oppdrag': 'Periode: {kurs}',
+    'frilansoppdragListe.kurs.avsluttet': 'frå {fra} til {til}',
+    'frilansoppdragListe.kurs.pågående': 'frå {fra} - pågåande',
     'frilansoppdragInfo.tittel': 'Registrerte frilansoppdrag i perioden:',
     'frilansoppdragInfo.tekst':
         'Dette er frilansoppdrag registrerte i AA-registeret i perioden du søkjer om opplæringspengar. Dersom informasjonen ikkje stemmer, må du ta kontakt med oppdragsgivar og be dei oppdatere informasjonen i AA-registeret.',
@@ -60,8 +64,7 @@ export const arbeidssituasjonStegMessages_nn: Record<keyof typeof arbeidssituasj
     'arbeidsforhold.part.hosArbeidsgiver': 'hos {navn}',
     'arbeidsforhold.part.som.FRILANSER': 'som frilanser',
     'arbeidsforhold.part.som.SELVSTENDIG': 'som sjølvstendig næringsdrivande',
-    'arbeidsforhold.timer.suffix': 'timar per veke',
-    'arbeidsforhold.normalTimer.info.tittel': 'Jobbar du turnus, varierande eller mottar yting?',
+    'arbeidsforhold.normalTimer.info.tittel': 'Jobbar du turnus, varierande eller mottar ytelse?',
     'arbeidsforhold.ansatt.normalTimer.info':
         'Om du er usikker på kor mange timar du jobbar per veke, finn du som regel svaret i arbeidskontrakten din. Du kan også høyre med arbeidsgivaren din.',
     'arbeidsforhold.frilanser.normalTimer.info':

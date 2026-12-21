@@ -16,6 +16,24 @@ const arbeidsgivere = {
     privateArbeidsgivere: [],
 };
 
+const arbeidsgivereMedFrilansoppdrag = {
+    ...arbeidsgivere,
+    frilansoppdrag: [
+        {
+            navn: 'HÅRREISENDE FRISØR',
+            organisasjonsnummer: '839942907',
+            ansattFom: '2025-09-16' as ISODate,
+            type: 'Organisasjon',
+        },
+    ],
+};
+
+const arbeidsgivereIngenArbeid = {
+    organisasjoner: [],
+    frilansoppdrag: [],
+    privateArbeidsgivere: [],
+};
+
 const defaultScenarioData: ScenarioData = {
     ...standardProfil,
     arbeidsgivere,
@@ -28,6 +46,14 @@ const scenarioData: Record<ScenarioType, ScenarioData> = {
         ...ingenBarnProfil,
         arbeidsgivere,
         institusjoner,
+    },
+    [ScenarioType.frilansoppdrag]: {
+        ...defaultScenarioData,
+        arbeidsgivere: arbeidsgivereMedFrilansoppdrag,
+    },
+    [ScenarioType.ingenArbeidsgiver]: {
+        ...defaultScenarioData,
+        arbeidsgivere: arbeidsgivereIngenArbeid,
     },
     [ScenarioType.initialDataFeiler]: {
         ...defaultScenarioData,

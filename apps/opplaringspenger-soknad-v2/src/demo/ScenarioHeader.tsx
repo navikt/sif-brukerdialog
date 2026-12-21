@@ -18,6 +18,14 @@ const scenarioGroups: Array<ScenarioSelectorHeaderGroup<ScenarioType>> = [
                 label: 'Uten registrerte barn',
             },
             {
+                value: ScenarioType.frilansoppdrag,
+                label: 'Arbeidsgiver med frilansoppdrag',
+            },
+            {
+                value: ScenarioType.ingenArbeidsgiver,
+                label: 'Uten arbeidsgiver',
+            },
+            {
                 value: ScenarioType.initialDataFeiler,
                 label: 'Feil under oppstarten',
             },

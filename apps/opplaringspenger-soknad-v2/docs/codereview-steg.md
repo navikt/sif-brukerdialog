@@ -12,6 +12,7 @@ Grunnlag
 - Felles rammeverksoppførsel og komponentmønstre skal følge v2. Bruk v1 som grunnlag for faglige regler, innhold, betingede spørsmål og data som sendes inn.
 - Les aktive kallsteder og implementasjoner før du konkluderer. En tekstnøkkel i v1 beviser ikke at teksten brukes.
 - Rapporten docs/kurs-steg-gjennomgang.md i v2-appen beskriver tidligere funn. Bruk dem som kontrollpunkter, ikke som bevis på feil i dette steget.
+- Endringene som er gjort er utført av en modell med dårlig resonnering, slik at det kan være avvik som rett og slett er feil. Brukeropplevelsen skal være som i v1
 
 Kontroller særlig
 

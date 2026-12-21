@@ -4,7 +4,9 @@ import { describe, expect, it } from 'vitest';
 import { ArbeidsgiverType } from '../../../types/Soknadsdata';
 import {
     cleanupArbeidssituasjonFormValues,
+    erFrilanserISøknadsperiode,
     skalViseVerneplikt,
+    toArbeidssituasjonFormValues,
     toArbeidssituasjonSøknadsdata,
 } from '../arbeidssituasjonStegUtils';
 import type { ArbeidssituasjonFormValues } from '../types';
@@ -50,6 +52,22 @@ describe('arbeidssituasjon mapping', () => {
         expect(skalViseVerneplikt({ ...values, frilans: { harHattInntektSomFrilanser: undefined } }, periode)).toBe(
             false,
         );
+        expect(
+            skalViseVerneplikt(
+                {
+                    ...values,
+                    frilans: {},
+                    frilansoppdrag: [
+                        {
+                            id: 'oppdrag',
+                            type: ArbeidsgiverType.FRILANSOPPDRAG,
+                            navn: 'Oppdrag',
+                        },
+                    ],
+                },
+                periode,
+            ),
+        ).toBe(false);
     });
 
     it('sender ikke normalarbeidstid for frilans som sluttet før kursperioden', () => {
@@ -82,6 +100,64 @@ describe('arbeidssituasjon mapping', () => {
             startdato: '2026-01-01',
             jobberFortsattSomFrilans: false,
             sluttdato: '2026-09-01',
+        });
+    });
+
+    it('krever gyldig startdato før normalarbeidstid for pågående frilans vises', () => {
+        expect(
+            erFrilanserISøknadsperiode(
+                periode,
+                {
+                    harHattInntektSomFrilanser: YesOrNo.YES,
+                    jobberFortsattSomFrilans: YesOrNo.YES,
+                },
+                [],
+            ),
+        ).toBe(false);
+    });
+
+    it('gjenopptar desimaltimer og pågående utenlandsk næring', () => {
+        const values = toArbeidssituasjonFormValues({
+            arbeidsgivere: {
+                arbeidsgiver: {
+                    type: 'pågående',
+                    erAnsattISøknadsperiode: true,
+                    jobberNormaltTimer: 7.5,
+                    arbeidsgiver: {
+                        id: 'arbeidsgiver',
+                        type: ArbeidsgiverType.ORGANISASJON,
+                        navn: 'Arbeidsgiver',
+                    },
+                },
+            },
+            frilans: {
+                type: 'pågående',
+                erFrilanser: true,
+                startdato: '2026-01-01',
+                jobberFortsattSomFrilans: true,
+                jobberNormaltTimer: 7.5,
+            },
+            selvstendig: { type: 'erIkkeSN', erSelvstendigNæringsdrivende: false },
+            opptjeningUtland: { type: 'harIkkeOpptjeningUtland' },
+            utenlandskNæring: {
+                type: 'harUtenlandskNæring',
+                utenlandskNæring: [
+                    {
+                        id: 'næring',
+                        navnPåVirksomheten: 'Næringen',
+                        næringstype: 'ANNEN',
+                        land: { landkode: 'SWE', landnavn: 'Sverige' },
+                        fraOgMed: '2025-01-01',
+                    },
+                ],
+            },
+        });
+
+        expect(values.ansatt_arbeidsforhold?.[0].jobberNormaltTimer).toBe('7,5');
+        expect(values.frilans?.jobberNormaltTimer).toBe('7,5');
+        expect(values.utenlandskNæring?.[0]).toMatchObject({
+            erPågående: true,
+            tilOgMed: undefined,
         });
     });
 });

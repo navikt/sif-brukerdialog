@@ -3,6 +3,8 @@ import type { ArbeidsgivereDto, BarnOppslag, Søker } from '@sif/k9-brukerdialog
 export enum ScenarioType {
     default = 'default',
     ingenRegistrerteBarn = 'ingenRegistrerteBarn',
+    frilansoppdrag = 'frilansoppdrag',
+    ingenArbeidsgiver = 'ingenArbeidsgiver',
     initialDataFeiler = 'initialDataFeiler',
     v1Utkast = 'v1Utkast',
 }

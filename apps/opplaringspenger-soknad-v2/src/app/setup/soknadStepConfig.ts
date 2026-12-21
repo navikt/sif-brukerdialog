@@ -1,27 +1,25 @@
 import type { StepDefinition } from '@sif/soknad-app';
 
+import { getArbeidstidAktiviteter, skalViseArbeidstid } from '../steps/arbeidstid/arbeidstidStegUtils';
 import type { Søknadsdata } from '../types/Soknadsdata';
 import { SøknadStepId } from '../types/SoknadStepId';
 
-const skalViseArbeidstid = (data: Søknadsdata) => {
-    const arbeid = data[SøknadStepId.ARBEIDSSITUASJON];
-    if (!arbeid) {
+export const erArbeidstidKomplett = (data: Søknadsdata): boolean => {
+    const arbeidssituasjon = data[SøknadStepId.ARBEIDSSITUASJON];
+    const arbeidstid = data[SøknadStepId.ARBEIDSTID];
+    if (!arbeidssituasjon || !arbeidstid) {
         return false;
     }
-
-    if (arbeid.selvstendig.erSelvstendigNæringsdrivende) {
-        return true;
-    }
-    if (arbeid.frilans.erFrilanser) {
-        if (arbeid.frilans.jobberFortsattSomFrilans) {
-            return true;
+    return getArbeidstidAktiviteter(arbeidssituasjon, data[SøknadStepId.KURS]?.søknadsperiode).every((aktivitet) => {
+        switch (aktivitet.type) {
+            case 'ANSATT':
+                return arbeidstid.arbeidsgivere?.[aktivitet.id] !== undefined;
+            case 'FRILANSER':
+                return arbeidstid.frilans !== undefined;
+            case 'SELVSTENDIG':
+                return arbeidstid.selvstendig !== undefined;
         }
-        const kursStart = data[SøknadStepId.KURS]?.søknadsperiode.fraOgMed;
-        if (kursStart && arbeid.frilans.sluttdato > kursStart) {
-            return true;
-        }
-    }
-    return Object.values(arbeid.arbeidsgivere ?? {}).some((item) => item.erAnsattISøknadsperiode);
+    });
 };
 
 export const søknadStepConfig: Record<SøknadStepId, StepDefinition<Søknadsdata>> = {
@@ -40,7 +38,7 @@ export const søknadStepConfig: Record<SøknadStepId, StepDefinition<Søknadsdat
     [SøknadStepId.ARBEIDSTID]: {
         route: 'arbeidstid',
         isIncluded: skalViseArbeidstid,
-        isCompleted: (data) => data[SøknadStepId.ARBEIDSTID] !== undefined,
+        isCompleted: erArbeidstidKomplett,
     },
     [SøknadStepId.MEDLEMSKAP]: {
         route: 'medlemskap',
@@ -64,5 +62,3 @@ export const søknadStepOrder: SøknadStepId[] = [
     SøknadStepId.LEGEERKLÆRING,
     SøknadStepId.OPPSUMMERING,
 ];
-
-export { skalViseArbeidstid };

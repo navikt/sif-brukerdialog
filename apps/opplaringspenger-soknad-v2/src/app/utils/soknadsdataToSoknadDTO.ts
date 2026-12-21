@@ -7,7 +7,6 @@ import type { SøknadApiData } from '../types/SoknadApiData';
 import {
     type ArbeidIPeriodeSøknadsdata,
     ArbeidIPeriodeType,
-    type ArbeidssituasjonSøknadsdata,
     type OmBarnetSøknadsdata,
     type SelvstendigVirksomhet,
     type Søknadsdata,
@@ -103,26 +102,20 @@ const toArbeidsforhold = (
     arbeidIPeriode: ArbeidIPeriodeSøknadsdata | undefined,
     jobberNormaltTimer: number,
     søknadsdatoer: ISODate[],
-    defaultHeltFravær = false,
 ): opplaeringspenger.ArbeidsforholdOlp | undefined => {
     if (!arbeidIPeriode) {
-        return defaultHeltFravær
-            ? {
-                  jobberNormaltTimer,
-                  arbeidIPeriode: {
-                      jobberIPerioden: 'HELT_FRAVÆR',
-                      enkeltdager: [],
-                      enkeltdagerFravær: søknadsdatoer.map((dato) => ({ dato, tid: 'PT0H0M' })),
-                  },
-              }
-            : undefined;
+        return {
+            jobberNormaltTimer,
+            arbeidIPeriode: {
+                jobberIPerioden: 'HELT_FRAVÆR',
+                enkeltdager: [],
+                enkeltdagerFravær: søknadsdatoer.map((dato) => ({ dato, tid: 'PT0H0M' })),
+            },
+        };
     }
     const mapped = toArbeidIPeriode(arbeidIPeriode, søknadsdatoer, jobberNormaltTimer);
     return mapped ? { arbeidIPeriode: mapped, jobberNormaltTimer } : undefined;
 };
-
-const erFrilansAktiv = (arbeid: ArbeidssituasjonSøknadsdata) =>
-    arbeid.frilans.type === 'pågående' || arbeid.frilans.type === 'sluttetISøknadsperiode';
 
 const toBarn = (barn: OmBarnetSøknadsdata): opplaeringspenger.BarnDetaljer | undefined => {
     if (barn.type === 'registrerteBarn') {
@@ -211,18 +204,13 @@ export const søknadsdataToSøknadDTO = ({
 
     const arbeidsgivere: opplaeringspenger.ArbeidsgiverOlpWritable[] = [];
     for (const [id, forhold] of Object.entries(arbeidData.arbeidsgivere ?? {})) {
-        let arbeidsforhold: opplaeringspenger.ArbeidsforholdOlp | undefined;
-        if (forhold.erAnsattISøknadsperiode) {
-            arbeidsforhold = toArbeidsforhold(
-                arbeidstidData?.arbeidsgivere?.[id]?.arbeidIPeriode,
-                forhold.jobberNormaltTimer,
-                søknadsdatoer,
-            );
-            if (!arbeidsforhold) {
-                return undefined;
-            }
-        } else {
-            arbeidsforhold = toArbeidsforhold(undefined, forhold.jobberNormaltTimer, søknadsdatoer, true);
+        const arbeidsforhold = toArbeidsforhold(
+            forhold.erAnsattISøknadsperiode ? arbeidstidData?.arbeidsgivere?.[id]?.arbeidIPeriode : undefined,
+            forhold.jobberNormaltTimer,
+            søknadsdatoer,
+        );
+        if (!arbeidsforhold) {
+            return undefined;
         }
         arbeidsgivere.push({
             navn: forhold.arbeidsgiver.navn,
@@ -241,10 +229,8 @@ export const søknadsdataToSøknadDTO = ({
         if ('sluttdato' in frilansData && frilansData.sluttdato && !isISODate(frilansData.sluttdato)) {
             return undefined;
         }
-        const arbeidsforhold = erFrilansAktiv(arbeidData)
-            ? toArbeidsforhold(arbeidstidData?.frilans, frilansData.jobberNormaltTimer, søknadsdatoer)
-            : undefined;
-        if (erFrilansAktiv(arbeidData) && !arbeidsforhold) {
+        const arbeidsforhold = toArbeidsforhold(arbeidstidData?.frilans, frilansData.jobberNormaltTimer, søknadsdatoer);
+        if (!arbeidsforhold) {
             return undefined;
         }
         frilans = {
@@ -355,11 +341,6 @@ export const søknadsdataToSøknadDTO = ({
         return undefined;
     }
 
-    const harAktivtArbeidsforhold =
-        Object.values(arbeidData.arbeidsgivere ?? {}).some(({ erAnsattISøknadsperiode }) => erAnsattISøknadsperiode) ||
-        erFrilansAktiv(arbeidData) ||
-        arbeidData.selvstendig.type === 'erSN';
-
     return {
         søkerNorskIdent: søker.fødselsnummer,
         språk,
@@ -392,13 +373,12 @@ export const søknadsdataToSøknadDTO = ({
         arbeidsgivere,
         frilans,
         selvstendigNæringsdrivende,
-        harVærtEllerErVernepliktig: harAktivtArbeidsforhold
-            ? undefined
-            : arbeidData.vernepliktig?.type === 'harVærtEllerErVernepliktigYes'
-              ? true
-              : arbeidData.vernepliktig?.type === 'harVærtEllerErVernepliktigNo'
-                ? false
-                : undefined,
+        harVærtEllerErVernepliktig:
+            arbeidData.vernepliktig?.type === 'harVærtEllerErVernepliktigYes'
+                ? true
+                : arbeidData.vernepliktig?.type === 'harVærtEllerErVernepliktigNo'
+                  ? false
+                  : undefined,
         medlemskap: {
             harBoddIUtlandetSiste12Mnd: medlemskapData.harBoddUtenforNorgeSiste12Mnd,
             skalBoIUtlandetNeste12Mnd: medlemskapData.skalBoUtenforNorgeNeste12Mnd,
