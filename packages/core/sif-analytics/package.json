@@ -18,8 +18,8 @@
         "@sif/config": "workspace:*",
         "@sif/eslint-config": "workspace:*",
         "@types/node": "26.6.12",
-        "@types/react": "19.3.3",
-        "eslint": "10.16.0",
+        "@types/react": "19.3.4",
+        "eslint": "10.17.0",
         "react": "19.3.1",
         "typescript": "6.0.3"
     },
