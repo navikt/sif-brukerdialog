@@ -107,7 +107,7 @@
         "busboy": "1.6.0",
         "eslint": "10.16.0",
         "eslint-plugin-storybook": "11.0.5",
-        "helmet": "8.3.0",
+        "helmet": "9.0.0",
         "msw": "3.0.10",
         "playwright-core": "1.66.0",
         "postcss": "^8.5.34",
