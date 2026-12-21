@@ -105,7 +105,7 @@
         "@types/react-router-dom": "5.3.3",
         "@vitejs/plugin-react": "6.3.1",
         "busboy": "1.6.0",
-        "eslint": "10.16.0",
+        "eslint": "10.17.0",
         "eslint-plugin-storybook": "11.0.5",
         "helmet": "8.3.0",
         "msw": "3.0.10",
