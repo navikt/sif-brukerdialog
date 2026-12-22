@@ -98,7 +98,7 @@ jobs:
 
     trivy:
         needs: [deploy-to-prod]
-        uses: navikt/sif-gha-workflows/.github/workflows/trivy.yml@cb2d8a237714c848b24fc54f1e3368670aa9d072 # main
+        uses: navikt/sif-gha-workflows/.github/workflows/trivy.yml@42c7bd75b326734bd2ec5c31f429960c1f9d9138 # main
         permissions:
             contents: write
             security-events: write
