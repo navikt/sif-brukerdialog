@@ -64,7 +64,7 @@
         "@sif/surveys": "workspace:*",
         "@sif/validation": "workspace:*",
         "@tanstack/react-query": "5.108.8",
-        "axios": "1.22.0",
+        "axios": "1.23.0",
         "classnames": "2.5.1",
         "compression": "1.8.2",
         "cookie-parser": "1.4.7",

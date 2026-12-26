@@ -59,7 +59,7 @@
         "@sif/utils": "workspace:*",
         "@sif/validation": "workspace:*",
         "@tanstack/react-query": "5.108.8",
-        "axios": "1.22.0",
+        "axios": "1.23.0",
         "clsx": "2.1.1",
         "constate": "4.0.0",
         "csp-header": "6.4.0",

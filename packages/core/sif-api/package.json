@@ -30,7 +30,7 @@
         "@sif/ung-deltakelse-opplyser-api-deltaker": "workspace:*",
         "@sif/utils": "workspace:*",
         "@tanstack/react-query": "5.108.8",
-        "axios": "1.22.0",
+        "axios": "1.23.0",
         "dayjs": "1.11.23",
         "uuid": "^14.0.2"
     },

@@ -19,7 +19,7 @@
         "@navikt/sif-common-utils": "workspace:*",
         "@sif/env": "workspace:*",
         "@sif/validation": "workspace:*",
-        "axios": "1.22.0",
+        "axios": "1.23.0",
         "classnames": "2.5.1",
         "dayjs": "1.11.23",
         "react-day-picker": "10.0.3",

@@ -25,7 +25,7 @@
         "@types/express": "5.0.6",
         "@types/morgan": "1.9.10",
         "@types/node": "26.6.12",
-        "axios": "1.22.0",
+        "axios": "1.23.0",
         "esbuild": "0.28.2",
         "prettier": "3.10.3",
         "typescript": "6.0.3",

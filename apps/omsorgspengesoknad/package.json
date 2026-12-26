@@ -51,7 +51,7 @@
         "@sif/hooks": "workspace:*",
         "@sif/surveys": "workspace:*",
         "@sif/validation": "workspace:*",
-        "axios": "1.22.0",
+        "axios": "1.23.0",
         "csp-header": "6.4.0",
         "dayjs": "1.11.23",
         "formik": "2.4.9",

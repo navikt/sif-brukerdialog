@@ -28,7 +28,7 @@
         "@sif/codegen": "workspace:*",
         "@sif/config": "workspace:*",
         "@sif/eslint-config": "workspace:*",
-        "axios": "1.22.0",
+        "axios": "1.23.0",
         "eslint": "10.17.0",
         "postcss": "^8.5.35",
         "prettier": "3.10.3",

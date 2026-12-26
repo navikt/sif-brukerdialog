@@ -43,7 +43,7 @@
         "@sif/env": "workspace:*",
         "@sif/hooks": "workspace:*",
         "@sif/validation": "workspace:*",
-        "axios": "1.22.0",
+        "axios": "1.23.0",
         "classnames": "2.5.1",
         "csp-header": "6.4.0",
         "dayjs": "1.11.23",
