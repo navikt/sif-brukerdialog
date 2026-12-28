@@ -17,9 +17,9 @@ export const medlemskapFormMessages_nn: Record<keyof typeof medlemskapFormMessag
     '@sifSoknadForms.medlemskapForm.hjelp.tittel': 'Kva tyder dette?',
     '@sifSoknadForms.medlemskapForm.summary.header': 'Medlemskap i folketrygda',
     '@sifSoknadForms.medlemskapForm.summary.utlandetSiste12.header':
-        'Har budd i utlandet i dei siste 12 månadane',
+        'Har du budd i utlandet dei siste 12 månadene?',
     '@sifSoknadForms.medlemskapForm.summary.utlandetNeste12.header':
-        'Skal bu i utlandet i dei neste 12 månadane',
+        'Skal du bu i utlandet dei neste 12 månadene?',
     '@sifSoknadForms.medlemskapForm.summary.utlandetSiste12.liste.header':
         'Utanlandsopphald siste 12 månadar',
     '@sifSoknadForms.medlemskapForm.summary.utlandetNeste12.liste.header':

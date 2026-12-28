@@ -12,7 +12,7 @@ Stiforkortelser:
 
 Alle fem funn som krevde retting, er rettet i koden. Typekontroll, ESLint og Vitest passerte etter rettingene. Nettlesertestene gjenstår.
 
-Punktene under «Må avklares» står åpne, blant annet tekstene i medlemskapsoppsummeringen. Gjennomgangen fant ikke tap av opplysninger som inngår i DTO-kontrakten. Rammeverkets konsistenssjekk erstatter `hasInvalidSteps` fra v1.
+Punktene under «Må avklares» står åpne, blant annet datoformatet i medlemskapsoppsummeringen. Gjennomgangen fant ikke tap av opplysninger som inngår i DTO-kontrakten. Rammeverkets konsistenssjekk erstatter `hasInvalidSteps` fra v1.
 
 ### Kjøring av kontroller
 
@@ -49,11 +49,7 @@ Tekster fra rammeverket er tatt med når v1 hadde egne app-tekster på samme ste
 | `ingenFraværConfirmation.heading` | nb, nn | Ingen overskrift | «Fravær» / «Fråvær frå jobb» | Bekreftet. Ny tekst (`steps/arbeidstid/ArbeidstidSteg.tsx:126`). |
 | `legeerklæringSteg.vedleggSomSkalEttersendes.spm` | nn | «Hvilke vedlegg skal du ettersende?» (hardkodet bokmål) | «Kva vedlegg skal du ettersende?» | Bekreftet. Ny nynorsktekst. |
 | `steg.arbeidssituasjon.veileder.manglerDetArbeidsgiver.header` | nn | «Min arbeidsgiver vises ikke» (hardkodet bokmål) | «Arbeidsgivaren min visast ikkje» | Bekreftet. Ny nynorsktekst. |
-| Medlemskap i oppsummeringen, siste 12 måneder | nb | «Har du bodd i utlandet i de siste 12 månedene?» | «Har bodd i utlandet i de siste 12 månedene» | Bekreftet. Nytt etter `d8e775f59` (`F forms/medlemskap/MedlemskapSummary.tsx:48`). |
-| Medlemskap i oppsummeringen, neste 12 måneder | nb | «Skal du bo i utlandet i de neste 12 månedene?» | «Skal bo i utlandet i de neste 12 månedene» | Bekreftet (`MedlemskapSummary.tsx:66`) |
-| Medlemskap i oppsummeringen, siste 12 måneder | nn | «Har du budd i utlandet dei siste 12 månadene?» | «Har budd i utlandet i dei siste 12 månadane» | Bekreftet |
-| Medlemskap i oppsummeringen, neste 12 måneder | nn | «Skal du bu i utlandet dei neste 12 månadene?» | «Skal bu i utlandet i dei neste 12 månadane» | Bekreftet |
-| Medlemskap i oppsummeringen, listeoverskrifter | nn | «Opphald i utlandet siste/neste 12 månader» | «Utanlandsopphald siste/neste 12 månadar» | Bekreftet. nb er lik. |
+| Medlemskap i oppsummeringen, listeoverskrifter | nn | «Opphald i utlandet siste/neste 12 månader» | «Utanlandsopphald siste/neste 12 månadar» | V2 beholder overskriftene fra fellespakken. Bokmål er uendret. |
 | Periode i medlemskapslisten | nb, nn | «1. januar 2021 - 3. februar 2021», land i eget element | «01.01.2021 - 03.02.2021: Sverige» | Bekreftet. Endret format (`MedlemskapSummary.tsx:18-22`). |
 | `steg.kurs.reisedager.utenforSøknadsperioden` | nb, nn | Fantes ikke | «Reisedag er utenfor søknadsperioden» / «Reisedag er ikkje innanfor dagane du søkjer.» | Skjermlesertekst på begge målformer. |
 | `arbeidssituasjonForm.validation.frilans.startdato.dateIsBeforeMin` | nb, nn | Ingen nedre grense | «Datoen kan ikke være før {dato}.» / «Datoen kan ikkje vera før {dato}.» | Feilmeldingen viser tidligste tillatte dato. |
@@ -132,7 +128,7 @@ Feil i v1 som v2 ikke har, til informasjon:
 
 - **`inkluderAlleAnsettelsesperioder: true` sendes ved henting av arbeidsgivere.** v2 sender parameteren (`steps/arbeidssituasjon/ArbeidssituasjonSteg.tsx:37`). v1 sendte bare periode og `frilansoppdrag` (`packages/legacy/sif-common-api/src/api/services/arbeidsgivereService.ts:18`). pleiepenger-sykt-barn-v2 og endringsmelding-pleiepenger sender også `true`. Brukeren kan se flere arbeidsgivere eller ansettelser enn i v1.
 - **Konsistenssjekken i v2 omfatter arbeidstid.** v1 holdt arbeidstid utenfor `invalidSteps`. v2 er strengere og sender brukeren til arbeidstidssteget når kursdatoene endres.
-- **Medlemskap i oppsummeringen bruker rammeverkets tekster og datoformat.** Se tabellen under «Tekstavvik». Avklar om dette godtas som v2-konvensjon.
+- **Datoformatet i medlemskapsoppsummeringen.** Avklar om v2 skal beholde kompakte datoer med land på samme linje. Se eksemplet under «Tekstavvik».
 
 ### Åpne punkter fra stegrapportene
 
@@ -146,6 +142,7 @@ Feil i v1 som v2 ikke har, til informasjon:
 - Når brukeren fjerner avkryssingen for at barnet ikke har fødselsnummer eller D-nummer, setter appen fødselsdatoen og årsaken tilbake til de opprinnelige skjemaverdiene, som i v1.
 - Feltet for kursholder beholder grensen på 100 tegn og egen feilmelding. V1 begrenset feltet til 90 tegn, mens validatoren tillot 100.
 - Lenken til papirskjemaet går til bokmålsadressen på begge målformer, som i v1.
+- Medlemskapsoppsummeringen bruker spørsmålene fra v1 på begge målformer. Tekstene ligger i fellespakken, som beholder listeoverskriftene «Utanlandsopphald siste 12 månadar» og «Utanlandsopphald neste 12 månadar».
 
 ### Andre dokumenterte avvik
 
