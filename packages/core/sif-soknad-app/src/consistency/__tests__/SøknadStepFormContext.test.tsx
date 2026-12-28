@@ -1,9 +1,14 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { useEffect, useState } from 'react';
+import { Controller } from 'react-hook-form';
+import { Link, MemoryRouter, Route, Routes } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
 
 import { SøknadAppContext, SøknadAppContextValue } from '../../context/SøknadAppContext';
 import { useMellomlagring } from '../../hooks/useMellomlagring';
+import { useSøknadStepForm } from '../../hooks/useSøknadStepForm';
+import { useStepNavigation } from '../../hooks/useStepNavigation';
 import { createSøknadAppStore } from '../../store/createSøknadAppStore';
 import { SøknadStepFormProvider, useSøknadStepFormContext } from '../SøknadStepFormContext';
 
@@ -74,7 +79,66 @@ const ClearAndUnmountButton = () => {
     );
 };
 
+const ArbeidstidForm = () => {
+    const { methods } = useSøknadStepForm({
+        stepId: 'arbeidstid',
+        toFormValues: () => ({ fravær: { valg: '', timer: '' } }),
+        toSøknadsdata: (values) => values,
+        formOptions: { shouldUnregister: true },
+    });
+    const { navigateToPreviousStep } = useStepNavigation();
+
+    return (
+        <>
+            <Controller
+                control={methods.control}
+                name="fravær.valg"
+                render={({ field }) => <input aria-label="Fravær" {...field} value={field.value ?? ''} />}
+            />
+            <Controller
+                control={methods.control}
+                name="fravær.timer"
+                render={({ field }) => <input aria-label="Timer" {...field} value={field.value ?? ''} />}
+            />
+            <button onClick={() => navigateToPreviousStep('arbeidstid')}>Forrige steg</button>
+        </>
+    );
+};
+
 describe('SøknadStepFormContext', () => {
+    it('beholder nøstede svar i skjema og mellomlagring etter tilbake og videre', () => {
+        const config = { start: { route: 'start' }, arbeidstid: { route: 'arbeidstid' } };
+        const stepOrder = ['start', 'arbeidstid'];
+        const store = createSøknadAppStore({ config, stepOrder });
+        store.getState().init({ versjon: 1, resumeStepId: 'arbeidstid', søknadsdata: {} });
+
+        render(
+            <QueryClientProvider client={new QueryClient()}>
+                <MemoryRouter initialEntries={['/soknad/arbeidstid']}>
+                    <SøknadStepFormProvider>
+                        <SøknadAppContext.Provider value={{ ...createContextValue(store), config, stepOrder }}>
+                            <Routes>
+                                <Route path="/soknad/start" element={<Link to="/soknad/arbeidstid">Neste steg</Link>} />
+                                <Route path="/soknad/arbeidstid" element={<ArbeidstidForm />} />
+                            </Routes>
+                        </SøknadAppContext.Provider>
+                    </SøknadStepFormProvider>
+                </MemoryRouter>
+            </QueryClientProvider>,
+        );
+
+        fireEvent.change(screen.getByRole('textbox', { name: 'Fravær' }), { target: { value: 'Delvis borte' } });
+        fireEvent.change(screen.getByRole('textbox', { name: 'Timer' }), { target: { value: '2' } });
+        fireEvent.click(screen.getByRole('button', { name: 'Forrige steg' }));
+        fireEvent.click(screen.getByRole('link', { name: 'Neste steg' }));
+
+        expect.soft(screen.getByRole<HTMLInputElement>('textbox', { name: 'Fravær' }).value).toBe('Delvis borte');
+        expect.soft(screen.getByRole<HTMLInputElement>('textbox', { name: 'Timer' }).value).toBe('2');
+        expect(store.getState().persistedFormValues.arbeidstid).toEqual({
+            fravær: { valg: 'Delvis borte', timer: '2' },
+        });
+    });
+
     it('beholder persisterte verdier fra tidligere mellomlagring ved ny lagring', async () => {
         const store = createSøknadAppStore({ config: { start: { route: 'start' } }, stepOrder: ['start'] });
         store.getState().init({

@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 
 import { StepFormValuesRecord, useSøknadStepFormContext } from '../consistency/SøknadStepFormContext';
 
@@ -25,20 +25,23 @@ export const useSaveSøknadFormValues = (stepId: string, getValues: () => unknow
         getValuesRef.current = getValues;
     });
 
+    // React Hook Form kan endre nøstede verdier når feltene avregistreres.
+    const copyFormValues = useCallback(() => structuredClone(getValuesRef.current() as StepFormValuesRecord), []);
+
     // Registrer live getter slik at useMellomlagring kan hente verdier mens komponenten er montert
     useEffect(() => {
-        registerGetValuesForStep(stepId, () => getValuesRef.current() as StepFormValuesRecord);
+        registerGetValuesForStep(stepId, copyFormValues);
         return () => {
             unregisterGetValuesForStep(stepId);
         };
-    }, [stepId, registerGetValuesForStep, unregisterGetValuesForStep]);
+    }, [stepId, copyFormValues, registerGetValuesForStep, unregisterGetValuesForStep]);
 
     useEffect(() => {
         return () => {
             if (!shouldSaveOnUnmountForStep(stepId)) {
                 return;
             }
-            setFormValuesForStep(stepId, getValuesRef.current() as StepFormValuesRecord);
+            setFormValuesForStep(stepId, copyFormValues());
         };
-    }, [stepId, setFormValuesForStep, shouldSaveOnUnmountForStep]);
+    }, [stepId, copyFormValues, setFormValuesForStep, shouldSaveOnUnmountForStep]);
 };
