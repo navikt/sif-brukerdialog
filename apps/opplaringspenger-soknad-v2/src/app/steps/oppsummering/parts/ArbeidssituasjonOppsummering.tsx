@@ -1,12 +1,14 @@
+import { AppText, useAppIntl } from '@app/i18n';
+import { syncArbeidsgivere } from '@app/steps/arbeidssituasjon/arbeidssituasjonStegUtils';
 import { FormSummary, Heading, List } from '@navikt/ds-react';
+import { useArbeidsgivere } from '@sif/api/k9-brukerdialog-prosessering';
 import { YesOrNo } from '@sif/rhf';
 import { Næringstype, UtenlandskNæringFormSummaryAnswers, type Virksomhet, VirksomhetSummary } from '@sif/soknad-forms';
-import { dateFormatter, type ISODate } from '@sif/utils';
+import { createISODate, dateFormatter, type ISODate } from '@sif/utils';
 
 import type { SøknadApiData } from '../../../types/SoknadApiData';
 import type { ArbeidssituasjonSøknadsdata, SelvstendigVirksomhet } from '../../../types/Soknadsdata';
 import { SøknadStepId } from '../../../types/SoknadStepId';
-import { OppsummeringText, useOppsummeringIntl } from '../i18n';
 import { SummaryEditFooter } from './SummaryEditFooter';
 
 type Dto = Omit<SøknadApiData, 'harBekreftetOpplysninger'>;
@@ -40,6 +42,15 @@ const toVirksomhet = (virksomhet: SelvstendigVirksomhet): Virksomhet => ({
     regnskapsfører_telefon: virksomhet.regnskapsfører_telefon,
 });
 
+/** Frilansoppdrag er ikke en del av søknadsdata. Henter dem med samme spørring som arbeidssituasjonssteget. */
+const useFrilansoppdrag = (fraOgMed: string, tilOgMed: string) => {
+    const { data } = useArbeidsgivere(createISODate(fraOgMed), createISODate(tilOgMed), {
+        inkluderAlleAnsettelsesperioder: true,
+        frilansoppdrag: true,
+    });
+    return data ? syncArbeidsgivere(data).frilansoppdrag : [];
+};
+
 interface Props {
     data: Dto;
     arbeidssituasjon: ArbeidssituasjonSøknadsdata;
@@ -47,6 +58,8 @@ interface Props {
 
 export const ArbeidssituasjonOppsummering = ({
     data: {
+        fraOgMed,
+        tilOgMed,
         arbeidsgivere,
         frilans,
         selvstendigNæringsdrivende,
@@ -56,25 +69,26 @@ export const ArbeidssituasjonOppsummering = ({
     },
     arbeidssituasjon,
 }: Props) => {
-    const { locale, text } = useOppsummeringIntl();
+    const { locale, text } = useAppIntl();
+    const frilansoppdrag = useFrilansoppdrag(fraOgMed, tilOgMed);
 
     return (
         <FormSummary>
             <FormSummary.Header>
                 <FormSummary.Heading level="2">
-                    <OppsummeringText id="oppsummering.arbeid.header" />
+                    <AppText id="oppsummeringSteg.arbeid.header" />
                 </FormSummary.Heading>
             </FormSummary.Header>
             <FormSummary.Answers>
                 {arbeidsgivere.length === 0 ? (
                     <FormSummary.Answer>
                         <FormSummary.Label>
-                            <OppsummeringText id="oppsummering.arbeid.arbeidsgivere" />
+                            <AppText id="oppsummeringSteg.arbeid.arbeidsgivere" />
                         </FormSummary.Label>
                         <FormSummary.Value>
                             <List>
                                 <List.Item>
-                                    <OppsummeringText id="oppsummering.arbeid.ingenArbeidsgiver" />
+                                    <AppText id="oppsummeringSteg.arbeid.ingenArbeidsgiver" />
                                 </List.Item>
                             </List>
                         </FormSummary.Value>
@@ -84,8 +98,8 @@ export const ArbeidssituasjonOppsummering = ({
                         <FormSummary.Answer key={arbeidsgiver.organisasjonsnummer ?? arbeidsgiver.navn}>
                             <FormSummary.Label>
                                 <Heading level="3" size="small">
-                                    <OppsummeringText
-                                        id="oppsummering.arbeid.arbeidsgiverTittel"
+                                    <AppText
+                                        id="oppsummeringSteg.arbeid.arbeidsgiverTittel"
                                         values={{
                                             navn: arbeidsgiver.navn,
                                             organisasjonsnummer: arbeidsgiver.organisasjonsnummer,
@@ -96,21 +110,21 @@ export const ArbeidssituasjonOppsummering = ({
                             <FormSummary.Value>
                                 <List>
                                     <List.Item>
-                                        <OppsummeringText
+                                        <AppText
                                             id={
                                                 arbeidsgiver.erAnsatt
-                                                    ? 'oppsummering.arbeid.ansatt'
-                                                    : 'oppsummering.arbeid.ikkeAnsatt'
+                                                    ? 'oppsummeringSteg.arbeid.ansatt'
+                                                    : 'oppsummeringSteg.arbeid.ikkeAnsatt'
                                             }
                                         />
                                     </List.Item>
                                     {arbeidsgiver.arbeidsforhold && (
                                         <List.Item>
-                                            <OppsummeringText
+                                            <AppText
                                                 id={
                                                     arbeidsgiver.erAnsatt
-                                                        ? 'oppsummering.arbeid.normalTid'
-                                                        : 'oppsummering.arbeid.normalTidAvsluttet'
+                                                        ? 'oppsummeringSteg.arbeid.normalTid'
+                                                        : 'oppsummeringSteg.arbeid.normalTidAvsluttet'
                                                 }
                                                 values={{
                                                     timer: arbeidsgiver.arbeidsforhold.jobberNormaltTimer,
@@ -127,20 +141,20 @@ export const ArbeidssituasjonOppsummering = ({
                 <FormSummary.Answer>
                     <FormSummary.Label>
                         <Heading level="3" size="small">
-                            <OppsummeringText id="oppsummering.arbeid.frilans" />
+                            <AppText id="oppsummeringSteg.arbeid.frilans" />
                         </Heading>
                     </FormSummary.Label>
                     <FormSummary.Value>
                         <List>
                             {!frilans ? (
                                 <List.Item>
-                                    <OppsummeringText id="oppsummering.arbeid.ikkeFrilanser" />
+                                    <AppText id="oppsummeringSteg.arbeid.ikkeFrilanser" />
                                 </List.Item>
                             ) : (
                                 <>
                                     <List.Item>
-                                        <OppsummeringText
-                                            id="oppsummering.arbeid.frilansStart"
+                                        <AppText
+                                            id="oppsummeringSteg.arbeid.frilansStart"
                                             values={{
                                                 dato: dateFormatter.compact(frilans.startdato as ISODate, locale),
                                             }}
@@ -148,8 +162,8 @@ export const ArbeidssituasjonOppsummering = ({
                                     </List.Item>
                                     {frilans.sluttdato && (
                                         <List.Item>
-                                            <OppsummeringText
-                                                id="oppsummering.arbeid.frilansSlutt"
+                                            <AppText
+                                                id="oppsummeringSteg.arbeid.frilansSlutt"
                                                 values={{
                                                     dato: dateFormatter.compact(frilans.sluttdato as ISODate, locale),
                                                 }}
@@ -158,17 +172,27 @@ export const ArbeidssituasjonOppsummering = ({
                                     )}
                                     {frilans.jobberFortsattSomFrilans && (
                                         <List.Item>
-                                            <OppsummeringText id="oppsummering.arbeid.fortsattFrilanser" />
+                                            <AppText id="oppsummeringSteg.arbeid.fortsattFrilanser" />
                                         </List.Item>
                                     )}
                                     {frilans.arbeidsforhold && (
                                         <List.Item>
-                                            <OppsummeringText
-                                                id="oppsummering.arbeid.normalTid"
+                                            <AppText
+                                                id="oppsummeringSteg.arbeid.normalTid"
                                                 values={{
                                                     timer: frilans.arbeidsforhold.jobberNormaltTimer,
                                                 }}
                                             />
+                                        </List.Item>
+                                    )}
+                                    {frilansoppdrag.length > 0 && (
+                                        <List.Item>
+                                            <AppText id="oppsummeringSteg.arbeid.frilansoppdrag" />
+                                            <List>
+                                                {frilansoppdrag.map((oppdrag) => (
+                                                    <List.Item key={oppdrag.id}>{oppdrag.navn}</List.Item>
+                                                ))}
+                                            </List>
                                         </List.Item>
                                     )}
                                 </>
@@ -180,39 +204,39 @@ export const ArbeidssituasjonOppsummering = ({
                 <FormSummary.Answer>
                     <FormSummary.Label>
                         <Heading level="3" size="small">
-                            <OppsummeringText id="oppsummering.arbeid.selvstendig" />
+                            <AppText id="oppsummeringSteg.arbeid.selvstendig" />
                         </Heading>
                     </FormSummary.Label>
                     <FormSummary.Value>
                         <List>
                             {!selvstendigNæringsdrivende ? (
                                 <List.Item>
-                                    <OppsummeringText id="oppsummering.arbeid.ikkeSelvstendig" />
+                                    <AppText id="oppsummeringSteg.arbeid.ikkeSelvstendig" />
                                 </List.Item>
                             ) : (
                                 <>
                                     <List.Item>
-                                        <OppsummeringText id="oppsummering.arbeid.erSelvstendig" />
+                                        <AppText id="oppsummeringSteg.arbeid.erSelvstendig" />
                                     </List.Item>
                                     <List.Item>
-                                        <OppsummeringText
+                                        <AppText
                                             id={
                                                 selvstendigNæringsdrivende.virksomhet.harFlereAktiveVirksomheter
-                                                    ? 'oppsummering.arbeid.flereVirksomheter'
-                                                    : 'oppsummering.arbeid.enVirksomhet'
+                                                    ? 'oppsummeringSteg.arbeid.flereVirksomheter'
+                                                    : 'oppsummeringSteg.arbeid.enVirksomhet'
                                             }
                                         />
                                     </List.Item>
                                     <List.Item>
-                                        <OppsummeringText
-                                            id="oppsummering.arbeid.normalTid"
+                                        <AppText
+                                            id="oppsummeringSteg.arbeid.normalTid"
                                             values={{
                                                 timer: selvstendigNæringsdrivende.arbeidsforhold.jobberNormaltTimer,
                                             }}
                                         />
                                     </List.Item>
                                     {arbeidssituasjon.selvstendig.type === 'erSN' && (
-                                        <List.Item title={text('oppsummering.arbeid.virksomhet')}>
+                                        <List.Item title={text('oppsummeringSteg.arbeid.virksomhet')}>
                                             <VirksomhetSummary
                                                 variant="expansion-card"
                                                 virksomhet={toVirksomhet(arbeidssituasjon.selvstendig.virksomhet)}
@@ -229,17 +253,17 @@ export const ArbeidssituasjonOppsummering = ({
                 <FormSummary.Answer>
                     <FormSummary.Label>
                         <Heading level="3" size="small">
-                            <OppsummeringText id="oppsummering.arbeid.opptjeningUtland" />
+                            <AppText id="oppsummeringSteg.arbeid.opptjeningUtland" />
                         </Heading>
                     </FormSummary.Label>
                     <FormSummary.Value>
                         <List>
                             <List.Item>
-                                <OppsummeringText
+                                <AppText
                                     id={
                                         opptjeningIUtlandet.length === 0
-                                            ? 'oppsummering.arbeid.opptjeningUtlandNei'
-                                            : 'oppsummering.arbeid.opptjeningUtlandJa'
+                                            ? 'oppsummeringSteg.arbeid.opptjeningUtlandNei'
+                                            : 'oppsummeringSteg.arbeid.opptjeningUtlandJa'
                                     }
                                 />
                             </List.Item>
@@ -247,16 +271,16 @@ export const ArbeidssituasjonOppsummering = ({
                                 <List.Item
                                     title={text(
                                         opptjeningIUtlandet.length === 1
-                                            ? 'oppsummering.arbeid.opptjeningPeriode'
-                                            : 'oppsummering.arbeid.opptjeningPerioder',
+                                            ? 'oppsummeringSteg.arbeid.opptjeningPeriode'
+                                            : 'oppsummeringSteg.arbeid.opptjeningPerioder',
                                     )}>
                                     <List>
                                         {opptjeningIUtlandet.map((item, index) => (
                                             <List.Item key={`${item.navn}-${index}`}>
                                                 <div>
                                                     <strong>
-                                                        <OppsummeringText
-                                                            id="oppsummering.arbeid.opptjeningPeriodeTittel"
+                                                        <AppText
+                                                            id="oppsummeringSteg.arbeid.opptjeningPeriodeTittel"
                                                             values={{
                                                                 periode: `${dateFormatter.dateShortMonthYear(
                                                                     item.fraOgMed,
@@ -269,8 +293,8 @@ export const ArbeidssituasjonOppsummering = ({
                                                         />
                                                     </strong>
                                                 </div>
-                                                <OppsummeringText
-                                                    id="oppsummering.arbeid.opptjeningInfo"
+                                                <AppText
+                                                    id="oppsummeringSteg.arbeid.opptjeningInfo"
                                                     values={{
                                                         land: item.land.landnavn,
                                                         type: item.opptjeningType.toLowerCase(),
@@ -289,17 +313,17 @@ export const ArbeidssituasjonOppsummering = ({
                 <FormSummary.Answer>
                     <FormSummary.Label>
                         <Heading level="3" size="small">
-                            <OppsummeringText id="oppsummering.arbeid.utenlandskNæring" />
+                            <AppText id="oppsummeringSteg.arbeid.utenlandskNæring" />
                         </Heading>
                     </FormSummary.Label>
                     <FormSummary.Value>
                         <List>
                             <List.Item>
-                                <OppsummeringText
+                                <AppText
                                     id={
                                         utenlandskNæring.length === 0
-                                            ? 'oppsummering.arbeid.utenlandskNæringNei'
-                                            : 'oppsummering.arbeid.utenlandskNæringJa'
+                                            ? 'oppsummeringSteg.arbeid.utenlandskNæringNei'
+                                            : 'oppsummeringSteg.arbeid.utenlandskNæringJa'
                                     }
                                 />
                             </List.Item>
@@ -307,8 +331,8 @@ export const ArbeidssituasjonOppsummering = ({
                                 <List.Item
                                     title={text(
                                         utenlandskNæring.length === 1
-                                            ? 'oppsummering.arbeid.utenlandskNæringEn'
-                                            : 'oppsummering.arbeid.utenlandskNæringFlere',
+                                            ? 'oppsummeringSteg.arbeid.utenlandskNæringEn'
+                                            : 'oppsummeringSteg.arbeid.utenlandskNæringFlere',
                                     )}>
                                     {utenlandskNæring.map((næring, index) => (
                                         <FormSummary key={`${næring.navnPåVirksomheten}-${index}`}>
@@ -329,14 +353,14 @@ export const ArbeidssituasjonOppsummering = ({
                 {harVærtEllerErVernepliktig !== undefined && (
                     <FormSummary.Answer>
                         <FormSummary.Label>
-                            <OppsummeringText id="oppsummering.arbeid.verneplikt" />
+                            <AppText id="oppsummeringSteg.arbeid.verneplikt" />
                         </FormSummary.Label>
                         <FormSummary.Value>
-                            <OppsummeringText
+                            <AppText
                                 id={
                                     harVærtEllerErVernepliktig
-                                        ? 'oppsummering.arbeid.vernepliktJa'
-                                        : 'oppsummering.arbeid.vernepliktNei'
+                                        ? 'oppsummeringSteg.arbeid.vernepliktJa'
+                                        : 'oppsummeringSteg.arbeid.vernepliktNei'
                                 }
                             />
                         </FormSummary.Value>

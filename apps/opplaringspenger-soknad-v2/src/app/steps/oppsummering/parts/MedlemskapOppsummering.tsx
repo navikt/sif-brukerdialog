@@ -1,14 +1,14 @@
+import { AppText, useAppIntl } from '@app/i18n';
 import { FormSummary, HStack, List } from '@navikt/ds-react';
 import type { opplaeringspenger } from '@sif/k9-brukerdialog-prosessering-api';
 import { JaNeiSvar } from '@sif/soknad-ui/components';
 import { dateFormatter } from '@sif/utils';
 
 import { SøknadStepId } from '../../../types/SoknadStepId';
-import { OppsummeringText, useOppsummeringIntl } from '../i18n';
 import { SummaryEditFooter } from './SummaryEditFooter';
 
 const UtenlandsoppholdListe = ({ opphold }: { opphold: opplaeringspenger.Bosted[] }) => {
-    const { locale } = useOppsummeringIntl();
+    const { locale } = useAppIntl();
     return (
         <List>
             {opphold.map(({ fraOgMed, tilOgMed, landkode, landnavn }) => (
@@ -30,13 +30,13 @@ export const MedlemskapOppsummering = ({ medlemskap }: { medlemskap: opplaerings
         <FormSummary>
             <FormSummary.Header>
                 <FormSummary.Heading level="2">
-                    <OppsummeringText id="oppsummering.medlemskap.header" />
+                    <AppText id="oppsummeringSteg.medlemskap.header" />
                 </FormSummary.Heading>
             </FormSummary.Header>
             <FormSummary.Answers>
                 <FormSummary.Answer>
                     <FormSummary.Label>
-                        <OppsummeringText id="oppsummering.medlemskap.siste12" />
+                        <AppText id="oppsummeringSteg.medlemskap.siste12" />
                     </FormSummary.Label>
                     <FormSummary.Value>
                         <JaNeiSvar harSvartJa={medlemskap.harBoddIUtlandetSiste12Mnd} />
@@ -45,7 +45,7 @@ export const MedlemskapOppsummering = ({ medlemskap }: { medlemskap: opplaerings
                 {medlemskap.harBoddIUtlandetSiste12Mnd && medlemskap.utenlandsoppholdSiste12Mnd.length > 0 && (
                     <FormSummary.Answer>
                         <FormSummary.Label>
-                            <OppsummeringText id="oppsummering.medlemskap.siste12Liste" />
+                            <AppText id="oppsummeringSteg.medlemskap.siste12Liste" />
                         </FormSummary.Label>
                         <FormSummary.Value>
                             <UtenlandsoppholdListe opphold={medlemskap.utenlandsoppholdSiste12Mnd} />
@@ -54,7 +54,7 @@ export const MedlemskapOppsummering = ({ medlemskap }: { medlemskap: opplaerings
                 )}
                 <FormSummary.Answer>
                     <FormSummary.Label>
-                        <OppsummeringText id="oppsummering.medlemskap.neste12" />
+                        <AppText id="oppsummeringSteg.medlemskap.neste12" />
                     </FormSummary.Label>
                     <FormSummary.Value>
                         <JaNeiSvar harSvartJa={medlemskap.skalBoIUtlandetNeste12Mnd} />
@@ -63,7 +63,7 @@ export const MedlemskapOppsummering = ({ medlemskap }: { medlemskap: opplaerings
                 {medlemskap.skalBoIUtlandetNeste12Mnd && medlemskap.utenlandsoppholdNeste12Mnd.length > 0 && (
                     <FormSummary.Answer>
                         <FormSummary.Label>
-                            <OppsummeringText id="oppsummering.medlemskap.neste12Liste" />
+                            <AppText id="oppsummeringSteg.medlemskap.neste12Liste" />
                         </FormSummary.Label>
                         <FormSummary.Value>
                             <UtenlandsoppholdListe opphold={medlemskap.utenlandsoppholdNeste12Mnd} />

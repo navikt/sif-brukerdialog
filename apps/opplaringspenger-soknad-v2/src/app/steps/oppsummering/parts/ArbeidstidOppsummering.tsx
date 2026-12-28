@@ -1,9 +1,9 @@
+import { AppText, useAppIntl } from '@app/i18n';
 import { Box, FormSummary, Heading, List } from '@navikt/ds-react';
 import { dateFormatter, type ISODate, ISODurationToDuration } from '@sif/utils';
 
 import type { SøknadApiData } from '../../../types/SoknadApiData';
 import { SøknadStepId } from '../../../types/SoknadStepId';
-import { OppsummeringText, useOppsummeringIntl } from '../i18n';
 import { SummaryEditFooter } from './SummaryEditFooter';
 
 type Dto = Omit<SøknadApiData, 'harBekreftetOpplysninger'>;
@@ -18,7 +18,7 @@ const ArbeidstidSvar = ({
     hvor: string;
     arbeidsforhold: NonNullable<Arbeidsforhold>;
 }) => {
-    const { locale } = useOppsummeringIntl();
+    const { locale } = useAppIntl();
     return (
         <FormSummary.Answer>
             <FormSummary.Label>
@@ -32,16 +32,16 @@ const ArbeidstidSvar = ({
                 <FormSummary.Answers>
                     <FormSummary.Answer>
                         <FormSummary.Label>
-                            <OppsummeringText id="oppsummering.fravær.spørsmål" values={{ hvor }} />
+                            <AppText id="oppsummeringSteg.fravær.spørsmål" values={{ hvor }} />
                         </FormSummary.Label>
                         <FormSummary.Value>
-                            <OppsummeringText
+                            <AppText
                                 id={
                                     arbeidsforhold.arbeidIPeriode.jobberIPerioden === 'HELT_FRAVÆR'
-                                        ? 'oppsummering.fravær.helt'
+                                        ? 'oppsummeringSteg.fravær.helt'
                                         : arbeidsforhold.arbeidIPeriode.jobberIPerioden === 'REDUSERT'
-                                          ? 'oppsummering.fravær.redusert'
-                                          : 'oppsummering.fravær.vanlig'
+                                          ? 'oppsummeringSteg.fravær.redusert'
+                                          : 'oppsummeringSteg.fravær.vanlig'
                                 }
                             />
                         </FormSummary.Value>
@@ -50,7 +50,7 @@ const ArbeidstidSvar = ({
                         <FormSummary.Answer>
                             <FormSummary.Label>
                                 <Heading level="4" size="xsmall">
-                                    <OppsummeringText id="oppsummering.fravær.timer" />
+                                    <AppText id="oppsummeringSteg.fravær.timer" />
                                 </Heading>
                             </FormSummary.Label>
                             <FormSummary.Value>
@@ -65,8 +65,8 @@ const ArbeidstidSvar = ({
                                                 {timer === 0 && minutter === 0 ? (
                                                     '-'
                                                 ) : (
-                                                    <OppsummeringText
-                                                        id="oppsummering.fravær.tid"
+                                                    <AppText
+                                                        id="oppsummeringSteg.fravær.tid"
                                                         values={{
                                                             timer,
                                                             minutter,
@@ -87,7 +87,7 @@ const ArbeidstidSvar = ({
 };
 
 export const ArbeidstidOppsummering = ({ data }: { data: Dto }) => {
-    const { text } = useOppsummeringIntl();
+    const { text } = useAppIntl();
     const { arbeidsgivere, frilans, selvstendigNæringsdrivende } = data;
     const aktiveAnsatte = arbeidsgivere.filter((arbeidsgiver) => arbeidsgiver.arbeidsforhold !== undefined);
     const harFravær =
@@ -100,18 +100,18 @@ export const ArbeidstidOppsummering = ({ data }: { data: Dto }) => {
         <FormSummary>
             <FormSummary.Header>
                 <FormSummary.Heading level="2">
-                    <OppsummeringText id="oppsummering.fravær.header" />
+                    <AppText id="oppsummeringSteg.fravær.header" />
                 </FormSummary.Heading>
             </FormSummary.Header>
             <FormSummary.Answers>
                 {aktiveAnsatte.map((arbeidsgiver) => (
                     <ArbeidstidSvar
                         key={arbeidsgiver.organisasjonsnummer ?? arbeidsgiver.navn}
-                        tittel={text('oppsummering.arbeid.arbeidsgiverTittel', {
+                        tittel={text('oppsummeringSteg.arbeid.arbeidsgiverTittel', {
                             navn: arbeidsgiver.navn,
                             organisasjonsnummer: arbeidsgiver.organisasjonsnummer,
                         })}
-                        hvor={text('oppsummering.fravær.somAnsatt', {
+                        hvor={text('oppsummeringSteg.fravær.somAnsatt', {
                             navn: arbeidsgiver.navn,
                         })}
                         arbeidsforhold={arbeidsgiver.arbeidsforhold!}
@@ -119,15 +119,15 @@ export const ArbeidstidOppsummering = ({ data }: { data: Dto }) => {
                 ))}
                 {frilans?.arbeidsforhold && (
                     <ArbeidstidSvar
-                        tittel={text('oppsummering.arbeid.frilans')}
-                        hvor={text('oppsummering.fravær.somFrilanser')}
+                        tittel={text('oppsummeringSteg.arbeid.frilans')}
+                        hvor={text('oppsummeringSteg.fravær.somFrilanser')}
                         arbeidsforhold={frilans.arbeidsforhold}
                     />
                 )}
                 {selvstendigNæringsdrivende?.arbeidsforhold && (
                     <ArbeidstidSvar
-                        tittel={text('oppsummering.arbeid.selvstendig')}
-                        hvor={text('oppsummering.fravær.somSelvstendig')}
+                        tittel={text('oppsummeringSteg.arbeid.selvstendig')}
+                        hvor={text('oppsummeringSteg.fravær.somSelvstendig')}
                         arbeidsforhold={selvstendigNæringsdrivende.arbeidsforhold}
                     />
                 )}

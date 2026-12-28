@@ -1,34 +1,34 @@
+import { AppText, useAppIntl } from '@app/i18n';
 import { FormSummary, HStack, List } from '@navikt/ds-react';
 import { FritekstSvar, JaNeiSvar } from '@sif/soknad-ui/components';
 import { capsFirstCharacter, dateFormatter, dateRangeFormatter, type ISODate } from '@sif/utils';
 
 import type { KursSøknadsdata } from '../../../types/Soknadsdata';
 import { SøknadStepId } from '../../../types/SoknadStepId';
-import { OppsummeringText, useOppsummeringIntl } from '../i18n';
 import { SummaryEditFooter } from './SummaryEditFooter';
 
 export const KursOppsummering = ({ kurs }: { kurs: KursSøknadsdata }) => {
-    const { locale } = useOppsummeringIntl();
+    const { locale } = useAppIntl();
     const periodeModus = kurs.enkeltdagEllerPeriode === 'PERIODE';
 
     return (
         <FormSummary>
             <FormSummary.Header>
                 <FormSummary.Heading level="2">
-                    <OppsummeringText id="oppsummering.kurs.header" />
+                    <AppText id="oppsummeringSteg.kurs.header" />
                 </FormSummary.Heading>
             </FormSummary.Header>
             <FormSummary.Answers>
                 <FormSummary.Answer>
                     <FormSummary.Label>
-                        <OppsummeringText id="oppsummering.kurs.institusjon" />
+                        <AppText id="oppsummeringSteg.kurs.institusjon" />
                     </FormSummary.Label>
                     <FormSummary.Value>{kurs.kursholder}</FormSummary.Value>
                 </FormSummary.Answer>
                 <FormSummary.Answer>
                     <FormSummary.Label>
-                        <OppsummeringText
-                            id={periodeModus ? 'oppsummering.kurs.perioder' : 'oppsummering.kurs.enkeltdager'}
+                        <AppText
+                            id={periodeModus ? 'oppsummeringSteg.kurs.perioder' : 'oppsummeringSteg.kurs.enkeltdager'}
                         />
                     </FormSummary.Label>
                     <FormSummary.Value>
@@ -56,8 +56,8 @@ export const KursOppsummering = ({ kurs }: { kurs: KursSøknadsdata }) => {
                     <>
                         <FormSummary.Answer>
                             <FormSummary.Label>
-                                <OppsummeringText
-                                    id="oppsummering.kurs.reiserUtenfor"
+                                <AppText
+                                    id="oppsummeringSteg.kurs.reiserUtenfor"
                                     values={{ antallPerioder: kurs.kursperioder.length }}
                                 />
                             </FormSummary.Label>
@@ -69,7 +69,7 @@ export const KursOppsummering = ({ kurs }: { kurs: KursSøknadsdata }) => {
                             <>
                                 <FormSummary.Answer>
                                     <FormSummary.Label>
-                                        <OppsummeringText id="oppsummering.kurs.reisedager" />
+                                        <AppText id="oppsummeringSteg.kurs.reisedager" />
                                     </FormSummary.Label>
                                     <FormSummary.Value>
                                         <List>
@@ -83,7 +83,7 @@ export const KursOppsummering = ({ kurs }: { kurs: KursSøknadsdata }) => {
                                 </FormSummary.Answer>
                                 <FormSummary.Answer>
                                     <FormSummary.Label>
-                                        <OppsummeringText id="oppsummering.kurs.reiseårsak" />
+                                        <AppText id="oppsummeringSteg.kurs.reiseårsak" />
                                     </FormSummary.Label>
                                     <FormSummary.Value>
                                         <FritekstSvar>{kurs.reisedager.reisedagerBeskrivelse}</FritekstSvar>
@@ -95,7 +95,7 @@ export const KursOppsummering = ({ kurs }: { kurs: KursSøknadsdata }) => {
                             <>
                                 <FormSummary.Answer>
                                     <FormSummary.Label>
-                                        <OppsummeringText id="oppsummering.kurs.ferie" />
+                                        <AppText id="oppsummeringSteg.kurs.ferie" />
                                     </FormSummary.Label>
                                     <FormSummary.Value>
                                         <JaNeiSvar harSvartJa={kurs.ferieuttakIPerioden.skalTaUtFerieIPerioden} />
@@ -104,7 +104,7 @@ export const KursOppsummering = ({ kurs }: { kurs: KursSøknadsdata }) => {
                                 {kurs.ferieuttakIPerioden.skalTaUtFerieIPerioden && (
                                     <FormSummary.Answer>
                                         <FormSummary.Label>
-                                            <OppsummeringText id="oppsummering.kurs.ferieperioder" />
+                                            <AppText id="oppsummeringSteg.kurs.ferieperioder" />
                                         </FormSummary.Label>
                                         <FormSummary.Value>
                                             <List>
@@ -126,7 +126,7 @@ export const KursOppsummering = ({ kurs }: { kurs: KursSøknadsdata }) => {
                             <>
                                 <FormSummary.Answer>
                                     <FormSummary.Label>
-                                        <OppsummeringText id="oppsummering.kurs.utenlandsopphold" />
+                                        <AppText id="oppsummeringSteg.kurs.utenlandsopphold" />
                                     </FormSummary.Label>
                                     <FormSummary.Value>
                                         <JaNeiSvar
@@ -139,7 +139,7 @@ export const KursOppsummering = ({ kurs }: { kurs: KursSøknadsdata }) => {
                                 {kurs.utenlandsoppholdIPerioden.skalOppholdeSegIUtlandetIPerioden && (
                                     <FormSummary.Answer>
                                         <FormSummary.Label>
-                                            <OppsummeringText id="oppsummering.kurs.utenlandsoppholdListe" />
+                                            <AppText id="oppsummeringSteg.kurs.utenlandsoppholdListe" />
                                         </FormSummary.Label>
                                         <FormSummary.Value>
                                             <List>

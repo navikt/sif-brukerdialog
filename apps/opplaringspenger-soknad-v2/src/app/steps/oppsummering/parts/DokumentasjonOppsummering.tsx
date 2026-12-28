@@ -6,7 +6,6 @@ import { JaNeiSvar, VedleggSummaryList } from '@sif/soknad-ui/components';
 import type { SøknadApiData } from '../../../types/SoknadApiData';
 import type { LegeerklæringSøknadsdata } from '../../../types/Soknadsdata';
 import { SøknadStepId } from '../../../types/SoknadStepId';
-import { OppsummeringText } from '../i18n';
 import { SummaryEditFooter } from './SummaryEditFooter';
 
 interface Props {
@@ -22,17 +21,17 @@ export const DokumentasjonOppsummering = ({ data, dokumentasjon, manglendeVedleg
         <FormSummary>
             <FormSummary.Header>
                 <FormSummary.Heading level="2">
-                    <OppsummeringText id="oppsummering.dokumentasjon.header" />
+                    <AppText id="oppsummeringSteg.dokumentasjon.header" />
                 </FormSummary.Heading>
             </FormSummary.Header>
             <FormSummary.Answers>
                 <FormSummary.Answer>
                     <FormSummary.Label>
-                        <OppsummeringText id="oppsummering.dokumentasjon.lastetOpp" />
+                        <AppText id="oppsummeringSteg.dokumentasjon.lastetOpp" />
                     </FormSummary.Label>
                     <FormSummary.Value>
                         {vedlegg.length === 0 ? (
-                            <OppsummeringText id="oppsummering.dokumentasjon.ingen" />
+                            <AppText id="oppsummeringSteg.dokumentasjon.ingen" />
                         ) : (
                             <VedleggSummaryList vedlegg={vedlegg} manglendeVedleggIder={manglendeVedleggIder} />
                         )}
@@ -40,7 +39,7 @@ export const DokumentasjonOppsummering = ({ data, dokumentasjon, manglendeVedleg
                 </FormSummary.Answer>
                 <FormSummary.Answer>
                     <FormSummary.Label>
-                        <OppsummeringText id="oppsummering.dokumentasjon.ettersende" />
+                        <AppText id="oppsummeringSteg.dokumentasjon.ettersende" />
                     </FormSummary.Label>
                     <FormSummary.Value>
                         <JaNeiSvar harSvartJa={ettersending?.skalEttersendeVedlegg ?? false} />
@@ -49,7 +48,7 @@ export const DokumentasjonOppsummering = ({ data, dokumentasjon, manglendeVedleg
                 {ettersending?.skalEttersendeVedlegg && (
                     <FormSummary.Answer>
                         <FormSummary.Label>
-                            <OppsummeringText id="oppsummering.dokumentasjon.ettersendes" />
+                            <AppText id="oppsummeringSteg.dokumentasjon.ettersendes" />
                         </FormSummary.Label>
                         <FormSummary.Value>
                             <List>

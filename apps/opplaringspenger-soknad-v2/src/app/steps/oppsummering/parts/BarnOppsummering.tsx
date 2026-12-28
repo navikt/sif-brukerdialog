@@ -1,3 +1,4 @@
+import { AppText, useAppIntl } from '@app/i18n';
 import { FormSummary } from '@navikt/ds-react';
 import type { PersistedVedlegg } from '@sif/soknad-forms';
 import { FødselsnummerSvar, FritekstSvar, VedleggSummaryList } from '@sif/soknad-ui/components';
@@ -5,7 +6,6 @@ import { dateFormatter, type ISODate } from '@sif/utils';
 
 import type { OmBarnetSøknadsdata } from '../../../types/Soknadsdata';
 import { SøknadStepId } from '../../../types/SoknadStepId';
-import { OppsummeringText } from '../i18n';
 import { SummaryEditFooter } from './SummaryEditFooter';
 
 interface Props {
@@ -14,13 +14,14 @@ interface Props {
 }
 
 export const BarnOppsummering = ({ barn, manglendeVedleggIder }: Props) => {
+    const { locale } = useAppIntl();
     const fødselsattester: PersistedVedlegg[] = barn.type === 'annetBarnUtenFnr' ? barn.fødselsattest : [];
 
     return (
         <FormSummary>
             <FormSummary.Header>
                 <FormSummary.Heading level="2">
-                    <OppsummeringText id="oppsummering.barn.header" />
+                    <AppText id="oppsummeringSteg.barn.header" />
                 </FormSummary.Heading>
             </FormSummary.Header>
             <FormSummary.Answers>
@@ -28,7 +29,7 @@ export const BarnOppsummering = ({ barn, manglendeVedleggIder }: Props) => {
                     <>
                         <FormSummary.Answer>
                             <FormSummary.Label>
-                                <OppsummeringText id="oppsummering.barn.navn" />
+                                <AppText id="oppsummeringSteg.barn.navn" />
                             </FormSummary.Label>
                             <FormSummary.Value>
                                 {[
@@ -42,10 +43,10 @@ export const BarnOppsummering = ({ barn, manglendeVedleggIder }: Props) => {
                         </FormSummary.Answer>
                         <FormSummary.Answer>
                             <FormSummary.Label>
-                                <OppsummeringText id="oppsummering.barn.fødselsdato" />
+                                <AppText id="oppsummeringSteg.barn.fødselsdato" />
                             </FormSummary.Label>
                             <FormSummary.Value>
-                                {dateFormatter.full(barn.registrertBarn.fødselsdato as ISODate)}
+                                {dateFormatter.full(barn.registrertBarn.fødselsdato as ISODate, locale)}
                             </FormSummary.Value>
                         </FormSummary.Answer>
                     </>
@@ -53,16 +54,16 @@ export const BarnOppsummering = ({ barn, manglendeVedleggIder }: Props) => {
                     <>
                         <FormSummary.Answer>
                             <FormSummary.Label>
-                                <OppsummeringText id="oppsummering.barn.fødselsdato" />
+                                <AppText id="oppsummeringSteg.barn.fødselsdato" />
                             </FormSummary.Label>
                             <FormSummary.Value>
-                                {dateFormatter.full(barn.barnetsFødselsdato as ISODate)}
+                                {dateFormatter.full(barn.barnetsFødselsdato as ISODate, locale)}
                             </FormSummary.Value>
                         </FormSummary.Answer>
                         {barn.type === 'annetBarn' && (
                             <FormSummary.Answer>
                                 <FormSummary.Label>
-                                    <OppsummeringText id="oppsummering.barn.fnr" />
+                                    <AppText id="oppsummeringSteg.barn.fnr" />
                                 </FormSummary.Label>
                                 <FormSummary.Value>
                                     <FødselsnummerSvar fødselsnummer={barn.barnetsFødselsnummer} />
@@ -71,7 +72,7 @@ export const BarnOppsummering = ({ barn, manglendeVedleggIder }: Props) => {
                         )}
                         <FormSummary.Answer>
                             <FormSummary.Label>
-                                <OppsummeringText id="oppsummering.barn.navn" />
+                                <AppText id="oppsummeringSteg.barn.navn" />
                             </FormSummary.Label>
                             <FormSummary.Value>{barn.barnetsNavn}</FormSummary.Value>
                         </FormSummary.Answer>
@@ -79,22 +80,22 @@ export const BarnOppsummering = ({ barn, manglendeVedleggIder }: Props) => {
                             <>
                                 <FormSummary.Answer>
                                     <FormSummary.Label>
-                                        <OppsummeringText id="oppsummering.barn.utenFnr" />
+                                        <AppText id="oppsummeringSteg.barn.utenFnr" />
                                     </FormSummary.Label>
                                     <FormSummary.Value>
-                                        <OppsummeringText
-                                            id={`oppsummering.barn.årsak.${barn.årsakManglerIdentitetsnummer}`}
+                                        <AppText
+                                            id={`oppsummeringSteg.barn.årsak.${barn.årsakManglerIdentitetsnummer}`}
                                         />
                                     </FormSummary.Value>
                                 </FormSummary.Answer>
                                 {barn.årsakManglerIdentitetsnummer === 'BARNET_BOR_I_UTLANDET' && (
                                     <FormSummary.Answer>
                                         <FormSummary.Label>
-                                            <OppsummeringText id="oppsummering.barn.fødselsattest" />
+                                            <AppText id="oppsummeringSteg.barn.fødselsattest" />
                                         </FormSummary.Label>
                                         <FormSummary.Value>
                                             {fødselsattester.length === 0 ? (
-                                                <OppsummeringText id="oppsummering.barn.ingenFødselsattest" />
+                                                <AppText id="oppsummeringSteg.barn.ingenFødselsattest" />
                                             ) : (
                                                 <VedleggSummaryList
                                                     vedlegg={fødselsattester}
@@ -108,16 +109,16 @@ export const BarnOppsummering = ({ barn, manglendeVedleggIder }: Props) => {
                         )}
                         <FormSummary.Answer>
                             <FormSummary.Label>
-                                <OppsummeringText id="oppsummering.barn.relasjon" />
+                                <AppText id="oppsummeringSteg.barn.relasjon" />
                             </FormSummary.Label>
                             <FormSummary.Value>
                                 {barn.relasjonTilBarnet === 'ANNET' ? (
                                     <>
-                                        <OppsummeringText id="oppsummering.barn.relasjon.ANNET" />
+                                        <AppText id="oppsummeringSteg.barn.relasjon.ANNET" />
                                         <FritekstSvar>{barn.relasjonTilBarnetBeskrivelse}</FritekstSvar>
                                     </>
                                 ) : (
-                                    <OppsummeringText id={`oppsummering.barn.relasjon.${barn.relasjonTilBarnet}`} />
+                                    <AppText id={`oppsummeringSteg.barn.relasjon.${barn.relasjonTilBarnet}`} />
                                 )}
                             </FormSummary.Value>
                         </FormSummary.Answer>

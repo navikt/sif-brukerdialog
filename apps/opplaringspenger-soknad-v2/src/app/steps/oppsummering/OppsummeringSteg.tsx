@@ -1,26 +1,27 @@
 import { useAppContext } from '@app/context/AppContext';
-import { useAppIntl } from '@app/i18n';
+import { AppText, useAppIntl } from '@app/i18n';
 import type { Søknadsdata } from '@app/types/Soknadsdata';
 import { SøknadStepId } from '@app/types/SoknadStepId';
 import { søknadsdataToSøknadDTO } from '@app/utils/soknadsdataToSoknadDTO';
-import { VStack } from '@navikt/ds-react';
+import { BodyLong, Button, Heading, VStack } from '@navikt/ds-react';
 import { useManglendeVedlegg } from '@sif/api/k9-brukerdialog-prosessering';
-import { createSifFormComponents } from '@sif/rhf';
+import { createSifFormComponents, useSifValidate } from '@sif/rhf';
 import {
     SøknadStep,
     SøknadStepForm,
     SøknadSubmitErrorAlert,
+    useAvbryt,
     useSendSøknad,
     useSøknadInnsendingPågår,
     useSøknadsdata,
 } from '@sif/soknad-app';
-import { FormLayout, SifAlert, SifInfoCard, SøkerOppsummering } from '@sif/soknad-ui/components';
+import { AriaLiveRegion, FormLayout, SifAlert, SifInfoCard, SøkerOppsummering } from '@sif/soknad-ui/components';
 import { useSkyraReloader } from '@sif/surveys';
 import { getCheckedValidator } from '@sif/validation';
+import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 
 import { sendSøknad } from '../../api/sendSoknad';
-import { OppsummeringText, useOppsummeringIntl } from './i18n';
 import { ArbeidssituasjonOppsummering } from './parts/ArbeidssituasjonOppsummering';
 import { ArbeidstidOppsummering } from './parts/ArbeidstidOppsummering';
 import { BarnOppsummering } from './parts/BarnOppsummering';
@@ -37,8 +38,10 @@ const { Checkbox } = createSifFormComponents<FormValues>();
 export const OppsummeringSteg = () => {
     useSkyraReloader();
     const { søker, institusjoner } = useAppContext();
-    const { locale } = useAppIntl();
-    const { text } = useOppsummeringIntl();
+    const { locale, text } = useAppIntl();
+    const { validateField } = useSifValidate('oppsummeringForm');
+    const { avbryt } = useAvbryt();
+    const [starterPåNytt, setStarterPåNytt] = useState(false);
     const søknadsdata = useSøknadsdata<Søknadsdata>();
 
     const dto = søknadsdataToSøknadDTO({
@@ -63,7 +66,6 @@ export const OppsummeringSteg = () => {
     const methods = useForm<FormValues>();
     const { sendSøknad: send, sendSøknadError } = useSendSøknad(sendSøknad);
     const innsendingPågår = useSøknadInnsendingPågår();
-    const checkedValidator = getCheckedValidator();
 
     const onSubmit = ({ bekrefterOpplysninger }: FormValues) => {
         if (dto && kanSendeInn) {
@@ -78,11 +80,31 @@ export const OppsummeringSteg = () => {
                 methods={methods}
                 onSubmit={onSubmit}
                 isFinalSubmit={true}
-                submitLabel={text('oppsummering.send')}
+                submitLabel={text('oppsummeringSteg.send')}
                 submitDisabled={!kanSendeInn}>
                 {!dto && (
                     <SifInfoCard variant="warning">
-                        <OppsummeringText id="oppsummering.manglendeData" />
+                        <VStack gap="space-8">
+                            <Heading level="2" size="small">
+                                <AppText id="oppsummeringSteg.feil.tittel" />
+                            </Heading>
+                            <BodyLong>
+                                <AppText id="oppsummeringSteg.feil.innhold" />
+                            </BodyLong>
+                            <div>
+                                <Button
+                                    type="button"
+                                    variant="secondary"
+                                    size="small"
+                                    loading={starterPåNytt}
+                                    onClick={async () => {
+                                        setStarterPåNytt(true);
+                                        await avbryt();
+                                    }}>
+                                    <AppText id="oppsummeringSteg.feil.startPåNytt" />
+                                </Button>
+                            </div>
+                        </VStack>
                     </SifInfoCard>
                 )}
 
@@ -106,21 +128,19 @@ export const OppsummeringSteg = () => {
                             <Checkbox
                                 name="bekrefterOpplysninger"
                                 disabled={innsendingPågår}
-                                validate={(value) =>
-                                    checkedValidator(value) ? text('oppsummering.ikkeBekreftet') : undefined
-                                }>
-                                <OppsummeringText id="oppsummering.bekreftelse" />
+                                validate={validateField('bekrefterOpplysninger', getCheckedValidator())}>
+                                <AppText id="oppsummeringSteg.bekrefterOpplysninger.label" />
                             </Checkbox>
-                            {manglendeVedleggIder.length > 0 && (
+                            <AriaLiveRegion visible={manglendeVedleggIder.length > 0} politeness="polite">
                                 <SifAlert variant="error">
-                                    <OppsummeringText
-                                        id="oppsummering.dokumentasjon.mangler"
+                                    <AppText
+                                        id="oppsummeringSteg.dokumentasjon.mangler"
                                         values={{
                                             antall: manglendeVedleggIder.length,
                                         }}
                                     />
                                 </SifAlert>
-                            )}
+                            </AriaLiveRegion>
                             {sendSøknadError && <SøknadSubmitErrorAlert error={sendSøknadError} />}
                         </FormLayout.Questions>
                     </VStack>
