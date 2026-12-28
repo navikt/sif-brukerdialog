@@ -84,6 +84,7 @@ test('registrerer, redigerer og fjerner kursopplysninger i dialoger', async ({ p
     await fyllUtKursperiode(page, '02.03.2026', '06.03.2026');
     await page.getByRole('button', { name: 'Legg til ny periode', exact: true }).click();
     const periode2 = page.getByRole('group', { name: 'Periode 2' });
+    await expect(periode2.getByLabel('Fra og med', { exact: true })).toBeFocused();
     await fyllDato(periode2.getByLabel('Fra og med', { exact: true }), '09.03.2026');
     await fyllDato(periode2.getByLabel('Til og med', { exact: true }), '10.03.2026');
 

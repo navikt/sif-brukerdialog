@@ -12,7 +12,7 @@ Stiforkortelser:
 
 Alle fem funn som krevde retting, er rettet i koden. Typekontroll, ESLint og Vitest passerte etter rettingene. Nettlesertestene gjenstår.
 
-Punktene under «Må avklares» står åpne, blant annet datoformatet i medlemskapsoppsummeringen. Gjennomgangen fant ikke tap av opplysninger som inngår i DTO-kontrakten. Rammeverkets konsistenssjekk erstatter `hasInvalidSteps` fra v1.
+Oppfølgingen av arbeidstid står fortsatt åpen. Gjennomgangen fant ikke tap av opplysninger som inngår i DTO-kontrakten. Rammeverkets konsistenssjekk erstatter `hasInvalidSteps` fra v1.
 
 ### Kjøring av kontroller
 
@@ -47,7 +47,7 @@ Tekster fra rammeverket er tatt med når v1 hadde egne app-tekster på samme ste
 | `arbeidssituasjonForm.validation.*.yesOrNoIsUnanswered` (8 nøkler) | nb | «Du må svare på på om …» | «Du må svare på om …» | Bekreftet. Dobbeltord rettet. |
 | `arbeidssituasjonForm.validation.arbeidsforhold.jobberNormaltTimer.*` (frilans) | nb, nn | `{jobber}` er alltid «jobber»/«jobbar» | «jobbet»/«jobba» når frilansforholdet er avsluttet | Bekreftet (`seksjoner/FrilansSeksjon.tsx:175-179`) |
 | `ingenFraværConfirmation.heading` | nb, nn | Ingen overskrift | «Fravær» / «Fråvær frå jobb» | Bekreftet. Ny tekst (`steps/arbeidstid/ArbeidstidSteg.tsx:126`). |
-| `legeerklæringSteg.vedleggSomSkalEttersendes.spm` | nn | «Hvilke vedlegg skal du ettersende?» (hardkodet bokmål) | «Kva vedlegg skal du ettersende?» | Bekreftet. Ny nynorsktekst. |
+| `legeerklæringSteg.vedleggSomSkalEttersendes.spm` | nn | «Hvilke vedlegg skal du ettersende?» (hardkodet bokmål) | «Kva vedlegg skal du ettersende?» | Godkjent. |
 | `steg.arbeidssituasjon.veileder.manglerDetArbeidsgiver.header` | nn | «Min arbeidsgiver vises ikke» (hardkodet bokmål) | «Arbeidsgivaren min visast ikkje» | Bekreftet. Ny nynorsktekst. |
 | Medlemskap i oppsummeringen, listeoverskrifter | nn | «Opphald i utlandet siste/neste 12 månader» | «Utanlandsopphald siste/neste 12 månadar» | V2 beholder overskriftene fra fellespakken. Bokmål er uendret. |
 | Periode i medlemskapslisten | nb, nn | «1. januar 2021 - 3. februar 2021», land i eget element | «01.01.2021 - 03.02.2021: Sverige» | Bekreftet. Endret format (`MedlemskapSummary.tsx:18-22`). |
@@ -126,23 +126,23 @@ Feil i v1 som v2 ikke har, til informasjon:
 
 ## Må avklares
 
-- **`inkluderAlleAnsettelsesperioder: true` sendes ved henting av arbeidsgivere.** v2 sender parameteren (`steps/arbeidssituasjon/ArbeidssituasjonSteg.tsx:37`). v1 sendte bare periode og `frilansoppdrag` (`packages/legacy/sif-common-api/src/api/services/arbeidsgivereService.ts:18`). pleiepenger-sykt-barn-v2 og endringsmelding-pleiepenger sender også `true`. Brukeren kan se flere arbeidsgivere eller ansettelser enn i v1.
-- **Konsistenssjekken i v2 omfatter arbeidstid.** v1 holdt arbeidstid utenfor `invalidSteps`. v2 er strengere og sender brukeren til arbeidstidssteget når kursdatoene endres.
-- **Datoformatet i medlemskapsoppsummeringen.** Avklar om v2 skal beholde kompakte datoer med land på samme linje. Se eksemplet under «Tekstavvik».
+- **Konsistenssjekken under utfylling omfatter arbeidstid.** V1 holdt arbeidstid utenfor `invalidSteps`. V2 sammenligner ulagrede endringer fra tidligere steg med de lagrede svarene i samme økt. Ved avvik vises et varsel med lenke tilbake. Dette er ikke en sjekk som forkaster mellomlagringen. Når brukeren åpner arbeidstidssteget etter å ha endret kursdatoene, rydder steget i fraværsdagene mot de nye datoene.
 
 ### Åpne punkter fra stegrapportene
 
-- **Legeerklæring:** ny nynorsktekst «Kva vedlegg skal du ettersende?».
 - **Arbeidstid:** ukekomponenten (`ArbeidIPeriodeUke`) skal portes til `packages/core`.
 
 ## Avklarte punkter
 
+- Opplæringspenger v2 sender `inkluderAlleAnsettelsesperioder: false` ved henting av arbeidsgivere. Oppslaget ber fortsatt om frilansoppdrag. V1 utelot flagget for ansettelsesperioder.
+- Legeerklæringssteget beholder nynorskteksten «Kva vedlegg skal du ettersende?».
 - Steg-ID-en for legeerklæring er `legeerklaering`. Mellomlagringsversjonen forblir `2`. V2-utkast som bruker den gamle ID-en, kan bli forkastet eller kreve ny opplasting av vedlegg. Dette er akseptert.
 - Mellomlagringsgrunnlaget forblir antall registrerte barn, som i pleiepenger for sykt barn v2. Endringer i søkeropplysningene alene utløser ikke forkasting. Appen forkaster fortsatt utkast hvis den lagrede institusjonen ikke lenger finnes.
 - Når brukeren fjerner avkryssingen for at barnet ikke har fødselsnummer eller D-nummer, setter appen fødselsdatoen og årsaken tilbake til de opprinnelige skjemaverdiene, som i v1.
 - Feltet for kursholder beholder grensen på 100 tegn og egen feilmelding. V1 begrenset feltet til 90 tegn, mens validatoren tillot 100.
 - Lenken til papirskjemaet går til bokmålsadressen på begge målformer, som i v1.
 - Medlemskapsoppsummeringen bruker spørsmålene fra v1 på begge målformer. Tekstene ligger i fellespakken, som beholder listeoverskriftene «Utanlandsopphald siste 12 månadar» og «Utanlandsopphald neste 12 månadar».
+- Medlemskapsoppsummeringen beholder kompakte datoer med landet på samme linje.
 
 ### Andre dokumenterte avvik
 
@@ -230,7 +230,7 @@ Disse variantene mangler e2e-dekning av payload:
 
 - Payload fra en faktisk innsending i v1 og v2 for samme variant. Sammenligningen bygger på lesing av mapping og typer.
 - Om backend bruker `id`, `type`, `ansattFom` og `ansattTom` fra v1-payloaden.
-- Hvilken effekt `inkluderAlleAnsettelsesperioder` har på listen over arbeidsgivere.
+- Om `inkluderAlleAnsettelsesperioder: false` gir samme arbeidsgiverliste som når v1 utelater flagget.
 - Om v2 har ekte brukere med mellomlagrede utkast.
 - Om rammeverket forkaster utkastet når søkeren endres.
 - Om Aksel Textarea med `maxLength` lar brukeren skrive mer enn 2000 tegn.

@@ -34,7 +34,7 @@ const ArbeidssituasjonStegContent = ({ kurs }: { kurs: KursSøknadsdata }) => {
     const { locale } = useAppIntl();
     const { fraOgMed, tilOgMed } = kurs.søknadsperiode;
     const arbeidsgivereQuery = useArbeidsgivere(createISODate(fraOgMed), createISODate(tilOgMed), {
-        inkluderAlleAnsettelsesperioder: true,
+        inkluderAlleAnsettelsesperioder: false,
         frilansoppdrag: true,
     });
     const { methods, onSubmit } = useSøknadStepForm<ArbeidssituasjonSøknadsdata, ArbeidssituasjonFormValues>({
