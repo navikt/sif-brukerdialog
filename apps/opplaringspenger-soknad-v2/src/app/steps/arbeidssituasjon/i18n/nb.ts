@@ -30,10 +30,12 @@ export const arbeidssituasjonStegMessages_nb = {
         'Har du jobbet som arbeidstaker eller frilanser i et annet EØS-land i løpet av de 3 siste månedene før perioden du søker om?',
     'steg.arbeidssituasjon.opptjeningUtland.addLabel': 'Legg til jobb i et annet EØS-land',
     'steg.arbeidssituasjon.opptjeningUtland.listTitle': 'Registrert jobb i et annet EØS-land',
+    'steg.arbeidssituasjon.opptjeningUtland.modalTitle': 'Jobb i EØS-land',
     'steg.arbeidssituasjon.utenlandskNæring.spm':
         'Har du jobbet som selvstendig næringsdrivende i et annet EØS-land i løpet av de 3 siste årene før perioden du søker om?',
     'steg.arbeidssituasjon.utenlandskNæring.addLabel': 'Legg til næringsvirksomhet i et annet EØS-land',
     'steg.arbeidssituasjon.utenlandskNæring.listTitle': 'Næringsvirksomhet i et annet EØS-land',
+    'steg.arbeidssituasjon.utenlandskNæring.modalTitle': 'Virksomhet',
     'steg.arbeidssituasjon.verneplikt.tittel': 'Verneplikt',
     'steg.arbeidssituasjon.verneplikt.spm': 'Utøvde du verneplikt på tidspunktet du søker opplæringspenger fra?',
     'steg.arbeidssituasjon.verneplikt.info.tittel': 'Hva betyr dette?',
@@ -116,6 +118,7 @@ export const arbeidssituasjonStegMessages_nb = {
     'frilanser.hjelpetekst.2':
         'Du trenger ikke å oppgi omsorgsstønad eller fosterhjemsgodtgjørelse, hvis du fortsetter å motta det under opplæringen.',
     'selvstendig.harDuHattInntekt.spm': 'Er du selvstendig næringsdrivende i perioden du søker for?',
+    'selvstendig.infoDialog.tittel': 'Virksomhet',
     'selvstendig.harDuHattInntekt.hjelpetekst.tittel': 'Hva betyr det å være selvstendig næringsdrivende?',
     'selvstendig.harDuHattInntekt.hjelpetekst':
         'Du er selvstendig næringsdrivende når du enten har et enkeltpersonforetak (ENK), et ansvarlig selskap (ANS), eller et ansvarlig selskap med delt ansvar (DA).',

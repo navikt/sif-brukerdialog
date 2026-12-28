@@ -52,6 +52,7 @@ export const UtlandSeksjon = () => {
                                     minDate={createISODate(getDate1YearAgo())}
                                     maxDate={createISODate(getDate1YearFromNow())}
                                     addButtonLabel={text('steg.arbeidssituasjon.opptjeningUtland.addLabel')}
+                                    dialogTitle={text('steg.arbeidssituasjon.opptjeningUtland.modalTitle')}
                                     onChange={(items) => {
                                         field.onChange(items);
                                         void lagre();
@@ -81,6 +82,7 @@ export const UtlandSeksjon = () => {
                                 <UtenlandskNæringListAndDialog
                                     næringer={field.value}
                                     addButtonLabel={text('steg.arbeidssituasjon.utenlandskNæring.addLabel')}
+                                    dialogTitle={text('steg.arbeidssituasjon.utenlandskNæring.modalTitle')}
                                     onChange={(items) => {
                                         field.onChange(items);
                                         void lagre();

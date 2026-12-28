@@ -65,9 +65,11 @@ export const AnsattSeksjon = ({ feilet }: { feilet: boolean }) => {
                                             })}
                                         />
                                         {avsluttet && (
-                                            <SifInfoCard>
-                                                <AppText id="arbeidsforhold.ikkeAnsatt.info" />
-                                            </SifInfoCard>
+                                            <FormLayout.QuestionRelatedMessage>
+                                                <SifInfoCard>
+                                                    <AppText id="arbeidsforhold.ikkeAnsatt.info" />
+                                                </SifInfoCard>
+                                            </FormLayout.QuestionRelatedMessage>
                                         )}
                                         {erSvart(forhold.erAnsatt) && (
                                             <NumberInput

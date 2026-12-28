@@ -77,13 +77,72 @@ describe('arbeidssituasjon mapping', () => {
             expect(skalViseVerneplikt(values, periode)).toBe(false);
         });
 
-        it('viser ikke verneplikt når søkeren har frilansoppdrag', () => {
+        const frilansoppdrag = [{ id: 'oppdrag', type: ArbeidsgiverType.FRILANSOPPDRAG, navn: 'Oppdrag' }];
+
+        it('viser verneplikt når søkeren har frilansoppdrag, men ikke har svart ja på frilans', () => {
+            const values: ArbeidssituasjonFormValues = { ...ingenLønnsarbeid, frilans: {}, frilansoppdrag };
+            expect(skalViseVerneplikt(values, periode)).toBe(true);
+        });
+
+        it('viser verneplikt når søkeren har frilansoppdrag og svarer nei på frilans', () => {
+            const values: ArbeidssituasjonFormValues = { ...ingenLønnsarbeid, frilansoppdrag };
+            expect(skalViseVerneplikt(values, periode)).toBe(true);
+        });
+
+        it('viser verneplikt når søkeren svarer ja på frilans uten startdato og sluttsvar', () => {
             const values: ArbeidssituasjonFormValues = {
                 ...ingenLønnsarbeid,
-                frilans: {},
-                frilansoppdrag: [{ id: 'oppdrag', type: ArbeidsgiverType.FRILANSOPPDRAG, navn: 'Oppdrag' }],
+                frilans: { harHattInntektSomFrilanser: YesOrNo.YES },
+            };
+            expect(skalViseVerneplikt(values, periode)).toBe(true);
+        });
+
+        it('viser ikke verneplikt når søkeren fortsatt jobber som frilanser', () => {
+            const values: ArbeidssituasjonFormValues = {
+                ...ingenLønnsarbeid,
+                frilans: { harHattInntektSomFrilanser: YesOrNo.YES, jobberFortsattSomFrilans: YesOrNo.YES },
             };
             expect(skalViseVerneplikt(values, periode)).toBe(false);
+        });
+    });
+
+    it('bruker landnavn på valgt språk for opptjening og næring i utlandet', () => {
+        const result = toArbeidssituasjonSøknadsdata(
+            {
+                frilans: { harHattInntektSomFrilanser: YesOrNo.NO },
+                selvstendig: { harHattInntektSomSN: YesOrNo.NO },
+                harOpptjeningUtland: YesOrNo.YES,
+                opptjeningUtland: [
+                    {
+                        id: 'opptjening',
+                        navn: 'Arbeidsgiver',
+                        fom: '2026-01-01' as ISODate,
+                        tom: '2026-02-01' as ISODate,
+                        landkode: 'AUT',
+                        opptjeningType: OpptjeningAktivitet.ARBEIDSTAKER,
+                    },
+                ],
+                harUtenlandskNæring: YesOrNo.YES,
+                utenlandskNæring: [
+                    {
+                        id: 'næring',
+                        næringstype: UtenlandskNæringstype.FISKE,
+                        navnPåVirksomheten: 'Fiske AS',
+                        land: 'AUT',
+                        fraOgMed: '2025-01-01' as ISODate,
+                        erPågående: true,
+                    },
+                ],
+            },
+            periode,
+            'nn',
+        );
+
+        expect(result?.opptjeningUtland).toMatchObject({
+            opptjeningUtland: [{ land: { landkode: 'AUT', landnavn: 'Austerrike' } }],
+        });
+        expect(result?.utenlandskNæring).toMatchObject({
+            utenlandskNæring: [{ land: { landkode: 'AUT', landnavn: 'Austerrike' } }],
         });
     });
 

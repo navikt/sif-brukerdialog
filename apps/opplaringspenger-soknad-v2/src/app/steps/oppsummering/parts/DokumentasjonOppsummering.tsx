@@ -4,18 +4,17 @@ import type { PersistedVedlegg } from '@sif/soknad-forms';
 import { JaNeiSvar, VedleggSummaryList } from '@sif/soknad-ui/components';
 
 import type { SøknadApiData } from '../../../types/SoknadApiData';
-import type { LegeerklæringSøknadsdata } from '../../../types/Soknadsdata';
 import { SøknadStepId } from '../../../types/SoknadStepId';
 import { SummaryEditFooter } from './SummaryEditFooter';
 
 interface Props {
     data: Omit<SøknadApiData, 'harBekreftetOpplysninger'>;
-    dokumentasjon: LegeerklæringSøknadsdata;
+    /** Fra søknadsdata, fordi DTO bare har URL-ene og lenkelista trenger navn og størrelse. */
+    vedlegg: PersistedVedlegg[];
     manglendeVedleggIder: string[];
 }
 
-export const DokumentasjonOppsummering = ({ data, dokumentasjon, manglendeVedleggIder }: Props) => {
-    const vedlegg: PersistedVedlegg[] = dokumentasjon.vedlegg;
+export const DokumentasjonOppsummering = ({ data, vedlegg, manglendeVedleggIder }: Props) => {
     const ettersending = data.ettersendingAvVedlegg;
     return (
         <FormSummary>

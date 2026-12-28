@@ -39,6 +39,7 @@ export default defineConfig({
         __IS_DEMO__: false,
         __IS_GITHUB_PAGES__: false,
         __USE_FIXED_MOCKED_DATE__: true,
+        'import.meta.env.IS_PLAYWRIGHT': true,
     },
     server: {
         host: '127.0.0.1',

@@ -1,6 +1,5 @@
 import type { Søker } from '@sif/api/k9-brukerdialog-prosessering';
 import type { opplaeringspenger } from '@sif/k9-brukerdialog-prosessering-api';
-import type { k9Sak } from '@sif/k9-sak-innsyn-api';
 import type { BostedUtland } from '@sif/soknad-forms';
 import { decimalDurationToISODuration, formatName, isISODate, type ISODate } from '@sif/utils';
 
@@ -17,7 +16,6 @@ import { SøknadStepId } from '../types/SoknadStepId';
 
 interface Params {
     søker: Søker;
-    institusjoner: k9Sak.Opplæringsinstitusjon[];
     søknadsdata: Søknadsdata;
     språk: string;
 }
@@ -67,7 +65,7 @@ const toVirksomhet = (virksomhet: SelvstendigVirksomhet): opplaeringspenger.Virk
         næringstype: virksomhet.næringstype,
         harFlereAktiveVirksomheter: virksomhet.harFlereAktiveVirksomheter,
         erNyoppstartet: virksomhet.erNyoppstartet,
-        fiskerErPåBladB: virksomhet.næringstype === 'FISKE' ? virksomhet.fiskerErPåBladB : undefined,
+        fiskerErPåBladB: virksomhet.næringstype === 'FISKE' ? virksomhet.fiskerErPåBladB === true : undefined,
         næringsinntekt: virksomhet.erNyoppstartet ? virksomhet.næringsinntekt : undefined,
         yrkesaktivSisteTreFerdigliknedeÅrene:
             virksomhet.erNyoppstartet &&
@@ -158,7 +156,6 @@ const toBosted = ({ periode, landkode, landnavn }: BostedUtland): opplaeringspen
 
 export const søknadsdataToSøknadDTO = ({
     søker,
-    institusjoner,
     søknadsdata,
     språk,
 }: Params): Omit<SøknadApiData, 'harBekreftetOpplysninger'> | undefined => {
@@ -260,7 +257,6 @@ export const søknadsdataToSøknadDTO = ({
         selvstendigNæringsdrivende = { virksomhet, arbeidsforhold };
     }
 
-    const courseInstitution = institusjoner.find(({ navn }) => navn === kursData.kursholder);
     const kursperioder = kursData.kursperioder.map(({ fraOgMed, tilOgMed }) => `${fraOgMed}/${tilOgMed}`);
     const utenlandsoppholdSiste12Mnd = medlemskapData.utenlandsoppholdSiste12Mnd.map(toBosted);
     const utenlandsoppholdNeste12Mnd = medlemskapData.utenlandsoppholdNeste12Mnd.map(toBosted);
@@ -351,7 +347,7 @@ export const søknadsdataToSøknadDTO = ({
             enkeltdagEllerPeriode: kursData.enkeltdagEllerPeriode,
             kursholder: {
                 navn: kursData.kursholder,
-                uuid: courseInstitution?.uuid,
+                uuid: kursData.institusjonUuid,
             },
             kursperioder: kursData.enkeltdagEllerPeriode === 'PERIODE' ? kursperioder : [],
             kursdager:

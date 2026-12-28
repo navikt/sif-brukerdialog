@@ -24,7 +24,7 @@ export const KursSteg = () => {
     const { methods, onSubmit } = useSøknadStepForm<KursSøknadsdata, KursFormValues>({
         stepId,
         toFormValues: toKursFormValues,
-        toSøknadsdata: toKursSøknadsdata,
+        toSøknadsdata: (values) => toKursSøknadsdata(values, institusjoner),
         fromDraft: fromKursDraft,
         formOptions: {
             mode: 'onSubmit',

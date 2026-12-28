@@ -15,7 +15,7 @@ import {
     useSøknadInnsendingPågår,
     useSøknadsdata,
 } from '@sif/soknad-app';
-import { AriaLiveRegion, FormLayout, SifAlert, SifInfoCard, SøkerOppsummering } from '@sif/soknad-ui/components';
+import { FormLayout, SifAlert, SifInfoCard, SøkerOppsummering } from '@sif/soknad-ui/components';
 import { useSkyraReloader } from '@sif/surveys';
 import { getCheckedValidator } from '@sif/validation';
 import { useState } from 'react';
@@ -37,7 +37,7 @@ const { Checkbox } = createSifFormComponents<FormValues>();
 
 export const OppsummeringSteg = () => {
     useSkyraReloader();
-    const { søker, institusjoner } = useAppContext();
+    const { søker } = useAppContext();
     const { locale, text } = useAppIntl();
     const { validateField } = useSifValidate('oppsummeringForm');
     const { avbryt } = useAvbryt();
@@ -46,17 +46,15 @@ export const OppsummeringSteg = () => {
 
     const dto = søknadsdataToSøknadDTO({
         søker,
-        institusjoner,
         søknadsdata,
         språk: locale,
     });
 
+    // Vedlegg hentes fra søknadsdata fordi DTO bare har URL-ene.
     const barnData = søknadsdata[SøknadStepId.OM_BARNET];
-    const kursData = søknadsdata[SøknadStepId.KURS];
-    const arbeidData = søknadsdata[SøknadStepId.ARBEIDSSITUASJON];
-    const dokumentasjonData = søknadsdata[SøknadStepId.LEGEERKLÆRING];
     const fødselsattester = barnData?.type === 'annetBarnUtenFnr' ? barnData.fødselsattest : [];
-    const vedlegg = [...fødselsattester, ...(dokumentasjonData?.vedlegg ?? [])];
+    const legeerklæringer = søknadsdata[SøknadStepId.LEGEERKLÆRING]?.vedlegg ?? [];
+    const vedlegg = [...fødselsattester, ...legeerklæringer];
 
     const { data: manglendeVedleggIder = [], isFetching: sjekkerVedlegg } = useManglendeVedlegg(
         vedlegg.map(({ id }) => id),
@@ -83,7 +81,7 @@ export const OppsummeringSteg = () => {
                 submitLabel={text('oppsummeringSteg.send')}
                 submitDisabled={!kanSendeInn}>
                 {!dto && (
-                    <SifInfoCard variant="warning">
+                    <SifInfoCard variant="error">
                         <VStack gap="space-8">
                             <Heading level="2" size="small">
                                 <AppText id="oppsummeringSteg.feil.tittel" />
@@ -108,18 +106,22 @@ export const OppsummeringSteg = () => {
                     </SifInfoCard>
                 )}
 
-                {dto && barnData && kursData && arbeidData && dokumentasjonData && (
+                {dto && (
                     <VStack gap="space-32">
                         <FormLayout.Summary>
                             <SøkerOppsummering søker={søker} />
-                            <BarnOppsummering barn={barnData} manglendeVedleggIder={manglendeVedleggIder} />
-                            <KursOppsummering kurs={kursData} />
-                            <ArbeidssituasjonOppsummering data={dto} arbeidssituasjon={arbeidData} />
+                            <BarnOppsummering
+                                barn={dto.barn}
+                                fødselsattester={fødselsattester}
+                                manglendeVedleggIder={manglendeVedleggIder}
+                            />
+                            <KursOppsummering data={dto} />
+                            <ArbeidssituasjonOppsummering data={dto} />
                             <ArbeidstidOppsummering data={dto} />
                             <MedlemskapOppsummering medlemskap={dto.medlemskap} />
                             <DokumentasjonOppsummering
                                 data={dto}
-                                dokumentasjon={dokumentasjonData}
+                                vedlegg={legeerklæringer}
                                 manglendeVedleggIder={manglendeVedleggIder}
                             />
                         </FormLayout.Summary>
@@ -131,7 +133,7 @@ export const OppsummeringSteg = () => {
                                 validate={validateField('bekrefterOpplysninger', getCheckedValidator())}>
                                 <AppText id="oppsummeringSteg.bekrefterOpplysninger.label" />
                             </Checkbox>
-                            <AriaLiveRegion visible={manglendeVedleggIder.length > 0} politeness="polite">
+                            {manglendeVedleggIder.length > 0 && (
                                 <SifAlert variant="error">
                                     <AppText
                                         id="oppsummeringSteg.dokumentasjon.mangler"
@@ -140,7 +142,7 @@ export const OppsummeringSteg = () => {
                                         }}
                                     />
                                 </SifAlert>
-                            </AriaLiveRegion>
+                            )}
                             {sendSøknadError && <SøknadSubmitErrorAlert error={sendSøknadError} />}
                         </FormLayout.Questions>
                     </VStack>

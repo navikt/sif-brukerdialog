@@ -2,7 +2,7 @@ import { AppText, useAppIntl } from '@app/i18n';
 import { getLenker } from '@app/lenker';
 import { BodyLong, Heading, Link, List, ReadMore } from '@navikt/ds-react';
 import { useSifValidate, YesOrNo } from '@sif/rhf';
-import { FormLayout, SifAlert } from '@sif/soknad-ui/components';
+import { FormLayout, SifInfoCard } from '@sif/soknad-ui/components';
 import { getYesOrNoValidator } from '@sif/validation';
 import { useFormContext } from 'react-hook-form';
 
@@ -36,7 +36,7 @@ export const VernepliktSeksjon = () => {
             />
             {svar === YesOrNo.NO && (
                 <FormLayout.QuestionRelatedMessage>
-                    <SifAlert>
+                    <SifInfoCard variant="warning">
                         <Heading level="3" size="small" spacing>
                             <AppText id="steg.arbeidssituasjon.jobbInfo.tittel" />
                         </Heading>
@@ -59,7 +59,7 @@ export const VernepliktSeksjon = () => {
                         <Link href={getLenker(locale).opplæringspengerNavNo} target="_blank" rel="noopener noreferrer">
                             <AppText id="steg.arbeidssituasjon.jobbInfo.4" />
                         </Link>
-                    </SifAlert>
+                    </SifInfoCard>
                 </FormLayout.QuestionRelatedMessage>
             )}
         </FormLayout.Section>

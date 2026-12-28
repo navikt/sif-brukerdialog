@@ -89,17 +89,16 @@ export const skalViseVerneplikt = (
         return false;
     }
 
+    // Samme regel som v1 (visVernepliktSpørsmål): bare et «ja» på frilans kan skjule spørsmålet.
     const frilans = values.frilans ?? {};
-    const harOppdrag = harFrilansoppdrag(values.frilansoppdrag);
-    if (!erSvart(frilans.harHattInntektSomFrilanser) && !harOppdrag) {
+    if (!erSvart(frilans.harHattInntektSomFrilanser) && !harFrilansoppdrag(values.frilansoppdrag)) {
         return false;
     }
-    if (frilans.harHattInntektSomFrilanser === YesOrNo.YES || harOppdrag) {
-        const manglerSvar =
-            !frilans.startdato ||
-            !erSvart(frilans.jobberFortsattSomFrilans) ||
-            (frilans.jobberFortsattSomFrilans === YesOrNo.NO && !frilans.sluttdato);
-        if (manglerSvar || erFrilanserISøknadsperiode(periode, frilans, values.frilansoppdrag)) {
+    if (frilans.harHattInntektSomFrilanser === YesOrNo.YES) {
+        const erFrilanser =
+            frilans.jobberFortsattSomFrilans === YesOrNo.YES ||
+            (!!frilans.startdato && erFrilanserIKurs(periode, frilans.startdato, frilans.sluttdato));
+        if (erFrilanser) {
             return false;
         }
     }

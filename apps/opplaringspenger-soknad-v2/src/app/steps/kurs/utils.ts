@@ -1,3 +1,4 @@
+import type { k9Sak } from '@sif/k9-sak-innsyn-api';
 import { YesOrNo } from '@sif/rhf';
 import {
     getDate1YearFromNow,
@@ -206,11 +207,15 @@ export const fromKursDraft = (draft: Partial<KursFormValues>): KursFormValues =>
 
 const toId = (id?: string): string => id || crypto.randomUUID();
 
-export const toKursSøknadsdata = (values: KursFormValues): KursSøknadsdata | undefined => {
+export const toKursSøknadsdata = (
+    values: KursFormValues,
+    institusjoner: Array<Pick<k9Sak.Opplæringsinstitusjon, 'navn' | 'uuid'>>,
+): KursSøknadsdata | undefined => {
     if (!values.modus) {
         return undefined;
     }
     const kursholder = values.kursholder;
+    const institusjonUuid = institusjoner.find(({ navn }) => navn === kursholder)?.uuid;
 
     if (values.modus === 'ENKELTDAG') {
         const kursdager = values.kursdager
@@ -221,6 +226,7 @@ export const toKursSøknadsdata = (values: KursFormValues): KursSøknadsdata | u
         return {
             enkeltdagEllerPeriode: 'ENKELTDAG',
             kursholder,
+            institusjonUuid,
             søknadsperiode: { fraOgMed: søknadsdatoer[0], tilOgMed: søknadsdatoer.at(-1)! },
             søknadsdatoer,
             kursperioder: [],
@@ -280,6 +286,7 @@ export const toKursSøknadsdata = (values: KursFormValues): KursSøknadsdata | u
     return {
         enkeltdagEllerPeriode: 'PERIODE',
         kursholder,
+        institusjonUuid,
         søknadsperiode: {
             fraOgMed: kursperioder[0].fraOgMed,
             tilOgMed: kursperioder.at(-1)!.tilOgMed,

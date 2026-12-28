@@ -98,7 +98,8 @@ export const oppsummeringStegMessages_nb = {
 
     'oppsummeringSteg.bekrefterOpplysninger.label':
         'Jeg bekrefter at opplysningene jeg har gitt er riktige, og at jeg ikke har holdt tilbake opplysninger som har betydning for min rett til opplæringspenger.',
-    'oppsummeringForm.validation.bekrefterOpplysninger.notChecked': 'Du må bekrefte opplysningene',
+    'oppsummeringForm.validation.bekrefterOpplysninger.notChecked':
+        'Du må bekrefte at opplysningene du har gitt er riktige.',
     'oppsummeringSteg.feil.tittel': 'Det oppstod en feil ved visningen av siden.',
     'oppsummeringSteg.feil.innhold': 'Hvis feilen vedvarer, kan du prøve å starte på nytt med et tom skjema.',
     'oppsummeringSteg.feil.startPåNytt': 'Start på nytt',

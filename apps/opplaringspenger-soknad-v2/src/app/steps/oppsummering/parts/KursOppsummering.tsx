@@ -3,12 +3,18 @@ import { FormSummary, HStack, List } from '@navikt/ds-react';
 import { FritekstSvar, JaNeiSvar } from '@sif/soknad-ui/components';
 import { capsFirstCharacter, dateFormatter, dateRangeFormatter, type ISODate } from '@sif/utils';
 
-import type { KursSøknadsdata } from '../../../types/Soknadsdata';
+import type { SøknadApiData } from '../../../types/SoknadApiData';
 import { SøknadStepId } from '../../../types/SoknadStepId';
 import { SummaryEditFooter } from './SummaryEditFooter';
 
-export const KursOppsummering = ({ kurs }: { kurs: KursSøknadsdata }) => {
+interface Props {
+    data: Pick<SøknadApiData, 'kurs' | 'ferieuttakIPerioden' | 'utenlandsoppholdIPerioden'>;
+}
+
+export const KursOppsummering = ({ data: { kurs, ferieuttakIPerioden, utenlandsoppholdIPerioden } }: Props) => {
     const { locale } = useAppIntl();
+    const kursperioder = kurs.kursperioder ?? [];
+    const kursdager = kurs.kursdager ?? [];
     const periodeModus = kurs.enkeltdagEllerPeriode === 'PERIODE';
 
     return (
@@ -23,7 +29,7 @@ export const KursOppsummering = ({ kurs }: { kurs: KursSøknadsdata }) => {
                     <FormSummary.Label>
                         <AppText id="oppsummeringSteg.kurs.institusjon" />
                     </FormSummary.Label>
-                    <FormSummary.Value>{kurs.kursholder}</FormSummary.Value>
+                    <FormSummary.Value>{kurs.kursholder.navn}</FormSummary.Value>
                 </FormSummary.Answer>
                 <FormSummary.Answer>
                     <FormSummary.Label>
@@ -34,133 +40,123 @@ export const KursOppsummering = ({ kurs }: { kurs: KursSøknadsdata }) => {
                     <FormSummary.Value>
                         <List>
                             {periodeModus
-                                ? kurs.kursperioder.map(({ id, fraOgMed, tilOgMed }) => (
-                                      <List.Item key={id}>
-                                          {dateRangeFormatter.getDateRangeText(
-                                              {
-                                                  from: fraOgMed as ISODate,
-                                                  to: tilOgMed as ISODate,
-                                              },
-                                              locale,
-                                              { compact: false },
-                                          )}
-                                      </List.Item>
-                                  ))
-                                : kurs.kursdager.map(({ id, dato }) => (
-                                      <List.Item key={id}>{dateFormatter.full(dato as ISODate, locale)}</List.Item>
+                                ? kursperioder.map((periode) => {
+                                      const [from, to] = periode.split('/') as [ISODate, ISODate];
+                                      return (
+                                          <List.Item key={periode}>
+                                              {dateRangeFormatter.getDateRangeText({ from, to }, locale, {
+                                                  compact: false,
+                                              })}
+                                          </List.Item>
+                                      );
+                                  })
+                                : kursdager.map(({ dato }) => (
+                                      <List.Item key={dato}>{dateFormatter.full(dato, locale)}</List.Item>
                                   ))}
                         </List>
                     </FormSummary.Value>
                 </FormSummary.Answer>
-                {periodeModus && (
+                {kurs.reise && (
+                    <FormSummary.Answer>
+                        <FormSummary.Label>
+                            <AppText
+                                id="oppsummeringSteg.kurs.reiserUtenfor"
+                                values={{ antallPerioder: kursperioder.length }}
+                            />
+                        </FormSummary.Label>
+                        <FormSummary.Value>
+                            <JaNeiSvar harSvartJa={kurs.reise.reiserUtenforKursdager} />
+                        </FormSummary.Value>
+                    </FormSummary.Answer>
+                )}
+                {kurs.reise?.reiserUtenforKursdager && (
                     <>
                         <FormSummary.Answer>
                             <FormSummary.Label>
-                                <AppText
-                                    id="oppsummeringSteg.kurs.reiserUtenfor"
-                                    values={{ antallPerioder: kurs.kursperioder.length }}
-                                />
+                                <AppText id="oppsummeringSteg.kurs.reisedager" />
                             </FormSummary.Label>
                             <FormSummary.Value>
-                                <JaNeiSvar harSvartJa={kurs.reisedager.reiserUtenforKursdager} />
+                                <List>
+                                    {(kurs.reise.reisedager ?? []).map((dato) => (
+                                        <List.Item key={dato}>
+                                            {capsFirstCharacter(dateFormatter.full(dato, locale))}
+                                        </List.Item>
+                                    ))}
+                                </List>
                             </FormSummary.Value>
                         </FormSummary.Answer>
-                        {kurs.reisedager.reiserUtenforKursdager && (
-                            <>
-                                <FormSummary.Answer>
-                                    <FormSummary.Label>
-                                        <AppText id="oppsummeringSteg.kurs.reisedager" />
-                                    </FormSummary.Label>
-                                    <FormSummary.Value>
-                                        <List>
-                                            {kurs.reisedager.reisedager.map(({ id, dato }) => (
-                                                <List.Item key={id}>
-                                                    {capsFirstCharacter(dateFormatter.full(dato as ISODate, locale))}
+                        <FormSummary.Answer>
+                            <FormSummary.Label>
+                                <AppText id="oppsummeringSteg.kurs.reiseårsak" />
+                            </FormSummary.Label>
+                            <FormSummary.Value>
+                                <FritekstSvar>{kurs.reise.reisedagerBeskrivelse}</FritekstSvar>
+                            </FormSummary.Value>
+                        </FormSummary.Answer>
+                    </>
+                )}
+                {ferieuttakIPerioden && (
+                    <>
+                        <FormSummary.Answer>
+                            <FormSummary.Label>
+                                <AppText id="oppsummeringSteg.kurs.ferie" />
+                            </FormSummary.Label>
+                            <FormSummary.Value>
+                                <JaNeiSvar harSvartJa={ferieuttakIPerioden.skalTaUtFerieIPerioden} />
+                            </FormSummary.Value>
+                        </FormSummary.Answer>
+                        {ferieuttakIPerioden.ferieuttak.length > 0 && (
+                            <FormSummary.Answer>
+                                <FormSummary.Label>
+                                    <AppText id="oppsummeringSteg.kurs.ferieperioder" />
+                                </FormSummary.Label>
+                                <FormSummary.Value>
+                                    <List>
+                                        {ferieuttakIPerioden.ferieuttak.map(({ fraOgMed, tilOgMed }) => (
+                                            <List.Item key={fraOgMed}>
+                                                {dateFormatter.full(fraOgMed, locale)} -{' '}
+                                                {dateFormatter.full(tilOgMed, locale)}
+                                            </List.Item>
+                                        ))}
+                                    </List>
+                                </FormSummary.Value>
+                            </FormSummary.Answer>
+                        )}
+                    </>
+                )}
+                {utenlandsoppholdIPerioden && (
+                    <>
+                        <FormSummary.Answer>
+                            <FormSummary.Label>
+                                <AppText id="oppsummeringSteg.kurs.utenlandsopphold" />
+                            </FormSummary.Label>
+                            <FormSummary.Value>
+                                <JaNeiSvar harSvartJa={utenlandsoppholdIPerioden.skalOppholdeSegIUtlandetIPerioden} />
+                            </FormSummary.Value>
+                        </FormSummary.Answer>
+                        {utenlandsoppholdIPerioden.opphold.length > 0 && (
+                            <FormSummary.Answer>
+                                <FormSummary.Label>
+                                    <AppText id="oppsummeringSteg.kurs.utenlandsoppholdListe" />
+                                </FormSummary.Label>
+                                <FormSummary.Value>
+                                    <List>
+                                        {utenlandsoppholdIPerioden.opphold.map(
+                                            ({ fraOgMed, tilOgMed, landkode, landnavn }) => (
+                                                <List.Item key={`${landkode}-${fraOgMed}`}>
+                                                    <HStack gap="space-8">
+                                                        <span>
+                                                            {dateFormatter.full(fraOgMed, locale)} -{' '}
+                                                            {dateFormatter.full(tilOgMed, locale)}:
+                                                        </span>
+                                                        <span>{landnavn}</span>
+                                                    </HStack>
                                                 </List.Item>
-                                            ))}
-                                        </List>
-                                    </FormSummary.Value>
-                                </FormSummary.Answer>
-                                <FormSummary.Answer>
-                                    <FormSummary.Label>
-                                        <AppText id="oppsummeringSteg.kurs.reiseårsak" />
-                                    </FormSummary.Label>
-                                    <FormSummary.Value>
-                                        <FritekstSvar>{kurs.reisedager.reisedagerBeskrivelse}</FritekstSvar>
-                                    </FormSummary.Value>
-                                </FormSummary.Answer>
-                            </>
-                        )}
-                        {kurs.ferieuttakIPerioden && (
-                            <>
-                                <FormSummary.Answer>
-                                    <FormSummary.Label>
-                                        <AppText id="oppsummeringSteg.kurs.ferie" />
-                                    </FormSummary.Label>
-                                    <FormSummary.Value>
-                                        <JaNeiSvar harSvartJa={kurs.ferieuttakIPerioden.skalTaUtFerieIPerioden} />
-                                    </FormSummary.Value>
-                                </FormSummary.Answer>
-                                {kurs.ferieuttakIPerioden.skalTaUtFerieIPerioden && (
-                                    <FormSummary.Answer>
-                                        <FormSummary.Label>
-                                            <AppText id="oppsummeringSteg.kurs.ferieperioder" />
-                                        </FormSummary.Label>
-                                        <FormSummary.Value>
-                                            <List>
-                                                {kurs.ferieuttakIPerioden.ferieuttak.map(
-                                                    ({ id, fraOgMed, tilOgMed }) => (
-                                                        <List.Item key={id}>
-                                                            {dateFormatter.full(fraOgMed as ISODate, locale)} -{' '}
-                                                            {dateFormatter.full(tilOgMed as ISODate, locale)}
-                                                        </List.Item>
-                                                    ),
-                                                )}
-                                            </List>
-                                        </FormSummary.Value>
-                                    </FormSummary.Answer>
-                                )}
-                            </>
-                        )}
-                        {kurs.utenlandsoppholdIPerioden && (
-                            <>
-                                <FormSummary.Answer>
-                                    <FormSummary.Label>
-                                        <AppText id="oppsummeringSteg.kurs.utenlandsopphold" />
-                                    </FormSummary.Label>
-                                    <FormSummary.Value>
-                                        <JaNeiSvar
-                                            harSvartJa={
-                                                kurs.utenlandsoppholdIPerioden.skalOppholdeSegIUtlandetIPerioden
-                                            }
-                                        />
-                                    </FormSummary.Value>
-                                </FormSummary.Answer>
-                                {kurs.utenlandsoppholdIPerioden.skalOppholdeSegIUtlandetIPerioden && (
-                                    <FormSummary.Answer>
-                                        <FormSummary.Label>
-                                            <AppText id="oppsummeringSteg.kurs.utenlandsoppholdListe" />
-                                        </FormSummary.Label>
-                                        <FormSummary.Value>
-                                            <List>
-                                                {kurs.utenlandsoppholdIPerioden.utenlandsopphold.map(
-                                                    ({ fraOgMed, tilOgMed, landkode, landnavn }) => (
-                                                        <List.Item key={`${landkode}-${fraOgMed}`}>
-                                                            <HStack gap="space-8">
-                                                                <span>
-                                                                    {dateFormatter.full(fraOgMed as ISODate, locale)} -{' '}
-                                                                    {dateFormatter.full(tilOgMed as ISODate, locale)}:
-                                                                </span>
-                                                                <span>{landnavn}</span>
-                                                            </HStack>
-                                                        </List.Item>
-                                                    ),
-                                                )}
-                                            </List>
-                                        </FormSummary.Value>
-                                    </FormSummary.Answer>
-                                )}
-                            </>
+                                            ),
+                                        )}
+                                    </List>
+                                </FormSummary.Value>
+                            </FormSummary.Answer>
                         )}
                     </>
                 )}

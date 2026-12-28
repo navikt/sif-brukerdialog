@@ -82,6 +82,8 @@ export interface KursSøknadsdata {
     søknadsperiode: Periode;
     søknadsdatoer: string[];
     kursholder: string;
+    /** Satt når kursholder er valgt fra listen over institusjoner. Mangler ved fritekst. */
+    institusjonUuid?: string;
     enkeltdagEllerPeriode: Kursmodus;
     kursperioder: Kursperiode[];
     kursdager: Kursdag[];

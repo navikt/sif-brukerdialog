@@ -9,10 +9,12 @@ interface Props {
     næringer?: UtenlandskNæring[];
     addButtonLabel: ReactNode;
     addButtonId?: string;
+    /** Overstyrer standardtittelen i dialogen */
+    dialogTitle?: ReactNode;
     onChange: (næringer: UtenlandskNæring[]) => void;
 }
 
-export const UtenlandskNæringListAndDialog = ({ næringer, addButtonLabel, addButtonId, onChange }: Props) => {
+export const UtenlandskNæringListAndDialog = ({ næringer, addButtonLabel, addButtonId, dialogTitle, onChange }: Props) => {
     return (
         <ModalFormAndList
             items={næringer}
@@ -26,6 +28,7 @@ export const UtenlandskNæringListAndDialog = ({ næringer, addButtonLabel, addB
             dialogRenderer={({ item, isOpen, onSubmit, onCancel }) => (
                 <UtenlandskNæringFormDialog
                     næring={item}
+                    title={dialogTitle}
                     isOpen={isOpen}
                     onValidSubmit={onSubmit}
                     onCancel={onCancel}

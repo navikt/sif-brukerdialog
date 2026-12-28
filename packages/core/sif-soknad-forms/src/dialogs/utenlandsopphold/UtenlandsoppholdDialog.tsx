@@ -1,5 +1,6 @@
 import { Button, Dialog } from '@navikt/ds-react';
 import { ISODate } from '@sif/utils';
+import { ReactNode } from 'react';
 
 import { SifSoknadFormsText } from '../../i18n';
 import { Utenlandsopphold } from './types';
@@ -10,6 +11,8 @@ interface Props extends UtenlandsoppholdDialogFormConfig {
     alleOpphold?: Utenlandsopphold[];
     minDate: ISODate;
     maxDate: ISODate;
+    /** Overstyrer standardtittelen */
+    title?: ReactNode;
     isOpen?: boolean;
     onCancel: () => void;
     onValidSubmit: (opphold: Utenlandsopphold) => void;
@@ -17,6 +20,7 @@ interface Props extends UtenlandsoppholdDialogFormConfig {
 
 export const UtenlandsoppholdFormDialog = ({
     isOpen,
+    title,
     opphold,
     alleOpphold,
     variant = 'enkel',
@@ -40,7 +44,7 @@ export const UtenlandsoppholdFormDialog = ({
             <Dialog.Popup closeOnOutsideClick={false}>
                 <Dialog.Header>
                     <Dialog.Title>
-                        <SifSoknadFormsText id="@sifSoknadForms.utenlandsopphold.dialog.tittel" />
+                        {title ?? <SifSoknadFormsText id="@sifSoknadForms.utenlandsopphold.dialog.tittel" />}
                     </Dialog.Title>
                 </Dialog.Header>
                 <Dialog.Body>

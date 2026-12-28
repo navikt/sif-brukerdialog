@@ -14,14 +14,6 @@ const søker: Søker = {
     fødselsnummer: '01019012345',
 };
 
-const institusjoner = [
-    {
-        navn: 'Testinstitusjon',
-        uuid: 'institusjon-id',
-        perioder: [],
-    },
-];
-
 describe('søknadsdataToSøknadDTO', () => {
     it('genererer hele request-bodyen med aktive opplysninger og fravær bare på ukedager', () => {
         const søknadsdata: Søknadsdata = {
@@ -38,6 +30,7 @@ describe('søknadsdataToSøknadDTO', () => {
                 søknadsperiode: { fraOgMed: '2026-01-03', tilOgMed: '2026-01-06' },
                 søknadsdatoer: ['2026-01-03', '2026-01-04', '2026-01-05', '2026-01-06'],
                 kursholder: 'Testinstitusjon',
+                institusjonUuid: 'institusjon-id',
                 enkeltdagEllerPeriode: 'PERIODE',
                 kursperioder: [
                     {
@@ -205,7 +198,6 @@ describe('søknadsdataToSøknadDTO', () => {
         expect(
             søknadsdataToSøknadDTO({
                 søker,
-                institusjoner,
                 søknadsdata,
                 språk: 'nb',
             }),
@@ -389,6 +381,7 @@ describe('søknadsdataToSøknadDTO', () => {
                 søknadsperiode: { fraOgMed: '2026-02-02', tilOgMed: '2026-02-02' },
                 søknadsdatoer: ['2026-02-02'],
                 kursholder: 'Testinstitusjon',
+                institusjonUuid: 'institusjon-id',
                 enkeltdagEllerPeriode: 'ENKELTDAG',
                 kursperioder: [],
                 kursdager: [{ id: 'dag-1', dato: '2026-02-02' }],
@@ -408,6 +401,33 @@ describe('søknadsdataToSøknadDTO', () => {
             },
             [SøknadStepId.LEGEERKLÆRING]: { vedlegg: [], skalEttersendeVedlegg: false },
             ...overstyringer,
+        });
+
+        it('sender fiskerErPåBladB som false for fisker uten svar, som v1', () => {
+            const søknadsdata = lagSøknadsdata({
+                [SøknadStepId.ARBEIDSSITUASJON]: {
+                    ...grunnArbeidssituasjon,
+                    selvstendig: {
+                        type: 'erSN',
+                        erSelvstendigNæringsdrivende: true,
+                        harFlereVirksomheter: false,
+                        jobberNormaltTimer: 30,
+                        virksomhet: {
+                            navnPåVirksomheten: 'Fiske AS',
+                            fraOgMed: '2019-01-01',
+                            registrertINorge: true,
+                            organisasjonsnummer: '888888888',
+                            næringstype: 'FISKE',
+                            harFlereAktiveVirksomheter: false,
+                            erNyoppstartet: false,
+                        },
+                    },
+                },
+            });
+
+            const dto = søknadsdataToSøknadDTO({ søker, søknadsdata, språk: 'nb' });
+
+            expect(dto?.selvstendigNæringsdrivende?.virksomhet.fiskerErPåBladB).toBe(false);
         });
 
         it('fjerner arbeidstid og relasjonsbeskrivelse som er skjult i nye svar', () => {
@@ -454,7 +474,7 @@ describe('søknadsdataToSøknadDTO', () => {
                 },
             });
 
-            expect(søknadsdataToSøknadDTO({ søker, institusjoner, søknadsdata, språk: 'nn' })).toEqual({
+            expect(søknadsdataToSøknadDTO({ søker, søknadsdata, språk: 'nn' })).toEqual({
                 søkerNorskIdent: '01019012345',
                 språk: 'nn',
                 harForståttRettigheterOgPlikter: false,
@@ -527,10 +547,167 @@ describe('søknadsdataToSøknadDTO', () => {
                 },
             });
 
-            const dto = søknadsdataToSøknadDTO({ søker, institusjoner, søknadsdata, språk: 'nb' });
+            const dto = søknadsdataToSøknadDTO({ søker, søknadsdata, språk: 'nb' });
 
             expect(dto).toBeDefined();
             expect(dto?.frilans).toBeUndefined();
+        });
+
+        it('sender årsak og fødselsattest for annet barn uten fødselsnummer', () => {
+            const søknadsdata = lagSøknadsdata({
+                [SøknadStepId.OM_BARNET]: {
+                    type: 'annetBarnUtenFnr',
+                    barnetsNavn: 'Ola Barn',
+                    barnetsFødselsdato: '2025-12-01',
+                    årsakManglerIdentitetsnummer: 'NYFØDT',
+                    relasjonTilBarnet: 'MOR',
+                    fødselsattest: [
+                        {
+                            id: 'attest-1',
+                            url: '/frontend/vedlegg/attest-1',
+                            backendUrl: 'https://api/vedlegg/attest-1',
+                            name: 'attest.pdf',
+                            size: 100,
+                            type: 'application/pdf',
+                            lastModified: 0,
+                        },
+                    ],
+                },
+            });
+
+            const dto = søknadsdataToSøknadDTO({ søker, søknadsdata, språk: 'nb' });
+
+            expect(dto?.barn).toEqual({
+                navn: 'Ola Barn',
+                fødselsdato: '2025-12-01',
+                relasjonTilBarnet: 'MOR',
+                relasjonTilBarnetBeskrivelse: undefined,
+                årsakManglerIdentitetsnummer: 'NYFØDT',
+                fødselsattestVedleggUrls: ['https://api/vedlegg/attest-1'],
+            });
+        });
+
+        it('sender verneplikt bare når spørsmålet er besvart', () => {
+            const medVerneplikt = lagSøknadsdata({
+                [SøknadStepId.ARBEIDSSITUASJON]: {
+                    ...grunnArbeidssituasjon,
+                    vernepliktig: { type: 'harVærtEllerErVernepliktigYes' },
+                },
+            });
+            const utenSpørsmål = lagSøknadsdata({
+                [SøknadStepId.ARBEIDSSITUASJON]: { ...grunnArbeidssituasjon, vernepliktig: undefined },
+            });
+
+            expect(
+                søknadsdataToSøknadDTO({ søker, søknadsdata: medVerneplikt, språk: 'nb' })?.harVærtEllerErVernepliktig,
+            ).toBe(true);
+            expect(
+                søknadsdataToSøknadDTO({ søker, søknadsdata: utenSpørsmål, språk: 'nb' })?.harVærtEllerErVernepliktig,
+            ).toBeUndefined();
+        });
+
+        it('sender enkeltdager med ferie og utenlandsopphold, uten kursperioder og reise', () => {
+            const søknadsdata = lagSøknadsdata({
+                [SøknadStepId.KURS]: {
+                    søknadsperiode: { fraOgMed: '2026-02-02', tilOgMed: '2026-02-04' },
+                    søknadsdatoer: ['2026-02-02', '2026-02-04'],
+                    kursholder: 'Testinstitusjon',
+                    institusjonUuid: 'institusjon-id',
+                    enkeltdagEllerPeriode: 'ENKELTDAG',
+                    kursperioder: [],
+                    kursdager: [
+                        { id: 'dag-1', dato: '2026-02-02' },
+                        { id: 'dag-2', dato: '2026-02-04' },
+                    ],
+                    reisedager: { reiserUtenforKursdager: false },
+                    ferieuttakIPerioden: {
+                        type: 'skalTaUtFerie',
+                        skalTaUtFerieIPerioden: true,
+                        ferieuttak: [{ id: 'ferie-1', fraOgMed: '2026-02-03', tilOgMed: '2026-02-03' }],
+                    },
+                    utenlandsoppholdIPerioden: {
+                        type: 'harUtenlandsopphold',
+                        skalOppholdeSegIUtlandetIPerioden: true,
+                        utenlandsopphold: [
+                            { fraOgMed: '2026-02-02', tilOgMed: '2026-02-04', landkode: 'SWE', landnavn: 'Sverige' },
+                        ],
+                    },
+                },
+            });
+
+            const dto = søknadsdataToSøknadDTO({ søker, søknadsdata, språk: 'nb' });
+
+            expect(dto?.kurs).toEqual({
+                enkeltdagEllerPeriode: 'ENKELTDAG',
+                kursholder: { navn: 'Testinstitusjon', uuid: 'institusjon-id' },
+                kursperioder: [],
+                kursdager: [{ dato: '2026-02-02' }, { dato: '2026-02-04' }],
+                reise: undefined,
+            });
+            expect(dto?.ferieuttakIPerioden).toEqual({
+                skalTaUtFerieIPerioden: true,
+                ferieuttak: [{ fraOgMed: '2026-02-03', tilOgMed: '2026-02-03' }],
+            });
+            expect(dto?.utenlandsoppholdIPerioden).toEqual({
+                skalOppholdeSegIUtlandetIPerioden: true,
+                opphold: [
+                    {
+                        fraOgMed: '2026-02-02',
+                        tilOgMed: '2026-02-04',
+                        landkode: 'SWE',
+                        landnavn: 'Sverige',
+                        isValid: true,
+                    },
+                ],
+            });
+        });
+
+        it('sender fravær bare for gjeldende kursdager, og 0 timer for nye datoer, som v1', () => {
+            const søknadsdata = lagSøknadsdata({
+                [SøknadStepId.ARBEIDSSITUASJON]: {
+                    ...grunnArbeidssituasjon,
+                    arbeidsgivere: {
+                        arbeidsgiver: {
+                            type: 'pågående',
+                            erAnsattISøknadsperiode: true,
+                            jobberNormaltTimer: 37.5,
+                            arbeidsgiver: {
+                                id: 'arbeidsgiver',
+                                type: ArbeidsgiverType.ORGANISASJON,
+                                navn: 'Arbeidsgiver AS',
+                                organisasjonsnummer: '999999999',
+                            },
+                        },
+                    },
+                },
+                // Arbeidstiden ble lagret da kursdagen var 2026-02-02. Kursdagen er nå flyttet til 2026-02-03.
+                [SøknadStepId.ARBEIDSTID]: {
+                    arbeidsgivere: {
+                        arbeidsgiver: {
+                            navn: 'Arbeidsgiver AS',
+                            arbeidIPeriode: {
+                                type: ArbeidIPeriodeType.ARBEIDER_ULIKE_UKER_TIMER,
+                                arbeiderIPerioden: true,
+                                arbeiderRedusert: true,
+                                enkeltdager: { '2026-02-02': 'PT3H30M' },
+                            },
+                        },
+                    },
+                },
+            });
+            const kurs = søknadsdata[SøknadStepId.KURS]!;
+            søknadsdata[SøknadStepId.KURS] = {
+                ...kurs,
+                søknadsperiode: { fraOgMed: '2026-02-03', tilOgMed: '2026-02-03' },
+                søknadsdatoer: ['2026-02-03'],
+                kursdager: [{ id: 'dag-1', dato: '2026-02-03' }],
+            };
+
+            const dto = søknadsdataToSøknadDTO({ søker, søknadsdata, språk: 'nb' });
+
+            expect(dto?.arbeidsgivere[0].arbeidsforhold?.arbeidIPeriode.enkeltdagerFravær).toEqual([
+                { dato: '2026-02-03', tid: 'PT0H0M' },
+            ]);
         });
     });
 });

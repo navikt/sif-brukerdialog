@@ -34,9 +34,22 @@ const lagKursFormValues = (overstyringer: Partial<KursFormValues> = {}): KursFor
     ...overstyringer,
 });
 
+const tilSøknadsdata = (values: KursFormValues) => toKursSøknadsdata(values, []);
+
 describe('kurssteg-mapping', () => {
+    it('lagrer uuid når kursholder er valgt fra listen, men ikke ved fritekst', () => {
+        const institusjoner = [{ navn: 'Ahus', uuid: 'ahus-id' }];
+
+        expect(toKursSøknadsdata(lagKursFormValues({ kursholder: 'Ahus' }), institusjoner)?.institusjonUuid).toBe(
+            'ahus-id',
+        );
+        expect(
+            toKursSøknadsdata(lagKursFormValues({ kursholder: 'Annet sted' }), institusjoner)?.institusjonUuid,
+        ).toBeUndefined();
+    });
+
     it('mapper periodemodus til søknadsdata og tar ikke med skjulte kursdager', () => {
-        expect(toKursSøknadsdata(lagKursFormValues())).toEqual({
+        expect(tilSøknadsdata(lagKursFormValues())).toEqual({
             enkeltdagEllerPeriode: 'PERIODE',
             kursholder: ' Ahus ',
             søknadsperiode: { fraOgMed: MANDAG, tilOgMed: FREDAG },
@@ -66,7 +79,7 @@ describe('kurssteg-mapping', () => {
             ferieuttak: [{ id: 'ferie', fraOgMed: MANDAG, tilOgMed: MANDAG_UKEN_ETTER }],
         });
 
-        expect(toKursSøknadsdata(values)).toEqual({
+        expect(tilSøknadsdata(values)).toEqual({
             enkeltdagEllerPeriode: 'ENKELTDAG',
             kursholder: ' Ahus ',
             søknadsperiode: { fraOgMed: MANDAG, tilOgMed: MANDAG_UKEN_ETTER },
@@ -93,7 +106,7 @@ describe('kurssteg-mapping', () => {
             ],
         });
 
-        const result = toKursSøknadsdata(values);
+        const result = tilSøknadsdata(values);
 
         expect(result?.reisedager).toEqual({
             reiserUtenforKursdager: true,
@@ -113,13 +126,13 @@ describe('kurssteg-mapping', () => {
     });
 
     it('gir samme søknadsdata etter mapping fram og tilbake i periodemodus', () => {
-        const søknadsdata = toKursSøknadsdata(lagKursFormValues());
+        const søknadsdata = tilSøknadsdata(lagKursFormValues());
 
-        expect(toKursSøknadsdata(toKursFormValues(søknadsdata))).toEqual(søknadsdata);
+        expect(tilSøknadsdata(toKursFormValues(søknadsdata))).toEqual(søknadsdata);
     });
 
     it('gir samme søknadsdata etter mapping fram og tilbake med enkeltdager', () => {
-        const søknadsdata = toKursSøknadsdata(
+        const søknadsdata = tilSøknadsdata(
             lagKursFormValues({
                 modus: 'ENKELTDAG',
                 kursdager: [
@@ -129,7 +142,7 @@ describe('kurssteg-mapping', () => {
             }),
         );
 
-        expect(toKursSøknadsdata(toKursFormValues(søknadsdata))).toEqual(søknadsdata);
+        expect(tilSøknadsdata(toKursFormValues(søknadsdata))).toEqual(søknadsdata);
     });
 
     it('gjenoppretter ikke skjulte reisedager og ferie når enkeltdager er valgt', () => {

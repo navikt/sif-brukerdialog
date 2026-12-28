@@ -1,6 +1,6 @@
 import { AppText } from '@app/i18n';
 import { YesOrNo } from '@sif/rhf';
-import { SifInfoCard } from '@sif/soknad-ui/components';
+import { SifAlert } from '@sif/soknad-ui/components';
 import type { ISODate } from '@sif/utils';
 import { useForm, useWatch } from 'react-hook-form';
 
@@ -29,9 +29,9 @@ export const KursperioderSeksjon = ({ methods, minDate, maxDate }: Props) => {
         <>
             <KursperioderSpørsmål methods={methods} minDate={minDate} maxDate={maxDate} />
             {completePeriods.some(isWeekendOnlyPeriod) && (
-                <SifInfoCard variant="warning">
+                <SifAlert variant="warning">
                     <AppText id="steg.kurs.kursperioder.validation.startOgSluttErSammeHelg.info" />
-                </SifInfoCard>
+                </SifAlert>
             )}
             <ReisedagerSpørsmål
                 methods={methods}

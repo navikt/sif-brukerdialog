@@ -32,10 +32,12 @@ export const arbeidssituasjonStegMessages_nn: Record<keyof typeof arbeidssituasj
         'Har du jobba som arbeidstakar eller frilanser i eit anna EØS-land i løpet av dei 3 siste månadene før perioden du søkjer om?',
     'steg.arbeidssituasjon.opptjeningUtland.addLabel': 'Legg til jobb i eit anna EØS-land',
     'steg.arbeidssituasjon.opptjeningUtland.listTitle': 'Registrert jobb i eit anna EØS-land',
+    'steg.arbeidssituasjon.opptjeningUtland.modalTitle': 'Jobb i EØS-land',
     'steg.arbeidssituasjon.utenlandskNæring.spm':
         'Har du jobba som sjølvstendig næringsdrivande i eit anna EØS-land i løpet av dei 3 siste åra før perioden du søkjer om?',
     'steg.arbeidssituasjon.utenlandskNæring.addLabel': 'Legg til næringsverksemd i eit anna EØS-land',
     'steg.arbeidssituasjon.utenlandskNæring.listTitle': 'Næringsverksemd i eit anna EØS-land',
+    'steg.arbeidssituasjon.utenlandskNæring.modalTitle': 'Verksemd',
     'steg.arbeidssituasjon.verneplikt.tittel': 'Verneplikt',
     'steg.arbeidssituasjon.verneplikt.spm': 'Utførte du verneplikt på tidspunktet du søkjer opplæringspengar frå?',
     'steg.arbeidssituasjon.verneplikt.info.tittel': 'Kva tyder dette?',
@@ -118,6 +120,7 @@ export const arbeidssituasjonStegMessages_nn: Record<keyof typeof arbeidssituasj
     'frilanser.hjelpetekst.2':
         'Du treng ikkje å oppgi omsorgsstønad eller fosterheimsgodtgjersle dersom du held fram med å få det under opplæringa.',
     'selvstendig.harDuHattInntekt.spm': 'Er du sjølvstendig næringsdrivande i perioden du søkjer for?',
+    'selvstendig.infoDialog.tittel': 'Verksemd',
     'selvstendig.harDuHattInntekt.hjelpetekst.tittel': 'Kva tyder det å vere sjølvstendig næringsdrivande?',
     'selvstendig.harDuHattInntekt.hjelpetekst':
         'Du er sjølvstendig næringsdrivande dersom du har eit enkeltpersonføretak (ENK), eit ansvarleg selskap (ANS), eller eit ansvarleg selskap med delt ansvar (DA).',

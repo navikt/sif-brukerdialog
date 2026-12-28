@@ -5,7 +5,7 @@ import {
     type Utenlandsopphold as DialogUtenlandsopphold,
     UtenlandsoppholdListAndDialog,
 } from '@sif/soknad-forms';
-import { FormLayout } from '@sif/soknad-ui/components';
+import { FormLayout, SifInfoCard } from '@sif/soknad-ui/components';
 import { dateFormatter, getCountryName, type ISODate } from '@sif/utils';
 import { Controller, useForm } from 'react-hook-form';
 
@@ -83,6 +83,7 @@ export const FerieOgUtenlandsoppholdSpørsmål = ({
                         render={({ field }) => (
                             <SifInputGroup name="ferieuttak" legend={text('steg.kurs.ferie.listTitle')}>
                                 <FerieuttakListAndDialog
+                                    dialogTitle={text('steg.kurs.ferie.modalTitle')}
                                     ferieuttak={field.value?.map((item) => ({
                                         id: item.id,
                                         from: isoDate(item.fraOgMed),
@@ -91,6 +92,11 @@ export const FerieOgUtenlandsoppholdSpørsmål = ({
                                     minDate={minDate}
                                     maxDate={maxDate}
                                     addButtonLabel={<AppText id="steg.kurs.ferie.addLabel" />}
+                                    dialogDescription={
+                                        <SifInfoCard>
+                                            <AppText id="steg.kurs.ferie.modalDescription" />
+                                        </SifInfoCard>
+                                    }
                                     onChange={(items) =>
                                         field.onChange(
                                             items.map(({ id, from, to }) => ({
@@ -151,6 +157,7 @@ export const FerieOgUtenlandsoppholdSpørsmål = ({
                                     name="utenlandsoppholdIPerioden"
                                     legend={text('steg.kurs.utenlandsopphold.listTitle')}>
                                     <UtenlandsoppholdListAndDialog
+                                        dialogTitle={text('steg.kurs.utenlandsopphold.modalTitle')}
                                         variant="enkel"
                                         opphold={dialogValues}
                                         minDate={minDate}

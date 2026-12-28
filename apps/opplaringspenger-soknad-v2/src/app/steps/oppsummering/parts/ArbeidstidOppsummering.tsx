@@ -1,6 +1,6 @@
 import { AppText, useAppIntl } from '@app/i18n';
-import { Box, FormSummary, Heading, List } from '@navikt/ds-react';
-import { dateFormatter, type ISODate, ISODurationToDuration } from '@sif/utils';
+import { Box, FormSummary, Heading, List, VStack } from '@navikt/ds-react';
+import { capsFirstCharacter, dateFormatter, type ISODate, ISODurationToDuration } from '@sif/utils';
 
 import type { SøknadApiData } from '../../../types/SoknadApiData';
 import { SøknadStepId } from '../../../types/SoknadStepId';
@@ -8,6 +8,48 @@ import { SummaryEditFooter } from './SummaryEditFooter';
 
 type Dto = Omit<SøknadApiData, 'harBekreftetOpplysninger'>;
 type Arbeidsforhold = NonNullable<Dto['frilans']>['arbeidsforhold'];
+type Fraværsdag = NonNullable<Arbeidsforhold>['arbeidIPeriode']['enkeltdagerFravær'][number];
+
+/** Grupperer dagene per måned, som i v1 (TidEnkeltdager) */
+const FraværPerMåned = ({ dager }: { dager: Fraværsdag[] }) => {
+    const { locale } = useAppIntl();
+    const måneder = new Map<string, Fraværsdag[]>();
+    [...dager]
+        .sort((a, b) => a.dato.localeCompare(b.dato))
+        .forEach((dag) => {
+            const måned = dag.dato.substring(0, 7);
+            måneder.set(måned, [...(måneder.get(måned) ?? []), dag]);
+        });
+
+    return (
+        <VStack gap="space-32">
+            {[...måneder.entries()].map(([måned, dagerIMåned]) => (
+                <div key={måned}>
+                    <Heading level="5" size="xsmall" spacing>
+                        {dateFormatter.MonthFullYear(dagerIMåned[0].dato as ISODate, locale)}
+                    </Heading>
+                    <List>
+                        {dagerIMåned.map(({ dato, tid }) => {
+                            const duration = ISODurationToDuration(tid);
+                            const timer = Number(duration.hours || 0);
+                            const minutter = Number(duration.minutes || 0);
+                            return (
+                                <List.Item key={dato}>
+                                    {capsFirstCharacter(dateFormatter.dayCompactDate(dato as ISODate, locale))}:{' '}
+                                    {timer === 0 && minutter === 0 ? (
+                                        '-'
+                                    ) : (
+                                        <AppText id="oppsummeringSteg.fravær.tid" values={{ timer, minutter }} />
+                                    )}
+                                </List.Item>
+                            );
+                        })}
+                    </List>
+                </div>
+            ))}
+        </VStack>
+    );
+};
 
 const ArbeidstidSvar = ({
     tittel,
@@ -18,7 +60,6 @@ const ArbeidstidSvar = ({
     hvor: string;
     arbeidsforhold: NonNullable<Arbeidsforhold>;
 }) => {
-    const { locale } = useAppIntl();
     return (
         <FormSummary.Answer>
             <FormSummary.Label>
@@ -54,29 +95,7 @@ const ArbeidstidSvar = ({
                                 </Heading>
                             </FormSummary.Label>
                             <FormSummary.Value>
-                                <List>
-                                    {arbeidsforhold.arbeidIPeriode.enkeltdagerFravær.map(({ dato, tid }) => {
-                                        const duration = ISODurationToDuration(tid);
-                                        const timer = Number(duration.hours || 0);
-                                        const minutter = Number(duration.minutes || 0);
-                                        return (
-                                            <List.Item key={dato}>
-                                                {dateFormatter.dayDateShortMonth(dato as ISODate, locale)}:{' '}
-                                                {timer === 0 && minutter === 0 ? (
-                                                    '-'
-                                                ) : (
-                                                    <AppText
-                                                        id="oppsummeringSteg.fravær.tid"
-                                                        values={{
-                                                            timer,
-                                                            minutter,
-                                                        }}
-                                                    />
-                                                )}
-                                            </List.Item>
-                                        );
-                                    })}
-                                </List>
+                                <FraværPerMåned dager={arbeidsforhold.arbeidIPeriode.enkeltdagerFravær} />
                             </FormSummary.Value>
                         </FormSummary.Answer>
                     )}

@@ -99,7 +99,8 @@ export const oppsummeringStegMessages_nn: Record<keyof typeof oppsummeringStegMe
 
     'oppsummeringSteg.bekrefterOpplysninger.label':
         'Eg stadfestar at opplysningane eg har gitt er riktige, og at eg ikkje har halde tilbake opplysningar som har betyding for retten min til opplæringspengar.',
-    'oppsummeringForm.validation.bekrefterOpplysninger.notChecked': 'Du må stadfeste opplysningane',
+    'oppsummeringForm.validation.bekrefterOpplysninger.notChecked':
+        'Du må stadfeste at opplysningane du har gitt, er riktige.',
     'oppsummeringSteg.feil.tittel': 'Det oppstod ein feil ved visninga av sida.',
     'oppsummeringSteg.feil.innhold': 'Dersom feilen held fram, kan du prøve å starte på nytt med eit tomt skjema.',
     'oppsummeringSteg.feil.startPåNytt': 'Start på nytt',

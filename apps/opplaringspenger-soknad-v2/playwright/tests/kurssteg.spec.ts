@@ -30,21 +30,21 @@ const gåTilKurssteg = async (page: Page) => {
 
 const leggTilReisedag = async (page: Page, dato: string) => {
     await page.getByRole('button', { name: 'Legg til reisedag', exact: true }).click();
-    const dialog = page.getByRole('dialog', { name: 'Dato', exact: true });
+    const dialog = page.getByRole('dialog', { name: 'Reisedager', exact: true });
     await fyllDato(dialog.getByLabel('Velg dato', { exact: true }), dato);
     await dialog.getByRole('button', { name: 'Legg til', exact: true }).click();
 };
 
 /** Klikk på reisedagen i lista har allerede åpnet dialogen. */
 const endreReisedag = async (page: Page, nyDato: string) => {
-    const dialog = page.getByRole('dialog', { name: 'Dato', exact: true });
+    const dialog = page.getByRole('dialog', { name: 'Reisedager', exact: true });
     await fyllDato(dialog.getByLabel('Velg dato', { exact: true }), nyDato);
     await dialog.getByRole('button', { name: 'Oppdater', exact: true }).click();
 };
 
 const leggTilFerie = async (page: Page, fra: string, til: string) => {
     await page.getByRole('button', { name: 'Legg til ferie', exact: true }).click();
-    const dialog = page.getByRole('dialog', { name: 'Ferie', exact: true });
+    const dialog = page.getByRole('dialog', { name: 'Legg til ferie', exact: true });
     await fyllDato(dialog.getByLabel('Fra og med', { exact: true }), fra);
     await fyllDato(dialog.getByLabel('Til og med', { exact: true }), til);
     await dialog.getByRole('button', { name: 'Legg til', exact: true }).click();
@@ -72,6 +72,8 @@ test('viser valideringsfeil for enkeltdager først etter forsøk på neste steg'
     await page.getByRole('button', { name: 'Legg til ny dag', exact: true }).click();
 
     const datoFelter = page.getByLabel('Velg dato', { exact: true });
+    // Ny dag får fokus i neste frame. Vent, så fokusflyttingen ikke avbryter utfyllingen av dag 1.
+    await expect(datoFelter.nth(1)).toBeFocused();
     await fyllDato(datoFelter.nth(0), '02.03.2026');
     await fyllDato(datoFelter.nth(1), '02.03.2026');
     await expect(page.getByText(/Du har oppgitt samme dato flere ganger/)).toHaveCount(0);

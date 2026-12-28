@@ -70,15 +70,21 @@ export const kursStegMessages_nb = {
     'steg.kurs.reisedager.førPeriodeLagtTil': 'Du må legge inn en søknadsperiode før du kan legge til reisedager.',
     'steg.kurs.reisedagerFormPart.modal.addLabel': 'Legg til reisedag',
     'steg.kurs.reisedagerFormPart.modal.listTitle': 'Reise på dager du ikke har kurs eller opplæring',
+    'steg.kurs.reisedagerFormPart.modal.modalDescription':
+        'Du kan kun velge dager som du har søkt om opplæringspenger.',
+    'steg.kurs.reisedagerFormPart.modal.modalTitle': 'Reisedager',
     'steg.kurs.reisedagerFormPart.reisedagerBeskrivelse.label': 'Årsak for reisetid',
     'steg.kurs.reisedagerFormPart.reisedagerBeskrivelse.description':
         'Fordi du reiser på andre dager enn du har kurs eller opplæring, må du beskrive hvorfor det er nødvendig å reise på andre dager. Det kan for eksempel være at det er lang reisevei og/eller begrenset mulighet til å reise samme dag.',
     'steg.kurs.skalTaUtFerieIPerioden.label': 'Skal du ha ferie i løpet av søknadsperioden?',
     'steg.kurs.ferie.addLabel': 'Legg til ferie',
     'steg.kurs.ferie.listTitle': 'Ferie i perioden',
+    'steg.kurs.ferie.modalDescription': 'Du kan kun velge dager som du har søkt om opplæringspenger.',
+    'steg.kurs.ferie.modalTitle': 'Legg til ferie',
     'steg.kurs.utenlandsopphold.spm': 'Oppholder du deg i utlandet i noen av dagene du søker for?',
     'steg.kurs.utenlandsopphold.listTitle': 'Utenlandsopphold',
     'steg.kurs.utenlandsopphold.addLabel': 'Legg til utenlandsopphold',
+    'steg.kurs.utenlandsopphold.modalTitle': 'Utenlandsopphold',
     'steg.kurs.godkjentHelseinstitusjon.label': 'Hvilke institusjoner er godkjente?',
     'steg.kurs.godkjentHelseinstitusjon.text.1':
         'For å få opplæringspenger, må du få opplæringen på en godkjent helseinstitusjon eller ved et spesialpedagogisk kompetansesenter.',

@@ -8,6 +8,7 @@ import { KvitteringPage, VelkommenPage } from './pages';
 import { getAppEnv } from './setup/appEnv';
 import { APP_YTELSE, MELLOMLAGRING_VERSJON } from './setup/constants';
 import { søknadStepConfig, søknadStepOrder } from './setup/soknadStepConfig';
+import { validateMellomlagring } from './setup/validateMellomlagring';
 import {
     ArbeidssituasjonSteg,
     ArbeidstidSteg,
@@ -31,7 +32,8 @@ export const Søknad = () => {
             stepOrder={søknadStepOrder}
             ytelse={APP_YTELSE}
             versjon={MELLOMLAGRING_VERSJON}
-            mellomlagringGrunnlag={{ antallBarn: registrerteBarn.length, antallInstitusjoner: institusjoner.length }}
+            mellomlagringGrunnlag={{ antallBarn: registrerteBarn.length }}
+            validateMellomlagring={(blob) => validateMellomlagring(blob, institusjoner)}
             applicationTitle={text('application.title')}
             resumeLaterUrl={SIF_PUBLIC_MINSIDE_URL}
             formValuesToSøknadsdata={formValuesToSøknadsdata}

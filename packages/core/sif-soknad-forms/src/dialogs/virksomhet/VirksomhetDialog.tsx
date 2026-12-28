@@ -1,4 +1,5 @@
 import { Button, Dialog } from '@navikt/ds-react';
+import { ReactNode } from 'react';
 
 import { SifSoknadFormsText } from '../../i18n';
 import { Virksomhet } from './types';
@@ -8,6 +9,8 @@ interface Props {
     virksomhet?: Virksomhet;
     harFlereVirksomheter?: boolean;
     skipOrgNumValidation?: boolean;
+    /** Overstyrer standardtittelen */
+    title?: ReactNode;
     isOpen?: boolean;
     onCancel: () => void;
     onValidSubmit: (virksomhet: Virksomhet) => void;
@@ -15,6 +18,7 @@ interface Props {
 
 export const VirksomhetFormDialog = ({
     isOpen,
+    title,
     virksomhet,
     harFlereVirksomheter,
     skipOrgNumValidation,
@@ -35,7 +39,7 @@ export const VirksomhetFormDialog = ({
             <Dialog.Popup closeOnOutsideClick={false}>
                 <Dialog.Header>
                     <Dialog.Title>
-                        <SifSoknadFormsText id="@sifSoknadForms.virksomhet.dialog.tittel" />
+                        {title ?? <SifSoknadFormsText id="@sifSoknadForms.virksomhet.dialog.tittel" />}
                     </Dialog.Title>
                 </Dialog.Header>
                 <Dialog.Body>

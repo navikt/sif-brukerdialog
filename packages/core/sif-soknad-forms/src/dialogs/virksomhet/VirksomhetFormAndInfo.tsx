@@ -1,3 +1,5 @@
+import { ReactNode } from 'react';
+
 import { ModalFormAndInfo, ModalFormAndInfoLabels } from '../../components';
 import { Virksomhet } from './types';
 import { VirksomhetFormDialog } from './VirksomhetDialog';
@@ -9,6 +11,8 @@ interface Props {
     skipOrgNumValidation?: boolean;
     labels: ModalFormAndInfoLabels;
     addButtonId?: string;
+    /** Overstyrer standardtittelen i dialogen */
+    dialogTitle?: ReactNode;
     onChange: (virksomhet: Virksomhet | undefined) => void;
 }
 
@@ -18,6 +22,7 @@ export const VirksomhetFormAndInfo = ({
     skipOrgNumValidation,
     labels,
     addButtonId,
+    dialogTitle,
     onChange,
 }: Props) => {
     return (
@@ -41,6 +46,7 @@ export const VirksomhetFormAndInfo = ({
                     virksomhet={data}
                     harFlereVirksomheter={harFlereVirksomheter}
                     skipOrgNumValidation={skipOrgNumValidation}
+                    title={dialogTitle}
                     isOpen={isOpen}
                     onValidSubmit={onSubmit}
                     onCancel={onCancel}

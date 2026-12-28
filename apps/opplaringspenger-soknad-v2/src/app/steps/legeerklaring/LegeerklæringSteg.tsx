@@ -34,7 +34,6 @@ export const LegeerklæringSteg = () => {
         stepId,
         toFormValues: toLegeerklæringFormValues,
         toSøknadsdata: toLegeerklæringSøknadsdata,
-        formOptions: { shouldUnregister: true },
     });
     const { lagre } = useMellomlagring();
     const vedlegg: UploadedFile[] = methods.watch(LegeerklæringFormFields.vedlegg) ?? [];

@@ -62,9 +62,11 @@ export const SelvstendigSeksjon = ({ fraOgMed, tilOgMed }: { fraOgMed: string; t
                                 validate={validateField('selvstendig.harFlereVirksomheter', getYesOrNoValidator())}
                             />
                             {selvstendig.harFlereVirksomheter === YesOrNo.YES && (
-                                <SifInfoCard>
-                                    <AppText id="selvstendig.veileder.flereAktiveVirksomheter" />
-                                </SifInfoCard>
+                                <FormLayout.QuestionRelatedMessage>
+                                    <SifInfoCard>
+                                        <AppText id="selvstendig.veileder.flereAktiveVirksomheter" />
+                                    </SifInfoCard>
+                                </FormLayout.QuestionRelatedMessage>
                             )}
                             {erSvart(selvstendig.harFlereVirksomheter) && (
                                 <Controller
@@ -83,6 +85,7 @@ export const SelvstendigSeksjon = ({ fraOgMed, tilOgMed }: { fraOgMed: string; t
                                             <VirksomhetFormAndInfo
                                                 virksomhet={selvstendig.virksomhet}
                                                 harFlereVirksomheter={selvstendig.harFlereVirksomheter === YesOrNo.YES}
+                                                dialogTitle={text('selvstendig.infoDialog.tittel')}
                                                 labels={{
                                                     addLabel: text('selvstendig.infoDialog.registrerKnapp'),
                                                     editLabel: text('selvstendig.infoDialog.endreKnapp'),

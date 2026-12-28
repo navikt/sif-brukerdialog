@@ -16,7 +16,7 @@ import type { OmBarnetFormValues } from '../steps/om-barnet/types';
 import { SøknadStepId } from '../types/SoknadStepId';
 
 export const useFormValuesToSøknadsdata = (): FormValuesToSøknadsdata => {
-    const { registrerteBarn } = useAppContext();
+    const { registrerteBarn, institusjoner } = useAppContext();
 
     return useCallback(
         (stepId, formValues) => {
@@ -24,7 +24,7 @@ export const useFormValuesToSøknadsdata = (): FormValuesToSøknadsdata => {
                 case SøknadStepId.OM_BARNET:
                     return toOmBarnetSøknadsdata(formValues as unknown as OmBarnetFormValues, registrerteBarn);
                 case SøknadStepId.KURS:
-                    return toKursSøknadsdata(formValues as unknown as KursFormValues);
+                    return toKursSøknadsdata(formValues as unknown as KursFormValues, institusjoner);
                 case SøknadStepId.ARBEIDSSITUASJON: {
                     const values = formValues as unknown as ArbeidssituasjonFormValues;
                     return values.context
@@ -45,6 +45,6 @@ export const useFormValuesToSøknadsdata = (): FormValuesToSøknadsdata => {
                     return undefined;
             }
         },
-        [registrerteBarn],
+        [registrerteBarn, institusjoner],
     );
 };

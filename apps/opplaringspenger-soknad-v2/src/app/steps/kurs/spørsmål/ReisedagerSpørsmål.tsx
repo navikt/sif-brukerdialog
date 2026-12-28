@@ -142,12 +142,18 @@ export const ReisedagerSpørsmål = ({ methods, periods, answer }: Props) => {
                                                 )}
                                                 dialogRenderer={({ item, allItems, isOpen, onSubmit, onCancel }) => (
                                                     <EnkeltdatoFormDialog
+                                                        title={text('steg.kurs.reisedagerFormPart.modal.modalTitle')}
                                                         enkeltdato={item}
                                                         alleEnkeltdatoer={allItems}
                                                         minDate={minDate}
                                                         maxDate={maxDate}
                                                         disabledDateRanges={rangesToDisabledGaps(periods)}
                                                         disableWeekends
+                                                        description={
+                                                            <SifInfoCard>
+                                                                <AppText id="steg.kurs.reisedagerFormPart.modal.modalDescription" />
+                                                            </SifInfoCard>
+                                                        }
                                                         isOpen={isOpen}
                                                         onValidSubmit={onSubmit}
                                                         onCancel={onCancel}

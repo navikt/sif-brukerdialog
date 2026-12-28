@@ -1,8 +1,10 @@
 import { AppText, useAppIntl } from '@app/i18n';
 import { getAppEnv } from '@app/setup/appEnv';
+import { UXArbeidstidTilFravær } from '@app/uxsignals/UXArbeidstidTilFravær';
 import { Link, VStack } from '@navikt/ds-react';
 import { InfoList, SøknadKvitteringPage } from '@sif/soknad-ui';
 import { getSifLenker } from '@sif/soknad-ui/lenker';
+import { Skyra, SkyraSlug } from '@sif/surveys';
 import type { ReactNode } from 'react';
 
 export const KvitteringPage = () => {
@@ -43,6 +45,8 @@ export const KvitteringPage = () => {
                         />
                     </li>
                 </InfoList>
+                <Skyra slug={SkyraSlug.opplaringspenger} />
+                <UXArbeidstidTilFravær />
             </VStack>
         </SøknadKvitteringPage>
     );

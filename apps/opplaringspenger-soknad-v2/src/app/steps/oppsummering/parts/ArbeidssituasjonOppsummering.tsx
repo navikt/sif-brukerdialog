@@ -7,7 +7,6 @@ import { Næringstype, UtenlandskNæringFormSummaryAnswers, type Virksomhet, Vir
 import { createISODate, dateFormatter, type ISODate } from '@sif/utils';
 
 import type { SøknadApiData } from '../../../types/SoknadApiData';
-import type { ArbeidssituasjonSøknadsdata, SelvstendigVirksomhet } from '../../../types/Soknadsdata';
 import { SøknadStepId } from '../../../types/SoknadStepId';
 import { SummaryEditFooter } from './SummaryEditFooter';
 
@@ -15,11 +14,13 @@ type Dto = Omit<SøknadApiData, 'harBekreftetOpplysninger'>;
 
 const yesOrNo = (value: boolean | undefined) => (value === undefined ? undefined : value ? YesOrNo.YES : YesOrNo.NO);
 
-const toVirksomhet = (virksomhet: SelvstendigVirksomhet): Virksomhet => ({
+type VirksomhetDto = NonNullable<Dto['selvstendigNæringsdrivende']>['virksomhet'];
+
+const toVirksomhet = (virksomhet: VirksomhetDto): Virksomhet => ({
     id: virksomhet.organisasjonsnummer ?? virksomhet.navnPåVirksomheten,
     navnPåVirksomheten: virksomhet.navnPåVirksomheten,
-    fom: virksomhet.fraOgMed as ISODate,
-    tom: virksomhet.tilOgMed as ISODate | undefined,
+    fom: virksomhet.fraOgMed,
+    tom: virksomhet.tilOgMed,
     erPågående: !virksomhet.tilOgMed,
     registrertINorge: virksomhet.registrertINorge ? YesOrNo.YES : YesOrNo.NO,
     registrertILand: virksomhet.registrertIUtlandet?.landkode,
@@ -27,19 +28,19 @@ const toVirksomhet = (virksomhet: SelvstendigVirksomhet): Virksomhet => ({
     næringstype: virksomhet.næringstype as Næringstype,
     fiskerErPåBladB: yesOrNo(virksomhet.fiskerErPåBladB),
     næringsinntekt: virksomhet.næringsinntekt,
-    harBlittYrkesaktivILøpetAvDeTreSisteFerdigliknedeÅrene: yesOrNo(
-        virksomhet.harBlittYrkesaktivILøpetAvDeTreSisteFerdigliknedeÅrene,
-    ),
-    blittYrkesaktivDato: virksomhet.blittYrkesaktivDato as ISODate | undefined,
-    hattVarigEndringAvNæringsinntektSiste4Kalenderår: yesOrNo(
-        virksomhet.hattVarigEndringAvNæringsinntektSiste4Kalenderår,
-    ),
-    varigEndringINæringsinntekt_dato: virksomhet.varigEndringINæringsinntekt_dato as ISODate | undefined,
-    varigEndringINæringsinntekt_inntektEtterEndring: virksomhet.varigEndringINæringsinntekt_inntektEtterEndring,
-    varigEndringINæringsinntekt_forklaring: virksomhet.varigEndringINæringsinntekt_forklaring,
-    harRegnskapsfører: yesOrNo(virksomhet.harRegnskapsfører) ?? YesOrNo.NO,
-    regnskapsfører_navn: virksomhet.regnskapsfører_navn,
-    regnskapsfører_telefon: virksomhet.regnskapsfører_telefon,
+    harBlittYrkesaktivILøpetAvDeTreSisteFerdigliknedeÅrene: virksomhet.erNyoppstartet
+        ? yesOrNo(virksomhet.yrkesaktivSisteTreFerdigliknedeÅrene !== undefined)
+        : undefined,
+    blittYrkesaktivDato: virksomhet.yrkesaktivSisteTreFerdigliknedeÅrene?.oppstartsdato,
+    hattVarigEndringAvNæringsinntektSiste4Kalenderår: virksomhet.erNyoppstartet
+        ? undefined
+        : yesOrNo(virksomhet.varigEndring !== undefined),
+    varigEndringINæringsinntekt_dato: virksomhet.varigEndring?.dato,
+    varigEndringINæringsinntekt_inntektEtterEndring: virksomhet.varigEndring?.inntektEtterEndring,
+    varigEndringINæringsinntekt_forklaring: virksomhet.varigEndring?.forklaring,
+    harRegnskapsfører: yesOrNo(virksomhet.regnskapsfører !== undefined) ?? YesOrNo.NO,
+    regnskapsfører_navn: virksomhet.regnskapsfører?.navn,
+    regnskapsfører_telefon: virksomhet.regnskapsfører?.telefon,
 });
 
 /** Frilansoppdrag er ikke en del av søknadsdata. Henter dem med samme spørring som arbeidssituasjonssteget. */
@@ -53,7 +54,6 @@ const useFrilansoppdrag = (fraOgMed: string, tilOgMed: string) => {
 
 interface Props {
     data: Dto;
-    arbeidssituasjon: ArbeidssituasjonSøknadsdata;
 }
 
 export const ArbeidssituasjonOppsummering = ({
@@ -67,7 +67,6 @@ export const ArbeidssituasjonOppsummering = ({
         utenlandskNæring,
         harVærtEllerErVernepliktig,
     },
-    arbeidssituasjon,
 }: Props) => {
     const { locale, text } = useAppIntl();
     const frilansoppdrag = useFrilansoppdrag(fraOgMed, tilOgMed);
@@ -235,15 +234,15 @@ export const ArbeidssituasjonOppsummering = ({
                                             }}
                                         />
                                     </List.Item>
-                                    {arbeidssituasjon.selvstendig.type === 'erSN' && (
-                                        <List.Item title={text('oppsummeringSteg.arbeid.virksomhet')}>
-                                            <VirksomhetSummary
-                                                variant="expansion-card"
-                                                virksomhet={toVirksomhet(arbeidssituasjon.selvstendig.virksomhet)}
-                                                harFlereVirksomheter={arbeidssituasjon.selvstendig.harFlereVirksomheter}
-                                            />
-                                        </List.Item>
-                                    )}
+                                    <List.Item title={text('oppsummeringSteg.arbeid.virksomhet')}>
+                                        <VirksomhetSummary
+                                            variant="expansion-card"
+                                            virksomhet={toVirksomhet(selvstendigNæringsdrivende.virksomhet)}
+                                            harFlereVirksomheter={
+                                                selvstendigNæringsdrivende.virksomhet.harFlereAktiveVirksomheter
+                                            }
+                                        />
+                                    </List.Item>
                                 </>
                             )}
                         </List>
