@@ -1,4 +1,6 @@
 import { YesOrNo } from '@sif/rhf';
+import { OpptjeningAktivitet, UtenlandskNæringstype } from '@sif/soknad-forms';
+import type { ISODate } from '@sif/utils';
 import { describe, expect, it } from 'vitest';
 
 import { ArbeidsgiverType } from '../../../types/Soknadsdata';
@@ -28,9 +30,27 @@ describe('arbeidssituasjon mapping', () => {
                 jobberNormaltTimer: '10',
             },
             harOpptjeningUtland: YesOrNo.NO,
-            opptjeningUtland: [{ id: 'utland' } as never],
+            opptjeningUtland: [
+                {
+                    id: 'utland',
+                    navn: 'Utland AS',
+                    opptjeningType: OpptjeningAktivitet.ARBEIDSTAKER,
+                    landkode: 'SWE',
+                    fom: '2025-09-01' as ISODate,
+                    tom: '2025-10-01' as ISODate,
+                },
+            ],
             harUtenlandskNæring: YesOrNo.NO,
-            utenlandskNæring: [{ id: 'næring' } as never],
+            utenlandskNæring: [
+                {
+                    id: 'næring',
+                    navnPåVirksomheten: 'Svensk virksomhet',
+                    næringstype: UtenlandskNæringstype.ANNEN,
+                    land: 'SWE',
+                    fraOgMed: '2024-01-01' as ISODate,
+                    tilOgMed: '2025-01-01' as ISODate,
+                },
+            ],
         };
 
         const result = cleanupArbeidssituasjonFormValues(values, periode);
@@ -41,33 +61,30 @@ describe('arbeidssituasjon mapping', () => {
         expect(result.utenlandskNæring).toEqual([]);
     });
 
-    it('viser verneplikt først når alle arbeidssvar utelukker lønnsarbeid', () => {
-        const values: ArbeidssituasjonFormValues = {
+    describe('skalViseVerneplikt', () => {
+        const ingenLønnsarbeid: ArbeidssituasjonFormValues = {
             ansatt_arbeidsforhold: [],
             frilans: { harHattInntektSomFrilanser: YesOrNo.NO },
             selvstendig: { harHattInntektSomSN: YesOrNo.NO },
         };
 
-        expect(skalViseVerneplikt(values, periode)).toBe(true);
-        expect(skalViseVerneplikt({ ...values, frilans: { harHattInntektSomFrilanser: undefined } }, periode)).toBe(
-            false,
-        );
-        expect(
-            skalViseVerneplikt(
-                {
-                    ...values,
-                    frilans: {},
-                    frilansoppdrag: [
-                        {
-                            id: 'oppdrag',
-                            type: ArbeidsgiverType.FRILANSOPPDRAG,
-                            navn: 'Oppdrag',
-                        },
-                    ],
-                },
-                periode,
-            ),
-        ).toBe(false);
+        it('viser verneplikt når alle arbeidssvar utelukker lønnsarbeid', () => {
+            expect(skalViseVerneplikt(ingenLønnsarbeid, periode)).toBe(true);
+        });
+
+        it('viser ikke verneplikt før frilansspørsmålet er besvart', () => {
+            const values = { ...ingenLønnsarbeid, frilans: { harHattInntektSomFrilanser: undefined } };
+            expect(skalViseVerneplikt(values, periode)).toBe(false);
+        });
+
+        it('viser ikke verneplikt når søkeren har frilansoppdrag', () => {
+            const values: ArbeidssituasjonFormValues = {
+                ...ingenLønnsarbeid,
+                frilans: {},
+                frilansoppdrag: [{ id: 'oppdrag', type: ArbeidsgiverType.FRILANSOPPDRAG, navn: 'Oppdrag' }],
+            };
+            expect(skalViseVerneplikt(values, periode)).toBe(false);
+        });
     });
 
     it('sender ikke normalarbeidstid for frilans som sluttet før kursperioden', () => {

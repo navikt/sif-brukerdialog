@@ -26,6 +26,10 @@ const scenarioGroups: Array<ScenarioSelectorHeaderGroup<ScenarioType>> = [
                 label: 'Uten arbeidsgiver',
             },
             {
+                value: ScenarioType.arbeidsgivereFeiler,
+                label: 'Henting av arbeidsforhold feiler',
+            },
+            {
                 value: ScenarioType.initialDataFeiler,
                 label: 'Feil under oppstarten',
             },

@@ -40,6 +40,7 @@ describe('validering av arbeidssituasjon som i v1', () => {
         expect(validateOmsorgsstønadTimer({ hours: '1', minutes: '0' })).toBeUndefined();
         expect(validateOmsorgsstønadTimer({ hours: '99', minutes: '0' })).toBeUndefined();
         expect(validateOmsorgsstønadTimer({ hours: '99', minutes: '1' })).toBe('durationIsTooLong');
+        expect(validateOmsorgsstønadTimer({ hours: '1', minutes: '60' })).toBe('tooManyMinutes');
     });
 
     it('validerer frilansstart mot tre hele måneder og søknadsperiodens slutt', () => {

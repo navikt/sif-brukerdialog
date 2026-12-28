@@ -5,6 +5,7 @@ export enum ScenarioType {
     ingenRegistrerteBarn = 'ingenRegistrerteBarn',
     frilansoppdrag = 'frilansoppdrag',
     ingenArbeidsgiver = 'ingenArbeidsgiver',
+    arbeidsgivereFeiler = 'arbeidsgivereFeiler',
     initialDataFeiler = 'initialDataFeiler',
     v1Utkast = 'v1Utkast',
 }
@@ -22,4 +23,5 @@ export interface ScenarioData {
     institusjoner: Institusjon[];
     mellomlagring?: Record<string, unknown>;
     initialDataFeiler?: boolean;
+    feilVedHentingAvArbeidsgivere?: boolean;
 }

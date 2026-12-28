@@ -55,6 +55,10 @@ const scenarioData: Record<ScenarioType, ScenarioData> = {
         ...defaultScenarioData,
         arbeidsgivere: arbeidsgivereIngenArbeid,
     },
+    [ScenarioType.arbeidsgivereFeiler]: {
+        ...defaultScenarioData,
+        feilVedHentingAvArbeidsgivere: true,
+    },
     [ScenarioType.initialDataFeiler]: {
         ...defaultScenarioData,
         initialDataFeiler: true,

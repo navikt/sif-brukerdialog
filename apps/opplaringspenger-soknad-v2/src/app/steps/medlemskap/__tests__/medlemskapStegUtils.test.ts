@@ -3,7 +3,7 @@ import type { BostedUtland } from '@sif/soknad-forms';
 import type { ISODate } from '@sif/utils';
 import { describe, expect, it } from 'vitest';
 
-import { toMedlemskapFormValues, toMedlemskapSøknadsdata } from './medlemskapStegUtils';
+import { toMedlemskapFormValues, toMedlemskapSøknadsdata } from '../medlemskapStegUtils';
 
 const bosted: BostedUtland = {
     id: 'sverige-1',

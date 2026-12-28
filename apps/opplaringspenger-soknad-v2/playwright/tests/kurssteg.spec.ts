@@ -1,36 +1,69 @@
 import { expect, type Page, test } from '@playwright/test';
 
-import { ScenarioType } from '../../mock/scenarios/types';
-import { setScenario } from '../utils/scenario';
 import {
+    åpneSøknad,
+    forventSteg,
+    fyllDato,
     fyllUtArbeidssituasjonMedAktivtAnsattforhold,
     fyllUtDokumentasjon,
+    fyllUtKursperiode,
     fyllUtMedlemskap,
+    gåTilNesteSteg,
+    gåTilSteg,
     registrerArbeidstidOgGåTilMedlemskap,
     startSøknad,
+    svarNeiPåReiseFerieOgUtland,
     svarOmBarnet,
+    velgFravær,
+    velgJa,
     velgKursholder,
+    velgKursmodus,
+    velgNei,
 } from '../utils/soknadsflyt';
 
 const gåTilKurssteg = async (page: Page) => {
-    await setScenario(page, ScenarioType.default);
-    await page.goto('/');
+    await åpneSøknad(page);
     await startSøknad(page);
     await svarOmBarnet(page);
-};
-
-const velgKursmodus = async (page: Page, label: 'Enkeltdag' | 'Sammenhengende periode') => {
     await velgKursholder(page);
-    await page
-        .getByRole('radiogroup', {
-            name: 'Gjelder søknaden enkeltdag eller sammenhengende periode?',
-        })
-        .getByRole('radio', { name: label, exact: true })
-        .check();
 };
 
-const svarJa = async (page: Page, name: string | RegExp) => {
-    await page.getByRole('radiogroup', { name }).getByRole('radio', { name: 'Ja', exact: true }).check();
+const leggTilReisedag = async (page: Page, dato: string) => {
+    await page.getByRole('button', { name: 'Legg til reisedag', exact: true }).click();
+    const dialog = page.getByRole('dialog', { name: 'Dato', exact: true });
+    await fyllDato(dialog.getByLabel('Velg dato', { exact: true }), dato);
+    await dialog.getByRole('button', { name: 'Legg til', exact: true }).click();
+};
+
+/** Klikk på reisedagen i lista har allerede åpnet dialogen. */
+const endreReisedag = async (page: Page, nyDato: string) => {
+    const dialog = page.getByRole('dialog', { name: 'Dato', exact: true });
+    await fyllDato(dialog.getByLabel('Velg dato', { exact: true }), nyDato);
+    await dialog.getByRole('button', { name: 'Oppdater', exact: true }).click();
+};
+
+const leggTilFerie = async (page: Page, fra: string, til: string) => {
+    await page.getByRole('button', { name: 'Legg til ferie', exact: true }).click();
+    const dialog = page.getByRole('dialog', { name: 'Ferie', exact: true });
+    await fyllDato(dialog.getByLabel('Fra og med', { exact: true }), fra);
+    await fyllDato(dialog.getByLabel('Til og med', { exact: true }), til);
+    await dialog.getByRole('button', { name: 'Legg til', exact: true }).click();
+};
+
+const leggTilUtenlandsopphold = async (page: Page, land: string, fra: string, til: string) => {
+    await page.getByRole('button', { name: 'Legg til utenlandsopphold', exact: true }).click();
+    const dialog = page.getByRole('dialog', { name: 'Utenlandsopphold', exact: true });
+    await dialog.getByLabel('Velg land', { exact: true }).selectOption({ label: land });
+    await fyllDato(dialog.getByLabel('Fra og med', { exact: true }), fra);
+    await fyllDato(dialog.getByLabel('Til og med', { exact: true }), til);
+    await dialog.getByRole('button', { name: 'Legg til', exact: true }).click();
+};
+
+/** Dagen angis som gruppenavnet i fraværsuka, for eksempel «mandag 2. mars». */
+const fyllInnFraværstimer = async (page: Page, dag: string, timer: string) => {
+    const gruppe = page.getByRole('group', { name: dag, exact: true });
+    await gruppe.getByLabel('Timer', { exact: true }).fill(timer);
+    await gruppe.getByLabel('Minutt', { exact: true }).fill('0');
 };
 
 test('viser valideringsfeil for enkeltdager først etter forsøk på neste steg', async ({ page }) => {
@@ -39,61 +72,42 @@ test('viser valideringsfeil for enkeltdager først etter forsøk på neste steg'
     await page.getByRole('button', { name: 'Legg til ny dag', exact: true }).click();
 
     const datoFelter = page.getByLabel('Velg dato', { exact: true });
-    await datoFelter.nth(0).fill('02.03.2026');
-    await datoFelter.nth(1).fill('02.03.2026');
+    await fyllDato(datoFelter.nth(0), '02.03.2026');
+    await fyllDato(datoFelter.nth(1), '02.03.2026');
     await expect(page.getByText(/Du har oppgitt samme dato flere ganger/)).toHaveCount(0);
 
-    await page.getByRole('button', { name: 'Neste steg' }).click();
+    await gåTilNesteSteg(page);
     await expect(page.getByText(/Du har oppgitt samme dato flere ganger/).first()).toBeVisible();
 
-    await datoFelter.nth(1).fill('03.03.2026');
-    await page.getByRole('button', { name: 'Neste steg' }).click();
-    await expect(page.getByRole('heading', { name: 'Din arbeidssituasjon', level: 1 })).toBeVisible();
+    await fyllDato(datoFelter.nth(1), '03.03.2026');
+    await gåTilNesteSteg(page);
+    await forventSteg(page, 'Din arbeidssituasjon');
 });
 
 test('registrerer, redigerer og fjerner kursopplysninger i dialoger', async ({ page }) => {
     await gåTilKurssteg(page);
     await velgKursmodus(page, 'Sammenhengende periode');
-    await page.getByLabel('Fra og med', { exact: true }).fill('02.03.2026');
-    await page.getByLabel('Til og med', { exact: true }).fill('06.03.2026');
+    await fyllUtKursperiode(page, '02.03.2026', '06.03.2026');
     await page.getByRole('button', { name: 'Legg til ny periode', exact: true }).click();
+    const periode2 = page.getByRole('group', { name: 'Periode 2' });
+    await fyllDato(periode2.getByLabel('Fra og med', { exact: true }), '09.03.2026');
+    await fyllDato(periode2.getByLabel('Til og med', { exact: true }), '10.03.2026');
 
-    await page.getByRole('group', { name: 'Periode 2' }).getByLabel('Til og med', { exact: true }).fill('10.03.2026');
-    await page.getByLabel('Fra og med', { exact: true }).nth(1).fill('09.03.2026');
-    await page.getByLabel('Til og med', { exact: true }).nth(1).fill('10.03.2026');
-
-    await svarJa(page, /Er noen av dagene i perioden/);
-    await page.getByRole('button', { name: 'Legg til reisedag', exact: true }).click();
-    let dialog = page.getByRole('dialog', { name: 'Dato', exact: true });
-    await dialog.getByLabel('Velg dato', { exact: true }).fill('02.03.2026');
-    await dialog.getByRole('button', { name: 'Legg til', exact: true }).click();
-    await page.getByRole('link', { name: /02.03.2026/ }).click();
-    dialog = page.getByRole('dialog', { name: 'Dato', exact: true });
-    await dialog.getByLabel('Velg dato', { exact: true }).fill('03.03.2026');
-    await dialog.getByRole('button', { name: 'Oppdater', exact: true }).click();
-    await page.getByRole('button', { name: /Fjern.*03.03.2026/ }).click();
-    await page.getByRole('button', { name: 'Legg til reisedag', exact: true }).click();
-    dialog = page.getByRole('dialog', { name: 'Dato', exact: true });
-    await dialog.getByLabel('Velg dato', { exact: true }).fill('04.03.2026');
-    await dialog.getByRole('button', { name: 'Legg til', exact: true }).click();
+    await velgJa(page, /Er noen av dagene i perioden/);
+    await leggTilReisedag(page, '02.03.2026');
+    await page.getByRole('link', { name: /02\.03\.2026/ }).click();
+    await endreReisedag(page, '03.03.2026');
+    await page.getByRole('button', { name: /Fjern.*03\.03\.2026/ }).click();
+    await leggTilReisedag(page, '04.03.2026');
     await page.getByLabel('Årsak for reisetid', { exact: true }).fill('Lang reisevei');
 
-    await svarJa(page, 'Skal du ha ferie i løpet av søknadsperioden?');
-    await page.getByRole('button', { name: 'Legg til ferie', exact: true }).click();
-    dialog = page.getByRole('dialog', { name: 'Ferie', exact: true });
-    await dialog.getByLabel('Fra og med', { exact: true }).fill('05.03.2026');
-    await dialog.getByLabel('Til og med', { exact: true }).fill('05.03.2026');
-    await dialog.getByRole('button', { name: 'Legg til', exact: true }).click();
+    await velgJa(page, 'Skal du ha ferie i løpet av søknadsperioden?');
+    await leggTilFerie(page, '05.03.2026', '05.03.2026');
 
-    await svarJa(page, 'Oppholder du deg i utlandet i noen av dagene du søker for?');
-    await page.getByRole('button', { name: 'Legg til utenlandsopphold', exact: true }).click();
-    dialog = page.getByRole('dialog', { name: 'Utenlandsopphold', exact: true });
-    await dialog.getByLabel('Velg land', { exact: true }).selectOption({ label: 'Sverige' });
-    await dialog.getByLabel('Fra og med', { exact: true }).fill('06.03.2026');
-    await dialog.getByLabel('Til og med', { exact: true }).fill('06.03.2026');
-    await dialog.getByRole('button', { name: 'Legg til', exact: true }).click();
+    await velgJa(page, 'Oppholder du deg i utlandet i noen av dagene du søker for?');
+    await leggTilUtenlandsopphold(page, 'Sverige', '06.03.2026', '06.03.2026');
 
-    await page.getByRole('button', { name: 'Neste steg' }).click();
+    await gåTilNesteSteg(page);
     await fyllUtArbeidssituasjonMedAktivtAnsattforhold(page);
     await registrerArbeidstidOgGåTilMedlemskap(page);
     await fyllUtMedlemskap(page);
@@ -108,94 +122,55 @@ test('registrerer, redigerer og fjerner kursopplysninger i dialoger', async ({ p
 test('krever timer for en ny kursdato etter at arbeidsperioden er endret', async ({ page }) => {
     await gåTilKurssteg(page);
     await velgKursmodus(page, 'Sammenhengende periode');
-    await page.getByLabel('Fra og med', { exact: true }).fill('02.03.2026');
-    await page.getByLabel('Til og med', { exact: true }).fill('04.03.2026');
-    for (const name of [
-        /Er noen av dagene i perioden/,
-        'Skal du ha ferie i løpet av søknadsperioden?',
-        /Oppholder du deg i utlandet i noen av dagene/,
-    ]) {
-        await page.getByRole('radiogroup', { name }).getByRole('radio', { name: 'Nei', exact: true }).check();
-    }
-    await page.getByRole('button', { name: 'Neste steg' }).click();
+    await fyllUtKursperiode(page, '02.03.2026', '04.03.2026');
+    await svarNeiPåReiseFerieOgUtland(page);
+    await gåTilNesteSteg(page);
     await fyllUtArbeidssituasjonMedAktivtAnsattforhold(page);
 
-    await page
-        .getByRole('radiogroup', { name: /Hvor mye fravær har du hos SNODIG FISKER/ })
-        .getByRole('radio', { name: 'Jeg er delvis borte fra jobb fordi jeg er på opplæring', exact: true })
-        .check();
-    for (const dato of ['02.03.2026', '03.03.2026', '04.03.2026']) {
-        const dag = page.getByRole('group', { name: new RegExp(`Timer med fravær ${dato}`) });
-        await dag.getByLabel('Timer', { exact: true }).fill('1');
-        await dag.getByLabel('Minutter', { exact: true }).fill('0');
-    }
-    await page.getByRole('button', { name: 'Neste steg' }).click();
+    await velgFravær(page, 'delvis borte');
+    await fyllInnFraværstimer(page, 'mandag 2. mars', '1');
+    await fyllInnFraværstimer(page, 'tirsdag 3. mars', '1');
+    await fyllInnFraværstimer(page, 'onsdag 4. mars', '1');
+    await gåTilNesteSteg(page);
+    await forventSteg(page, 'Medlemskap i folketrygden');
 
-    await page.getByRole('button', { name: 'Forrige steg' }).click();
-    await page.getByRole('button', { name: 'Forrige steg' }).click();
-    await page.getByRole('button', { name: 'Forrige steg' }).click();
-    await expect(page.getByRole('heading', { name: 'Om opplæringen', level: 1 })).toBeVisible();
-    await page.getByLabel('Fra og med', { exact: true }).fill('03.03.2026');
-    await page.getByLabel('Til og med', { exact: true }).fill('05.03.2026');
-    await page.getByRole('button', { name: 'Neste steg' }).click();
-    await page.getByRole('button', { name: 'Neste steg' }).click();
+    // Tilbake til kurssteget og flytt perioden én dag fram
+    await gåTilSteg(page, 'Om opplæringen');
+    await fyllUtKursperiode(page, '03.03.2026', '05.03.2026');
+    await gåTilNesteSteg(page);
+    await gåTilNesteSteg(page);
 
-    await expect(
-        page.getByRole('group', {
-            name: 'Timer med fravær 05.03.2026 på grunn av kurs og reise',
-        }),
-    ).toBeVisible();
-    await page.getByRole('button', { name: 'Neste steg' }).click();
-    await expect(
-        page.getByText('Du må fylle ut tid med fravær for 05.03.2026 hos SNODIG FISKER.', { exact: true }),
-    ).toBeVisible();
+    await expect(page.getByRole('group', { name: 'torsdag 5. mars', exact: true })).toBeVisible();
+    await gåTilNesteSteg(page);
+    await expect(page.getByText('Du må fylle ut tid med fravær for 05.03.2026 hos SNODIG FISKER.')).toHaveCount(2);
 });
 
 test('viser helgedagsvarsel og markerer reisedag utenfor periodene', async ({ page }) => {
     await gåTilKurssteg(page);
     await velgKursmodus(page, 'Sammenhengende periode');
-    await page.getByLabel('Fra og med', { exact: true }).fill('07.03.2026');
-    await page.getByLabel('Til og med', { exact: true }).fill('08.03.2026');
-    await page.getByLabel('Til og med', { exact: true }).blur();
+    await fyllUtKursperiode(page, '07.03.2026', '08.03.2026');
     await expect(page.getByText(/Du kan kun få utbetalt opplæringspenger for hverdager/)).toBeVisible();
+    await fyllDato(page.getByLabel('Til og med', { exact: true }), '10.03.2026');
 
-    for (const name of [
-        /Er noen av dagene i perioden/,
-        'Skal du ha ferie i løpet av søknadsperioden?',
-        /Oppholder du deg i utlandet i noen av dagene/,
-    ]) {
-        await page.getByRole('radiogroup', { name }).getByRole('radio', { name: 'Nei', exact: true }).check();
-    }
-    await page.getByRole('button', { name: 'Neste steg' }).click();
-    await expect(page.getByRole('heading', { name: 'Din arbeidssituasjon', level: 1 })).toBeVisible();
-    await page.getByRole('button', { name: 'Forrige steg' }).click();
+    await svarNeiPåReiseFerieOgUtland(page);
+    await gåTilNesteSteg(page);
+    await forventSteg(page, 'Din arbeidssituasjon');
+    await gåTilSteg(page, 'Om opplæringen');
 
-    await page.getByLabel('Fra og med', { exact: true }).fill('02.03.2026');
-    await page.getByLabel('Til og med', { exact: true }).fill('06.03.2026');
-    await svarJa(page, /Er noen av dagene i perioden/);
-    await page.getByRole('button', { name: 'Legg til reisedag', exact: true }).click();
-    const dialog = page.getByRole('dialog', { name: 'Dato', exact: true });
-    await dialog.getByLabel('Velg dato', { exact: true }).fill('02.03.2026');
-    await dialog.getByRole('button', { name: 'Legg til', exact: true }).click();
+    await fyllUtKursperiode(page, '02.03.2026', '06.03.2026');
+    await velgJa(page, /Er noen av dagene i perioden/);
+    await leggTilReisedag(page, '02.03.2026');
     await page.getByLabel('Årsak for reisetid', { exact: true }).fill('Lang reisevei');
+    await velgNei(page, 'Skal du ha ferie i løpet av søknadsperioden?');
+    await velgNei(page, /Oppholder du deg i utlandet i noen av dagene/);
 
-    await page
-        .getByRole('radiogroup', { name: 'Skal du ha ferie i løpet av søknadsperioden?' })
-        .getByRole('radio', { name: 'Nei', exact: true })
-        .check();
-    await page
-        .getByRole('radiogroup', { name: /Oppholder du deg i utlandet i noen av dagene/ })
-        .getByRole('radio', { name: 'Nei', exact: true })
-        .check();
-    await page.getByLabel('Fra og med', { exact: true }).fill('03.03.2026');
-    await page.getByRole('button', { name: 'Neste steg' }).click();
+    // Reisedagen 02.03 havner utenfor når perioden flyttes
+    await fyllDato(page.getByLabel('Fra og med', { exact: true }), '03.03.2026');
+    await gåTilNesteSteg(page);
+    await expect(page.getByRole('link', { name: 'Én reisedag er utenfor søknadsperioden' })).toBeVisible();
 
-    await expect(page.getByText(/Én reisedag er utenfor søknadsperioden/)).toBeVisible();
-    await expect(page.getByTitle('Reisedag er utenfor søknadsperioden')).toBeVisible();
-
-    await page.getByRole('link', { name: /02.03.2026/ }).click();
-    await dialog.getByLabel('Velg dato', { exact: true }).fill('04.03.2026');
-    await dialog.getByRole('button', { name: 'Oppdater', exact: true }).click();
-    await page.getByRole('button', { name: 'Neste steg' }).click();
-    await expect(page.getByRole('heading', { name: 'Din arbeidssituasjon', level: 1 })).toBeVisible();
+    await page.getByRole('link', { name: /Reisedag er utenfor søknadsperioden/ }).click();
+    await endreReisedag(page, '04.03.2026');
+    await gåTilNesteSteg(page);
+    await forventSteg(page, 'Din arbeidssituasjon');
 });

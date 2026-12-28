@@ -1,21 +1,22 @@
 import { expect, test } from '@playwright/test';
 
-import { ScenarioType } from '../../mock/scenarios/types';
-import { setScenario } from '../utils/scenario';
 import {
+    åpneSøknad,
+    forventSteg,
     fyllUtArbeidssituasjonMedAktivtAnsattforhold,
     fyllUtKurs,
     fyllUtMedlemskap,
+    gåTilNesteSteg,
     registrerArbeidstidOgGåTilMedlemskap,
+    sendSøknad,
     startSøknad,
     svarOmBarnet,
+    velgJa,
 } from '../utils/soknadsflyt';
 import { testAccessibility } from '../utils/testAccessibility';
 
 test('sender opplastet legeerklæring og vedlegg som skal ettersendes', async ({ page }) => {
-    await page.clock.setFixedTime(new Date('2026-03-15T12:00:00+01:00'));
-    await setScenario(page, ScenarioType.default);
-    await page.goto('/');
+    await åpneSøknad(page);
     await startSøknad(page);
     await svarOmBarnet(page);
     await fyllUtKurs(page);
@@ -30,26 +31,18 @@ test('sender opplastet legeerklæring og vedlegg som skal ettersendes', async ({
     });
     await expect(page.getByText('legeerklaering.pdf', { exact: true })).toBeVisible();
 
-    await page
-        .getByRole('radiogroup', { name: 'Skal du ettersende vedlegg?' })
-        .getByRole('radio', { name: 'Ja' })
-        .check();
+    await velgJa(page, 'Skal du ettersende vedlegg?');
     const kategorier = page.getByRole('group', { name: 'Hvilke vedlegg skal du ettersende?' });
     await kategorier.getByRole('checkbox', { name: 'Annet' }).check();
     await kategorier.getByRole('checkbox', { name: 'Signert legeerklæring' }).check();
     await kategorier.getByRole('checkbox', { name: 'Informasjon om kurs' }).check();
     await testAccessibility(page);
 
-    await page.getByRole('button', { name: 'Neste steg' }).click();
-    await expect(page.getByRole('heading', { name: 'Oppsummering', level: 1 })).toBeVisible();
+    await gåTilNesteSteg(page);
+    await forventSteg(page, 'Oppsummering');
     await expect(page.getByText('legeerklaering.pdf')).toBeVisible();
 
-    await page.getByRole('checkbox').check();
-    const requestPromise = page.waitForRequest(
-        (request) => request.method() === 'POST' && request.url().includes('/opplaringspenger/innsending'),
-    );
-    await page.getByRole('button', { name: 'Send søknad' }).click();
-    const body = (await requestPromise).postDataJSON();
+    const body = await sendSøknad(page);
 
     expect(body.vedlegg).toHaveLength(1);
     expect(body.ettersendingAvVedlegg).toMatchObject({

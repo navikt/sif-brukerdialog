@@ -198,7 +198,7 @@ describe('søknadsdataToSøknadDTO', () => {
                     },
                 ],
                 skalEttersendeVedlegg: true,
-                vedleggSomSkalEttersendes: [VedleggType.KURSINFORMASJON, VedleggType.ANNET].sort().reverse(),
+                vedleggSomSkalEttersendes: [VedleggType.KURSINFORMASJON, VedleggType.ANNET],
             },
         };
 
@@ -367,165 +367,17 @@ describe('søknadsdataToSøknadDTO', () => {
         });
     });
 
-    it('fjerner arbeidstid og relasjonsbeskrivelse som er skjult i nye svar', () => {
-        const søknadsdata: Søknadsdata = {
-            [SøknadStepId.OM_BARNET]: {
-                type: 'annetBarn',
-                barnetsNavn: 'Ola Barn',
-                barnetsFødselsdato: '2015-04-03',
-                barnetsFødselsnummer: '03041512345',
-                relasjonTilBarnet: 'MOR',
-                relasjonTilBarnetBeskrivelse: 'Stale beskrivelse',
-            },
-            [SøknadStepId.KURS]: {
-                søknadsperiode: { fraOgMed: '2026-02-02', tilOgMed: '2026-02-02' },
-                søknadsdatoer: ['2026-02-02'],
-                kursholder: 'Testinstitusjon',
-                enkeltdagEllerPeriode: 'ENKELTDAG',
-                kursperioder: [],
-                kursdager: [{ id: 'dag-1', dato: '2026-02-02' }],
-                reisedager: { reiserUtenforKursdager: false },
-                ferieuttakIPerioden: {
-                    type: 'skalIkkeTaUtFerie',
-                    skalTaUtFerieIPerioden: false,
-                },
-                utenlandsoppholdIPerioden: {
-                    type: 'harIkkeUtenlandsopphold',
-                    skalOppholdeSegIUtlandetIPerioden: false,
-                },
-            },
-            [SøknadStepId.ARBEIDSSITUASJON]: {
-                arbeidsgivere: {
-                    arbeidsgiver: {
-                        type: 'avsluttet',
-                        erAnsattISøknadsperiode: false,
-                        jobberNormaltTimer: 40,
-                        arbeidsgiver: {
-                            id: 'arbeidsgiver',
-                            type: ArbeidsgiverType.ORGANISASJON,
-                            navn: 'Tidligere arbeidsgiver',
-                            organisasjonsnummer: '999999999',
-                        },
-                    },
-                },
-                frilans: {
-                    type: 'erIkkeFrilanser',
-                    erFrilanser: false,
-                },
-                selvstendig: {
-                    type: 'erIkkeSN',
-                    erSelvstendigNæringsdrivende: false,
-                },
-                opptjeningUtland: { type: 'harIkkeOpptjeningUtland' },
-                utenlandskNæring: { type: 'harIkkeUtenlandskNæring' },
-                vernepliktig: { type: 'harVærtEllerErVernepliktigNo' },
-            },
-            [SøknadStepId.ARBEIDSTID]: {
-                arbeidsgivere: {
-                    arbeidsgiver: {
-                        navn: 'Tidligere arbeidsgiver',
-                        arbeidIPeriode: {
-                            type: ArbeidIPeriodeType.ARBEIDER_ULIKE_UKER_TIMER,
-                            arbeiderIPerioden: true,
-                            arbeiderRedusert: true,
-                            enkeltdager: { '2026-02-02': 'PT7H30M' },
-                        },
-                    },
-                },
-                frilans: {
-                    type: ArbeidIPeriodeType.ARBEIDER_IKKE,
-                    arbeiderIPerioden: false,
-                },
-                selvstendig: {
-                    type: ArbeidIPeriodeType.ARBEIDER_IKKE,
-                    arbeiderIPerioden: false,
-                },
-            },
-            [SøknadStepId.MEDLEMSKAP]: {
-                harBoddIUtlandetSiste12Mnd: false,
-                skalBoIUtlandetNeste12Mnd: false,
-                utenlandsoppholdSiste12Mnd: [],
-                utenlandsoppholdNeste12Mnd: [],
-            },
-            [SøknadStepId.LEGEERKLÆRING]: {
-                vedlegg: [],
-                skalEttersendeVedlegg: false,
-            },
+    describe('med en enkel søknad som grunnlag', () => {
+        /** Én kursdag, ingen arbeid og nei på alle tilleggsspørsmål. */
+        const grunnArbeidssituasjon: NonNullable<Søknadsdata[SøknadStepId.ARBEIDSSITUASJON]> = {
+            frilans: { type: 'erIkkeFrilanser', erFrilanser: false },
+            selvstendig: { type: 'erIkkeSN', erSelvstendigNæringsdrivende: false },
+            opptjeningUtland: { type: 'harIkkeOpptjeningUtland' },
+            utenlandskNæring: { type: 'harIkkeUtenlandskNæring' },
+            vernepliktig: { type: 'harVærtEllerErVernepliktigNo' },
         };
 
-        expect(
-            søknadsdataToSøknadDTO({
-                søker,
-                institusjoner,
-                søknadsdata,
-                språk: 'nn',
-            }),
-        ).toEqual({
-            søkerNorskIdent: '01019012345',
-            språk: 'nn',
-            harForståttRettigheterOgPlikter: false,
-            fraOgMed: '2026-02-02',
-            tilOgMed: '2026-02-02',
-            barn: {
-                navn: 'Ola Barn',
-                fødselsdato: '2015-04-03',
-                relasjonTilBarnet: 'MOR',
-                relasjonTilBarnetBeskrivelse: undefined,
-                norskIdentifikator: '03041512345',
-            },
-            kurs: {
-                enkeltdagEllerPeriode: 'ENKELTDAG',
-                kursholder: { navn: 'Testinstitusjon', uuid: 'institusjon-id' },
-                kursperioder: [],
-                kursdager: [{ dato: '2026-02-02' }],
-                reise: undefined,
-            },
-            arbeidsgivere: [
-                {
-                    navn: 'Tidligere arbeidsgiver',
-                    organisasjonsnummer: '999999999',
-                    erAnsatt: false,
-                    arbeidsforhold: {
-                        jobberNormaltTimer: 40,
-                        arbeidIPeriode: {
-                            jobberIPerioden: 'HELT_FRAVÆR',
-                            enkeltdager: [],
-                            enkeltdagerFravær: [{ dato: '2026-02-02', tid: 'PT0H0M' }],
-                        },
-                    },
-                },
-            ],
-            frilans: undefined,
-            selvstendigNæringsdrivende: undefined,
-            harVærtEllerErVernepliktig: false,
-            medlemskap: {
-                harBoddIUtlandetSiste12Mnd: false,
-                skalBoIUtlandetNeste12Mnd: false,
-                utenlandsoppholdSiste12Mnd: [],
-                utenlandsoppholdNeste12Mnd: [],
-            },
-            opptjeningIUtlandet: [],
-            utenlandskNæring: [],
-            vedlegg: [],
-            ettersendingAvVedlegg: {
-                isValid: true,
-                skalEttersendeVedlegg: false,
-                vedleggSomSkalEttersendes: undefined,
-            },
-            ferieuttakIPerioden: {
-                skalTaUtFerieIPerioden: false,
-                ferieuttak: [],
-            },
-            utenlandsoppholdIPerioden: {
-                skalOppholdeSegIUtlandetIPerioden: false,
-                opphold: [],
-            },
-            dataBruktTilUtledningAnnetData: '',
-        });
-    });
-
-    it('utelater frilans som har sluttet når arbeidstid ikke er oppgitt, som i v1', () => {
-        const søknadsdata: Søknadsdata = {
+        const lagSøknadsdata = (overstyringer: Partial<Søknadsdata> = {}): Søknadsdata => ({
             [SøknadStepId.OM_BARNET]: {
                 type: 'annetBarn',
                 barnetsNavn: 'Ola Barn',
@@ -547,20 +399,7 @@ describe('søknadsdataToSøknadDTO', () => {
                     skalOppholdeSegIUtlandetIPerioden: false,
                 },
             },
-            [SøknadStepId.ARBEIDSSITUASJON]: {
-                frilans: {
-                    type: 'sluttetISøknadsperiode',
-                    erFrilanser: true,
-                    startdato: '2025-01-01',
-                    sluttdato: '2026-02-02',
-                    jobberFortsattSomFrilans: false,
-                    jobberNormaltTimer: 20,
-                },
-                selvstendig: { type: 'erIkkeSN', erSelvstendigNæringsdrivende: false },
-                opptjeningUtland: { type: 'harIkkeOpptjeningUtland' },
-                utenlandskNæring: { type: 'harIkkeUtenlandskNæring' },
-                vernepliktig: { type: 'harVærtEllerErVernepliktigNo' },
-            },
+            [SøknadStepId.ARBEIDSSITUASJON]: grunnArbeidssituasjon,
             [SøknadStepId.MEDLEMSKAP]: {
                 harBoddIUtlandetSiste12Mnd: false,
                 skalBoIUtlandetNeste12Mnd: false,
@@ -568,11 +407,130 @@ describe('søknadsdataToSøknadDTO', () => {
                 utenlandsoppholdNeste12Mnd: [],
             },
             [SøknadStepId.LEGEERKLÆRING]: { vedlegg: [], skalEttersendeVedlegg: false },
-        };
+            ...overstyringer,
+        });
 
-        const dto = søknadsdataToSøknadDTO({ søker, institusjoner, søknadsdata, språk: 'nb' });
+        it('fjerner arbeidstid og relasjonsbeskrivelse som er skjult i nye svar', () => {
+            const søknadsdata = lagSøknadsdata({
+                [SøknadStepId.OM_BARNET]: {
+                    type: 'annetBarn',
+                    barnetsNavn: 'Ola Barn',
+                    barnetsFødselsdato: '2015-04-03',
+                    barnetsFødselsnummer: '03041512345',
+                    relasjonTilBarnet: 'MOR',
+                    relasjonTilBarnetBeskrivelse: 'Gammel beskrivelse fra relasjonen ANNET',
+                },
+                [SøknadStepId.ARBEIDSSITUASJON]: {
+                    ...grunnArbeidssituasjon,
+                    arbeidsgivere: {
+                        arbeidsgiver: {
+                            type: 'avsluttet',
+                            erAnsattISøknadsperiode: false,
+                            jobberNormaltTimer: 40,
+                            arbeidsgiver: {
+                                id: 'arbeidsgiver',
+                                type: ArbeidsgiverType.ORGANISASJON,
+                                navn: 'Tidligere arbeidsgiver',
+                                organisasjonsnummer: '999999999',
+                            },
+                        },
+                    },
+                },
+                // Lagret fra før arbeidsforholdet ble avsluttet
+                [SøknadStepId.ARBEIDSTID]: {
+                    arbeidsgivere: {
+                        arbeidsgiver: {
+                            navn: 'Tidligere arbeidsgiver',
+                            arbeidIPeriode: {
+                                type: ArbeidIPeriodeType.ARBEIDER_ULIKE_UKER_TIMER,
+                                arbeiderIPerioden: true,
+                                arbeiderRedusert: true,
+                                enkeltdager: { '2026-02-02': 'PT7H30M' },
+                            },
+                        },
+                    },
+                    frilans: { type: ArbeidIPeriodeType.ARBEIDER_IKKE, arbeiderIPerioden: false },
+                    selvstendig: { type: ArbeidIPeriodeType.ARBEIDER_IKKE, arbeiderIPerioden: false },
+                },
+            });
 
-        expect(dto).toBeDefined();
-        expect(dto?.frilans).toBeUndefined();
+            expect(søknadsdataToSøknadDTO({ søker, institusjoner, søknadsdata, språk: 'nn' })).toEqual({
+                søkerNorskIdent: '01019012345',
+                språk: 'nn',
+                harForståttRettigheterOgPlikter: false,
+                fraOgMed: '2026-02-02',
+                tilOgMed: '2026-02-02',
+                barn: {
+                    navn: 'Ola Barn',
+                    fødselsdato: '2015-04-03',
+                    relasjonTilBarnet: 'MOR',
+                    relasjonTilBarnetBeskrivelse: undefined,
+                    norskIdentifikator: '03041512345',
+                },
+                kurs: {
+                    enkeltdagEllerPeriode: 'ENKELTDAG',
+                    kursholder: { navn: 'Testinstitusjon', uuid: 'institusjon-id' },
+                    kursperioder: [],
+                    kursdager: [{ dato: '2026-02-02' }],
+                    reise: undefined,
+                },
+                arbeidsgivere: [
+                    {
+                        navn: 'Tidligere arbeidsgiver',
+                        organisasjonsnummer: '999999999',
+                        erAnsatt: false,
+                        arbeidsforhold: {
+                            jobberNormaltTimer: 40,
+                            arbeidIPeriode: {
+                                jobberIPerioden: 'HELT_FRAVÆR',
+                                enkeltdager: [],
+                                enkeltdagerFravær: [{ dato: '2026-02-02', tid: 'PT0H0M' }],
+                            },
+                        },
+                    },
+                ],
+                frilans: undefined,
+                selvstendigNæringsdrivende: undefined,
+                harVærtEllerErVernepliktig: false,
+                medlemskap: {
+                    harBoddIUtlandetSiste12Mnd: false,
+                    skalBoIUtlandetNeste12Mnd: false,
+                    utenlandsoppholdSiste12Mnd: [],
+                    utenlandsoppholdNeste12Mnd: [],
+                },
+                opptjeningIUtlandet: [],
+                utenlandskNæring: [],
+                vedlegg: [],
+                ettersendingAvVedlegg: {
+                    isValid: true,
+                    skalEttersendeVedlegg: false,
+                    vedleggSomSkalEttersendes: undefined,
+                },
+                ferieuttakIPerioden: { skalTaUtFerieIPerioden: false, ferieuttak: [] },
+                utenlandsoppholdIPerioden: { skalOppholdeSegIUtlandetIPerioden: false, opphold: [] },
+                dataBruktTilUtledningAnnetData: '',
+            });
+        });
+
+        it('utelater frilans som har sluttet når arbeidstid ikke er oppgitt, som i v1', () => {
+            const søknadsdata = lagSøknadsdata({
+                [SøknadStepId.ARBEIDSSITUASJON]: {
+                    ...grunnArbeidssituasjon,
+                    frilans: {
+                        type: 'sluttetISøknadsperiode',
+                        erFrilanser: true,
+                        startdato: '2025-01-01',
+                        sluttdato: '2026-02-02',
+                        jobberFortsattSomFrilans: false,
+                        jobberNormaltTimer: 20,
+                    },
+                },
+            });
+
+            const dto = søknadsdataToSøknadDTO({ søker, institusjoner, søknadsdata, språk: 'nb' });
+
+            expect(dto).toBeDefined();
+            expect(dto?.frilans).toBeUndefined();
+        });
     });
 });

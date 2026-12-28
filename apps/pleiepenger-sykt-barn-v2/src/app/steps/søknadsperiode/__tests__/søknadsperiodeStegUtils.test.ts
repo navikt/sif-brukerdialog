@@ -103,6 +103,12 @@ describe('Søknadsperiode', () => {
         });
     });
 
+    it('beholder registrerte perioder når søknadsperioden endres og svarene fortsatt er ja', () => {
+        const values = { ...toSøknadsperiodeFormValues(søknadsperiode), periodeTil: '2026-06-12' };
+
+        expect(cleanupSøknadsperiodeFormValues(values)).toEqual(values);
+    });
+
     it('avviser mapping før perioden og ja-nei-svarene er gyldige', () => {
         expect(toSøknadsperiodeSøknadsdata({})).toBeUndefined();
         expect(

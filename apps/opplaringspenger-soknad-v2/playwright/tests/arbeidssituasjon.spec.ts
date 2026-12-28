@@ -1,0 +1,59 @@
+import { expect, type Page, test } from '@playwright/test';
+
+import { ScenarioType } from '../../mock/scenarios/types';
+import { åpneSøknad, fyllUtKurs, startSøknad, svarOmBarnet, velgJa, velgNei } from '../utils/soknadsflyt';
+
+const FRILANSER_SPØRSMÅL = 'Er du frilanser i perioden du søker for?';
+const NORMALTIMER_FRILANS = 'Hvor mange timer jobber du normalt per uke som frilanser når du ikke har fravær?';
+
+const gåTilArbeidssituasjon = async (page: Page, scenario?: ScenarioType) => {
+    await åpneSøknad(page, scenario);
+    await startSøknad(page);
+    await svarOmBarnet(page);
+    await fyllUtKurs(page);
+};
+
+const fyllInnFrilansStartdato = async (page: Page, dato: string) => {
+    const felt = page.getByLabel('Når startet du å jobbe som frilanser?', { exact: true });
+    await felt.fill(dato);
+    await felt.blur();
+};
+
+test('viser registrerte frilansoppdrag og spør om normaltimer først når startdatoen er oppgitt', async ({ page }) => {
+    await gåTilArbeidssituasjon(page, ScenarioType.frilansoppdrag);
+
+    await expect(page.getByText('HÅRREISENDE FRISØR', { exact: true })).toBeVisible();
+    await expect(page.getByText('Periode: fra 16. sep. 2025 - pågående')).toBeVisible();
+    await expect(page.getByRole('radiogroup', { name: FRILANSER_SPØRSMÅL })).toBeHidden();
+
+    await velgJa(page, 'Jobber du fortsatt som frilanser?');
+    await expect(page.getByLabel(NORMALTIMER_FRILANS)).toBeHidden();
+
+    await fyllInnFrilansStartdato(page, '16.09.2025');
+    await expect(page.getByLabel(NORMALTIMER_FRILANS)).toBeVisible();
+});
+
+test('beholder frilanssvarene når brukeren svarer nei og deretter ja igjen', async ({ page }) => {
+    await gåTilArbeidssituasjon(page);
+
+    await velgJa(page, FRILANSER_SPØRSMÅL);
+    await fyllInnFrilansStartdato(page, '01.09.2025');
+    await velgJa(page, 'Jobber du fortsatt som frilanser?');
+    await page.getByLabel(NORMALTIMER_FRILANS).fill('20');
+
+    await velgNei(page, FRILANSER_SPØRSMÅL);
+    await velgJa(page, FRILANSER_SPØRSMÅL);
+
+    await expect(page.getByLabel('Når startet du å jobbe som frilanser?', { exact: true })).toHaveValue('01.09.2025');
+    await expect(page.getByLabel(NORMALTIMER_FRILANS)).toHaveValue('20');
+});
+
+test('viser feilmelding, ikke «ingen arbeidsgivere», når henting av arbeidsforhold feiler', async ({ page }) => {
+    await gåTilArbeidssituasjon(page, ScenarioType.arbeidsgivereFeiler);
+
+    // React Query prøver på nytt tre ganger før feilen vises
+    await expect(page.getByText('Hent arbeidsforhold feilet')).toBeVisible({ timeout: 15_000 });
+    await expect(
+        page.getByText('Vi har ikke funnet noen arbeidsgivere registrert på deg i AA-registeret.'),
+    ).toBeHidden();
+});

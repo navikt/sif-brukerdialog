@@ -1,13 +1,21 @@
 import type { ISODate } from '@sif/utils';
 import { describe, expect, it } from 'vitest';
 
-import { ArbeidIPeriodeType, type ArbeidssituasjonSøknadsdata } from '../../../types/Soknadsdata';
+import {
+    ArbeidIPeriodeType,
+    ArbeidsgiverType,
+    type ArbeidssituasjonSøknadsdata,
+    type KursSøknadsdata,
+    type Søknadsdata,
+} from '../../../types/Soknadsdata';
+import { SøknadStepId } from '../../../types/SoknadStepId';
 import {
     cleanupArbeidstidFormValues,
     getAktivitetsdatoer,
     getArbeidstidAktiviteter,
     getArbeidstidsdatoer,
     getArbeidsuker,
+    skalViseArbeidstid,
     toArbeidstidSøknadsdata,
 } from '../arbeidstidStegUtils';
 import { type ArbeidstidAktivitet, JobberIPeriodeSvar } from '../types';
@@ -218,5 +226,73 @@ describe('getArbeidsuker', () => {
         const uker = getArbeidsuker({ fraOgMed: '2026-03-02', tilOgMed: '2026-03-13' }, ['2026-03-10'] as ISODate[]);
 
         expect(uker.map(({ mandag }) => mandag)).toEqual(['2026-03-09']);
+    });
+});
+
+describe('skalViseArbeidstid', () => {
+    const ingenArbeid: ArbeidssituasjonSøknadsdata = {
+        frilans: { type: 'erIkkeFrilanser', erFrilanser: false },
+        selvstendig: { type: 'erIkkeSN', erSelvstendigNæringsdrivende: false },
+        opptjeningUtland: { type: 'harIkkeOpptjeningUtland' },
+        utenlandskNæring: { type: 'harIkkeUtenlandskNæring' },
+    };
+
+    const kursFraOgMed1Mars: KursSøknadsdata = {
+        søknadsperiode: { fraOgMed: '2026-03-01', tilOgMed: '2026-03-10' },
+        søknadsdatoer: [],
+        kursholder: 'Testinstitusjon',
+        enkeltdagEllerPeriode: 'PERIODE',
+        kursperioder: [{ id: 'periode', fraOgMed: '2026-03-01', tilOgMed: '2026-03-10' }],
+        kursdager: [],
+        reisedager: { reiserUtenforKursdager: false },
+    };
+
+    const frilansSomSlutter = (sluttdato: string): Søknadsdata => ({
+        [SøknadStepId.KURS]: kursFraOgMed1Mars,
+        [SøknadStepId.ARBEIDSSITUASJON]: {
+            ...ingenArbeid,
+            frilans: {
+                type: 'sluttetISøknadsperiode',
+                erFrilanser: true,
+                startdato: '2025-01-01',
+                sluttdato,
+                jobberFortsattSomFrilans: false,
+                jobberNormaltTimer: 20,
+            },
+        },
+    });
+
+    it('skjuler arbeidstid når det ikke finnes aktivt arbeid i perioden', () => {
+        expect(skalViseArbeidstid({ [SøknadStepId.ARBEIDSSITUASJON]: ingenArbeid })).toBe(false);
+    });
+
+    it('viser arbeidstid for en arbeidsgiver som er ansatt i søknadsperioden', () => {
+        const søknadsdata: Søknadsdata = {
+            [SøknadStepId.ARBEIDSSITUASJON]: {
+                ...ingenArbeid,
+                arbeidsgivere: {
+                    arbeidsgiver: {
+                        type: 'pågående',
+                        erAnsattISøknadsperiode: true,
+                        jobberNormaltTimer: 37.5,
+                        arbeidsgiver: {
+                            id: '123',
+                            type: ArbeidsgiverType.ORGANISASJON,
+                            navn: 'Arbeidsgiver',
+                            organisasjonsnummer: '123',
+                        },
+                    },
+                },
+            },
+        };
+        expect(skalViseArbeidstid(søknadsdata)).toBe(true);
+    });
+
+    it('viser arbeidstid når frilans slutter etter at kurset starter', () => {
+        expect(skalViseArbeidstid(frilansSomSlutter('2026-03-02'))).toBe(true);
+    });
+
+    it('skjuler arbeidstid når frilans er eneste aktivitet og slutter samme dag som kurset starter', () => {
+        expect(skalViseArbeidstid(frilansSomSlutter('2026-03-01'))).toBe(false);
     });
 });

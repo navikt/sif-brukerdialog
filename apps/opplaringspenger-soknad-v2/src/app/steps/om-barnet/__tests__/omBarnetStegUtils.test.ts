@@ -129,26 +129,19 @@ describe('Om barnet mapping', () => {
         expect(søknadsdata?.type === 'annetBarnUtenFnr' ? søknadsdata.fødselsattest : undefined).toEqual([]);
     });
 
-    it('returnerer ikke søknadsdata for et ufullstendig skjema', () => {
-        expect(toOmBarnetSøknadsdata({}, [registrertBarn])).toBeUndefined();
-        expect(
-            toOmBarnetSøknadsdata(
-                {
-                    ...annetBarn,
-                    barnetsFødselsnummer: undefined,
-                },
-                [registrertBarn],
-            ),
-        ).toBeUndefined();
-        expect(
-            toOmBarnetSøknadsdata(
-                {
-                    ...annetBarn,
-                    barnetHarIkkeFnr: true,
-                    barnetsFødselsnummer: undefined,
-                },
-                [],
-            ),
-        ).toBeUndefined();
+    describe('returnerer ikke søknadsdata for et ufullstendig skjema', () => {
+        it('når skjemaet er tomt', () => {
+            expect(toOmBarnetSøknadsdata({}, [registrertBarn])).toBeUndefined();
+        });
+
+        it('når annet barn mangler fødselsnummer', () => {
+            const values = { ...annetBarn, barnetsFødselsnummer: undefined };
+            expect(toOmBarnetSøknadsdata(values, [registrertBarn])).toBeUndefined();
+        });
+
+        it('når barnet ikke har fødselsnummer og årsaken mangler', () => {
+            const values = { ...annetBarn, barnetHarIkkeFnr: true, barnetsFødselsnummer: undefined };
+            expect(toOmBarnetSøknadsdata(values, [])).toBeUndefined();
+        });
     });
 });

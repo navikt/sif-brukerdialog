@@ -128,6 +128,11 @@ const scenarioData: Record<ScenarioType, ScenarioData> = {
         mellomlagring: undefined,
         vedleggEksistererIkke: true,
     },
+    [ScenarioType.arbeidsgivereFeiler]: {
+        ...standardProfilMedArbeidsgiver,
+        mellomlagring: undefined,
+        feilVedHentingAvArbeidsgivere: true,
+    },
 };
 
 export const getScenarioMockData = (scenario: ScenarioType): ScenarioData => structuredClone(scenarioData[scenario]);

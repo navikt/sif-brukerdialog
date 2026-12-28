@@ -128,3 +128,16 @@ export const gåTilLegeerklæring = async (page: Page, scenario = ScenarioType.d
 };
 
 export const gåVidere = submit;
+
+export const velgSvar = async (page: Page, spørsmål: string, svar: string) =>
+    page
+        .getByRole('radiogroup', { name: spørsmål, exact: true })
+        .getByRole('radio', { name: svar, exact: true })
+        .check();
+
+export const velgJa = async (page: Page, spørsmål: string) => velgSvar(page, spørsmål, 'Ja');
+
+export const velgNei = async (page: Page, spørsmål: string) => velgSvar(page, spørsmål, 'Nei');
+
+export const forventSteg = async (page: Page, tittel: string) =>
+    expect(page.getByRole('heading', { name: tittel, exact: true })).toBeVisible();

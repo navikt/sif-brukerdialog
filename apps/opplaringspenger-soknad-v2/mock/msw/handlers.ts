@@ -29,7 +29,12 @@ export const handlers = [
         return HttpResponse.json(store.get().søker);
     }),
     http.get('**/oppslag/barn', () => HttpResponse.json(store.get().barn)),
-    http.get('**/oppslag/arbeidsgiver', () => HttpResponse.json(store.get().arbeidsgivere)),
+    http.get('**/oppslag/arbeidsgiver', () => {
+        if (store.get().feilVedHentingAvArbeidsgivere) {
+            return HttpResponse.json({ title: 'Kunne ikke hente arbeidsgivere' }, { status: 500 });
+        }
+        return HttpResponse.json(store.get().arbeidsgivere);
+    }),
     http.get('**/opplaringsinstitusjoner/aktive', () => HttpResponse.json(store.get().institusjoner)),
     http.get('**/mellomlagring/:ytelse', () => HttpResponse.json(store.get().mellomlagring ?? {})),
     http.post('**/mellomlagring/:ytelse', async ({ request }) => {
