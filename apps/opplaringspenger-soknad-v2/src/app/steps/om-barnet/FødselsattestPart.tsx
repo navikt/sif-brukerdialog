@@ -7,6 +7,7 @@ import { type UploadedFile, useSifValidate } from '@sif/rhf';
 import { useMellomlagring, useSøknadsdata } from '@sif/soknad-app';
 import { toUploadedFile, VedleggPanel } from '@sif/soknad-forms';
 import { getVedleggValidator } from '@sif/validation';
+import { useState } from 'react';
 
 import type { OmBarnetFormValues } from './types';
 
@@ -21,9 +22,9 @@ export const FødselsattestPart = ({ initialFiles = [], headingLevel }: Props) =
     const { lagre } = useMellomlagring();
     const søknadsdata = useSøknadsdata<Søknadsdata>();
     const andreVedlegg = (søknadsdata[SøknadStepId.LEGEERKLÆRING]?.vedlegg ?? []).map(toUploadedFile);
-    const { data: manglendeVedleggIder } = useManglendeVedlegg(
-        initialFiles.flatMap((file) => (file.info ? [file.info.id] : [])),
-    );
+    // Låses ved første render. initialFiles endres når lagre() oppdaterer utkastet, og da skal sjekken ikke kjøres på nytt.
+    const [initielleVedleggIder] = useState(() => initialFiles.flatMap((file) => (file.info ? [file.info.id] : [])));
+    const { data: manglendeVedleggIder } = useManglendeVedlegg(initielleVedleggIder);
 
     return (
         <VedleggPanel<OmBarnetFormValues>

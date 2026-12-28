@@ -5,7 +5,7 @@ import { FormLayout, SifInfoCard } from '@sif/soknad-ui/components';
 import { durationToDecimalDuration, type ISODate } from '@sif/utils';
 import { getRequiredFieldValidator } from '@sif/validation';
 import { useEffect } from 'react';
-import { Controller, useFormContext } from 'react-hook-form';
+import { Controller, useFormContext, useWatch } from 'react-hook-form';
 
 import { ArbeidIPeriodeUke } from './ArbeidIPeriodeUke';
 import { RadioGroup } from './arbeidstidFormComponents';
@@ -32,7 +32,7 @@ interface Props {
 export const ArbeidIPeriodeSpørsmål = ({ aktivitet, periode, datoer }: Props) => {
     const { text } = useAppIntl();
     const { validateField } = useSifValidate('arbeidstidForm');
-    const { control, watch, clearErrors } = useFormContext<ArbeidstidFormValues>();
+    const { control, watch, clearErrors, getFieldState, trigger } = useFormContext<ArbeidstidFormValues>();
     const prefix = `${aktivitet.fieldPrefix}.arbeidIPeriode` as const;
     const value = watch(prefix);
     const erRedusert = value?.jobberIPerioden === JobberIPeriodeSvar.redusert;
@@ -43,6 +43,14 @@ export const ArbeidIPeriodeSpørsmål = ({ aktivitet, periode, datoer }: Props) 
             clearErrors(`${prefix}.enkeltdager`);
         }
     }, [clearErrors, erRedusert, prefix]);
+
+    // Gruppefeltet endres aldri selv, så feilen må revalideres når dagene endres
+    const enkeltdagerValue = useWatch({ control, name: `${prefix}.enkeltdager` });
+    useEffect(() => {
+        if (getFieldState(`${prefix}.enkeltdager`).error?.message) {
+            void trigger(`${prefix}.enkeltdager`);
+        }
+    }, [enkeltdagerValue, getFieldState, prefix, trigger]);
 
     return (
         <FormLayout.Questions>
@@ -83,7 +91,7 @@ export const ArbeidIPeriodeSpørsmål = ({ aktivitet, periode, datoer }: Props) 
                             rules={{
                                 validate: (enkeltdager) =>
                                     Object.values(enkeltdager ?? {}).some(
-                                        (duration) => durationToDecimalDuration(duration) > 0,
+                                        (duration) => !!duration && durationToDecimalDuration(duration) > 0,
                                     )
                                         ? undefined
                                         : text('fraværIPeriode.validation.ingenTidRegistrert', {

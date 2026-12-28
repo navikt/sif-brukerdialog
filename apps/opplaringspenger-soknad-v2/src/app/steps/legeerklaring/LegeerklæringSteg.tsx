@@ -1,24 +1,35 @@
 import { AppText, useAppIntl } from '@app/i18n';
 import { getLenker } from '@app/lenker';
-import type { LegeerklæringSøknadsdata } from '@app/types/Soknadsdata';
+import {
+    type LegeerklæringSøknadsdata,
+    type OmBarnetSøknadsdata,
+    type Søknadsdata,
+    VedleggType,
+} from '@app/types/Soknadsdata';
 import { SøknadStepId } from '@app/types/SoknadStepId';
 import { List } from '@navikt/ds-react';
 import { useManglendeVedlegg } from '@sif/api/k9-brukerdialog-prosessering';
 import { createSifFormComponents, UploadedFile, useSifValidate, YesOrNo } from '@sif/rhf';
-import { SøknadStep, SøknadStepForm, useMellomlagring, useSøknadStepForm } from '@sif/soknad-app';
-import { VedleggPanel } from '@sif/soknad-forms';
+import { SøknadStep, SøknadStepForm, useMellomlagring, useSøknadsdata, useSøknadStepForm } from '@sif/soknad-app';
+import { toUploadedFile, VedleggPanel } from '@sif/soknad-forms';
 import { FormLayout, SifGuidePanel } from '@sif/soknad-ui/components';
 import { getListValidator, getVedleggValidator, getYesOrNoValidator } from '@sif/validation';
+import { useState } from 'react';
 
 import { toLegeerklæringFormValues, toLegeerklæringSøknadsdata } from './legeerklaeringStegUtils';
-import { LegeerklæringFormFields, LegeerklæringFormValues, VedleggType } from './types';
+import { LegeerklæringFormFields, LegeerklæringFormValues } from './types';
 
 const stepId = SøknadStepId.LEGEERKLÆRING;
 const { YesOrNoQuestion, CheckboxGroup } = createSifFormComponents<LegeerklæringFormValues>();
 
+const getFødselsattest = (data: OmBarnetSøknadsdata | undefined) =>
+    data?.type === 'annetBarnUtenFnr' ? data.fødselsattest.map(toUploadedFile) : [];
+
 export const LegeerklæringSteg = () => {
     const { text, intl } = useAppIntl();
     const { validateField } = useSifValidate('legeerklæringForm');
+    const søknadsdata = useSøknadsdata<Søknadsdata>();
+    const fødselsattest = getFødselsattest(søknadsdata[SøknadStepId.OM_BARNET]);
     const { methods, onSubmit, defaultValues } = useSøknadStepForm<LegeerklæringSøknadsdata, LegeerklæringFormValues>({
         stepId,
         toFormValues: toLegeerklæringFormValues,
@@ -29,9 +40,11 @@ export const LegeerklæringSteg = () => {
     const vedlegg: UploadedFile[] = methods.watch(LegeerklæringFormFields.vedlegg) ?? [];
     const hasPendingUploads = vedlegg.some((file) => file.pending);
     const skalEttersendeVedlegg = methods.watch(LegeerklæringFormFields.skalEttersendeVedlegg) === YesOrNo.YES;
-    const { data: manglendeVedleggIder } = useManglendeVedlegg(
+    // Låses ved første render. defaultValues endres når lagre() oppdaterer utkastet, og da skal sjekken ikke kjøres på nytt.
+    const [initielleVedleggIder] = useState(() =>
         (defaultValues[LegeerklæringFormFields.vedlegg] ?? []).flatMap((file) => (file.info ? [file.info.id] : [])),
     );
+    const { data: manglendeVedleggIder } = useManglendeVedlegg(initielleVedleggIder);
 
     return (
         <SøknadStep stepId={stepId}>
@@ -62,9 +75,13 @@ export const LegeerklæringSteg = () => {
                             name={LegeerklæringFormFields.vedlegg}
                             label={text('legeerklæringSteg.vedlegg.label')}
                             initialFiles={defaultValues[LegeerklæringFormFields.vedlegg]}
+                            otherFiles={fødselsattest}
                             onVedleggEndret={() => lagre()}
                             uploadLaterURL={getLenker(intl.locale).ettersend}
-                            validate={validateField(LegeerklæringFormFields.vedlegg, getVedleggValidator())}
+                            validate={validateField(
+                                LegeerklæringFormFields.vedlegg,
+                                getVedleggValidator({ otherFiles: fødselsattest }),
+                            )}
                             showPictureScanningGuide
                             manglendeVedleggIder={manglendeVedleggIder}
                         />

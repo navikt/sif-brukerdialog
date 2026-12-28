@@ -1,3 +1,4 @@
+import { VedleggType } from '@app/types/Soknadsdata';
 import { YesOrNo } from '@sif/rhf';
 import { toUploadedFile } from '@sif/soknad-forms';
 import { describe, expect, it, vi } from 'vitest';
@@ -7,7 +8,6 @@ vi.mock('@sif/api/k9-brukerdialog-prosessering', () => ({
 }));
 
 import { toLegeerklæringFormValues, toLegeerklæringSøknadsdata } from './legeerklaeringStegUtils';
-import { VedleggType } from './types';
 
 const persistedVedlegg = {
     id: 'vedlegg-1',
@@ -69,5 +69,24 @@ describe('Mapping av dokumentasjon', () => {
             skalEttersendeVedlegg: false,
             vedleggSomSkalEttersendes: undefined,
         });
+    });
+
+    it('gir ingen søknadsdata når ettersending ikke er besvart', () => {
+        expect(
+            toLegeerklæringSøknadsdata({
+                vedlegg: [toUploadedFile(persistedVedlegg)],
+                skalEttersendeVedlegg: YesOrNo.UNANSWERED,
+            }),
+        ).toBeUndefined();
+    });
+
+    it('gir samme søknadsdata etter hydrering og tilbakemapping', () => {
+        const søknadsdata = {
+            vedlegg: [persistedVedlegg],
+            skalEttersendeVedlegg: true,
+            vedleggSomSkalEttersendes: [VedleggType.LEGEERKLÆRING, VedleggType.ANNET],
+        };
+
+        expect(toLegeerklæringSøknadsdata(toLegeerklæringFormValues(søknadsdata))).toEqual(søknadsdata);
     });
 });

@@ -79,7 +79,7 @@ const KursStegForm = ({ methods, onSubmit, institusjoner }: Props) => {
             <SøknadStepForm stepId={stepId} methods={methods} onSubmit={onSubmit}>
                 <FormLayout.Content>
                     <SifGuidePanel>
-                        <BodyLong spacing>
+                        <BodyLong>
                             <AppText id="steg.kurs.counsellorPanel.avsnitt.1" />
                         </BodyLong>
                         <BodyLong>

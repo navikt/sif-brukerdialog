@@ -93,20 +93,18 @@ const ArbeidstidStegContent = ({
             <SøknadStepForm stepId={stepId} methods={methods} onSubmit={handleSubmit}>
                 <FormLayout.Content>
                     <SifGuidePanel>
-                        <div>
-                            <BodyLong className="noPadding">
-                                <AppText id="fraværIPeriode.StepInfo.1" />
-                            </BodyLong>
-                            <BodyLong weight="semibold">
-                                <AppText id="fraværIPeriode.StepInfo.1.b" />
-                            </BodyLong>
-                            <BodyLong>
-                                <AppText id="fraværIPeriode.StepInfo.2" />
-                            </BodyLong>
-                            <ReadMore header={text('fraværIPeriode.StepInfo.3.header')}>
-                                <AppText id="fraværIPeriode.StepInfo.3.text" />
-                            </ReadMore>
-                        </div>
+                        <BodyLong>
+                            <AppText id="fraværIPeriode.StepInfo.1" />
+                        </BodyLong>
+                        <BodyLong weight="semibold">
+                            <AppText id="fraværIPeriode.StepInfo.1.b" />
+                        </BodyLong>
+                        <BodyLong>
+                            <AppText id="fraværIPeriode.StepInfo.2" />
+                        </BodyLong>
+                        <ReadMore header={text('fraværIPeriode.StepInfo.3.header')}>
+                            <AppText id="fraværIPeriode.StepInfo.3.text" />
+                        </ReadMore>
                     </SifGuidePanel>
                     {aktiviteter.map((aktivitet) => (
                         <FormLayout.Section key={aktivitet.id} title={getTittel(aktivitet, text)}>

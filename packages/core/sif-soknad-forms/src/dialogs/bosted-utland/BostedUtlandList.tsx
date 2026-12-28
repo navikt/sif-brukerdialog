@@ -25,7 +25,7 @@ const renderBostedUtlandLabel = (
 
     return (
         <VStack gap="space-2">
-            <BodyShort>
+            <BodyShort as="div">
                 {onEdit ? <ActionLink onClick={() => onEdit(bosted)}>{title}</ActionLink> : <span>{title}</span>}
             </BodyShort>
         </VStack>
