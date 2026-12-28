@@ -4,6 +4,6 @@ export enum SøknadStepId {
     ARBEIDSSITUASJON = 'arbeidssituasjon',
     ARBEIDSTID = 'arbeidstid',
     MEDLEMSKAP = 'medlemskap',
-    LEGEERKLÆRING = 'legeerklaring',
+    LEGEERKLÆRING = 'legeerklaering',
     OPPSUMMERING = 'oppsummering',
 }

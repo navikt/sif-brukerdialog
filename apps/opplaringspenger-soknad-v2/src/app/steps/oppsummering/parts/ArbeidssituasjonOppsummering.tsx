@@ -1,10 +1,9 @@
 import { AppText, useAppIntl } from '@app/i18n';
-import { syncArbeidsgivere } from '@app/steps/arbeidssituasjon/arbeidssituasjonStegUtils';
+import type { Arbeidsgiver } from '@app/types/Soknadsdata';
 import { FormSummary, Heading, List } from '@navikt/ds-react';
-import { useArbeidsgivere } from '@sif/api/k9-brukerdialog-prosessering';
 import { YesOrNo } from '@sif/rhf';
 import { Næringstype, UtenlandskNæringFormSummaryAnswers, type Virksomhet, VirksomhetSummary } from '@sif/soknad-forms';
-import { createISODate, dateFormatter, type ISODate } from '@sif/utils';
+import { dateFormatter, type ISODate } from '@sif/utils';
 
 import type { SøknadApiData } from '../../../types/SoknadApiData';
 import { SøknadStepId } from '../../../types/SoknadStepId';
@@ -43,23 +42,14 @@ const toVirksomhet = (virksomhet: VirksomhetDto): Virksomhet => ({
     regnskapsfører_telefon: virksomhet.regnskapsfører?.telefon,
 });
 
-/** Frilansoppdrag er ikke en del av søknadsdata. Henter dem med samme spørring som arbeidssituasjonssteget. */
-const useFrilansoppdrag = (fraOgMed: string, tilOgMed: string) => {
-    const { data } = useArbeidsgivere(createISODate(fraOgMed), createISODate(tilOgMed), {
-        inkluderAlleAnsettelsesperioder: true,
-        frilansoppdrag: true,
-    });
-    return data ? syncArbeidsgivere(data).frilansoppdrag : [];
-};
-
 interface Props {
     data: Dto;
+    /** Fra søknadsdata, fordi DTO ikke har frilansoppdrag. */
+    frilansoppdrag: Arbeidsgiver[];
 }
 
 export const ArbeidssituasjonOppsummering = ({
     data: {
-        fraOgMed,
-        tilOgMed,
         arbeidsgivere,
         frilans,
         selvstendigNæringsdrivende,
@@ -67,9 +57,9 @@ export const ArbeidssituasjonOppsummering = ({
         utenlandskNæring,
         harVærtEllerErVernepliktig,
     },
+    frilansoppdrag,
 }: Props) => {
     const { locale, text } = useAppIntl();
-    const frilansoppdrag = useFrilansoppdrag(fraOgMed, tilOgMed);
 
     return (
         <FormSummary>
@@ -184,7 +174,7 @@ export const ArbeidssituasjonOppsummering = ({
                                             />
                                         </List.Item>
                                     )}
-                                    {frilansoppdrag.length > 0 && (
+                                    {frilans.arbeidsforhold && frilansoppdrag.length > 0 && (
                                         <List.Item>
                                             <AppText id="oppsummeringSteg.arbeid.frilansoppdrag" />
                                             <List>

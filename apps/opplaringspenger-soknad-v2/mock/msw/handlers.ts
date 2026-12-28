@@ -49,9 +49,11 @@ export const handlers = [
         store.update({ mellomlagring: undefined });
         return HttpResponse.json({});
     }),
+    // Vedlegg lagres bare i minnet, så de regnes som at de finnes (også etter reload), med mindre scenarioet sier noe annet
     http.post('**/vedlegg/eksisterer', async ({ request }) => {
         const { vedleggIder } = (await request.json()) as { vedleggIder: string[] };
-        return HttpResponse.json(vedleggIder.map((vedleggId) => ({ vedleggId, finnes: vedlegg.has(vedleggId) })));
+        const finnes = !store.get().vedleggMangler;
+        return HttpResponse.json(vedleggIder.map((vedleggId) => ({ vedleggId, finnes })));
     }),
     http.post('**/vedlegg', async ({ request }) => {
         const file = (await request.formData()).get('vedlegg');

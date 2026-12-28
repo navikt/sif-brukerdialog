@@ -214,6 +214,8 @@ export interface UtenlandskNæring {
 
 export interface ArbeidssituasjonSøknadsdata {
     arbeidsgivere?: Record<string, ArbeidAnsattSøknadsdata>;
+    /** Lagres slik at oppsummeringen viser de samme oppdragene som steget. */
+    frilansoppdrag?: Arbeidsgiver[];
     frilans: FrilansSøknadsdata;
     selvstendig: SelvstendigSøknadsdata;
     opptjeningUtland:

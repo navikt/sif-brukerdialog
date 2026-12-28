@@ -6,7 +6,7 @@ Gjennomgangen sammenligner `apps/opplaringspenger-soknad-v2` med v1 (`apps/oppla
 
 Flyt, stegbetingelser, opprydding av skjulte svar og mapping til innsendt søknad følger v1 for variantene som er kontrollert. Vi fant ingen feil som hindrer innsending eller sender feil data i vanlig, lineær flyt.
 
-Gjennomgangen fant tre forhold som måtte utbedres. Alle er rettet, se «Status». Avvik fra v1 i regler og innsendte data er rettet etter v1, som er fasit der den har svaret. Noen få punkter står igjen, se «Gjenstår».
+Gjennomgangen fant tre forhold som måtte utbedres, og alle er rettet. Flere avvik er avklart underveis. De er enten rettet etter v1, som er fasit der den har svaret, eller beholdt bevisst. Se «Status». Noen få punkter står igjen, se «Gjenstår».
 
 Statusen er satt slik:
 
@@ -20,7 +20,7 @@ Statusen er satt slik:
 |---|---|
 | `pnpm lint:tsc` | OK |
 | `pnpm lint:eslint` | OK |
-| `pnpm test` | OK (9 filer, 64 tester etter utbedringene) |
+| `pnpm test` | OK (9 filer, 66 tester etter utbedringene) |
 | Playwright | Kjørt av utvikler. Alle tester passerer etter utbedringene, også etter at oppsummeringen ble lagt om til DTO og dialogene fikk titlene fra v1. |
 
 ## Status
@@ -35,28 +35,32 @@ Statusen er satt slik:
 - Feilteksten for bekreftelse i oppsummeringen er den aktive teksten fra v1.
 - Feilen når DTO ikke kan lages, vises som `variant="error"`.
 - `antallInstitusjoner` er fjernet fra mellomlagringsgrunnlaget. Søknadsdata for kurs lagrer nå institusjonens uuid når brukeren velger fra listen. Mellomlagringen forkastes hvis institusjonen ikke finnes lenger, og DTO-en bruker den lagrede uuid-en.
-- Oppsummeringen bygger på DTO. Søknadsdata brukes bare for vedlegg (fødselsattester og legeerklæring), fordi DTO-en bare har URL-ene. Gjelder kurs, barn og virksomhet under selvstendig næringsdrivende.
+- Oppsummeringen bygger på DTO. Søknadsdata brukes bare der DTO-en mangler det som skal vises: vedlegg (fødselsattester og legeerklæring), fordi DTO-en bare har URL-ene, og frilansoppdrag. Gjelder kurs, barn og virksomhet under selvstendig næringsdrivende.
 - Dialogene for reisedager og ferie viser hjelpeteksten fra v1 i en `SifInfoCard`. `EnkeltdatoFormDialog` og `FerieuttakFormDialog` i `@sif/soknad-forms` har fått en valgfri `description`, og `FerieuttakListAndDialog` har fått `dialogDescription`.
 - Vernepliktspørsmålet vises etter samme regel som v1 (`visVernepliktSpørsmål`). Bare et «ja» på frilans kan skjule det. Frilansoppdrag med «nei» på frilans og ufullstendige frilanssvar viser nå spørsmålet, som i v1.
 - `fiskerErPåBladB` sendes som `false` for fiske når svaret ikke er «ja», som i v1.
 - Dialogene har titlene fra v1: «Reisedager», «Legg til ferie», «Utenlandsopphold», «Jobb i EØS-land» og «Virksomhet». Dialogene i `@sif/soknad-forms` har fått en valgfri `title`, og liste- og infokomponentene har fått `dialogTitle`. Uten overstyring brukes standardtittelen.
 - Fraværsdagene i oppsummeringen er gruppert per måned med overskrift, og hver dag vises som «Mandag 01.01.2024: 3 timer 30 minutter», som i v1.
 - Legeerklæringssteget husker valgte vedleggskategorier når svaret endres fra «ja» til «nei» og tilbake, som i v1. Kategoriene sendes fortsatt bare ved «ja».
+- Frilansoppdragene lagres i søknadsdata når arbeidssituasjonssteget lagres, som i v1. Oppsummeringen henter dem ikke lenger fra API og viser derfor de samme oppdragene som steget. Listen vises bare når brukeren er frilanser i perioden, som i v1.
+- Fravær for selvstendig næringsdrivende gjelder bare dagene virksomheten er aktiv. v1 spurte også om dager etter at virksomheten var avsluttet, mens frilans ble begrenset til sluttdatoen. Dette avviker bevisst fra v1, og v1 er ikke endret.
+- Medlemskap i oppsummeringen bruker felles `MedlemskapSummary` fra `@sif/soknad-forms`, som pleiepenger-sykt-barn-v2. Den lokale komponenten og tekstene er fjernet. Overskriftene er utsagn («Har bodd i utlandet …») i stedet for spørsmål, og datoene vises i kort format. Det følger v2-konvensjonen.
+- Navngivningen i legeerklæringssteget følger nå de andre v2-appene. Mappa heter `legeerklæring`, steg-ID-en er `legeerklaering`, og veiledertekstene heter `veileder`, også i kurssteget. Ruten er fortsatt `legeerklaring`, som i v1. Mellomlagring med den gamle steg-ID-en gjenopptas ikke på legeerklæringssteget.
+- MSW svarer at vedlegg finnes, også etter omlasting, som i de andre v2-appene. Scenarioet «Vedlegg mangler» viser feilvisningen.
 
 ### Bevisst ikke rettet
 
 - Punktum i nn-teksten for relasjonsbeskrivelse. I v1 hadde bare nn punktum, og v2 er nå lik i begge språk.
 - Feilvisningen når DTO mangler, følger v2 (`SifInfoCard` i steget). v1 hadde egen feilside.
 - Grensen for antall vedlegg følger rammeverket (20). v1 tillot 100.
+- Arbeidstidssteget for selvstendig næringsdrivende uten spørsmål. Regelen for når steget vises, er lik v1, og `erSN` settes bare når virksomheten overlapper kursperioden. Steget kan derfor bare bli tomt hvis kursdatoene endres etter at arbeidssituasjonen er lagret. Brukeren sendes da innom arbeidssituasjonssteget først.
+- Landnavn lagres på språket brukeren hadde da elementet ble lagt til. Bytter brukeren språk underveis, kan søknaden få landnavn på begge språk.
 - Arbeidstid etter endrede kursdatoer. v1 slettet lagret arbeidstid for datoer som ikke lenger er kursdager (`syncArbeidstidMedKursperioder`). v2 lar dem ligge i søknadsdata, men DTO-en mapper bare gjeldende datoer. Innsendte data blir derfor like. Forskjellen er at gamle timer kommer tilbake hvis brukeren legger til samme dato på nytt.
 
 ### Gjenstår
 
 1. **Avklaringer.** v1 er fasit der den har svaret. Punktene under «Må avklares» er behandlet. Disse står igjen fordi v1 ikke gir svaret, eller fordi de gjelder felles v2-mønstre:
-   - frilansoppdrag i oppsummeringen hentes fra API (punkt 5)
-   - tomt arbeidstidssteg for selvstendig næringsdrivende, likt v1 (punkt 7)
-   - landnavn ved språkbytte og lokal medlemskapsoppsummering
-   - ny nynorsktekst og navngivning i legeerklæring
+   - ny nynorsktekst i legeerklæring («Kva vedlegg skal du ettersende?»). Teksten finnes ikke i andre apper eller pakker.
    - ukekomponenten i arbeidstid skal portes til `packages/core`
 
 ## Må utbedres (alle utbedret)
@@ -88,7 +92,7 @@ Rammeverkets standardtekster er holdt utenfor. Nøklene finnes i både nb og nn,
 | Nøkkel (v2) | Språk | v1-tekst | v2-tekst | Merknad |
 |---|---|---|---|---|
 | `arbeidssituasjonForm.validation.*.yesOrNoIsUnanswered` (8 felt) | nb | «Du må svare på på om …» | «Du må svare på om …» | Dobbel «på» er rettet. Omtalt i stegrapporten. |
-| `steg.kurs.counsellorPanel.avsnitt.2` | nb | «… kompetansenter.» | «… kompetansesenter.» | Skrivefeil rettet. Stegrapporten hadde dette som åpent spørsmål. |
+| `steg.kurs.veileder.avsnitt.2` | nb | «… kompetansenter.» | «… kompetansesenter.» | Skrivefeil rettet. Stegrapporten hadde dette som åpent spørsmål. |
 | `steg.kurs.reiserUtenforKursdager.label` | nn | «Er nokon av dagane i perioden du søkjer for, berre reisedagar?» | «… i {antallPerioder, plural, one {perioden} other {periodane}} du søkjer for …» | v1 hadde flertallsform bare i nb. |
 | `omBarnetSteg.spørsmål.relasjonTilBarnetBeskrivelse` | nn | «… og pleier barnet.» | «… og pleier barnet» | Punktum mangler. Bevisst ikke rettet, se «Status». |
 | `oppsummeringForm.validation.bekrefterOpplysninger.notChecked` | nb | «Du må bekrefte at opplysningene du har gitt er riktige.» | «Du må bekrefte opplysningene» | Utbedret. v2 bruker nå den aktive v1-teksten. |
@@ -103,7 +107,7 @@ Rammeverkets standardtekster er holdt utenfor. Nøklene finnes i både nb og nn,
 ### Tekster som mangler i v2
 
 - **Hjelpetekst i dialogene for reisedager og ferie** (utbedret, se «Status»).
-- **Gruppering av fraværsdager i oppsummeringen.** `dagerMedTid.uke` og `dagerMedTid.ingenDagerRegistrert` mangler. Omtalt i stegrapporten for oppsummering.
+- **Gruppering av fraværsdager i oppsummeringen** (utbedret, se «Status»).
 - **Grener som ikke kan nås** (mistanke). `frilans.tittel.*` og `oppsummering.fraværIPeriode.jobberIPerioden.informasjonMangler` ser ikke ut til å kunne vises i v1 heller.
 
 ### Ubrukte nøkler
@@ -150,9 +154,9 @@ Interne felt og felt som stegrapporten for arbeidssituasjon har avklart, står m
 2. **Mellomlagringen forkastes når institusjonslisten endres** (utbedret, se «Status»). `Soknad.tsx:34` har `mellomlagringGrunnlag: { antallBarn, antallInstitusjoner }`. v1 forkastet bare ved ny versjon eller ny søker (`mellomlagringService.ts:39-46`). Kursholder lagres som fritekst, så søknaden avhenger ikke av antall institusjoner. Når Nav legger til en institusjon, mister alle brukere utkastet sitt. `antallBarn` følger mønsteret i andre v2-apper.
 3. **Feilvisningen når oppsummeringen ikke kan lage DTO** (avklart: v2-visningen beholdes med `variant="error"`). v2 viser `SifInfoCard variant="warning"` i steget (`OppsummeringSteg.tsx:85-109`). omsorgspengesoknad-v2 bruker `variant="error"`. v1 viste en egen feilside med knapp for å starte på nytt (`OppsummeringStep.tsx:84-100`). Avklar variant og innhold.
 4. **Oppsummeringen bygger delvis på søknadsdata og ikke på DTO** (utbedret, se «Status»).
-5. **Frilansoppdrag i oppsummeringen hentes fra API ved visning** (bekreftet). `ArbeidssituasjonOppsummering.tsx:45-51`. Oppdragene er ikke en del av søknadsdata, så oppsummeringen kan vise andre oppdrag enn brukeren så. Payloaden påvirkes ikke.
+5. **Frilansoppdrag i oppsummeringen hentes fra API ved visning** (utbedret, se «Status»).
 6. **Arbeidstid etter endrede kursdatoer** (avklart: innsendte data er like v1, se «Bevisst ikke rettet»). `erArbeidstidKomplett` i `setup/soknadStepConfig.ts` sjekker at det finnes arbeidstid, ikke at alle nye datoer er dekket. Nye datoer får `PT0H0M` i DTO-en, som i v1. Brukeren tvinges innom arbeidstidssteget i lineær flyt, og `kurssteg.spec.ts` dekker tilfellet. Holder konsistenssjekken som erstatning for `syncArbeidstidMedKursperioder`? Spørsmålet står også åpent i stegrapporten for kurs.
-7. **Arbeidstidssteget kan vises uten spørsmål** (mistanke, lik v1). `skalViseArbeidstid` (`arbeidstidStegUtils.ts:330-344`) tar med steget for selvstendig næringsdrivende også når næringen ikke overlapper perioden. Aktivitetene filtreres likevel bort. v1 har samme svakhet.
+7. **Arbeidstidssteget kan vises uten spørsmål** (avklart, se «Bevisst ikke rettet»). Gjennomgangen avdekket også at fravær for selvstendig næringsdrivende ikke var begrenset til virksomhetens sluttdato. Det er utbedret, se «Status».
 8. **Titler i dialoger** (utbedret, se «Status»). v2 bruker standardtitler fra `@sif/soknad-forms`: «Dato», «Ferie», «Jobbet i et annet EØS-land», «Opplysninger om virksomheten». v1 overstyrte dem med «Reisedager», «Legg til ferie», «Jobb i EØS-land» og «Virksomhet». Stegrapporten for arbeidssituasjon avklarer dette som v2-konvensjon. Kurssteget er ikke omtalt.
 
 ### Åpne punkter fra stegrapportene
@@ -162,12 +166,12 @@ Interne felt og felt som stegrapporten for arbeidssituasjon har avklart, står m
   - Ny nynorsktekst (åpen).
   - Valg nullstilles ved «nei»: utbedret, valgene huskes som i v1.
   - Grensen for antall vedlegg: v2 bestemmer (20).
-  - Navngivningen `legeerklaring`/`legeerklaering` og `counsellorPanel`/`veileder` (åpen).
-  - Mockdata for manglende vedlegg (åpen).
+  - Navngivningen `legeerklaring`/`legeerklaering` og `counsellorPanel`/`veileder`: utbedret og samkjørt med de andre v2-appene.
+  - Mockdata for manglende vedlegg: utbedret med eget scenario, som i omsorgspengesoknad-v2.
 - **Medlemskap.**
-  - Lokal oppsummering eller pakkekomponent (åpen).
+  - Lokal oppsummering eller pakkekomponent: utbedret, bruker felles `MedlemskapSummary`.
   - Start og slutt på samme dato: avklart, ingen endring. v1-flagget `allowRangesToStartAndStopOnSameDate={false}` hindret at et opphold starter samme dag som et annet slutter. Ett døgns opphold var lov. v2 sperrer datoene i andre opphold, også endepunktene.
-  - Landnavn ved språkbytte (åpen).
+  - Landnavn ved språkbytte: ingen endring, se «Bevisst ikke rettet».
   - Stegtitler (v2-konvensjon).
 - **Oppsummering.**
   - Fraværsdagene grupperes per måned: utbedret.

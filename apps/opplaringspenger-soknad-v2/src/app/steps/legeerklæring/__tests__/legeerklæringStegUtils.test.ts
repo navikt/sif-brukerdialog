@@ -7,7 +7,7 @@ vi.mock('@sif/api/k9-brukerdialog-prosessering', () => ({
     getVedleggApiUrl: (id: string) => `https://api.example.test/vedlegg/${id}`,
 }));
 
-import { toLegeerklæringFormValues, toLegeerklæringSøknadsdata } from '../legeerklaeringStegUtils';
+import { toLegeerklæringFormValues, toLegeerklæringSøknadsdata } from '../legeerklæringStegUtils';
 
 const persistedVedlegg = {
     id: 'vedlegg-1',

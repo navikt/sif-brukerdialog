@@ -227,6 +227,7 @@ export const toArbeidssituasjonFormValues = (data?: ArbeidssituasjonSøknadsdata
             erAnsatt: forhold.erAnsattISøknadsperiode ? YesOrNo.YES : YesOrNo.NO,
             jobberNormaltTimer: numberToFormValue(forhold.jobberNormaltTimer),
         })),
+        frilansoppdrag: data.frilansoppdrag,
         frilans:
             data.frilans.type === 'erIkkeFrilanser'
                 ? { harHattInntektSomFrilanser: YesOrNo.NO }
@@ -478,6 +479,7 @@ export const toArbeidssituasjonSøknadsdata = (
 
     return {
         arbeidsgivere: toArbeidsgivereSøknadsdata(values.ansatt_arbeidsforhold),
+        frilansoppdrag: values.frilansoppdrag ?? [],
         frilans,
         selvstendig,
         opptjeningUtland:

@@ -37,6 +37,10 @@ const scenarioGroups: Array<ScenarioSelectorHeaderGroup<ScenarioType>> = [
                 value: ScenarioType.v1Utkast,
                 label: 'Gammelt v1-utkast',
             },
+            {
+                value: ScenarioType.vedleggMangler,
+                label: 'Vedlegg mangler',
+            },
         ],
     },
 ];

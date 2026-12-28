@@ -1,9 +1,9 @@
 import { kursStegMessages_nb } from './nb';
 
 export const kursStegMessages_nn: Record<keyof typeof kursStegMessages_nb, string> = {
-    'steg.kurs.counsellorPanel.avsnitt.1':
+    'steg.kurs.veileder.avsnitt.1':
         'Her treng me informasjon om kvar og når du har vore, eller skal, på opplæring. Du kan få opplæringspengar for periodar du er på kurs eller opplæring, og for eventuell reisetid til og frå opplæringsstaden.',
-    'steg.kurs.counsellorPanel.avsnitt.2':
+    'steg.kurs.veileder.avsnitt.2':
         'Opplæringa må vere ved ein godkjend helseinstitusjon eller eit offentleg spesialpedagogisk kompetansesenter.',
     'steg.kurs.opplæringsinstitusjon.label': 'Kvar føregår opplæringa?',
     'steg.kurs.opplæringsinstitusjon.readMore.header': 'Eg finn ikkje riktig institusjon',

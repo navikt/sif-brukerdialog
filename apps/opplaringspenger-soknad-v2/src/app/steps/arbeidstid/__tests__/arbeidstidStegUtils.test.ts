@@ -144,7 +144,7 @@ const utenArbeid: ArbeidssituasjonSøknadsdata = {
 };
 const kursperiode = { fraOgMed: '2026-03-02', tilOgMed: '2026-03-13' };
 
-const medSN = (fraOgMed: string): ArbeidssituasjonSøknadsdata => ({
+const medSN = (fraOgMed: string, tilOgMed?: string): ArbeidssituasjonSøknadsdata => ({
     ...utenArbeid,
     selvstendig: {
         type: 'erSN',
@@ -154,6 +154,7 @@ const medSN = (fraOgMed: string): ArbeidssituasjonSøknadsdata => ({
         virksomhet: {
             navnPåVirksomheten: 'Virksomhet',
             fraOgMed,
+            tilOgMed,
             registrertINorge: true,
             næringstype: 'ANNEN',
             harFlereAktiveVirksomheter: false,
@@ -187,6 +188,13 @@ describe('arbeidstidsperiode for frilans og selvstendig', () => {
         const [selvstendig] = getArbeidstidAktiviteter(medSN('2026-03-10'), kursperiode);
 
         expect(selvstendig.periode).toEqual({ fraOgMed: '2026-03-10', tilOgMed: '2026-03-13' });
+    });
+
+    it('viser selvstendig bare til virksomheten ble avsluttet', () => {
+        const [selvstendig] = getArbeidstidAktiviteter(medSN('2025-01-01', '2026-03-05'), kursperiode);
+
+        expect(selvstendig.periode).toEqual({ fraOgMed: '2026-03-02', tilOgMed: '2026-03-05' });
+        expect(getAktivitetsdatoer(selvstendig, ['2026-03-05', '2026-03-06'])).toEqual(['2026-03-05']);
     });
 
     it('skjuler selvstendig når virksomheten starter etter kurset', () => {

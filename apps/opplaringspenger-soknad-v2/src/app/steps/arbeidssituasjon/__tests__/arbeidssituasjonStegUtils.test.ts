@@ -179,6 +179,28 @@ describe('arbeidssituasjon mapping', () => {
         });
     });
 
+    it('lagrer frilansoppdrag i søknadsdata og gjenoppretter dem i skjemaet', () => {
+        const frilansoppdrag = [{ id: '1', type: ArbeidsgiverType.FRILANSOPPDRAG, navn: 'Oppdrag' }];
+        const result = toArbeidssituasjonSøknadsdata(
+            {
+                frilans: {
+                    harHattInntektSomFrilanser: YesOrNo.YES,
+                    startdato: '2026-01-01',
+                    jobberFortsattSomFrilans: YesOrNo.YES,
+                    jobberNormaltTimer: '10',
+                },
+                frilansoppdrag,
+                selvstendig: { harHattInntektSomSN: YesOrNo.NO },
+                harOpptjeningUtland: YesOrNo.NO,
+                harUtenlandskNæring: YesOrNo.NO,
+            },
+            periode,
+        );
+
+        expect(result?.frilansoppdrag).toEqual(frilansoppdrag);
+        expect(toArbeidssituasjonFormValues(result).frilansoppdrag).toEqual(frilansoppdrag);
+    });
+
     it('krever gyldig startdato før normalarbeidstid for pågående frilans vises', () => {
         expect(
             erFrilanserISøknadsperiode(

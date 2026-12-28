@@ -80,10 +80,10 @@ const KursStegForm = ({ methods, onSubmit, institusjoner }: Props) => {
                 <FormLayout.Content>
                     <SifGuidePanel>
                         <BodyLong>
-                            <AppText id="steg.kurs.counsellorPanel.avsnitt.1" />
+                            <AppText id="steg.kurs.veileder.avsnitt.1" />
                         </BodyLong>
                         <BodyLong>
-                            <AppText id="steg.kurs.counsellorPanel.avsnitt.2" />
+                            <AppText id="steg.kurs.veileder.avsnitt.2" />
                         </BodyLong>
                         <KursinstitusjonInfo />
                     </SifGuidePanel>

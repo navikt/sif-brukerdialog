@@ -8,6 +8,7 @@ export enum ScenarioType {
     arbeidsgivereFeiler = 'arbeidsgivereFeiler',
     initialDataFeiler = 'initialDataFeiler',
     v1Utkast = 'v1Utkast',
+    vedleggMangler = 'vedleggMangler',
 }
 
 export interface Institusjon {
@@ -24,4 +25,5 @@ export interface ScenarioData {
     mellomlagring?: Record<string, unknown>;
     initialDataFeiler?: boolean;
     feilVedHentingAvArbeidsgivere?: boolean;
+    vedleggMangler?: boolean;
 }

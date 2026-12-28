@@ -1,12 +1,12 @@
-export const legeerklaeringStegMessages_nb = {
-    'legeerklæringSteg.counsellorPanel.info.1':
+export const legeerklæringStegMessages_nb = {
+    'legeerklæringSteg.veileder.info.1':
         'Vi kan ikke behandle søknaden din før vi har fått dokumentasjon på at opplæringen er nødvendig. Hvis du ikke har dokumentasjonen nå, kan du ettersende den innen 14 dager. ',
-    'legeerklæringSteg.counsellorPanel.info.2.tittel': 'Last opp:',
-    'legeerklæringSteg.counsellorPanel.info.2.1':
+    'legeerklæringSteg.veileder.info.2.tittel': 'Last opp:',
+    'legeerklæringSteg.veileder.info.2.1':
         'signert legeerklæring som bekrefter at barnet ditt har langvarig sykdom eller funksjonshemning, og som gjør at opplæringen er nødvendig',
-    'legeerklæringSteg.counsellorPanel.info.2.2':
+    'legeerklæringSteg.veileder.info.2.2':
         'informasjon om innhold og tidspunkt for opplæring eller kurs (kursbekreftelse)',
-    'legeerklæringSteg.counsellorPanel.info.3':
+    'legeerklæringSteg.veileder.info.3':
         'Dokumentasjonen får du ofte når du søker om opplæring/kurs eller på kursstedet.',
     'legeerklæringSteg.vedlegg.label': 'Last opp dokumentasjon på nødvendig opplæring',
     'legeerklæringSteg.skalEttersendeVedlegg.spm': 'Skal du ettersende vedlegg?',

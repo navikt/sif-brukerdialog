@@ -1,7 +1,7 @@
 import { arbeidssituasjonStegMessages_nb } from '../steps/arbeidssituasjon/i18n/nb';
 import { arbeidstidStegMessages_nb } from '../steps/arbeidstid/i18n/nb';
 import { kursStegMessages_nb } from '../steps/kurs/i18n/nb';
-import { legeerklaeringStegMessages_nb } from '../steps/legeerklaring/i18n/nb';
+import { legeerklæringStegMessages_nb } from '../steps/legeerklæring/i18n/nb';
 import { medlemskapStegMessages_nb } from '../steps/medlemskap/i18n/nb';
 import { omBarnetStegMessages_nb } from '../steps/om-barnet/i18n/nb';
 import { oppsummeringStegMessages_nb } from '../steps/oppsummering/i18n/nb';
@@ -9,7 +9,7 @@ import { oppsummeringStegMessages_nb } from '../steps/oppsummering/i18n/nb';
 export const appMessages_nb = {
     ...omBarnetStegMessages_nb,
     ...medlemskapStegMessages_nb,
-    ...legeerklaeringStegMessages_nb,
+    ...legeerklæringStegMessages_nb,
     ...kursStegMessages_nb,
     ...arbeidssituasjonStegMessages_nb,
     ...arbeidstidStegMessages_nb,
@@ -17,7 +17,7 @@ export const appMessages_nb = {
     'application.title': 'Søknad om opplæringspenger',
     'step.om-barnet.title': 'Om barnet',
     'step.medlemskap.title': 'Medlemskap i folketrygden',
-    'step.legeerklaring.title': 'Dokumentasjon på nødvendig opplæring',
+    'step.legeerklaering.title': 'Dokumentasjon på nødvendig opplæring',
     'step.kurs.title': 'Om opplæringen',
     'step.arbeidssituasjon.title': 'Din arbeidssituasjon',
     'step.arbeidstid.title': 'Fravær i søknadsperioden',

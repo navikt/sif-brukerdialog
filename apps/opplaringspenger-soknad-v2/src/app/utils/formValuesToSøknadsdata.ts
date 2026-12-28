@@ -8,7 +8,7 @@ import { toArbeidstidSøknadsdata } from '../steps/arbeidstid/arbeidstidStegUtil
 import type { ArbeidstidFormValues } from '../steps/arbeidstid/types';
 import type { KursFormValues } from '../steps/kurs/types';
 import { toKursSøknadsdata } from '../steps/kurs/utils';
-import { type LegeerklæringFormValues, toLegeerklæringSøknadsdata } from '../steps/legeerklaring';
+import { type LegeerklæringFormValues, toLegeerklæringSøknadsdata } from '../steps/legeerklæring';
 import { toMedlemskapSøknadsdata } from '../steps/medlemskap';
 import type { MedlemskapFormValues } from '../steps/medlemskap/types';
 import { toOmBarnetSøknadsdata } from '../steps/om-barnet/omBarnetStegUtils';

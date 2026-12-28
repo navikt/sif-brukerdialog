@@ -1,7 +1,7 @@
 import { arbeidssituasjonStegMessages_nn } from '../steps/arbeidssituasjon/i18n/nn';
 import { arbeidstidStegMessages_nn } from '../steps/arbeidstid/i18n/nn';
 import { kursStegMessages_nn } from '../steps/kurs/i18n/nn';
-import { legeerklaeringStegMessages_nn } from '../steps/legeerklaring/i18n/nn';
+import { legeerklæringStegMessages_nn } from '../steps/legeerklæring/i18n/nn';
 import { medlemskapStegMessages_nn } from '../steps/medlemskap/i18n/nn';
 import { omBarnetStegMessages_nn } from '../steps/om-barnet/i18n/nn';
 import { oppsummeringStegMessages_nn } from '../steps/oppsummering/i18n/nn';
@@ -10,7 +10,7 @@ import { appMessages_nb } from './nb';
 export const appMessages_nn: Record<keyof typeof appMessages_nb, string> = {
     ...omBarnetStegMessages_nn,
     ...medlemskapStegMessages_nn,
-    ...legeerklaeringStegMessages_nn,
+    ...legeerklæringStegMessages_nn,
     ...kursStegMessages_nn,
     ...arbeidssituasjonStegMessages_nn,
     ...arbeidstidStegMessages_nn,
@@ -18,7 +18,7 @@ export const appMessages_nn: Record<keyof typeof appMessages_nb, string> = {
     'application.title': 'Søknad om opplæringspengar',
     'step.om-barnet.title': 'Om barnet',
     'step.medlemskap.title': 'Medlemskap i folketrygda',
-    'step.legeerklaring.title': 'Dokumentasjon på naudsynt opplæring',
+    'step.legeerklaering.title': 'Dokumentasjon på naudsynt opplæring',
     'step.kurs.title': 'Om opplæringa',
     'step.arbeidssituasjon.title': 'Arbeidssituasjonen din',
     'step.arbeidstid.title': 'Fråvær i søknadsperioden',

@@ -73,6 +73,10 @@ const scenarioData: Record<ScenarioType, ScenarioData> = {
             },
         },
     },
+    [ScenarioType.vedleggMangler]: {
+        ...defaultScenarioData,
+        vedleggMangler: true,
+    },
 };
 
 export const getScenarioMockData = (scenario: ScenarioType) => structuredClone(scenarioData[scenario]);

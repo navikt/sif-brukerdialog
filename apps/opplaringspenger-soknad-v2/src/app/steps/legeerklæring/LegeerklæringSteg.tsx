@@ -16,7 +16,7 @@ import { FormLayout, SifGuidePanel } from '@sif/soknad-ui/components';
 import { getListValidator, getVedleggValidator, getYesOrNoValidator } from '@sif/validation';
 import { useState } from 'react';
 
-import { toLegeerklæringFormValues, toLegeerklæringSøknadsdata } from './legeerklaeringStegUtils';
+import { toLegeerklæringFormValues, toLegeerklæringSøknadsdata } from './legeerklæringStegUtils';
 import { LegeerklæringFormFields, LegeerklæringFormValues } from './types';
 
 const stepId = SøknadStepId.LEGEERKLÆRING;
@@ -51,21 +51,21 @@ export const LegeerklæringSteg = () => {
                 <FormLayout.Content>
                     <SifGuidePanel>
                         <p>
-                            <AppText id="legeerklæringSteg.counsellorPanel.info.1" />
+                            <AppText id="legeerklæringSteg.veileder.info.1" />
                         </p>
                         <p>
-                            <AppText id="legeerklæringSteg.counsellorPanel.info.2.tittel" />
+                            <AppText id="legeerklæringSteg.veileder.info.2.tittel" />
                         </p>
                         <List>
                             <List.Item>
-                                <AppText id="legeerklæringSteg.counsellorPanel.info.2.1" />
+                                <AppText id="legeerklæringSteg.veileder.info.2.1" />
                             </List.Item>
                             <List.Item>
-                                <AppText id="legeerklæringSteg.counsellorPanel.info.2.2" />
+                                <AppText id="legeerklæringSteg.veileder.info.2.2" />
                             </List.Item>
                         </List>
                         <p>
-                            <AppText id="legeerklæringSteg.counsellorPanel.info.3" />
+                            <AppText id="legeerklæringSteg.veileder.info.3" />
                         </p>
                     </SifGuidePanel>
 

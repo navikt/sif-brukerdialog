@@ -82,7 +82,9 @@ export const getArbeidstidAktiviteter = (
     }
     const selvstendig = arbeidssituasjon.selvstendig;
     if (selvstendig.type === 'erSN') {
-        const periode = søknadsperiode && getOverlapp(søknadsperiode, selvstendig.virksomhet.fraOgMed);
+        const periode =
+            søknadsperiode &&
+            getOverlapp(søknadsperiode, selvstendig.virksomhet.fraOgMed, selvstendig.virksomhet.tilOgMed);
         if (!søknadsperiode || periode) {
             aktiviteter.push({
                 id: 'selvstendig',

@@ -83,11 +83,6 @@ export const oppsummeringStegMessages_nn: Record<keyof typeof oppsummeringStegMe
     'oppsummeringSteg.fravær.tid':
         '{timer, plural, one {# time} other {# timar}} {minutter, plural, one {# minutt} other {# minutt}}',
 
-    'oppsummeringSteg.medlemskap.header': 'Medlemskap i folketrygda',
-    'oppsummeringSteg.medlemskap.siste12': 'Har du budd i utlandet dei siste 12 månadene?',
-    'oppsummeringSteg.medlemskap.siste12Liste': 'Opphald i utlandet siste 12 månader',
-    'oppsummeringSteg.medlemskap.neste12': 'Skal du bu i utlandet dei neste 12 månadene?',
-    'oppsummeringSteg.medlemskap.neste12Liste': 'Opphald i utlandet neste 12 månader',
 
     'oppsummeringSteg.dokumentasjon.header': 'Dokumentasjon på naudsynt opplæring',
     'oppsummeringSteg.dokumentasjon.lastetOpp': 'Dokument lasta opp',

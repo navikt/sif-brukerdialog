@@ -14,7 +14,9 @@ import {
     useSendSøknad,
     useSøknadInnsendingPågår,
     useSøknadsdata,
+    useStepNavigation,
 } from '@sif/soknad-app';
+import { MedlemskapSummary } from '@sif/soknad-forms';
 import { FormLayout, SifAlert, SifInfoCard, SøkerOppsummering } from '@sif/soknad-ui/components';
 import { useSkyraReloader } from '@sif/surveys';
 import { getCheckedValidator } from '@sif/validation';
@@ -27,7 +29,6 @@ import { ArbeidstidOppsummering } from './parts/ArbeidstidOppsummering';
 import { BarnOppsummering } from './parts/BarnOppsummering';
 import { DokumentasjonOppsummering } from './parts/DokumentasjonOppsummering';
 import { KursOppsummering } from './parts/KursOppsummering';
-import { MedlemskapOppsummering } from './parts/MedlemskapOppsummering';
 
 interface FormValues {
     bekrefterOpplysninger: boolean;
@@ -41,6 +42,7 @@ export const OppsummeringSteg = () => {
     const { locale, text } = useAppIntl();
     const { validateField } = useSifValidate('oppsummeringForm');
     const { avbryt } = useAvbryt();
+    const { navigateToStep } = useStepNavigation();
     const [starterPåNytt, setStarterPåNytt] = useState(false);
     const søknadsdata = useSøknadsdata<Søknadsdata>();
 
@@ -55,6 +57,8 @@ export const OppsummeringSteg = () => {
     const fødselsattester = barnData?.type === 'annetBarnUtenFnr' ? barnData.fødselsattest : [];
     const legeerklæringer = søknadsdata[SøknadStepId.LEGEERKLÆRING]?.vedlegg ?? [];
     const vedlegg = [...fødselsattester, ...legeerklæringer];
+    // Frilansoppdrag finnes ikke i DTO.
+    const frilansoppdrag = søknadsdata[SøknadStepId.ARBEIDSSITUASJON]?.frilansoppdrag ?? [];
 
     const { data: manglendeVedleggIder = [], isFetching: sjekkerVedlegg } = useManglendeVedlegg(
         vedlegg.map(({ id }) => id),
@@ -116,9 +120,12 @@ export const OppsummeringSteg = () => {
                                 manglendeVedleggIder={manglendeVedleggIder}
                             />
                             <KursOppsummering data={dto} />
-                            <ArbeidssituasjonOppsummering data={dto} />
+                            <ArbeidssituasjonOppsummering data={dto} frilansoppdrag={frilansoppdrag} />
                             <ArbeidstidOppsummering data={dto} />
-                            <MedlemskapOppsummering medlemskap={dto.medlemskap} />
+                            <MedlemskapSummary
+                                medlemskap={dto.medlemskap}
+                                onEdit={() => navigateToStep(SøknadStepId.MEDLEMSKAP)}
+                            />
                             <DokumentasjonOppsummering
                                 data={dto}
                                 vedlegg={legeerklæringer}

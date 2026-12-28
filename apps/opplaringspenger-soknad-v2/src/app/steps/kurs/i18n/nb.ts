@@ -1,7 +1,7 @@
 export const kursStegMessages_nb = {
-    'steg.kurs.counsellorPanel.avsnitt.1':
+    'steg.kurs.veileder.avsnitt.1':
         'Her trenger vi informasjon om hvor og når du har vært, eller skal, på opplæring. Du kan få opplæringspenger for perioder du er på kurs eller opplæring, og for eventuell reisetid til og fra opplæringsstedet.',
-    'steg.kurs.counsellorPanel.avsnitt.2':
+    'steg.kurs.veileder.avsnitt.2':
         'Opplæringen må være ved en godkjent helseinstitusjon eller et offentlig spesialpedagogisk kompetansesenter.',
     'steg.kurs.opplæringsinstitusjon.label': 'Hvor foregår opplæringen?',
     'steg.kurs.opplæringsinstitusjon.readMore.header': 'Jeg finner ikke riktig institusjon',

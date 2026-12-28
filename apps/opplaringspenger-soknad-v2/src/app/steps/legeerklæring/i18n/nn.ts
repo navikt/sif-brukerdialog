@@ -1,14 +1,14 @@
-import { legeerklaeringStegMessages_nb } from './nb';
+import { legeerklæringStegMessages_nb } from './nb';
 
-export const legeerklaeringStegMessages_nn: Record<keyof typeof legeerklaeringStegMessages_nb, string> = {
-    'legeerklæringSteg.counsellorPanel.info.1':
+export const legeerklæringStegMessages_nn: Record<keyof typeof legeerklæringStegMessages_nb, string> = {
+    'legeerklæringSteg.veileder.info.1':
         'Me kan ikkje handsame søknaden din før me har fått dokumentasjon på at opplæringa er naudsynt. Viss du ikkje har dokumentasjonen no, kan du ettersende han innan 14 dagar. ',
-    'legeerklæringSteg.counsellorPanel.info.2.tittel': 'Last opp:',
-    'legeerklæringSteg.counsellorPanel.info.2.1':
+    'legeerklæringSteg.veileder.info.2.tittel': 'Last opp:',
+    'legeerklæringSteg.veileder.info.2.1':
         'signert legeerklæring som stadfestar at barnet ditt har langvarig sjukdom eller funksjonshemming, og som gjer at opplæringa er naudsynt',
-    'legeerklæringSteg.counsellorPanel.info.2.2':
+    'legeerklæringSteg.veileder.info.2.2':
         'informasjon om innhald og tidspunkt for opplæring eller kurs (kursstadfesting)',
-    'legeerklæringSteg.counsellorPanel.info.3':
+    'legeerklæringSteg.veileder.info.3':
         'Dokumentasjonen får du ofte når du søkjer om opplæring/kurs eller på kursstaden.',
     'legeerklæringSteg.vedlegg.label': 'Last opp dokumentasjon på naudsynt opplæring',
     'legeerklæringSteg.skalEttersendeVedlegg.spm': 'Skal du ettersende vedlegg?',

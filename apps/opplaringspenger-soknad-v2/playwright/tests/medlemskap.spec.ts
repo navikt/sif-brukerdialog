@@ -86,10 +86,8 @@ test('gjenopptar medlemskap og sender begge utenlandsopphold', async ({ page }) 
 
     await gåTilNesteSteg(page);
     await fyllUtDokumentasjon(page);
-    await expect(page.getByRole('listitem').filter({ hasText: 'Bahamas' })).toContainText(
-        '10. januar 2026 - 10. februar 2026',
-    );
-    await expect(page.getByRole('listitem').filter({ hasText: 'Danmark' })).toContainText('1. mai 2026 - 1. juni 2026');
+    await expect(page.getByRole('listitem').filter({ hasText: 'Bahamas' })).toContainText('10.01.2026 - 10.02.2026');
+    await expect(page.getByRole('listitem').filter({ hasText: 'Danmark' })).toContainText('01.05.2026 - 01.06.2026');
 
     const body = await sendSøknad(page);
 

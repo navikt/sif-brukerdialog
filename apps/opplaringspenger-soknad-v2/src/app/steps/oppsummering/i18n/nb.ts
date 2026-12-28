@@ -82,11 +82,6 @@ export const oppsummeringStegMessages_nb = {
     'oppsummeringSteg.fravær.tid':
         '{timer, plural, one {# time} other {# timer}} {minutter, plural, one {# minutt} other {# minutter}}',
 
-    'oppsummeringSteg.medlemskap.header': 'Medlemskap i folketrygden',
-    'oppsummeringSteg.medlemskap.siste12': 'Har du bodd i utlandet i de siste 12 månedene?',
-    'oppsummeringSteg.medlemskap.siste12Liste': 'Utenlandsopphold siste 12 måneder',
-    'oppsummeringSteg.medlemskap.neste12': 'Skal du bo i utlandet i de neste 12 månedene?',
-    'oppsummeringSteg.medlemskap.neste12Liste': 'Utenlandsopphold neste 12 måneder',
 
     'oppsummeringSteg.dokumentasjon.header': 'Dokumentasjon på nødvendig opplæring',
     'oppsummeringSteg.dokumentasjon.lastetOpp': 'Dokumenter som er lastet opp',
