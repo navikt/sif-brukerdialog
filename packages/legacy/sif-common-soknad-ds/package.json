@@ -68,7 +68,7 @@
         "react-intl": "12.2.3",
         "react-router-dom": "7.18.8",
         "rimraf": "6.1.5",
-        "sass": "1.109.0",
+        "sass": "2.2.0",
         "storybook": "11.0.7",
         "typescript": "6.0.3",
         "uuid": "^14.0.2",
