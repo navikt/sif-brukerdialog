@@ -5,7 +5,7 @@ import { BriefcaseIcon } from '@navikt/aksel-icons';
 import { BodyLong, Box, Heading, HGrid, Link, List, ReadMore, Show } from '@navikt/ds-react';
 import { useSifValidate, YesOrNo } from '@sif/rhf';
 import { FormLayout } from '@sif/soknad-ui/components';
-import { getDateToday, isISODate, prettifyDateExtended } from '@sif/utils';
+import { dateFormatter, getDateToday, isISODate, prettifyDateExtended } from '@sif/utils';
 import { getYesOrNoValidator } from '@sif/validation';
 import { useEffect } from 'react';
 import { useFormContext } from 'react-hook-form';
@@ -143,7 +143,9 @@ export const FrilansSeksjon = ({ fraOgMed, tilOgMed }: { fraOgMed: string; tilOg
                                 label={text('frilanser.nårStartet.spm')}
                                 minDate={getDate50YearsAgo()}
                                 maxDate={getDateToday()}
-                                validate={validateField('frilans.startdato', getFrilansStartdatoValidator(tilOgMed))}
+                                validate={validateField('frilans.startdato', getFrilansStartdatoValidator(tilOgMed), {
+                                    dato: dateFormatter.compact(getDate50YearsAgo(), locale),
+                                })}
                             />
                             <YesOrNoQuestion
                                 name="frilans.jobberFortsattSomFrilans"

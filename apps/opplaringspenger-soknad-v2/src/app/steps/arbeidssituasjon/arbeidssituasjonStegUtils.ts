@@ -138,7 +138,7 @@ export const syncArbeidsgivere = (
         },
     ),
     frilansoppdrag: (arbeidsgivere.frilansoppdrag ?? []).map((oppdrag) => ({
-        id: oppdrag.organisasjonsnummer || oppdrag.offentligIdent || 'ukjent',
+        id: oppdrag.offentligIdent || oppdrag.organisasjonsnummer || 'ukjent',
         type: ArbeidsgiverType.FRILANSOPPDRAG,
         navn: oppdrag.navn || 'Frilansoppdrag',
         organisasjonsnummer: oppdrag.organisasjonsnummer ?? undefined,

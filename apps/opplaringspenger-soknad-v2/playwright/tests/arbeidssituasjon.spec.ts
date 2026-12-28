@@ -1,7 +1,7 @@
 import { expect, type Page, test } from '@playwright/test';
 
 import { ScenarioType } from '../../mock/scenarios/types';
-import { åpneSøknad, fyllUtKurs, startSøknad, svarOmBarnet, velgJa, velgNei } from '../utils/soknadsflyt';
+import { åpneSøknad, fyllUtKurs, gåTilNesteSteg, startSøknad, svarOmBarnet, velgJa, velgNei } from '../utils/soknadsflyt';
 
 const FRILANSER_SPØRSMÅL = 'Er du frilanser i perioden du søker for?';
 const NORMALTIMER_FRILANS = 'Hvor mange timer jobber du normalt per uke som frilanser når du ikke har fravær?';
@@ -46,6 +46,16 @@ test('beholder frilanssvarene når brukeren svarer nei og deretter ja igjen', as
 
     await expect(page.getByLabel('Når startet du å jobbe som frilanser?', { exact: true })).toHaveValue('01.09.2025');
     await expect(page.getByLabel(NORMALTIMER_FRILANS)).toHaveValue('20');
+});
+
+test('viser tidligste tillatte dato når frilansoppdraget startet for mer enn 50 år siden', async ({ page }) => {
+    await gåTilArbeidssituasjon(page);
+    await velgJa(page, FRILANSER_SPØRSMÅL);
+    await fyllInnFrilansStartdato(page, '01.01.1960');
+
+    await gåTilNesteSteg(page);
+
+    await expect(page.getByRole('link', { name: /^Datoen kan ikke være før \d{2}\.\d{2}\.\d{4}\.$/ })).toBeVisible();
 });
 
 test('viser feilmelding, ikke «ingen arbeidsgivere», når henting av arbeidsforhold feiler', async ({ page }) => {

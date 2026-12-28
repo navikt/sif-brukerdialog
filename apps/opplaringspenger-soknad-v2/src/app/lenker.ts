@@ -1,8 +1,5 @@
 export const lenker = {
-    papirskjema: {
-        nb: 'https://www.nav.no/start/soknad-opplaeringspenger',
-        nn: 'https://www.nav.no/start/soknad-opplaeringspenger/nn',
-    },
+    papirskjema: 'https://www.nav.no/start/soknad-opplaeringspenger',
     ettersend: 'https://www.nav.no/start/samarbeidspartner/ettersend-soknad-opplaringspenger',
     opplæringspengerNavNo: 'https://www.nav.no/opplaringspenger',
     skattArbeid: {
@@ -16,7 +13,6 @@ export const lenker = {
 } as const;
 
 export const getLenker = (locale: string) => ({
-    papirskjema: locale === 'nn' ? lenker.papirskjema.nn : lenker.papirskjema.nb,
     ettersend: lenker.ettersend,
     opplæringspengerNavNo: lenker.opplæringspengerNavNo,
     skattArbeid: locale === 'nn' ? lenker.skattArbeid.nn : lenker.skattArbeid.nb,

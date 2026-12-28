@@ -118,6 +118,7 @@ export const kursStegMessages_nn: Record<keyof typeof kursStegMessages_nb, strin
         'Du har krysset av for at du reiser på dagar du ikkje har kurs eller opplæring, då må du legge til minst éin dag med reise.',
     'steg.kurs.validation.reisedager.weekend': 'Ein reisedag kan ikkje vera ein laurdag eller sundag.',
     'steg.kurs.validation.reisedager.duplicateDate': 'Du kan ikkje legge inn same reisedag fleire gonger.',
+    'steg.kurs.reisedager.utenforSøknadsperioden': 'Reisedag er ikkje innanfor dagane du søkjer.',
     'steg.kurs.validation.reisedager.outsideKursperioder':
         'Reisedag er ikkje innanfor dagane du søkjer. Dette kan skje om du har endra kva dagar du søkjer opplæringspengar, etter at du har lagt til reisedag. Du må endre eller fjerne reisedag som ikkje er innanfor dagane du søkjer.',
     'steg.kurs.validation.reisedagerBeskrivelse.stringHasNoValue':

@@ -29,6 +29,7 @@ export const FerieuttakFormDialog = ({
     minDate,
     maxDate,
     disableWeekends,
+    disabledDateRanges,
     onValidSubmit,
     onCancel,
 }: Props) => {
@@ -59,6 +60,7 @@ export const FerieuttakFormDialog = ({
                             minDate={minDate}
                             maxDate={maxDate}
                             disableWeekends={disableWeekends}
+                            disabledDateRanges={disabledDateRanges}
                             onValidSubmit={onValidSubmit}
                         />
                     </VStack>

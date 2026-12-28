@@ -9,14 +9,14 @@ import { initApiClients } from './app/api/initApiClients';
 import AppRouter from './app/AppRouter';
 import { AppContextProvider } from './app/context/AppContext';
 import { applicationIntlMessages, useAppIntl } from './app/i18n';
-import { getLenker } from './app/lenker';
+import { lenker } from './app/lenker';
 import { getAppEnv } from './app/setup/appEnv';
 import { Søknad } from './app/Soknad';
 import { useInitialData } from './useInitialData';
 
 const SøknadDataWrapper = () => {
     const result = useInitialData();
-    const { locale, text } = useAppIntl();
+    const { text } = useAppIntl();
 
     return (
         <SøknadInitialDataLoader
@@ -24,7 +24,7 @@ const SøknadDataWrapper = () => {
             result={result}
             veiledningForSøkereUnder18År={{
                 variant: 'papirsøknad',
-                papirsøknadUrl: getLenker(locale).papirskjema,
+                papirsøknadUrl: lenker.papirskjema,
             }}>
             {(data) => (
                 <AppContextProvider value={data}>

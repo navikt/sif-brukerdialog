@@ -42,14 +42,6 @@ const endreReisedag = async (page: Page, nyDato: string) => {
     await dialog.getByRole('button', { name: 'Oppdater', exact: true }).click();
 };
 
-const leggTilFerie = async (page: Page, fra: string, til: string) => {
-    await page.getByRole('button', { name: 'Legg til ferie', exact: true }).click();
-    const dialog = page.getByRole('dialog', { name: 'Legg til ferie', exact: true });
-    await fyllDato(dialog.getByLabel('Fra og med', { exact: true }), fra);
-    await fyllDato(dialog.getByLabel('Til og med', { exact: true }), til);
-    await dialog.getByRole('button', { name: 'Legg til', exact: true }).click();
-};
-
 const leggTilUtenlandsopphold = async (page: Page, land: string, fra: string, til: string) => {
     await page.getByRole('button', { name: 'Legg til utenlandsopphold', exact: true }).click();
     const dialog = page.getByRole('dialog', { name: 'Utenlandsopphold', exact: true });
@@ -104,7 +96,13 @@ test('registrerer, redigerer og fjerner kursopplysninger i dialoger', async ({ p
     await page.getByLabel('Årsak for reisetid', { exact: true }).fill('Lang reisevei');
 
     await velgJa(page, 'Skal du ha ferie i løpet av søknadsperioden?');
-    await leggTilFerie(page, '05.03.2026', '05.03.2026');
+    await page.getByRole('button', { name: 'Legg til ferie', exact: true }).click();
+    const feriedialog = page.getByRole('dialog', { name: 'Legg til ferie', exact: true });
+    await feriedialog.getByRole('button', { name: 'Åpne datovelger' }).first().click();
+    await expect(feriedialog.getByRole('button', { name: /^lørdag 7$/i })).toBeDisabled();
+    await feriedialog.getByRole('button', { name: /^torsdag 5$/i }).click();
+    await fyllDato(feriedialog.getByLabel('Til og med', { exact: true }), '05.03.2026');
+    await feriedialog.getByRole('button', { name: 'Legg til', exact: true }).click();
 
     await velgJa(page, 'Oppholder du deg i utlandet i noen av dagene du søker for?');
     await leggTilUtenlandsopphold(page, 'Sverige', '06.03.2026', '06.03.2026');

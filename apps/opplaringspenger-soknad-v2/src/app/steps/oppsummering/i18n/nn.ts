@@ -22,7 +22,6 @@ export const oppsummeringStegMessages_nn: Record<keyof typeof oppsummeringStegMe
     'oppsummeringSteg.kurs.institusjon': 'Kor føregår opplæringa?',
     'oppsummeringSteg.kurs.perioder': 'Kva periodar søkjer du opplæringspengar?',
     'oppsummeringSteg.kurs.enkeltdager': 'Kva dagar søkjer du opplæringspengar?',
-    'oppsummeringSteg.kurs.reiserUtenfor': 'Er nokon av dagane i perioden du søkjer for, berre reisedagar?',
     'oppsummeringSteg.kurs.reisedager': 'Reisedagar utan kurs eller opplæring',
     'oppsummeringSteg.kurs.reiseårsak': 'Årsak til reisetid',
     'oppsummeringSteg.kurs.ferie': 'Skal du ta ut ferie i perioden?',

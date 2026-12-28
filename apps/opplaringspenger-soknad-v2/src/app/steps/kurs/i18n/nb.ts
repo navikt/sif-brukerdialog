@@ -116,6 +116,7 @@ export const kursStegMessages_nb = {
         'Du har krysset av for at du reiser på dager du ikke har kurs eller opplæring, da må du legge til minst én dag med reise.',
     'steg.kurs.validation.reisedager.weekend': 'En reisedag kan ikke være en lørdag eller søndag.',
     'steg.kurs.validation.reisedager.duplicateDate': 'Du kan ikke legge inn samme reisedag flere ganger.',
+    'steg.kurs.reisedager.utenforSøknadsperioden': 'Reisedag er utenfor søknadsperioden',
     'steg.kurs.validation.reisedager.outsideKursperioder':
         '{antallDager, plural, one {Én reisedag} other {# reisedager}} er utenfor søknadsperioden: {dager}. ' +
         'Dette kan skje hvis du har endret hvilke dager du søker opplæringspenger, etter at du har lagt til reisedag. ' +

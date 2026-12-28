@@ -151,6 +151,7 @@ export const arbeidssituasjonStegMessages_nb = {
         'Du må oppgi hvilken dato du startet som frilanser. Skriv inn eller velg dato fra kalenderen.',
     'arbeidssituasjonForm.validation.frilans.startdato.dateHasInvalidFormat':
         'Du må oppgi datoen for når du startet som frilanser i et gyldig format. Gyldig format er dd.mm.åååå.',
+    'arbeidssituasjonForm.validation.frilans.startdato.dateIsBeforeMin': 'Datoen kan ikke være før {dato}.',
     'arbeidssituasjonForm.validation.frilans.startdato.dateIsAfterMax':
         'Datoen for når du startet som frilanser kan ikke være etter dagens dato.',
     'arbeidssituasjonForm.validation.frilans.startdato.startetEtterSøknadsperiode':

@@ -1,6 +1,6 @@
 import { AppText, useAppIntl } from '@app/i18n';
 import { ExclamationmarkTriangleFillIcon } from '@navikt/aksel-icons';
-import { HStack, Tooltip } from '@navikt/ds-react';
+import { HStack } from '@navikt/ds-react';
 import { createSifFormComponents, SifInputGroup, YesOrNo } from '@sif/rhf';
 import { type Enkeltdato as DialogEnkeltdato, EnkeltdatoFormDialog, ModalFormAndList } from '@sif/soknad-forms';
 import { ActionLink, ItemListDarkside } from '@sif/soknad-ui';
@@ -124,14 +124,17 @@ export const ReisedagerSpørsmål = ({ methods, periods, answer }: Props) => {
                                                                                 item.dato,
                                                                                 courseRanges,
                                                                             ) && (
-                                                                                <Tooltip content="Reisedag er utenfor søknadsperioden">
+                                                                                <>
                                                                                     <ExclamationmarkTriangleFillIcon
-                                                                                        title="Reisedag er utenfor søknadsperioden"
+                                                                                        aria-hidden
                                                                                         style={{
                                                                                             color: 'var(--ax-text-danger-decoration)',
                                                                                         }}
                                                                                     />
-                                                                                </Tooltip>
+                                                                                    <span className="aksel-sr-only">
+                                                                                        <AppText id="steg.kurs.reisedager.utenforSøknadsperioden" />
+                                                                                    </span>
+                                                                                </>
                                                                             )}
                                                                     </HStack>
                                                                 </ActionLink>

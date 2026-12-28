@@ -20,8 +20,6 @@ export const oppsummeringStegMessages_nb = {
     'oppsummeringSteg.kurs.institusjon': 'Hvor foregår opplæringen?',
     'oppsummeringSteg.kurs.perioder': 'Hvilke perioder søker du opplæringspenger for?',
     'oppsummeringSteg.kurs.enkeltdager': 'Hvilke dager søker du opplæringspenger for?',
-    'oppsummeringSteg.kurs.reiserUtenfor':
-        'Er noen av dagene i {antallPerioder, plural, one {perioden} other {periodene}} som du søker for, kun reisedager?',
     'oppsummeringSteg.kurs.reisedager': 'Reisedager uten kurs eller opplæring',
     'oppsummeringSteg.kurs.reiseårsak': 'Årsak til reisetid',
     'oppsummeringSteg.kurs.ferie': 'Skal du ta ut ferie i perioden?',

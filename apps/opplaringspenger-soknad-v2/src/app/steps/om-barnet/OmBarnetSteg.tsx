@@ -85,6 +85,7 @@ export const OmBarnetSteg = () => {
             methods.resetField('barnetsFødselsnummer');
         } else {
             methods.resetField('årsakManglerIdentitetsnummer');
+            methods.resetField('barnetsFødselsdato');
         }
         tidligereBarnetHarIkkeFnr.current = barnetHarIkkeFnr;
     }, [barnetHarIkkeFnr, methods]);

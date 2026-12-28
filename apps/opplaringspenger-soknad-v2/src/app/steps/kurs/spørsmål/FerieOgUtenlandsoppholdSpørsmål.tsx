@@ -43,6 +43,7 @@ export const FerieOgUtenlandsoppholdSpørsmål = ({
     const minDate = periods.length > 0 ? isoDate(periods[0].fraOgMed) : fallbackMinDate;
     const maxDate = periods.length > 0 ? isoDate(periods.at(-1)!.tilOgMed) : fallbackMaxDate;
     const courseRanges = periods.map(({ fraOgMed, tilOgMed }) => ({ from: fraOgMed, to: tilOgMed }));
+    const disabledDateRanges = rangesToDisabledGaps(periods);
 
     return (
         <>
@@ -91,6 +92,7 @@ export const FerieOgUtenlandsoppholdSpørsmål = ({
                                     }))}
                                     minDate={minDate}
                                     maxDate={maxDate}
+                                    disabledDateRanges={disabledDateRanges}
                                     addButtonLabel={<AppText id="steg.kurs.ferie.addLabel" />}
                                     dialogDescription={
                                         <SifInfoCard>
@@ -162,7 +164,7 @@ export const FerieOgUtenlandsoppholdSpørsmål = ({
                                         opphold={dialogValues}
                                         minDate={minDate}
                                         maxDate={maxDate}
-                                        disabledDateRanges={rangesToDisabledGaps(periods)}
+                                        disabledDateRanges={disabledDateRanges}
                                         addButtonLabel={<AppText id="steg.kurs.utenlandsopphold.addLabel" />}
                                         onChange={(items) =>
                                             field.onChange(

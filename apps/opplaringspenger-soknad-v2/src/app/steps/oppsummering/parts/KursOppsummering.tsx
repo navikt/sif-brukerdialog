@@ -60,7 +60,7 @@ export const KursOppsummering = ({ data: { kurs, ferieuttakIPerioden, utenlandso
                     <FormSummary.Answer>
                         <FormSummary.Label>
                             <AppText
-                                id="oppsummeringSteg.kurs.reiserUtenfor"
+                                id="steg.kurs.reiserUtenforKursdager.label"
                                 values={{ antallPerioder: kursperioder.length }}
                             />
                         </FormSummary.Label>

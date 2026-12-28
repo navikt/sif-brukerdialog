@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 
 import {
     åpneSøknad,
+    fyllDato,
     fyllUtArbeidssituasjonMedAktivtAnsattforhold,
     fyllUtDokumentasjon,
     fyllUtKurs,
@@ -12,6 +13,20 @@ import {
     startSøknad,
     svarOmBarnet,
 } from '../utils/soknadsflyt';
+
+test('nullstiller fødselsdatoen når brukeren fjerner avkryssingen for manglende fødselsnummer', async ({ page }) => {
+    await åpneSøknad(page);
+    await startSøknad(page);
+    await page.getByRole('radio', { name: 'Søknaden gjelder et annet barn' }).check();
+    const manglerFødselsnummer = page.getByRole('checkbox', { name: 'Barnet har ikke fødselsnummer/D-nummer' });
+    await manglerFødselsnummer.check();
+    const fødselsdato = page.getByRole('textbox', { name: 'Barnets fødselsdato' });
+    await fyllDato(fødselsdato, '03.04.2015');
+    await expect(fødselsdato).not.toHaveValue('');
+
+    await manglerFødselsnummer.uncheck();
+    await expect(fødselsdato).toHaveValue('');
+});
 
 test('sender ikke arbeidstid for et ansattforhold som er fjernet etter arbeidstidsteget', async ({ page }) => {
     await åpneSøknad(page);

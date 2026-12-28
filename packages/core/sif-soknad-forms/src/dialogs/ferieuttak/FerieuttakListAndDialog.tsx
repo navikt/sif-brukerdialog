@@ -29,6 +29,7 @@ export const FerieuttakListAndDialog = ({
     dialogTitle,
     dialogDescription,
     disableWeekends,
+    disabledDateRanges,
     onChange,
 }: Props) => {
     return (
@@ -48,6 +49,7 @@ export const FerieuttakListAndDialog = ({
                     ferieuttak={item}
                     alleFerieuttak={allItems}
                     disableWeekends={disableWeekends}
+                    disabledDateRanges={disabledDateRanges}
                     description={dialogDescription}
                     title={dialogTitle}
                     isOpen={isOpen}
