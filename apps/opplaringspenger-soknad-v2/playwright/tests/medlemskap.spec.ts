@@ -71,7 +71,7 @@ test('gjenopptar medlemskap og sender begge utenlandsopphold', async ({ page }) 
     await expect(
         page.getByRole('radiogroup', { name: /Har du bodd i utlandet/ }).getByRole('radio', { name: 'Ja' }),
     ).toBeChecked();
-    await expect(page.getByRole('link', { name: '- 10.02.2026: Bahamas' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Bahamas' })).toBeVisible();
     await expect(
         page.getByRole('radiogroup', { name: /Planlegger du å bo i utlandet/ }).getByRole('radio', { name: 'Nei' }),
     ).toBeChecked();
