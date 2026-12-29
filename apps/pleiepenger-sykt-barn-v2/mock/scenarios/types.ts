@@ -5,6 +5,7 @@ export enum ScenarioType {
     default = 'default',
     defaultMedFrilansoppdrag = 'defaultMedFrilansoppdrag',
     ferdigUtfylt = 'ferdigUtfylt',
+    arbeidsgivereFeiler = 'arbeidsgivereFeiler',
     ingenRegistrerteBarn = 'ingenRegistrerteBarn',
     innsendingFeilerFørsteGang = 'innsendingFeilerFørsteGang',
     vedleggEksistererIkke = 'vedleggEksistererIkke',
@@ -17,4 +18,5 @@ export interface ScenarioData {
     mellomlagring?: Record<string, unknown>;
     feilVedFørsteInnsending?: boolean;
     vedleggEksistererIkke?: boolean;
+    feilVedHentingAvArbeidsgivere?: boolean;
 }

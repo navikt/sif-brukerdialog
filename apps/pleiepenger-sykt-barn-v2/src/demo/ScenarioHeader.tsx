@@ -13,6 +13,7 @@ const groups: Array<ScenarioSelectorHeaderGroup<ScenarioType>> = [
             { value: ScenarioType.defaultMedFrilansoppdrag, label: 'Har registrert barn og frilansoppdrag' },
             { value: ScenarioType.ferdigUtfylt, label: 'Ferdig utfylt søknad på oppsummering' },
             { value: ScenarioType.ingenRegistrerteBarn, label: 'Ingen registrerte barn' },
+            { value: ScenarioType.arbeidsgivereFeiler, label: 'Henting av arbeidsforhold feiler' },
         ],
     },
 ];
