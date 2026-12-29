@@ -18,6 +18,7 @@ on:
                     - omsorgspengerutbetaling-soknad
                     - omsorgspengesoknad
                     - opplaringspenger-soknad
+                    - opplaringspenger-soknad-v2
                     - pleiepenger-i-livets-sluttfase-soknad
                     - pleiepenger-sykt-barn
                     - sif-ettersending

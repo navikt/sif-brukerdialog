@@ -1,4 +1,5 @@
 import { initApm } from '@sif/apm';
+import { OpplæringspengerApp } from '@sif/app-register';
 import { getMaybeEnv } from '@sif/env';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -7,7 +8,7 @@ import { enableMocking } from '../mock/enableMocking';
 import { App } from './App';
 
 void initApm({
-    app: 'opplaringspenger-soknad-v2',
+    app: OpplæringspengerApp.key,
     namespace: 'dusseldorf',
     version: getMaybeEnv('APP_VERSION'),
 });
