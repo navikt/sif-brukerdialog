@@ -14,10 +14,6 @@ export const medlemskapFormMessages_nb = {
     '@sifSoknadForms.medlemskapForm.utenlandsopphold.leggTil': 'Legg til utenlandsopphold',
     '@sifSoknadForms.medlemskapForm.hjelp.tittel': 'Hva betyr dette?',
     '@sifSoknadForms.medlemskapForm.summary.header': 'Medlemskap i folketrygden',
-    '@sifSoknadForms.medlemskapForm.summary.utlandetSiste12.header':
-        'Har du bodd i utlandet i de siste 12 månedene?',
-    '@sifSoknadForms.medlemskapForm.summary.utlandetNeste12.header':
-        'Skal du bo i utlandet i de neste 12 månedene?',
     '@sifSoknadForms.medlemskapForm.summary.utlandetSiste12.liste.header': 'Utenlandsopphold siste 12 måneder',
     '@sifSoknadForms.medlemskapForm.summary.utlandetNeste12.liste.header': 'Utenlandsopphold neste 12 måneder',
     '@sifSoknadForms.medlemskapForm.summary.tidsperiode': '{fraOgMed} - {tilOgMed}: {landnavn}',
