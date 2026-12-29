@@ -24,6 +24,9 @@ export const handlers = [
         return HttpResponse.json(store.get().barn);
     }),
     http.get('**/oppslag/arbeidsgiver', () => {
+        if (store.get().feilVedHentingAvArbeidsgivere) {
+            return HttpResponse.json({}, { status: 500 });
+        }
         return HttpResponse.json(
             store.get().arbeidsgivere ?? {
                 organisasjoner: [],
