@@ -1,5 +1,6 @@
-import { Button, Dialog } from '@navikt/ds-react';
+import { Button, Dialog, VStack } from '@navikt/ds-react';
 import { ISODate } from '@sif/utils';
+import { ReactNode } from 'react';
 
 import { SifSoknadFormsText } from '../../i18n';
 import { EnkeltdatoDialogForm, EnkeltdatoDialogFormConfig } from './EnkeltdatoDialogForm';
@@ -10,6 +11,10 @@ interface Props extends EnkeltdatoDialogFormConfig {
     minDate: ISODate;
     maxDate: ISODate;
     alleEnkeltdatoer?: Enkeltdato[];
+    /** Vises over skjemaet i dialogen */
+    description?: ReactNode;
+    /** Overstyrer standardtittelen */
+    title?: ReactNode;
     isOpen?: boolean;
     onCancel: () => void;
     onValidSubmit: (enkeltdato: Enkeltdato) => void;
@@ -17,6 +22,8 @@ interface Props extends EnkeltdatoDialogFormConfig {
 
 export const EnkeltdatoFormDialog = ({
     isOpen,
+    title,
+    description,
     enkeltdato,
     minDate,
     maxDate,
@@ -40,20 +47,23 @@ export const EnkeltdatoFormDialog = ({
             <Dialog.Popup closeOnOutsideClick={false}>
                 <Dialog.Header>
                     <Dialog.Title>
-                        <SifSoknadFormsText id="@sifSoknadForms.enkeltdato.dialog.tittel" />
+                        {title ?? <SifSoknadFormsText id="@sifSoknadForms.enkeltdato.dialog.tittel" />}
                     </Dialog.Title>
                 </Dialog.Header>
                 <Dialog.Body>
-                    <EnkeltdatoDialogForm
-                        formId={formId}
-                        enkeltdato={enkeltdato}
-                        minDate={minDate}
-                        maxDate={maxDate}
-                        alleEnkeltdatoer={alleEnkeltdatoer}
-                        disabledDateRanges={disabledDateRanges}
-                        disableWeekends={disableWeekends}
-                        onValidSubmit={onValidSubmit}
-                    />
+                    <VStack gap="space-16">
+                        {description}
+                        <EnkeltdatoDialogForm
+                            formId={formId}
+                            enkeltdato={enkeltdato}
+                            minDate={minDate}
+                            maxDate={maxDate}
+                            alleEnkeltdatoer={alleEnkeltdatoer}
+                            disabledDateRanges={disabledDateRanges}
+                            disableWeekends={disableWeekends}
+                            onValidSubmit={onValidSubmit}
+                        />
+                    </VStack>
                 </Dialog.Body>
                 <Dialog.Footer>
                     <Dialog.CloseTrigger>

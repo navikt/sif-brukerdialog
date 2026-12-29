@@ -1,4 +1,4 @@
-import { BodyShort, VStack } from '@navikt/ds-react';
+import { HStack } from '@navikt/ds-react';
 import { ActionLink, ItemListDarkside } from '@sif/soknad-ui/components';
 import { dateRangeFormatter, getCountryName, getValidLocale, Locale } from '@sif/utils';
 import { ReactNode } from 'react';
@@ -21,14 +21,21 @@ const renderBostedUtlandLabel = (
     locale: Locale,
     onEdit?: (bosted: BostedUtland) => void,
 ): ReactNode => {
-    const title = getTitle(bosted, locale);
+    const landnavn = getCountryName(bosted.landkode, locale);
 
     return (
-        <VStack gap="space-2">
-            <BodyShort>
-                {onEdit ? <ActionLink onClick={() => onEdit(bosted)}>{title}</ActionLink> : <span>{title}</span>}
-            </BodyShort>
-        </VStack>
+        <HStack justify="space-between" paddingInline="space-0 space-16">
+            <span>
+                {onEdit ? (
+                    <ActionLink onClick={() => onEdit(bosted)} ariaLabel={getTitle(bosted, locale)}>
+                        {landnavn}
+                    </ActionLink>
+                ) : (
+                    landnavn
+                )}
+            </span>
+            <span>{dateRangeFormatter.compact(bosted.periode)}</span>
+        </HStack>
     );
 };
 export const BostedUtlandList = ({ bosteder, onEdit, onDelete }: Props) => {

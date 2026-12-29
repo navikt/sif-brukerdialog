@@ -12,6 +12,8 @@ interface Props {
     maxDate: ISODate;
     addButtonLabel: ReactNode;
     addButtonId?: string;
+    /** Overstyrer standardtittelen i dialogen */
+    dialogTitle?: ReactNode;
     onChange: (opptjeninger: OpptjeningUtland[]) => void;
 }
 
@@ -21,6 +23,7 @@ export const OpptjeningUtlandListAndDialog = ({
     maxDate,
     addButtonLabel,
     addButtonId,
+    dialogTitle,
     onChange,
 }: Props) => {
     return (
@@ -38,6 +41,7 @@ export const OpptjeningUtlandListAndDialog = ({
                     minDate={minDate}
                     maxDate={maxDate}
                     opptjening={item}
+                    title={dialogTitle}
                     isOpen={isOpen}
                     onValidSubmit={onSubmit}
                     onCancel={onCancel}

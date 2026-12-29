@@ -45,7 +45,7 @@ export const MedlemskapSummary = ({ medlemskap, onEdit }: Props) => {
             <FormSummary.Answers>
                 <FormSummary.Answer>
                     <FormSummary.Label>
-                        <SifSoknadFormsText id="@sifSoknadForms.medlemskapForm.summary.utlandetSiste12.header" />
+                        <SifSoknadFormsText id="@sifSoknadForms.medlemskapForm.harBoddUtenforNorgeSiste12Mnd.spm" />
                     </FormSummary.Label>
                     <FormSummary.Value>
                         <JaNeiSvar harSvartJa={harBoddIUtlandetSiste12Mnd === true} />
@@ -63,7 +63,7 @@ export const MedlemskapSummary = ({ medlemskap, onEdit }: Props) => {
                 )}
                 <FormSummary.Answer>
                     <FormSummary.Label>
-                        <SifSoknadFormsText id="@sifSoknadForms.medlemskapForm.summary.utlandetNeste12.header" />
+                        <SifSoknadFormsText id="@sifSoknadForms.medlemskapForm.skalBoUtenforNorgeNeste12Mnd.spm" />
                     </FormSummary.Label>
                     <FormSummary.Value>
                         <JaNeiSvar harSvartJa={skalBoIUtlandetNeste12Mnd === true} />

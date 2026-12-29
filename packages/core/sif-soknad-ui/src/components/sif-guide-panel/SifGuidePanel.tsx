@@ -1,6 +1,7 @@
+import './sifGuidePanel.css';
+
 import { BodyLong, GuidePanel, GuidePanelProps, Heading, VStack } from '@navikt/ds-react';
 import { useMediaQuery } from 'react-responsive';
-
 export type GuideMood = 'happy' | 'uncertain';
 
 import VeilederSVG from './VeilederSVG';
@@ -31,7 +32,9 @@ export const SifGuidePanel = ({
                     </Heading>
                 )}
                 <BodyLong spacing={false} as="div">
-                    <VStack gap="space-16">{children}</VStack>
+                    <VStack gap="space-16" className="sif-guide-panel__body">
+                        {children}
+                    </VStack>
                 </BodyLong>
             </VStack>
         </GuidePanel>

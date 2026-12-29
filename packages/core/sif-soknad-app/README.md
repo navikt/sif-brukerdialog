@@ -229,6 +229,8 @@ Midlertidige skjemaverdier (ikke submittet) finnes på tre steder med ulik levet
 
 `useStepData` returnerer lag 1 hvis satt, ellers lag 2 — begge eksponert som `draftFormValues`. Committet domenedata (`lagretData`) er fallback for `defaultValues`.
 
+`useSaveSøknadFormValues` tar en dyp kopi både ved avmontering og når rammeverket henter verdier fra et aktivt skjema for mellomlagring. Da endres ikke kopien når React Hook Form avregistrerer feltene.
+
 ### Navigasjonsansvar
 
 | Beslutning                         | Eier                                            |
