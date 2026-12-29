@@ -52,9 +52,9 @@ export const oppsummeringStegMessages_nn: Record<keyof typeof oppsummeringStegMe
     'oppsummeringSteg.arbeid.virksomhet': 'Næringsverksemd som du har lagt inn',
     'oppsummeringSteg.arbeid.opptjeningUtland': 'Arbeidstakar eller frilanser i eit anna EØS-land',
     'oppsummeringSteg.arbeid.opptjeningUtlandJa':
-        'Har jobba som arbeidstakar eller frilanser i eit anna EØS-land i løpet av dei 3 siste månadene før perioden ein søkjer om',
+        'Har jobba som arbeidstakar eller frilanser i eit anna EØS-land i løpet av dei 3 siste månadane før perioden ein søkjer om',
     'oppsummeringSteg.arbeid.opptjeningUtlandNei':
-        'Har ikkje jobba som arbeidstakar eller frilanser i eit anna EØS-land i løpet av dei 3 siste månadene før perioden ein søkjer om',
+        'Har ikkje jobba som arbeidstakar eller frilanser i eit anna EØS-land i løpet av dei 3 siste månadane før perioden ein søkjer om',
     'oppsummeringSteg.arbeid.opptjeningPeriode': 'Periode med jobb i anna EØS-land',
     'oppsummeringSteg.arbeid.opptjeningPerioder': 'Periodar med jobb i anna EØS-land',
     'oppsummeringSteg.arbeid.opptjeningInfo': 'Jobba i {land} som {type} hos {hvor}',
@@ -81,7 +81,6 @@ export const oppsummeringStegMessages_nn: Record<keyof typeof oppsummeringStegMe
     'oppsummeringSteg.fravær.timer': 'Timar med fråvær',
     'oppsummeringSteg.fravær.tid':
         '{timer, plural, one {# time} other {# timar}} {minutter, plural, one {# minutt} other {# minutt}}',
-
 
     'oppsummeringSteg.dokumentasjon.header': 'Dokumentasjon på naudsynt opplæring',
     'oppsummeringSteg.dokumentasjon.lastetOpp': 'Dokument lasta opp',

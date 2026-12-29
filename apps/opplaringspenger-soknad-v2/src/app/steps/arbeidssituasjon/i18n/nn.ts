@@ -29,7 +29,7 @@ export const arbeidssituasjonStegMessages_nn: Record<keyof typeof arbeidssituasj
     'steg.arbeidssituasjon.sn.tittel': 'Sjølvstendig næringsdrivande',
     'steg.arbeidssituasjon.opptjeningUtland.tittel': 'Jobba i eit anna EØS-land',
     'steg.arbeidssituasjon.opptjeningUtland.spm':
-        'Har du jobba som arbeidstakar eller frilanser i eit anna EØS-land i løpet av dei 3 siste månadene før perioden du søkjer om?',
+        'Har du jobba som arbeidstakar eller frilanser i eit anna EØS-land i løpet av dei 3 siste månadane før perioden du søkjer om?',
     'steg.arbeidssituasjon.opptjeningUtland.addLabel': 'Legg til jobb i eit anna EØS-land',
     'steg.arbeidssituasjon.opptjeningUtland.listTitle': 'Registrert jobb i eit anna EØS-land',
     'steg.arbeidssituasjon.opptjeningUtland.modalTitle': 'Jobb i EØS-land',
@@ -179,7 +179,7 @@ export const arbeidssituasjonStegMessages_nn: Record<keyof typeof arbeidssituasj
     'arbeidssituasjonForm.validation.selvstendig.virksomhet.startetEtterSøknadsperiode':
         "Du har oppgitt at du starta som sjølvstendig næringsdrivande etter perioden du søkjer for. Dersom dette stemmer, kan du svare 'Nei' på spørsmålet om du var sjølvstendig næringsdrivande i perioden du søkjer for.",
     'arbeidssituasjonForm.validation.harOpptjeningUtland.yesOrNoIsUnanswered':
-        'Du må svare på om du har jobba som arbeidstakar eller frilanser i eit anna EØS-land i løpet av dei siste tre månadene før første dag med opplæringspengar.',
+        'Du må svare på om du har jobba som arbeidstakar eller frilanser i eit anna EØS-land i løpet av dei siste tre månadane før første dag med opplæringspengar.',
     'arbeidssituasjonForm.validation.opptjeningUtland.listIsEmpty': 'Du må leggje til jobb i eit anna EØS-land.',
     'arbeidssituasjonForm.validation.harUtenlandskNæring.yesOrNoIsUnanswered':
         'Du må svare på om du har jobba som sjølvstendig næringsdrivande i eit anna EØS-land i løpet av dei siste tre åra før perioden du søkjer om.',
