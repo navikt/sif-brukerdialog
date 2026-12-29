@@ -9,13 +9,6 @@ import { useFormContext } from 'react-hook-form';
 import { YesOrNoQuestion } from '../arbeidssituasjonFormComponents';
 import type { ArbeidssituasjonFormValues } from '../types';
 
-const jobbInfoPunkter = [
-    'steg.arbeidssituasjon.jobbInfo.3.1',
-    'steg.arbeidssituasjon.jobbInfo.3.2',
-    'steg.arbeidssituasjon.jobbInfo.3.3',
-    'steg.arbeidssituasjon.jobbInfo.3.4',
-] as const;
-
 export const VernepliktSeksjon = () => {
     const { text, locale } = useAppIntl();
     const { validateField } = useSifValidate('arbeidssituasjonForm');
@@ -50,11 +43,18 @@ export const VernepliktSeksjon = () => {
                             <AppText id="steg.arbeidssituasjon.jobbInfo.3" />
                         </BodyLong>
                         <List>
-                            {jobbInfoPunkter.map((id) => (
-                                <List.Item key={id}>
-                                    <AppText id={id} />
-                                </List.Item>
-                            ))}
+                            <List.Item>
+                                <AppText id="steg.arbeidssituasjon.jobbInfo.3.1" />
+                            </List.Item>
+                            <List.Item>
+                                <AppText id="steg.arbeidssituasjon.jobbInfo.3.2" />
+                            </List.Item>
+                            <List.Item>
+                                <AppText id="steg.arbeidssituasjon.jobbInfo.3.3" />
+                            </List.Item>
+                            <List.Item>
+                                <AppText id="steg.arbeidssituasjon.jobbInfo.3.4" />
+                            </List.Item>
                         </List>
                         <Link href={getLenker(locale).opplæringspengerNavNo} target="_blank" rel="noopener noreferrer">
                             <AppText id="steg.arbeidssituasjon.jobbInfo.4" />

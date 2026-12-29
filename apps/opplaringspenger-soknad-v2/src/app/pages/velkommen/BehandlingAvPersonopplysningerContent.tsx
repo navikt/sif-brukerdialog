@@ -1,4 +1,4 @@
-import { type AppMessageKeys, AppText, useAppIntl } from '@app/i18n';
+import { AppText, useAppIntl } from '@app/i18n';
 import { Heading, Link, List, VStack } from '@navikt/ds-react';
 import { getSifLenker } from '@sif/soknad-ui/lenker';
 import type { ReactNode } from 'react';
@@ -23,19 +23,21 @@ export const BehandlingAvPersonopplysningerContent = () => {
                     <AppText id="personopplysninger.4" />
                 </p>
                 <List>
-                    {(
-                        [
-                            'personopplysninger.4.1',
-                            'personopplysninger.4.2',
-                            'personopplysninger.4.3',
-                            'personopplysninger.4.4',
-                            'personopplysninger.4.5',
-                        ] as AppMessageKeys[]
-                    ).map((id) => (
-                        <List.Item key={id}>
-                            <AppText id={id} />
-                        </List.Item>
-                    ))}
+                    <List.Item>
+                        <AppText id="personopplysninger.4.1" />
+                    </List.Item>
+                    <List.Item>
+                        <AppText id="personopplysninger.4.2" />
+                    </List.Item>
+                    <List.Item>
+                        <AppText id="personopplysninger.4.3" />
+                    </List.Item>
+                    <List.Item>
+                        <AppText id="personopplysninger.4.4" />
+                    </List.Item>
+                    <List.Item>
+                        <AppText id="personopplysninger.4.5" />
+                    </List.Item>
                 </List>
             </div>
             <p>
