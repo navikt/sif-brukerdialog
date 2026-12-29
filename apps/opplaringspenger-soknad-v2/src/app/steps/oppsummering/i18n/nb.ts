@@ -85,6 +85,8 @@ export const oppsummeringStegMessages_nb = {
     'oppsummeringSteg.dokumentasjon.ingen': 'Ingen dokumenter er lastet opp',
     'oppsummeringSteg.dokumentasjon.ettersende': 'Skal du ettersende vedlegg?',
     'oppsummeringSteg.dokumentasjon.ettersendes': 'Vedlegg som skal ettersendes:',
+    'oppsummeringSteg.dokumentasjon.sjekkFeilet': 'Vi klarte ikke å sjekke vedleggene.',
+    'oppsummeringSteg.dokumentasjon.prøvIgjen': 'Prøv igjen',
     'oppsummeringSteg.dokumentasjon.mangler':
         'Det er en feil med {antall, plural, one {dokumentet} other {noen dokumenter}} som er lastet opp. {antall, plural, one {Dette} other {Disse}} må lastes opp på nytt.',
 

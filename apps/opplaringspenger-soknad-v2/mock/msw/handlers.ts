@@ -52,7 +52,12 @@ export const handlers = [
     // Vedlegg lagres bare i minnet, så de regnes som at de finnes (også etter reload), med mindre scenarioet sier noe annet
     http.post('**/api/k9-brukerdialog/vedlegg/eksisterer', async ({ request }) => {
         const { vedleggIder } = (await request.json()) as { vedleggIder: string[] };
-        const finnes = !store.get().vedleggMangler;
+        const { gjenståendeFeilIVedleggskontroll = 0, vedleggMangler } = store.get();
+        if (gjenståendeFeilIVedleggskontroll > 0) {
+            store.update({ gjenståendeFeilIVedleggskontroll: gjenståendeFeilIVedleggskontroll - 1 });
+            return new HttpResponse(null, { status: 500 });
+        }
+        const finnes = !vedleggMangler;
         return HttpResponse.json(vedleggIder.map((vedleggId) => ({ vedleggId, finnes })));
     }),
     http.post('**/api/k9-brukerdialog/vedlegg', async ({ request }) => {

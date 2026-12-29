@@ -24,7 +24,6 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 
 import { sendSøknad } from '../../api/sendSoknad';
-import { skalViseArbeidstid } from '../arbeidstid/arbeidstidStegUtils';
 import { ArbeidssituasjonOppsummering } from './parts/ArbeidssituasjonOppsummering';
 import { ArbeidstidOppsummering } from './parts/ArbeidstidOppsummering';
 import { BarnOppsummering } from './parts/BarnOppsummering';
@@ -61,10 +60,10 @@ export const OppsummeringSteg = () => {
     // Frilansoppdrag finnes ikke i DTO.
     const frilansoppdrag = søknadsdata[SøknadStepId.ARBEIDSSITUASJON]?.frilansoppdrag ?? [];
 
-    const { data: manglendeVedleggIder = [], isFetching: sjekkerVedlegg } = useManglendeVedlegg(
-        vedlegg.map(({ id }) => id),
-    );
-    const kanSendeInn = !!dto && !sjekkerVedlegg && manglendeVedleggIder.length === 0;
+    const vedleggskontroll = useManglendeVedlegg(vedlegg.map(({ id }) => id));
+    const manglendeVedleggIder = vedleggskontroll.data ?? [];
+    const vedleggErKontrollert = vedlegg.length === 0 || (vedleggskontroll.isSuccess && !vedleggskontroll.isFetching);
+    const kanSendeInn = !!dto && vedleggErKontrollert && manglendeVedleggIder.length === 0;
 
     const methods = useForm<FormValues>();
     const { sendSøknad: send, sendSøknadError } = useSendSøknad(sendSøknad);
@@ -122,7 +121,7 @@ export const OppsummeringSteg = () => {
                             />
                             <KursOppsummering data={dto} />
                             <ArbeidssituasjonOppsummering data={dto} frilansoppdrag={frilansoppdrag} />
-                            <ArbeidstidOppsummering data={dto} kanEndres={skalViseArbeidstid(søknadsdata)} />
+                            <ArbeidstidOppsummering data={dto} />
                             <MedlemskapSummary
                                 medlemskap={dto.medlemskap}
                                 onEdit={() => navigateToStep(SøknadStepId.MEDLEMSKAP)}
@@ -141,7 +140,23 @@ export const OppsummeringSteg = () => {
                                 validate={validateField('bekrefterOpplysninger', getCheckedValidator())}>
                                 <AppText id="oppsummeringSteg.bekrefterOpplysninger.label" />
                             </Checkbox>
-                            {manglendeVedleggIder.length > 0 && (
+                            {vedlegg.length > 0 && vedleggskontroll.isError ? (
+                                <SifAlert variant="error">
+                                    <VStack gap="space-8" align="start">
+                                        <BodyLong>
+                                            <AppText id="oppsummeringSteg.dokumentasjon.sjekkFeilet" />
+                                        </BodyLong>
+                                        <Button
+                                            type="button"
+                                            variant="secondary"
+                                            size="small"
+                                            loading={vedleggskontroll.isFetching}
+                                            onClick={() => void vedleggskontroll.refetch()}>
+                                            <AppText id="oppsummeringSteg.dokumentasjon.prøvIgjen" />
+                                        </Button>
+                                    </VStack>
+                                </SifAlert>
+                            ) : manglendeVedleggIder.length > 0 ? (
                                 <SifAlert variant="error">
                                     <AppText
                                         id="oppsummeringSteg.dokumentasjon.mangler"
@@ -150,7 +165,7 @@ export const OppsummeringSteg = () => {
                                         }}
                                     />
                                 </SifAlert>
-                            )}
+                            ) : null}
                             {sendSøknadError && <SøknadSubmitErrorAlert error={sendSøknadError} />}
                         </FormLayout.Questions>
                     </VStack>

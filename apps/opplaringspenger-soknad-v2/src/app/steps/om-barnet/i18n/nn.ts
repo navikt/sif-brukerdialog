@@ -64,6 +64,8 @@ export const omBarnetStegMessages_nn: Record<keyof typeof omBarnetStegMessages_n
     'omBarnetForm.validation.relasjonTilBarnet.noValue': 'Du må velje din relasjon til barnet.',
     'omBarnetForm.validation.relasjonTilBarnetBeskrivelse.stringHasNoValue':
         'Du må skildre kven du er i forhold til barnet, og kva tilsynsrolle du har i perioden du søkjer for.',
+    'omBarnetForm.validation.relasjonTilBarnetBeskrivelse.stringIsTooLong':
+        'Skildringa kan ikkje innehalde meir enn {maks} teikn.',
     'omBarnetForm.validation.relasjonTilBarnetBeskrivelse.stringHasInvalidCharacters':
         'Skildringa inneheld ugyldige teikn. Ugyldige teikn kan til dømes vere emojar, ' +
         'spesialteikn som « », §, @, eller skjulte formateringsteikn som innrykk, tabulatorar og listeformatering. ' +

@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 
+import { ScenarioType } from '../../mock/scenarios/types';
 import {
     åpneSøknad,
     forventSteg,
@@ -15,8 +16,8 @@ import {
 } from '../utils/soknadsflyt';
 import { testAccessibility } from '../utils/testAccessibility';
 
-test('sender opplastet legeerklæring og vedlegg som skal ettersendes', async ({ page }) => {
-    await åpneSøknad(page);
+test('sender legeerklæring og ettersendingsvalg først etter at vedleggskontrollen lykkes', async ({ page }) => {
+    await åpneSøknad(page, ScenarioType.vedleggskontrollFeiler);
     await startSøknad(page);
     await svarOmBarnet(page);
     await fyllUtKurs(page);
@@ -41,6 +42,12 @@ test('sender opplastet legeerklæring og vedlegg som skal ettersendes', async ({
     await gåTilNesteSteg(page);
     await forventSteg(page, 'Oppsummering');
     await expect(page.getByText('legeerklaering.pdf')).toBeVisible();
+
+    const sendKnapp = page.getByRole('button', { name: 'Send søknad' });
+    await expect(page.getByText('Vi klarte ikke å sjekke vedleggene.')).toBeVisible();
+    await expect(sendKnapp).toBeDisabled();
+    await page.getByRole('button', { name: 'Prøv igjen' }).click();
+    await expect(sendKnapp).toBeEnabled();
 
     const body = await sendSøknad(page);
 

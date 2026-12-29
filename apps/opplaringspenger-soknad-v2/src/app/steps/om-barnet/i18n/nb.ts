@@ -61,6 +61,8 @@ export const omBarnetStegMessages_nb = {
     'omBarnetForm.validation.relasjonTilBarnet.noValue': 'Du må velge din relasjon til barnet.',
     'omBarnetForm.validation.relasjonTilBarnetBeskrivelse.stringHasNoValue':
         'Du må beskrive hvem du er i forhold til barnet, og hvilken tilsynsrolle du har i perioden du søker for.',
+    'omBarnetForm.validation.relasjonTilBarnetBeskrivelse.stringIsTooLong':
+        'Beskrivelsen kan ikke inneholde mer enn {maks} tegn.',
     'omBarnetForm.validation.relasjonTilBarnetBeskrivelse.stringHasInvalidCharacters':
         'Beskrivelsen inneholder ugyldige tegn. Ugyldige tegn kan for eksempel være emojier, ' +
         'spesialtegn som « », §, @, eller skjulte formateringstegn som innrykk, tabulatorer og listeformatering. ' +

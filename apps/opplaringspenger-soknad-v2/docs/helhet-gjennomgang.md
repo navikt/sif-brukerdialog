@@ -79,8 +79,6 @@ Arvet ordrett fra v1, uten avvik:
 
 Ingen ubrukte nøkler. 98 nøkler har ikke bokstavelig bruk, men alle har et dynamisk kallsted. nb og nn har samme sett med nøkler.
 
-`omBarnetForm.validation.relasjonTilBarnetBeskrivelse.stringIsTooLong` mangler fortsatt, som i v1. Feltet har `maxLength: 2000` (`steps/om-barnet/OmBarnetSteg.tsx:207-215`). Det er ikke kontrollert om brukeren kan utløse feilkoden.
-
 ### Formatering etter språk
 
 Ingen feil i app-koden. Alle kall til `dateFormatter`, `prettifyDateExtended` og `getCountryName` sender med `locale`. v1 manglet `locale` flere steder, så v2 er bedre.

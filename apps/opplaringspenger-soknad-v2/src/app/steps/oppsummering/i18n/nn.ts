@@ -87,6 +87,8 @@ export const oppsummeringStegMessages_nn: Record<keyof typeof oppsummeringStegMe
     'oppsummeringSteg.dokumentasjon.ingen': 'Ingen dokumenter er lasta opp',
     'oppsummeringSteg.dokumentasjon.ettersende': 'Skal du ettersende vedlegg?',
     'oppsummeringSteg.dokumentasjon.ettersendes': 'Vedlegg som skal ettersendes:',
+    'oppsummeringSteg.dokumentasjon.sjekkFeilet': 'Me klarte ikkje å sjekke vedlegga.',
+    'oppsummeringSteg.dokumentasjon.prøvIgjen': 'Prøv igjen',
     'oppsummeringSteg.dokumentasjon.mangler':
         'Det er ein feil med {antall, plural, one {dokumentet} other {nokre dokument}} som er lasta opp. {antall, plural, one {Dette} other {Desse}} må du lasta opp på nytt.',
 

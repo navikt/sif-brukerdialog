@@ -9,6 +9,7 @@ export enum ScenarioType {
     initialDataFeiler = 'initialDataFeiler',
     v1Utkast = 'v1Utkast',
     vedleggMangler = 'vedleggMangler',
+    vedleggskontrollFeiler = 'vedleggskontrollFeiler',
 }
 
 export interface Institusjon {
@@ -26,4 +27,5 @@ export interface ScenarioData {
     initialDataFeiler?: boolean;
     feilVedHentingAvArbeidsgivere?: boolean;
     vedleggMangler?: boolean;
+    gjenståendeFeilIVedleggskontroll?: number;
 }

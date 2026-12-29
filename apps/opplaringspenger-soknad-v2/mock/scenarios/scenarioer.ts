@@ -77,6 +77,11 @@ const scenarioData: Record<ScenarioType, ScenarioData> = {
         ...defaultScenarioData,
         vedleggMangler: true,
     },
+    [ScenarioType.vedleggskontrollFeiler]: {
+        ...defaultScenarioData,
+        // Første kall og det automatiske forsøket feiler, slik at brukeren må prøve igjen.
+        gjenståendeFeilIVedleggskontroll: 2,
+    },
 };
 
 export const getScenarioMockData = (scenario: ScenarioType) => structuredClone(scenarioData[scenario]);
