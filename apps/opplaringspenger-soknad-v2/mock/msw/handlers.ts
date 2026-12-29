@@ -36,26 +36,26 @@ export const handlers = [
         return HttpResponse.json(store.get().arbeidsgivere);
     }),
     http.get('**/opplaringsinstitusjoner/aktive', () => HttpResponse.json(store.get().institusjoner)),
-    http.get('**/mellomlagring/:ytelse', () => HttpResponse.json(store.get().mellomlagring ?? {})),
-    http.post('**/mellomlagring/:ytelse', async ({ request }) => {
+    http.get('**/api/k9-brukerdialog/mellomlagring/:ytelse', () => HttpResponse.json(store.get().mellomlagring ?? {})),
+    http.post('**/api/k9-brukerdialog/mellomlagring/:ytelse', async ({ request }) => {
         store.update({ mellomlagring: (await request.json()) as Record<string, unknown> });
         return HttpResponse.json({});
     }),
-    http.put('**/mellomlagring/:ytelse', async ({ request }) => {
+    http.put('**/api/k9-brukerdialog/mellomlagring/:ytelse', async ({ request }) => {
         store.update({ mellomlagring: (await request.json()) as Record<string, unknown> });
         return HttpResponse.json({});
     }),
-    http.delete('**/mellomlagring/:ytelse', () => {
+    http.delete('**/api/k9-brukerdialog/mellomlagring/:ytelse', () => {
         store.update({ mellomlagring: undefined });
         return HttpResponse.json({});
     }),
     // Vedlegg lagres bare i minnet, så de regnes som at de finnes (også etter reload), med mindre scenarioet sier noe annet
-    http.post('**/vedlegg/eksisterer', async ({ request }) => {
+    http.post('**/api/k9-brukerdialog/vedlegg/eksisterer', async ({ request }) => {
         const { vedleggIder } = (await request.json()) as { vedleggIder: string[] };
         const finnes = !store.get().vedleggMangler;
         return HttpResponse.json(vedleggIder.map((vedleggId) => ({ vedleggId, finnes })));
     }),
-    http.post('**/vedlegg', async ({ request }) => {
+    http.post('**/api/k9-brukerdialog/vedlegg', async ({ request }) => {
         const file = (await request.formData()).get('vedlegg');
         if (!(file instanceof File)) {
             return HttpResponse.json({ title: 'Mangler vedlegg' }, { status: 400 });
@@ -70,7 +70,7 @@ export const handlers = [
             },
         });
     }),
-    http.get('**/vedlegg/:vedleggId', ({ request }) => {
+    http.get('**/api/k9-brukerdialog/vedlegg/:vedleggId', ({ request }) => {
         const file = vedlegg.get(getVedleggId(request.url) ?? '');
         if (!file) return HttpResponse.json({ title: 'Vedlegg ikke funnet' }, { status: 404 });
         return new HttpResponse(file.content, {
@@ -80,7 +80,7 @@ export const handlers = [
             },
         });
     }),
-    http.delete('**/vedlegg/:vedleggId', ({ request }) => {
+    http.delete('**/api/k9-brukerdialog/vedlegg/:vedleggId', ({ request }) => {
         vedlegg.delete(getVedleggId(request.url) ?? '');
         return HttpResponse.json({});
     }),

@@ -127,4 +127,11 @@ export const sider: GhPagesSide[] = [
         workspace: 'apps/pleiepenger-sykt-barn-v2',
         v2: true,
     },
+    {
+        path: 'v2-opplaringspenger-storybook',
+        type: 'storybook',
+        tittel: 'V2: opplæringspenger',
+        workspace: 'apps/opplaringspenger-soknad-v2',
+        v2: true,
+    },
 ];
