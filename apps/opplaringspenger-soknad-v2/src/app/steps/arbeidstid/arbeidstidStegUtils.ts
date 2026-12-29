@@ -1,8 +1,9 @@
 import {
     type ArbeidIPeriodeSøknadsdata,
-    ArbeidIPeriodeType,
     type ArbeidssituasjonSøknadsdata,
     type ArbeidstidSøknadsdata,
+    JobberIPeriodeSvar,
+    type Periode,
     type Søknadsdata,
 } from '@app/types/Soknadsdata';
 import { SøknadStepId } from '@app/types/SoknadStepId';
@@ -13,45 +14,37 @@ import {
     getWeekDateRange,
     getWeeksInDateRange,
     isDateWeekDay,
-    isISODate,
     type ISODate,
     ISODurationToDuration,
 } from '@sif/utils';
 
-import {
-    type ArbeidIPeriodeFormValues,
-    type ArbeidstidAktivitet,
-    type ArbeidstidAktivitetFormValue,
-    type ArbeidstidFormValues,
-    JobberIPeriodeSvar,
+import type {
+    ArbeidIPeriodeFormValues,
+    ArbeidstidAktivitet,
+    ArbeidstidAktivitetFormValue,
+    ArbeidstidFormValues,
 } from './types';
 
-export const getArbeidstidsdatoer = (søknadsdatoer: string[]): ISODate[] =>
-    søknadsdatoer.filter(isISODate).filter(isDateWeekDay);
+export const getArbeidstidsdatoer = (søknadsdatoer: ISODate[]): ISODate[] => søknadsdatoer.filter(isDateWeekDay);
 
 const toArbeidIPeriodeFormValues = (data?: ArbeidIPeriodeSøknadsdata): ArbeidIPeriodeFormValues | undefined => {
     if (!data) {
         return undefined;
     }
-    switch (data.type) {
-        case ArbeidIPeriodeType.ARBEIDER_IKKE:
-            return { jobberIPerioden: JobberIPeriodeSvar.heltFravær };
-        case ArbeidIPeriodeType.ARBEIDER_VANLIG:
-            return { jobberIPerioden: JobberIPeriodeSvar.somVanlig };
-        case ArbeidIPeriodeType.ARBEIDER_ULIKE_UKER_TIMER:
-            return {
-                jobberIPerioden: JobberIPeriodeSvar.redusert,
-                enkeltdager: Object.fromEntries(
-                    Object.entries(data.enkeltdager).map(([dato, duration]) => [dato, ISODurationToDuration(duration)]),
-                ),
-            };
+    if (data.jobberIPerioden !== JobberIPeriodeSvar.redusert) {
+        return { jobberIPerioden: data.jobberIPerioden };
     }
-    return undefined;
+    return {
+        jobberIPerioden: data.jobberIPerioden,
+        enkeltdager: Object.fromEntries(
+            Object.entries(data.enkeltdager).map(([dato, duration]) => [dato, ISODurationToDuration(duration)]),
+        ),
+    };
 };
 
 export const getArbeidstidAktiviteter = (
     arbeidssituasjon: ArbeidssituasjonSøknadsdata,
-    søknadsperiode?: { fraOgMed: string; tilOgMed: string },
+    søknadsperiode?: Periode,
 ): ArbeidstidAktivitet[] => {
     const aktiviteter: ArbeidstidAktivitet[] = [];
     Object.entries(arbeidssituasjon.arbeidsgivere ?? {}).forEach(([id, arbeidsgiver]) => {
@@ -99,11 +92,7 @@ export const getArbeidstidAktiviteter = (
 };
 
 /** Som v1: frilans og SN vises bare når de overlapper søknadsperioden, og bare for overlappet. */
-const getOverlapp = (
-    søknadsperiode: { fraOgMed: string; tilOgMed: string },
-    startdato: string,
-    sluttdato?: string,
-): ArbeidstidAktivitet['periode'] => {
+const getOverlapp = (søknadsperiode: Periode, startdato: ISODate, sluttdato?: ISODate): Periode | undefined => {
     if (startdato > søknadsperiode.tilOgMed || (sluttdato && sluttdato < søknadsperiode.fraOgMed)) {
         return undefined;
     }
@@ -113,7 +102,7 @@ const getOverlapp = (
     };
 };
 
-export const getAktivitetsdatoer = <T extends string>(aktivitet: ArbeidstidAktivitet, datoer: T[]): T[] => {
+export const getAktivitetsdatoer = (aktivitet: ArbeidstidAktivitet, datoer: ISODate[]): ISODate[] => {
     const { periode } = aktivitet;
     return periode ? datoer.filter((dato) => dato >= periode.fraOgMed && dato <= periode.tilOgMed) : datoer;
 };
@@ -127,8 +116,8 @@ export type Arbeidsuke = {
  * Samme visning som v1: ukene deles ved månedsskifte og viser mandag til fredag fram til uke- og
  * månedsslutt. Dager det ikke er søkt for, vises som deaktiverte. Uker uten søkte dager vises ikke.
  */
-export const getArbeidsuker = (periode: { fraOgMed: string; tilOgMed: string }, datoer: ISODate[]): Arbeidsuke[] =>
-    getMonthsInDateRange({ from: periode.fraOgMed as ISODate, to: periode.tilOgMed as ISODate })
+export const getArbeidsuker = (periode: Periode, datoer: ISODate[]): Arbeidsuke[] =>
+    getMonthsInDateRange({ from: periode.fraOgMed, to: periode.tilOgMed })
         .flatMap((måned) => getWeeksInDateRange(måned))
         .map((uke) => {
             const { from: mandag } = getWeekDateRange(uke.from, true);
@@ -151,27 +140,21 @@ const getLagretArbeidIPeriode = (data: ArbeidstidSøknadsdata | undefined, aktiv
     }
 };
 
-const toAktivitetFormValue = (
+/**
+ * Skjemaet lagrer ikke id på ansatt-radene. De slås derfor opp med indeksen i aktivitetene skjemaet
+ * ble laget for (context), slik at en kladd fortsatt treffer riktig arbeidsgiver.
+ */
+const getAktivitetFormValue = (
+    values: Partial<ArbeidstidFormValues>,
     aktivitet: ArbeidstidAktivitet,
-    data?: ArbeidstidSøknadsdata,
-): ArbeidstidAktivitetFormValue => ({
-    id: aktivitet.id,
-    navn: aktivitet.navn,
-    jobberNormaltTimer: aktivitet.normalarbeidstid,
-    arbeidIPeriode: toArbeidIPeriodeFormValues(getLagretArbeidIPeriode(data, aktivitet)),
-});
-
-const getAktivitetFormValue = (values: Partial<ArbeidstidFormValues>, aktivitet: ArbeidstidAktivitet) => {
+    aktiviteter: ArbeidstidAktivitet[],
+) => {
     switch (aktivitet.type) {
         case 'ANSATT': {
-            const lagretAktivitet = values.context?.aktiviteter.find(
-                (item) => item.type === 'ANSATT' && item.id === aktivitet.id,
-            );
-            if (values.context && !lagretAktivitet) {
-                return undefined;
-            }
-            const fieldPrefix = lagretAktivitet?.fieldPrefix ?? aktivitet.fieldPrefix;
-            return values.ansattArbeidstid?.[Number(fieldPrefix.slice('ansattArbeidstid.'.length))];
+            const index = (values.context?.aktiviteter ?? aktiviteter)
+                .filter(({ type }) => type === 'ANSATT')
+                .findIndex(({ id }) => id === aktivitet.id);
+            return index === -1 ? undefined : values.ansattArbeidstid?.[index];
         }
         case 'FRILANSER':
             return values.frilansArbeidstid;
@@ -182,7 +165,7 @@ const getAktivitetFormValue = (values: Partial<ArbeidstidFormValues>, aktivitet:
 
 const cleanupArbeidIPeriode = (
     values: ArbeidIPeriodeFormValues | undefined,
-    søknadsdatoer: string[],
+    datoer: ISODate[],
 ): ArbeidIPeriodeFormValues => {
     if (values?.jobberIPerioden !== JobberIPeriodeSvar.redusert) {
         return values?.jobberIPerioden ? { jobberIPerioden: values.jobberIPerioden } : {};
@@ -190,115 +173,94 @@ const cleanupArbeidIPeriode = (
     return {
         jobberIPerioden: values.jobberIPerioden,
         enkeltdager: Object.fromEntries(
-            søknadsdatoer.flatMap((dato) => (values.enkeltdager?.[dato] ? [[dato, values.enkeltdager[dato]]] : [])),
+            datoer.flatMap((dato) => (values.enkeltdager?.[dato] ? [[dato, values.enkeltdager[dato]]] : [])),
         ),
+    };
+};
+
+/** Lager skjemaverdier for aktivitetene. Arbeidstid utenfor aktivitetens datoer fjernes. */
+const toFormValues = (
+    aktiviteter: ArbeidstidAktivitet[],
+    søknadsdatoer: ISODate[],
+    context: ArbeidstidFormValues['context'],
+    getArbeidIPeriode: (aktivitet: ArbeidstidAktivitet) => ArbeidIPeriodeFormValues | undefined,
+): ArbeidstidFormValues => {
+    const toAktivitetFormValue = (aktivitet: ArbeidstidAktivitet): ArbeidstidAktivitetFormValue => ({
+        id: aktivitet.id,
+        navn: aktivitet.navn,
+        jobberNormaltTimer: aktivitet.normalarbeidstid,
+        arbeidIPeriode: cleanupArbeidIPeriode(
+            getArbeidIPeriode(aktivitet),
+            getAktivitetsdatoer(aktivitet, søknadsdatoer),
+        ),
+    });
+    const frilans = aktiviteter.find(({ type }) => type === 'FRILANSER');
+    const selvstendig = aktiviteter.find(({ type }) => type === 'SELVSTENDIG');
+    return {
+        context,
+        ansattArbeidstid: aktiviteter.filter(({ type }) => type === 'ANSATT').map(toAktivitetFormValue),
+        frilansArbeidstid: frilans && toAktivitetFormValue(frilans),
+        selvstendigArbeidstid: selvstendig && toAktivitetFormValue(selvstendig),
     };
 };
 
 export const cleanupArbeidstidFormValues = (
     values: Partial<ArbeidstidFormValues>,
     aktiviteter: ArbeidstidAktivitet[],
-    søknadsdatoer: string[],
-): ArbeidstidFormValues => {
-    const ansattArbeidstid = aktiviteter
-        .filter(({ type }) => type === 'ANSATT')
-        .map((aktivitet) => {
-            const value = getAktivitetFormValue(values, aktivitet);
-            return {
-                id: aktivitet.id,
-                navn: aktivitet.navn,
-                jobberNormaltTimer: aktivitet.normalarbeidstid,
-                arbeidIPeriode: cleanupArbeidIPeriode(
-                    value?.arbeidIPeriode,
-                    getAktivitetsdatoer(aktivitet, søknadsdatoer),
-                ),
-            };
-        });
-    const frilans = aktiviteter.find(({ type }) => type === 'FRILANSER');
-    const selvstendig = aktiviteter.find(({ type }) => type === 'SELVSTENDIG');
-    const cleanAktivitet = (aktivitet?: ArbeidstidAktivitet) =>
-        aktivitet
-            ? {
-                  id: aktivitet.id,
-                  jobberNormaltTimer: aktivitet.normalarbeidstid,
-                  arbeidIPeriode: cleanupArbeidIPeriode(
-                      getAktivitetFormValue(values, aktivitet)?.arbeidIPeriode,
-                      getAktivitetsdatoer(aktivitet, søknadsdatoer),
-                  ),
-              }
-            : undefined;
-    return {
-        context: values.context,
-        ansattArbeidstid,
-        frilansArbeidstid: cleanAktivitet(frilans),
-        selvstendigArbeidstid: cleanAktivitet(selvstendig),
-    };
-};
+    søknadsdatoer: ISODate[],
+): ArbeidstidFormValues =>
+    toFormValues(
+        aktiviteter,
+        søknadsdatoer,
+        values.context,
+        (aktivitet) => getAktivitetFormValue(values, aktivitet, aktiviteter)?.arbeidIPeriode,
+    );
 
 export const toArbeidstidFormValues = (
     data: ArbeidstidSøknadsdata | undefined,
     aktiviteter: ArbeidstidAktivitet[],
-    søknadsdatoer: string[],
+    søknadsdatoer: ISODate[],
 ): ArbeidstidFormValues =>
-    cleanupArbeidstidFormValues(
-        {
-            context: { aktiviteter, søknadsdatoer },
-            ansattArbeidstid: aktiviteter
-                .filter(({ type }) => type === 'ANSATT')
-                .map((aktivitet) => toAktivitetFormValue(aktivitet, data)),
-            frilansArbeidstid: toAktivitet(
-                aktiviteter.find(({ type }) => type === 'FRILANSER'),
-                data,
-            ),
-            selvstendigArbeidstid: toAktivitet(
-                aktiviteter.find(({ type }) => type === 'SELVSTENDIG'),
-                data,
-            ),
-        },
-        aktiviteter,
-        søknadsdatoer,
+    toFormValues(aktiviteter, søknadsdatoer, { aktiviteter, søknadsdatoer }, (aktivitet) =>
+        toArbeidIPeriodeFormValues(getLagretArbeidIPeriode(data, aktivitet)),
     );
-
-const toAktivitet = (
-    aktivitet: ArbeidstidAktivitet | undefined,
-    data?: ArbeidstidSøknadsdata,
-): ArbeidstidAktivitetFormValue | undefined => (aktivitet ? toAktivitetFormValue(aktivitet, data) : undefined);
 
 const toArbeidIPeriodeSøknadsdata = (
     values: ArbeidIPeriodeFormValues | undefined,
 ): ArbeidIPeriodeSøknadsdata | undefined => {
-    if (values?.jobberIPerioden === JobberIPeriodeSvar.heltFravær) {
-        return { type: ArbeidIPeriodeType.ARBEIDER_IKKE, arbeiderIPerioden: false };
-    }
-    if (values?.jobberIPerioden === JobberIPeriodeSvar.somVanlig) {
-        return {
-            type: ArbeidIPeriodeType.ARBEIDER_VANLIG,
-            arbeiderIPerioden: true,
-            arbeiderRedusert: false,
-        };
-    }
-    if (values?.jobberIPerioden === JobberIPeriodeSvar.redusert && values.enkeltdager) {
-        return {
-            type: ArbeidIPeriodeType.ARBEIDER_ULIKE_UKER_TIMER,
-            arbeiderIPerioden: true,
-            arbeiderRedusert: true,
-            enkeltdager: Object.fromEntries(
-                Object.entries(values.enkeltdager).map(([dato, duration]) => [dato, durationToISODuration(duration)]),
-            ),
-        };
+    switch (values?.jobberIPerioden) {
+        case JobberIPeriodeSvar.heltFravær:
+        case JobberIPeriodeSvar.somVanlig:
+            return { jobberIPerioden: values.jobberIPerioden };
+        case JobberIPeriodeSvar.redusert:
+            return values.enkeltdager
+                ? {
+                      jobberIPerioden: values.jobberIPerioden,
+                      enkeltdager: Object.fromEntries(
+                          Object.entries(values.enkeltdager).map(([dato, duration]) => [
+                              dato,
+                              durationToISODuration(duration),
+                          ]),
+                      ),
+                  }
+                : undefined;
+        case undefined:
+            return undefined;
     }
 };
 
 export const toArbeidstidSøknadsdata = (
     rawValues: ArbeidstidFormValues,
     aktiviteter: ArbeidstidAktivitet[],
-    søknadsdatoer: string[],
+    søknadsdatoer: ISODate[],
 ): ArbeidstidSøknadsdata | undefined => {
     const values = cleanupArbeidstidFormValues(rawValues, aktiviteter, søknadsdatoer);
     const data: ArbeidstidSøknadsdata = {};
 
     for (const aktivitet of aktiviteter) {
-        const arbeidIPeriode = toArbeidIPeriodeSøknadsdata(getAktivitetFormValue(values, aktivitet)?.arbeidIPeriode);
+        const arbeidIPeriode = toArbeidIPeriodeSøknadsdata(
+            getAktivitetFormValue(values, aktivitet, aktiviteter)?.arbeidIPeriode,
+        );
         if (!arbeidIPeriode) {
             return undefined;
         }

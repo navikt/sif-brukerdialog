@@ -7,8 +7,9 @@ import { getArbeidstidsdatoer } from '../steps/arbeidstid/arbeidstidStegUtils';
 import type { SøknadApiData } from '../types/SoknadApiData';
 import {
     type ArbeidIPeriodeSøknadsdata,
-    ArbeidIPeriodeType,
+    JobberIPeriodeSvar,
     type OmBarnetSøknadsdata,
+    type Periode,
     type SelvstendigVirksomhet,
     type Søknadsdata,
 } from '../types/Soknadsdata';
@@ -20,116 +21,82 @@ interface Params {
     språk: string;
 }
 
-const toArbeidIPeriode = (
-    data: ArbeidIPeriodeSøknadsdata,
-    søknadsdatoer: ISODate[],
-    jobberNormaltTimer: number,
-): opplaeringspenger.ArbeidIPeriode | undefined => {
-    const enkeltdagerFravær = søknadsdatoer.map((dato) => ({
-        dato,
-        tid:
-            data.type === ArbeidIPeriodeType.ARBEIDER_IKKE
-                ? decimalDurationToISODuration(jobberNormaltTimer / 5)
-                : data.type === ArbeidIPeriodeType.ARBEIDER_VANLIG
-                  ? 'PT0H0M'
-                  : (data.enkeltdager[dato] ?? 'PT0H0M'),
-    }));
-    if (enkeltdagerFravær.some(({ dato }) => !isISODate(dato))) {
-        return undefined;
-    }
+const harUgyldigPeriode = ({ fraOgMed, tilOgMed }: Periode): boolean => !isISODate(fraOgMed) || !isISODate(tilOgMed);
 
-    return {
-        jobberIPerioden:
-            data.type === ArbeidIPeriodeType.ARBEIDER_IKKE
-                ? 'HELT_FRAVÆR'
-                : data.type === ArbeidIPeriodeType.ARBEIDER_VANLIG
-                  ? 'SOM_VANLIG'
-                  : 'REDUSERT',
-        enkeltdager: [],
-        enkeltdagerFravær,
-    };
+const getFravær = (data: ArbeidIPeriodeSøknadsdata, dato: ISODate, jobberNormaltTimer: number): string => {
+    switch (data.jobberIPerioden) {
+        case JobberIPeriodeSvar.heltFravær:
+            return decimalDurationToISODuration(jobberNormaltTimer / 5);
+        case JobberIPeriodeSvar.somVanlig:
+            return 'PT0H0M';
+        case JobberIPeriodeSvar.redusert:
+            return data.enkeltdager[dato] ?? 'PT0H0M';
+    }
 };
 
-const toVirksomhet = (virksomhet: SelvstendigVirksomhet): opplaeringspenger.VirksomhetWritable | undefined => {
-    if (!isISODate(virksomhet.fraOgMed) || (virksomhet.tilOgMed && !isISODate(virksomhet.tilOgMed))) {
-        return undefined;
-    }
+const toVirksomhet = (virksomhet: SelvstendigVirksomhet): opplaeringspenger.VirksomhetWritable => ({
+    navnPåVirksomheten: virksomhet.navnPåVirksomheten,
+    fraOgMed: virksomhet.fraOgMed,
+    tilOgMed: virksomhet.tilOgMed,
+    registrertINorge: virksomhet.registrertINorge,
+    registrertIUtlandet: virksomhet.registrertIUtlandet,
+    organisasjonsnummer: virksomhet.organisasjonsnummer,
+    næringstype: virksomhet.næringstype,
+    harFlereAktiveVirksomheter: virksomhet.harFlereAktiveVirksomheter,
+    erNyoppstartet: virksomhet.erNyoppstartet,
+    fiskerErPåBladB: virksomhet.næringstype === 'FISKE' ? virksomhet.fiskerErPåBladB === true : undefined,
+    næringsinntekt: virksomhet.erNyoppstartet ? virksomhet.næringsinntekt : undefined,
+    yrkesaktivSisteTreFerdigliknedeÅrene:
+        virksomhet.erNyoppstartet &&
+        virksomhet.harBlittYrkesaktivILøpetAvDeTreSisteFerdigliknedeÅrene &&
+        isISODate(virksomhet.blittYrkesaktivDato)
+            ? { oppstartsdato: virksomhet.blittYrkesaktivDato }
+            : undefined,
+    varigEndring:
+        !virksomhet.erNyoppstartet &&
+        virksomhet.hattVarigEndringAvNæringsinntektSiste4Kalenderår &&
+        isISODate(virksomhet.varigEndringINæringsinntekt_dato) &&
+        virksomhet.varigEndringINæringsinntekt_inntektEtterEndring !== undefined &&
+        virksomhet.varigEndringINæringsinntekt_forklaring
+            ? {
+                  dato: virksomhet.varigEndringINæringsinntekt_dato,
+                  inntektEtterEndring: virksomhet.varigEndringINæringsinntekt_inntektEtterEndring,
+                  forklaring: virksomhet.varigEndringINæringsinntekt_forklaring,
+              }
+            : undefined,
+    regnskapsfører:
+        virksomhet.harRegnskapsfører && virksomhet.regnskapsfører_navn && virksomhet.regnskapsfører_telefon
+            ? {
+                  navn: virksomhet.regnskapsfører_navn,
+                  telefon: virksomhet.regnskapsfører_telefon,
+              }
+            : undefined,
+});
 
-    return {
-        navnPåVirksomheten: virksomhet.navnPåVirksomheten,
-        fraOgMed: virksomhet.fraOgMed,
-        tilOgMed: virksomhet.tilOgMed as ISODate | undefined,
-        registrertINorge: virksomhet.registrertINorge,
-        registrertIUtlandet: virksomhet.registrertIUtlandet,
-        organisasjonsnummer: virksomhet.organisasjonsnummer,
-        næringstype: virksomhet.næringstype,
-        harFlereAktiveVirksomheter: virksomhet.harFlereAktiveVirksomheter,
-        erNyoppstartet: virksomhet.erNyoppstartet,
-        fiskerErPåBladB: virksomhet.næringstype === 'FISKE' ? virksomhet.fiskerErPåBladB === true : undefined,
-        næringsinntekt: virksomhet.erNyoppstartet ? virksomhet.næringsinntekt : undefined,
-        yrkesaktivSisteTreFerdigliknedeÅrene:
-            virksomhet.erNyoppstartet &&
-            virksomhet.harBlittYrkesaktivILøpetAvDeTreSisteFerdigliknedeÅrene &&
-            virksomhet.blittYrkesaktivDato &&
-            isISODate(virksomhet.blittYrkesaktivDato)
-                ? { oppstartsdato: virksomhet.blittYrkesaktivDato }
-                : undefined,
-        varigEndring:
-            !virksomhet.erNyoppstartet &&
-            virksomhet.hattVarigEndringAvNæringsinntektSiste4Kalenderår &&
-            virksomhet.varigEndringINæringsinntekt_dato &&
-            isISODate(virksomhet.varigEndringINæringsinntekt_dato) &&
-            virksomhet.varigEndringINæringsinntekt_inntektEtterEndring !== undefined &&
-            virksomhet.varigEndringINæringsinntekt_forklaring
-                ? {
-                      dato: virksomhet.varigEndringINæringsinntekt_dato,
-                      inntektEtterEndring: virksomhet.varigEndringINæringsinntekt_inntektEtterEndring,
-                      forklaring: virksomhet.varigEndringINæringsinntekt_forklaring,
-                  }
-                : undefined,
-        regnskapsfører:
-            virksomhet.harRegnskapsfører && virksomhet.regnskapsfører_navn && virksomhet.regnskapsfører_telefon
-                ? {
-                      navn: virksomhet.regnskapsfører_navn,
-                      telefon: virksomhet.regnskapsfører_telefon,
-                  }
-                : undefined,
-    };
-};
-
+/** Mangler arbeidstid (ikke ansatt i perioden), sendes helt fravær med 0 timer, som i v1. */
 const toArbeidsforhold = (
     arbeidIPeriode: ArbeidIPeriodeSøknadsdata | undefined,
     jobberNormaltTimer: number,
     søknadsdatoer: ISODate[],
-): opplaeringspenger.ArbeidsforholdOlp | undefined => {
-    if (!arbeidIPeriode) {
-        return {
-            jobberNormaltTimer,
-            arbeidIPeriode: {
-                jobberIPerioden: 'HELT_FRAVÆR',
-                enkeltdager: [],
-                enkeltdagerFravær: søknadsdatoer.map((dato) => ({ dato, tid: 'PT0H0M' })),
-            },
-        };
-    }
-    const mapped = toArbeidIPeriode(arbeidIPeriode, søknadsdatoer, jobberNormaltTimer);
-    return mapped ? { arbeidIPeriode: mapped, jobberNormaltTimer } : undefined;
-};
+): opplaeringspenger.ArbeidsforholdOlp => ({
+    jobberNormaltTimer,
+    arbeidIPeriode: {
+        jobberIPerioden: arbeidIPeriode?.jobberIPerioden ?? JobberIPeriodeSvar.heltFravær,
+        enkeltdager: [],
+        enkeltdagerFravær: søknadsdatoer.map((dato) => ({
+            dato,
+            tid: arbeidIPeriode ? getFravær(arbeidIPeriode, dato, jobberNormaltTimer) : 'PT0H0M',
+        })),
+    },
+});
 
-const toBarn = (barn: OmBarnetSøknadsdata): opplaeringspenger.BarnDetaljer | undefined => {
+const toBarn = (barn: OmBarnetSøknadsdata): opplaeringspenger.BarnDetaljer => {
     if (barn.type === 'registrerteBarn') {
-        if (!isISODate(barn.registrertBarn.fødselsdato)) {
-            return undefined;
-        }
         return {
             aktørId: barn.registrertBarn.aktørId,
             navn: formatName(barn.registrertBarn),
             fødselsdato: barn.registrertBarn.fødselsdato,
         };
-    }
-
-    if (!isISODate(barn.barnetsFødselsdato)) {
-        return undefined;
     }
     const base = {
         navn: barn.barnetsNavn,
@@ -176,162 +143,110 @@ export const søknadsdataToSøknadDTO = ({
     ) {
         return undefined;
     }
-    if (!isISODate(kursData.søknadsperiode.fraOgMed) || !isISODate(kursData.søknadsperiode.tilOgMed)) {
-        return undefined;
-    }
+
+    const barnetsFødselsdato =
+        barnData.type === 'registrerteBarn' ? barnData.registrertBarn.fødselsdato : barnData.barnetsFødselsdato;
+    const ferie = kursData.ferieuttakIPerioden;
+    const utenlandsopphold = kursData.utenlandsoppholdIPerioden;
     if (
+        !isISODate(barnetsFødselsdato) ||
+        harUgyldigPeriode(kursData.søknadsperiode) ||
         kursData.søknadsdatoer.some((dato) => !isISODate(dato)) ||
-        kursData.kursperioder.some(({ fraOgMed, tilOgMed }) => !isISODate(fraOgMed) || !isISODate(tilOgMed)) ||
+        kursData.kursperioder.some(harUgyldigPeriode) ||
         kursData.kursdager.some(({ dato }) => !isISODate(dato)) ||
         (kursData.reisedager.reiserUtenforKursdager &&
-            kursData.reisedager.reisedager.some(({ dato }) => !isISODate(dato)))
+            kursData.reisedager.reisedager.some(({ dato }) => !isISODate(dato))) ||
+        (ferie?.skalTaUtFerieIPerioden && ferie.ferieuttak.some(harUgyldigPeriode)) ||
+        (utenlandsopphold?.skalOppholdeSegIUtlandetIPerioden &&
+            utenlandsopphold.utenlandsopphold.some(harUgyldigPeriode))
     ) {
-        return undefined;
-    }
-
-    const barn = toBarn(barnData);
-    if (!barn) {
         return undefined;
     }
 
     const arbeidstidsdatoer = getArbeidstidsdatoer(kursData.søknadsdatoer);
-    const arbeidsgivere: opplaeringspenger.ArbeidsgiverOlpWritable[] = [];
-    for (const [id, forhold] of Object.entries(arbeidData.arbeidsgivere ?? {})) {
-        const arbeidsforhold = toArbeidsforhold(
-            forhold.erAnsattISøknadsperiode ? arbeidstidData?.arbeidsgivere?.[id]?.arbeidIPeriode : undefined,
-            forhold.jobberNormaltTimer,
-            arbeidstidsdatoer,
-        );
-        if (!arbeidsforhold) {
-            return undefined;
-        }
-        arbeidsgivere.push({
+    const arbeidsgivere = Object.entries(arbeidData.arbeidsgivere ?? {}).map(
+        ([id, forhold]): opplaeringspenger.ArbeidsgiverOlpWritable => ({
             navn: forhold.arbeidsgiver.navn,
             organisasjonsnummer: forhold.arbeidsgiver.organisasjonsnummer,
             erAnsatt: forhold.erAnsattISøknadsperiode,
-            arbeidsforhold,
-        });
-    }
+            arbeidsforhold: toArbeidsforhold(
+                forhold.erAnsattISøknadsperiode ? arbeidstidData?.arbeidsgivere?.[id]?.arbeidIPeriode : undefined,
+                forhold.jobberNormaltTimer,
+                arbeidstidsdatoer,
+            ),
+        }),
+    );
 
-    let frilans: opplaeringspenger.FrilansOlp | undefined;
     const frilansData = arbeidData.frilans;
     // Som v1: frilans som har sluttet, sendes bare når arbeidstid er oppgitt.
-    if (
+    const frilans: opplaeringspenger.FrilansOlp | undefined =
         frilansData.type === 'pågående' ||
         (frilansData.type === 'sluttetISøknadsperiode' && arbeidstidData?.frilans !== undefined)
+            ? {
+                  harHattInntektSomFrilanser: true,
+                  jobberFortsattSomFrilans: frilansData.type === 'pågående',
+                  startdato: frilansData.startdato,
+                  sluttdato: frilansData.type === 'sluttetISøknadsperiode' ? frilansData.sluttdato : undefined,
+                  arbeidsforhold: toArbeidsforhold(
+                      arbeidstidData?.frilans,
+                      frilansData.jobberNormaltTimer,
+                      arbeidstidsdatoer,
+                  ),
+              }
+            : undefined;
+
+    const selvstendig = arbeidData.selvstendig;
+    if (
+        (frilans && (!isISODate(frilans.startdato) || (frilans.sluttdato && !isISODate(frilans.sluttdato)))) ||
+        (selvstendig.type === 'erSN' &&
+            (!isISODate(selvstendig.virksomhet.fraOgMed) ||
+                (selvstendig.virksomhet.tilOgMed && !isISODate(selvstendig.virksomhet.tilOgMed))))
     ) {
-        if (!isISODate(frilansData.startdato)) {
-            return undefined;
-        }
-        if ('sluttdato' in frilansData && frilansData.sluttdato && !isISODate(frilansData.sluttdato)) {
-            return undefined;
-        }
-        const arbeidsforhold = toArbeidsforhold(
-            arbeidstidData?.frilans,
-            frilansData.jobberNormaltTimer,
-            arbeidstidsdatoer,
-        );
-        if (!arbeidsforhold) {
-            return undefined;
-        }
-        frilans = {
-            harHattInntektSomFrilanser: true,
-            jobberFortsattSomFrilans: frilansData.jobberFortsattSomFrilans,
-            startdato: frilansData.startdato,
-            sluttdato: 'sluttdato' in frilansData ? (frilansData.sluttdato as ISODate) : undefined,
-            arbeidsforhold,
-        };
+        return undefined;
     }
 
-    let selvstendigNæringsdrivende: opplaeringspenger.SelvstendigNæringsdrivendeOlpWritable | undefined;
-    if (arbeidData.selvstendig.type === 'erSN') {
-        const virksomhet = toVirksomhet(arbeidData.selvstendig.virksomhet);
-        const arbeidsforhold = toArbeidsforhold(
-            arbeidstidData?.selvstendig,
-            arbeidData.selvstendig.jobberNormaltTimer,
-            arbeidstidsdatoer,
-        );
-        if (!virksomhet || !arbeidsforhold) {
-            return undefined;
-        }
-        selvstendigNæringsdrivende = { virksomhet, arbeidsforhold };
-    }
-
-    const kursperioder = kursData.kursperioder.map(({ fraOgMed, tilOgMed }) => `${fraOgMed}/${tilOgMed}`);
-    const utenlandsoppholdSiste12Mnd = medlemskapData.utenlandsoppholdSiste12Mnd.map(toBosted);
-    const utenlandsoppholdNeste12Mnd = medlemskapData.utenlandsoppholdNeste12Mnd.map(toBosted);
+    const selvstendigNæringsdrivende: opplaeringspenger.SelvstendigNæringsdrivendeOlpWritable | undefined =
+        selvstendig.type === 'erSN'
+            ? {
+                  virksomhet: toVirksomhet(selvstendig.virksomhet),
+                  arbeidsforhold: toArbeidsforhold(
+                      arbeidstidData?.selvstendig,
+                      selvstendig.jobberNormaltTimer,
+                      arbeidstidsdatoer,
+                  ),
+              }
+            : undefined;
 
     const opptjeningIUtlandet: opplaeringspenger.OpptjeningIUtlandet[] =
         arbeidData.opptjeningUtland.type === 'harOpptjeningUtland'
-            ? arbeidData.opptjeningUtland.opptjeningUtland.map((item) => ({
-                  navn: item.navn,
-                  opptjeningType: item.opptjeningType,
-                  fraOgMed: item.fraOgMed as ISODate,
-                  tilOgMed: item.tilOgMed as ISODate,
-                  land: {
-                      landkode: item.land.landkode,
-                      landnavn: item.land.landnavn,
-                  },
-              }))
+            ? arbeidData.opptjeningUtland.opptjeningUtland.map(
+                  ({ navn, opptjeningType, fraOgMed, tilOgMed, land }) => ({
+                      navn,
+                      opptjeningType,
+                      fraOgMed,
+                      tilOgMed,
+                      land,
+                  }),
+              )
             : [];
-    if (opptjeningIUtlandet.some(({ fraOgMed, tilOgMed }) => !isISODate(fraOgMed) || !isISODate(tilOgMed))) {
-        return undefined;
-    }
 
     const utenlandskNæring: opplaeringspenger.UtenlandskNæring[] =
         arbeidData.utenlandskNæring.type === 'harUtenlandskNæring'
-            ? arbeidData.utenlandskNæring.utenlandskNæring.map((item) => ({
-                  navnPåVirksomheten: item.navnPåVirksomheten,
-                  næringstype: item.næringstype,
-                  land: item.land,
-                  organisasjonsnummer: item.organisasjonsnummer,
-                  fraOgMed: item.fraOgMed as ISODate,
-                  tilOgMed: item.tilOgMed as ISODate | undefined,
-              }))
+            ? arbeidData.utenlandskNæring.utenlandskNæring.map(
+                  ({ navnPåVirksomheten, næringstype, land, organisasjonsnummer, fraOgMed, tilOgMed }) => ({
+                      navnPåVirksomheten,
+                      næringstype,
+                      land,
+                      organisasjonsnummer,
+                      fraOgMed,
+                      tilOgMed,
+                  }),
+              )
             : [];
-    if (utenlandskNæring.some(({ fraOgMed, tilOgMed }) => !isISODate(fraOgMed) || (tilOgMed && !isISODate(tilOgMed)))) {
-        return undefined;
-    }
 
-    const ferieuttakIPerioden =
-        kursData.ferieuttakIPerioden === undefined
-            ? undefined
-            : kursData.ferieuttakIPerioden.skalTaUtFerieIPerioden
-              ? {
-                    skalTaUtFerieIPerioden: true as const,
-                    ferieuttak: kursData.ferieuttakIPerioden.ferieuttak.map(({ fraOgMed, tilOgMed }) => ({
-                        fraOgMed: fraOgMed as ISODate,
-                        tilOgMed: tilOgMed as ISODate,
-                    })),
-                }
-              : { skalTaUtFerieIPerioden: false, ferieuttak: [] };
     if (
-        ferieuttakIPerioden?.ferieuttak.some(({ fraOgMed, tilOgMed }) => !isISODate(fraOgMed) || !isISODate(tilOgMed))
-    ) {
-        return undefined;
-    }
-
-    const utenlandsoppholdIPerioden =
-        kursData.utenlandsoppholdIPerioden === undefined
-            ? undefined
-            : kursData.utenlandsoppholdIPerioden.skalOppholdeSegIUtlandetIPerioden
-              ? {
-                    skalOppholdeSegIUtlandetIPerioden: true as const,
-                    opphold: kursData.utenlandsoppholdIPerioden.utenlandsopphold.map(
-                        ({ fraOgMed, tilOgMed, landkode, landnavn }) => ({
-                            fraOgMed: fraOgMed as ISODate,
-                            tilOgMed: tilOgMed as ISODate,
-                            landkode,
-                            landnavn,
-                            isValid: true,
-                        }),
-                    ),
-                }
-              : { skalOppholdeSegIUtlandetIPerioden: false, opphold: [] };
-    if (
-        utenlandsoppholdIPerioden?.opphold.some(
-            ({ fraOgMed, tilOgMed }) => !isISODate(fraOgMed) || !isISODate(tilOgMed),
-        )
+        opptjeningIUtlandet.some(harUgyldigPeriode) ||
+        utenlandskNæring.some(({ fraOgMed, tilOgMed }) => !isISODate(fraOgMed) || (tilOgMed && !isISODate(tilOgMed)))
     ) {
         return undefined;
     }
@@ -342,24 +257,25 @@ export const søknadsdataToSøknadDTO = ({
         harForståttRettigheterOgPlikter: søknadsdata.harForståttRettigheterOgPlikter === true,
         fraOgMed: kursData.søknadsperiode.fraOgMed,
         tilOgMed: kursData.søknadsperiode.tilOgMed,
-        barn,
+        barn: toBarn(barnData),
         kurs: {
             enkeltdagEllerPeriode: kursData.enkeltdagEllerPeriode,
             kursholder: {
                 navn: kursData.kursholder,
                 uuid: kursData.institusjonUuid,
             },
-            kursperioder: kursData.enkeltdagEllerPeriode === 'PERIODE' ? kursperioder : [],
-            kursdager:
-                kursData.enkeltdagEllerPeriode === 'ENKELTDAG'
-                    ? kursData.kursdager.map(({ dato }) => ({ dato: dato as ISODate }))
+            kursperioder:
+                kursData.enkeltdagEllerPeriode === 'PERIODE'
+                    ? kursData.kursperioder.map(({ fraOgMed, tilOgMed }) => `${fraOgMed}/${tilOgMed}`)
                     : [],
+            kursdager:
+                kursData.enkeltdagEllerPeriode === 'ENKELTDAG' ? kursData.kursdager.map(({ dato }) => ({ dato })) : [],
             reise:
                 kursData.enkeltdagEllerPeriode === 'PERIODE'
                     ? kursData.reisedager.reiserUtenforKursdager
                         ? {
                               reiserUtenforKursdager: true,
-                              reisedager: kursData.reisedager.reisedager.map(({ dato }) => dato as ISODate),
+                              reisedager: kursData.reisedager.reisedager.map(({ dato }) => dato),
                               reisedagerBeskrivelse: kursData.reisedager.reisedagerBeskrivelse,
                           }
                         : { reiserUtenforKursdager: false }
@@ -368,17 +284,12 @@ export const søknadsdataToSøknadDTO = ({
         arbeidsgivere,
         frilans,
         selvstendigNæringsdrivende,
-        harVærtEllerErVernepliktig:
-            arbeidData.vernepliktig?.type === 'harVærtEllerErVernepliktigYes'
-                ? true
-                : arbeidData.vernepliktig?.type === 'harVærtEllerErVernepliktigNo'
-                  ? false
-                  : undefined,
+        harVærtEllerErVernepliktig: arbeidData.harVærtEllerErVernepliktig,
         medlemskap: {
             harBoddIUtlandetSiste12Mnd: medlemskapData.harBoddIUtlandetSiste12Mnd,
             skalBoIUtlandetNeste12Mnd: medlemskapData.skalBoIUtlandetNeste12Mnd,
-            utenlandsoppholdSiste12Mnd,
-            utenlandsoppholdNeste12Mnd,
+            utenlandsoppholdSiste12Mnd: medlemskapData.utenlandsoppholdSiste12Mnd.map(toBosted),
+            utenlandsoppholdNeste12Mnd: medlemskapData.utenlandsoppholdNeste12Mnd.map(toBosted),
         },
         opptjeningIUtlandet,
         utenlandskNæring,
@@ -386,12 +297,29 @@ export const søknadsdataToSøknadDTO = ({
         ettersendingAvVedlegg: {
             isValid: true,
             skalEttersendeVedlegg: dokumentasjonData.skalEttersendeVedlegg,
+            // Som v1: sortert synkende, slik at ANNET kommer sist.
             vedleggSomSkalEttersendes: dokumentasjonData.skalEttersendeVedlegg
                 ? [...(dokumentasjonData.vedleggSomSkalEttersendes ?? [])].sort().reverse()
                 : undefined,
         },
-        ferieuttakIPerioden,
-        utenlandsoppholdIPerioden,
+        ferieuttakIPerioden: ferie && {
+            skalTaUtFerieIPerioden: ferie.skalTaUtFerieIPerioden,
+            ferieuttak: ferie.skalTaUtFerieIPerioden
+                ? ferie.ferieuttak.map(({ fraOgMed, tilOgMed }) => ({ fraOgMed, tilOgMed }))
+                : [],
+        },
+        utenlandsoppholdIPerioden: utenlandsopphold && {
+            skalOppholdeSegIUtlandetIPerioden: utenlandsopphold.skalOppholdeSegIUtlandetIPerioden,
+            opphold: utenlandsopphold.skalOppholdeSegIUtlandetIPerioden
+                ? utenlandsopphold.utenlandsopphold.map(({ fraOgMed, tilOgMed, landkode, landnavn }) => ({
+                      fraOgMed,
+                      tilOgMed,
+                      landkode,
+                      landnavn,
+                      isValid: true,
+                  }))
+                : [],
+        },
         dataBruktTilUtledningAnnetData: '',
     };
 };

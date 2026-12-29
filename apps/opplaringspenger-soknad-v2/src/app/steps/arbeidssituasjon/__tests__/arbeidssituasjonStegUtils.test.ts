@@ -13,14 +13,14 @@ import {
 } from '../arbeidssituasjonStegUtils';
 import type { ArbeidssituasjonFormValues } from '../types';
 
-const periode = { fraOgMed: '2026-10-01', tilOgMed: '2026-10-31' };
+const periode = { fraOgMed: '2026-10-01' as ISODate, tilOgMed: '2026-10-31' as ISODate };
 
 describe('arbeidssituasjon mapping', () => {
     it('fjerner betingede relasjoner når svarene endres til nei', () => {
         const values: ArbeidssituasjonFormValues = {
             frilans: {
                 harHattInntektSomFrilanser: YesOrNo.NO,
-                startdato: '2026-01-01',
+                startdato: '2026-01-01' as ISODate,
                 jobberFortsattSomFrilans: YesOrNo.YES,
                 jobberNormaltTimer: '37,5',
             },
@@ -151,9 +151,9 @@ describe('arbeidssituasjon mapping', () => {
             {
                 frilans: {
                     harHattInntektSomFrilanser: YesOrNo.YES,
-                    startdato: '2026-01-01',
+                    startdato: '2026-01-01' as ISODate,
                     jobberFortsattSomFrilans: YesOrNo.NO,
-                    sluttdato: '2026-09-01',
+                    sluttdato: '2026-09-01' as ISODate,
                     jobberNormaltTimer: '37,5',
                 },
                 frilansoppdrag: [
@@ -172,10 +172,8 @@ describe('arbeidssituasjon mapping', () => {
 
         expect(result?.frilans).toEqual({
             type: 'sluttetFørSøknadsperiode',
-            erFrilanser: true,
-            startdato: '2026-01-01',
-            jobberFortsattSomFrilans: false,
-            sluttdato: '2026-09-01',
+            startdato: '2026-01-01' as ISODate,
+            sluttdato: '2026-09-01' as ISODate,
         });
     });
 
@@ -185,7 +183,7 @@ describe('arbeidssituasjon mapping', () => {
             {
                 frilans: {
                     harHattInntektSomFrilanser: YesOrNo.YES,
-                    startdato: '2026-01-01',
+                    startdato: '2026-01-01' as ISODate,
                     jobberFortsattSomFrilans: YesOrNo.YES,
                     jobberNormaltTimer: '10',
                 },
@@ -218,7 +216,6 @@ describe('arbeidssituasjon mapping', () => {
         const values = toArbeidssituasjonFormValues({
             arbeidsgivere: {
                 arbeidsgiver: {
-                    type: 'pågående',
                     erAnsattISøknadsperiode: true,
                     jobberNormaltTimer: 7.5,
                     arbeidsgiver: {
@@ -230,12 +227,10 @@ describe('arbeidssituasjon mapping', () => {
             },
             frilans: {
                 type: 'pågående',
-                erFrilanser: true,
-                startdato: '2026-01-01',
-                jobberFortsattSomFrilans: true,
+                startdato: '2026-01-01' as ISODate,
                 jobberNormaltTimer: 7.5,
             },
-            selvstendig: { type: 'erIkkeSN', erSelvstendigNæringsdrivende: false },
+            selvstendig: { type: 'erIkkeSN' },
             opptjeningUtland: { type: 'harIkkeOpptjeningUtland' },
             utenlandskNæring: {
                 type: 'harUtenlandskNæring',
@@ -243,9 +238,9 @@ describe('arbeidssituasjon mapping', () => {
                     {
                         id: 'næring',
                         navnPåVirksomheten: 'Næringen',
-                        næringstype: 'ANNEN',
+                        næringstype: UtenlandskNæringstype.ANNEN,
                         land: { landkode: 'SWE', landnavn: 'Sverige' },
-                        fraOgMed: '2025-01-01',
+                        fraOgMed: '2025-01-01' as ISODate,
                     },
                 ],
             },

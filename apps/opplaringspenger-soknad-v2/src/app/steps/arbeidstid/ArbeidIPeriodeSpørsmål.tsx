@@ -1,4 +1,5 @@
 import { type AppIntlShape, AppText, useAppIntl } from '@app/i18n';
+import { JobberIPeriodeSvar, type Periode } from '@app/types/Soknadsdata';
 import { Heading, VStack } from '@navikt/ds-react';
 import { SifInputGroup, useSifValidate } from '@sif/rhf';
 import { FormLayout, SifInfoCard } from '@sif/soknad-ui/components';
@@ -10,7 +11,7 @@ import { Controller, useFormContext, useWatch } from 'react-hook-form';
 import { ArbeidIPeriodeUke } from './ArbeidIPeriodeUke';
 import { RadioGroup } from './arbeidstidFormComponents';
 import { getArbeidsuker } from './arbeidstidStegUtils';
-import { type ArbeidstidAktivitet, type ArbeidstidFormValues, JobberIPeriodeSvar } from './types';
+import type { ArbeidstidAktivitet, ArbeidstidFormValues } from './types';
 
 const getHvor = (aktivitet: ArbeidstidAktivitet, text: AppIntlShape['text']) => {
     switch (aktivitet.type) {
@@ -25,7 +26,7 @@ const getHvor = (aktivitet: ArbeidstidAktivitet, text: AppIntlShape['text']) => 
 
 interface Props {
     aktivitet: ArbeidstidAktivitet;
-    periode: { fraOgMed: string; tilOgMed: string };
+    periode: Periode;
     datoer: ISODate[];
 }
 

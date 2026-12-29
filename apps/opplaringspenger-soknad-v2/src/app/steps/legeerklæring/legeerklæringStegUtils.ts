@@ -1,36 +1,29 @@
 import type { LegeerklæringSøknadsdata } from '@app/types/Soknadsdata';
 import { getVedleggApiUrl } from '@sif/api/k9-brukerdialog-prosessering';
-import { YesOrNo } from '@sif/rhf';
 import { isUploadedVedlegg, toPersistedVedlegg, toUploadedFile } from '@sif/soknad-forms';
+import { getYesOrNoFromBoolean, yesOrNoIsAnswered, yesOrNoToBoolean } from '@sif/utils';
 
-import { LegeerklæringFormFields, LegeerklæringFormValues } from './types';
+import { LegeerklæringFormValues } from './types';
 
 export const toLegeerklæringFormValues = (
     søknadsdata: LegeerklæringSøknadsdata | undefined,
 ): LegeerklæringFormValues => ({
-    [LegeerklæringFormFields.vedlegg]: søknadsdata?.vedlegg.map(toUploadedFile) ?? [],
-    [LegeerklæringFormFields.skalEttersendeVedlegg]:
-        søknadsdata === undefined ? YesOrNo.UNANSWERED : søknadsdata.skalEttersendeVedlegg ? YesOrNo.YES : YesOrNo.NO,
-    [LegeerklæringFormFields.vedleggSomSkalEttersendes]:
-        søknadsdata?.skalEttersendeVedlegg && søknadsdata.vedleggSomSkalEttersendes
-            ? [...søknadsdata.vedleggSomSkalEttersendes]
-            : [],
+    vedlegg: søknadsdata?.vedlegg.map(toUploadedFile) ?? [],
+    skalEttersendeVedlegg: getYesOrNoFromBoolean(søknadsdata?.skalEttersendeVedlegg),
+    vedleggSomSkalEttersendes: søknadsdata?.skalEttersendeVedlegg ? (søknadsdata.vedleggSomSkalEttersendes ?? []) : [],
 });
 
 export const toLegeerklæringSøknadsdata = (values: LegeerklæringFormValues): LegeerklæringSøknadsdata | undefined => {
-    const skalEttersendeVedlegg = values[LegeerklæringFormFields.skalEttersendeVedlegg];
-    if (skalEttersendeVedlegg !== YesOrNo.YES && skalEttersendeVedlegg !== YesOrNo.NO) {
+    if (!yesOrNoIsAnswered(values.skalEttersendeVedlegg)) {
         return undefined;
     }
+    const skalEttersendeVedlegg = yesOrNoToBoolean(values.skalEttersendeVedlegg) === true;
 
     return {
-        vedlegg: (values[LegeerklæringFormFields.vedlegg] ?? [])
+        vedlegg: values.vedlegg
             .filter(isUploadedVedlegg)
             .map((file) => toPersistedVedlegg(file, getVedleggApiUrl(file.info.id))),
-        skalEttersendeVedlegg: skalEttersendeVedlegg === YesOrNo.YES,
-        vedleggSomSkalEttersendes:
-            skalEttersendeVedlegg === YesOrNo.YES
-                ? [...(values[LegeerklæringFormFields.vedleggSomSkalEttersendes] ?? [])]
-                : undefined,
+        skalEttersendeVedlegg,
+        vedleggSomSkalEttersendes: skalEttersendeVedlegg ? (values.vedleggSomSkalEttersendes ?? []) : undefined,
     };
 };

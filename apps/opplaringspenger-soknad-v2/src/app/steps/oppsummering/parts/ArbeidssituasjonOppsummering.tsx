@@ -1,17 +1,14 @@
 import { AppText, useAppIntl } from '@app/i18n';
 import type { Arbeidsgiver } from '@app/types/Soknadsdata';
 import { FormSummary, Heading, List } from '@navikt/ds-react';
-import { YesOrNo } from '@sif/rhf';
 import { Næringstype, UtenlandskNæringFormSummaryAnswers, type Virksomhet, VirksomhetSummary } from '@sif/soknad-forms';
-import { dateFormatter, type ISODate } from '@sif/utils';
+import { dateFormatter, getYesOrNoFromBoolean } from '@sif/utils';
 
 import type { SøknadApiData } from '../../../types/SoknadApiData';
 import { SøknadStepId } from '../../../types/SoknadStepId';
 import { SummaryEditFooter } from './SummaryEditFooter';
 
 type Dto = Omit<SøknadApiData, 'harBekreftetOpplysninger'>;
-
-const yesOrNo = (value: boolean | undefined) => (value === undefined ? undefined : value ? YesOrNo.YES : YesOrNo.NO);
 
 type VirksomhetDto = NonNullable<Dto['selvstendigNæringsdrivende']>['virksomhet'];
 
@@ -21,23 +18,21 @@ const toVirksomhet = (virksomhet: VirksomhetDto): Virksomhet => ({
     fom: virksomhet.fraOgMed,
     tom: virksomhet.tilOgMed,
     erPågående: !virksomhet.tilOgMed,
-    registrertINorge: virksomhet.registrertINorge ? YesOrNo.YES : YesOrNo.NO,
+    registrertINorge: getYesOrNoFromBoolean(virksomhet.registrertINorge),
     registrertILand: virksomhet.registrertIUtlandet?.landkode,
     organisasjonsnummer: virksomhet.organisasjonsnummer,
     næringstype: virksomhet.næringstype as Næringstype,
-    fiskerErPåBladB: yesOrNo(virksomhet.fiskerErPåBladB),
+    fiskerErPåBladB: getYesOrNoFromBoolean(virksomhet.fiskerErPåBladB),
     næringsinntekt: virksomhet.næringsinntekt,
-    harBlittYrkesaktivILøpetAvDeTreSisteFerdigliknedeÅrene: virksomhet.erNyoppstartet
-        ? yesOrNo(virksomhet.yrkesaktivSisteTreFerdigliknedeÅrene !== undefined)
-        : undefined,
+    harBlittYrkesaktivILøpetAvDeTreSisteFerdigliknedeÅrene: getYesOrNoFromBoolean(
+        virksomhet.yrkesaktivSisteTreFerdigliknedeÅrene !== undefined,
+    ),
     blittYrkesaktivDato: virksomhet.yrkesaktivSisteTreFerdigliknedeÅrene?.oppstartsdato,
-    hattVarigEndringAvNæringsinntektSiste4Kalenderår: virksomhet.erNyoppstartet
-        ? undefined
-        : yesOrNo(virksomhet.varigEndring !== undefined),
+    hattVarigEndringAvNæringsinntektSiste4Kalenderår: getYesOrNoFromBoolean(virksomhet.varigEndring !== undefined),
     varigEndringINæringsinntekt_dato: virksomhet.varigEndring?.dato,
     varigEndringINæringsinntekt_inntektEtterEndring: virksomhet.varigEndring?.inntektEtterEndring,
     varigEndringINæringsinntekt_forklaring: virksomhet.varigEndring?.forklaring,
-    harRegnskapsfører: yesOrNo(virksomhet.regnskapsfører !== undefined) ?? YesOrNo.NO,
+    harRegnskapsfører: getYesOrNoFromBoolean(virksomhet.regnskapsfører !== undefined),
     regnskapsfører_navn: virksomhet.regnskapsfører?.navn,
     regnskapsfører_telefon: virksomhet.regnskapsfører?.telefon,
 });
@@ -145,7 +140,7 @@ export const ArbeidssituasjonOppsummering = ({
                                         <AppText
                                             id="oppsummeringSteg.arbeid.frilansStart"
                                             values={{
-                                                dato: dateFormatter.compact(frilans.startdato as ISODate, locale),
+                                                dato: dateFormatter.compact(frilans.startdato, locale),
                                             }}
                                         />
                                     </List.Item>
@@ -154,7 +149,7 @@ export const ArbeidssituasjonOppsummering = ({
                                             <AppText
                                                 id="oppsummeringSteg.arbeid.frilansSlutt"
                                                 values={{
-                                                    dato: dateFormatter.compact(frilans.sluttdato as ISODate, locale),
+                                                    dato: dateFormatter.compact(frilans.sluttdato, locale),
                                                 }}
                                             />
                                         </List.Item>

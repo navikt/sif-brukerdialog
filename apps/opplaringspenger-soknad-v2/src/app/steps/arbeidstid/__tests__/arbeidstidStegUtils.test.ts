@@ -1,10 +1,11 @@
+import { Næringstype } from '@sif/soknad-forms';
 import type { ISODate } from '@sif/utils';
 import { describe, expect, it } from 'vitest';
 
 import {
-    ArbeidIPeriodeType,
     ArbeidsgiverType,
     type ArbeidssituasjonSøknadsdata,
+    JobberIPeriodeSvar,
     type KursSøknadsdata,
     type Søknadsdata,
 } from '../../../types/Soknadsdata';
@@ -18,7 +19,7 @@ import {
     skalViseArbeidstid,
     toArbeidstidSøknadsdata,
 } from '../arbeidstidStegUtils';
-import { type ArbeidstidAktivitet, JobberIPeriodeSvar } from '../types';
+import type { ArbeidstidAktivitet } from '../types';
 
 const aktiviteter: ArbeidstidAktivitet[] = [
     {
@@ -29,11 +30,11 @@ const aktiviteter: ArbeidstidAktivitet[] = [
         fieldPrefix: 'ansattArbeidstid.0',
     },
 ];
-const datoer = ['2026-10-01', '2026-10-02'];
+const datoer = ['2026-10-01', '2026-10-02'] as ISODate[];
 
 describe('arbeidstid mapping', () => {
     it('lar søkeren bare registrere fravær på ukedagene i kursperioden', () => {
-        expect(getArbeidstidsdatoer(['2026-10-02', '2026-10-03', '2026-10-04', '2026-10-05'])).toEqual([
+        expect(getArbeidstidsdatoer(['2026-10-02', '2026-10-03', '2026-10-04', '2026-10-05'] as ISODate[])).toEqual([
             '2026-10-02',
             '2026-10-05',
         ]);
@@ -62,9 +63,7 @@ describe('arbeidstid mapping', () => {
         );
 
         expect(result?.arbeidsgivere?.['123'].arbeidIPeriode).toEqual({
-            type: ArbeidIPeriodeType.ARBEIDER_ULIKE_UKER_TIMER,
-            arbeiderIPerioden: true,
-            arbeiderRedusert: true,
+            jobberIPerioden: JobberIPeriodeSvar.redusert,
             enkeltdager: {
                 '2026-10-01': 'PT2H30M',
                 '2026-10-02': 'PT1H0M',
@@ -137,26 +136,25 @@ describe('arbeidstid mapping', () => {
 });
 
 const utenArbeid: ArbeidssituasjonSøknadsdata = {
-    frilans: { type: 'erIkkeFrilanser', erFrilanser: false },
-    selvstendig: { type: 'erIkkeSN', erSelvstendigNæringsdrivende: false },
+    frilans: { type: 'erIkkeFrilanser' },
+    selvstendig: { type: 'erIkkeSN' },
     opptjeningUtland: { type: 'harIkkeOpptjeningUtland' },
     utenlandskNæring: { type: 'harIkkeUtenlandskNæring' },
 };
-const kursperiode = { fraOgMed: '2026-03-02', tilOgMed: '2026-03-13' };
+const kursperiode = { fraOgMed: '2026-03-02' as ISODate, tilOgMed: '2026-03-13' as ISODate };
 
 const medSN = (fraOgMed: string, tilOgMed?: string): ArbeidssituasjonSøknadsdata => ({
     ...utenArbeid,
     selvstendig: {
         type: 'erSN',
-        erSelvstendigNæringsdrivende: true,
         harFlereVirksomheter: false,
         jobberNormaltTimer: 30,
         virksomhet: {
             navnPåVirksomheten: 'Virksomhet',
-            fraOgMed,
-            tilOgMed,
+            fraOgMed: fraOgMed as ISODate,
+            tilOgMed: tilOgMed as ISODate | undefined,
             registrertINorge: true,
-            næringstype: 'ANNEN',
+            næringstype: Næringstype.ANNEN,
             harFlereAktiveVirksomheter: false,
             erNyoppstartet: true,
         },
@@ -170,10 +168,8 @@ describe('arbeidstidsperiode for frilans og selvstendig', () => {
                 ...utenArbeid,
                 frilans: {
                     type: 'sluttetISøknadsperiode',
-                    erFrilanser: true,
-                    startdato: '2025-01-01',
-                    sluttdato: '2026-03-02',
-                    jobberFortsattSomFrilans: false,
+                    startdato: '2025-01-01' as ISODate,
+                    sluttdato: '2026-03-02' as ISODate,
                     jobberNormaltTimer: 20,
                 },
             },
@@ -181,7 +177,7 @@ describe('arbeidstidsperiode for frilans og selvstendig', () => {
         );
 
         expect(frilans.periode).toEqual({ fraOgMed: '2026-03-02', tilOgMed: '2026-03-02' });
-        expect(getAktivitetsdatoer(frilans, ['2026-03-02', '2026-03-03'])).toEqual(['2026-03-02']);
+        expect(getAktivitetsdatoer(frilans, ['2026-03-02', '2026-03-03'] as ISODate[])).toEqual(['2026-03-02']);
     });
 
     it('viser selvstendig fra virksomheten startet', () => {
@@ -194,7 +190,7 @@ describe('arbeidstidsperiode for frilans og selvstendig', () => {
         const [selvstendig] = getArbeidstidAktiviteter(medSN('2025-01-01', '2026-03-05'), kursperiode);
 
         expect(selvstendig.periode).toEqual({ fraOgMed: '2026-03-02', tilOgMed: '2026-03-05' });
-        expect(getAktivitetsdatoer(selvstendig, ['2026-03-05', '2026-03-06'])).toEqual(['2026-03-05']);
+        expect(getAktivitetsdatoer(selvstendig, ['2026-03-05', '2026-03-06'] as ISODate[])).toEqual(['2026-03-05']);
     });
 
     it('skjuler selvstendig når virksomheten starter etter kurset', () => {
@@ -204,7 +200,7 @@ describe('arbeidstidsperiode for frilans og selvstendig', () => {
 
 describe('getArbeidsuker', () => {
     it('deler uka ved månedsskifte og viser dager det ikke er søkt for som deaktiverte', () => {
-        const uker = getArbeidsuker({ fraOgMed: '2026-03-30', tilOgMed: '2026-04-03' }, [
+        const uker = getArbeidsuker({ fraOgMed: '2026-03-30' as ISODate, tilOgMed: '2026-04-03' as ISODate }, [
             '2026-03-31',
             '2026-04-02',
         ] as ISODate[]);
@@ -231,7 +227,9 @@ describe('getArbeidsuker', () => {
     });
 
     it('viser ikke uker uten dager det er søkt for', () => {
-        const uker = getArbeidsuker({ fraOgMed: '2026-03-02', tilOgMed: '2026-03-13' }, ['2026-03-10'] as ISODate[]);
+        const uker = getArbeidsuker({ fraOgMed: '2026-03-02' as ISODate, tilOgMed: '2026-03-13' as ISODate }, [
+            '2026-03-10',
+        ] as ISODate[]);
 
         expect(uker.map(({ mandag }) => mandag)).toEqual(['2026-03-09']);
     });
@@ -239,18 +237,18 @@ describe('getArbeidsuker', () => {
 
 describe('skalViseArbeidstid', () => {
     const ingenArbeid: ArbeidssituasjonSøknadsdata = {
-        frilans: { type: 'erIkkeFrilanser', erFrilanser: false },
-        selvstendig: { type: 'erIkkeSN', erSelvstendigNæringsdrivende: false },
+        frilans: { type: 'erIkkeFrilanser' },
+        selvstendig: { type: 'erIkkeSN' },
         opptjeningUtland: { type: 'harIkkeOpptjeningUtland' },
         utenlandskNæring: { type: 'harIkkeUtenlandskNæring' },
     };
 
     const kursFraOgMed1Mars: KursSøknadsdata = {
-        søknadsperiode: { fraOgMed: '2026-03-01', tilOgMed: '2026-03-10' },
+        søknadsperiode: { fraOgMed: '2026-03-01' as ISODate, tilOgMed: '2026-03-10' as ISODate },
         søknadsdatoer: [],
         kursholder: 'Testinstitusjon',
         enkeltdagEllerPeriode: 'PERIODE',
-        kursperioder: [{ id: 'periode', fraOgMed: '2026-03-01', tilOgMed: '2026-03-10' }],
+        kursperioder: [{ id: 'periode', fraOgMed: '2026-03-01' as ISODate, tilOgMed: '2026-03-10' as ISODate }],
         kursdager: [],
         reisedager: { reiserUtenforKursdager: false },
     };
@@ -261,10 +259,8 @@ describe('skalViseArbeidstid', () => {
             ...ingenArbeid,
             frilans: {
                 type: 'sluttetISøknadsperiode',
-                erFrilanser: true,
-                startdato: '2025-01-01',
-                sluttdato,
-                jobberFortsattSomFrilans: false,
+                startdato: '2025-01-01' as ISODate,
+                sluttdato: sluttdato as ISODate,
                 jobberNormaltTimer: 20,
             },
         },
@@ -280,7 +276,6 @@ describe('skalViseArbeidstid', () => {
                 ...ingenArbeid,
                 arbeidsgivere: {
                     arbeidsgiver: {
-                        type: 'pågående',
                         erAnsattISøknadsperiode: true,
                         jobberNormaltTimer: 37.5,
                         arbeidsgiver: {

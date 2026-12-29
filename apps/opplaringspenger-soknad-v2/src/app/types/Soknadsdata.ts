@@ -1,11 +1,12 @@
 import type { RegistrertBarn } from '@sif/api/k9-brukerdialog-prosessering';
-import type { BostedUtland, PersistedVedlegg } from '@sif/soknad-forms';
+import type { BostedUtland, Næringstype, PersistedVedlegg, UtenlandskNæringstype } from '@sif/soknad-forms';
+import type { ISODate } from '@sif/utils';
 
 import { SøknadStepId } from './SoknadStepId';
 
 export interface Periode {
-    fraOgMed: string;
-    tilOgMed: string;
+    fraOgMed: ISODate;
+    tilOgMed: ISODate;
 }
 
 export interface Land {
@@ -23,12 +24,12 @@ export interface Kursperiode extends Periode {
 
 export interface Kursdag {
     id: string;
-    dato: string;
+    dato: ISODate;
 }
 
 export interface Enkeltdato {
     id: string;
-    dato: string;
+    dato: ISODate;
 }
 
 export interface Ferieuttak extends Periode {
@@ -40,7 +41,7 @@ export type OmBarnetSøknadsdata =
     | {
           type: 'annetBarn';
           barnetsNavn: string;
-          barnetsFødselsdato: string;
+          barnetsFødselsdato: ISODate;
           barnetsFødselsnummer: string;
           relasjonTilBarnet: RelasjonTilBarnet;
           relasjonTilBarnetBeskrivelse?: string;
@@ -48,7 +49,7 @@ export type OmBarnetSøknadsdata =
     | {
           type: 'annetBarnUtenFnr';
           barnetsNavn: string;
-          barnetsFødselsdato: string;
+          barnetsFødselsdato: ISODate;
           årsakManglerIdentitetsnummer: ÅrsakBarnetManglerIdentitet;
           relasjonTilBarnet: RelasjonTilBarnet;
           relasjonTilBarnetBeskrivelse?: string;
@@ -67,20 +68,15 @@ export type ReisedagerSøknadsdata =
       };
 
 export type FerieuttakIPeriodenSøknadsdata =
-    | { type: 'skalTaUtFerie'; skalTaUtFerieIPerioden: true; ferieuttak: Ferieuttak[] }
-    | { type: 'skalIkkeTaUtFerie'; skalTaUtFerieIPerioden: false };
+    { skalTaUtFerieIPerioden: true; ferieuttak: Ferieuttak[] } | { skalTaUtFerieIPerioden: false };
 
 export type UtenlandsoppholdIPeriodenSøknadsdata =
-    | {
-          type: 'harUtenlandsopphold';
-          skalOppholdeSegIUtlandetIPerioden: true;
-          utenlandsopphold: Utenlandsopphold[];
-      }
-    | { type: 'harIkkeUtenlandsopphold'; skalOppholdeSegIUtlandetIPerioden: false };
+    | { skalOppholdeSegIUtlandetIPerioden: true; utenlandsopphold: Utenlandsopphold[] }
+    | { skalOppholdeSegIUtlandetIPerioden: false };
 
 export interface KursSøknadsdata {
     søknadsperiode: Periode;
-    søknadsdatoer: string[];
+    søknadsdatoer: ISODate[];
     kursholder: string;
     /** Satt når kursholder er valgt fra listen over institusjoner. Mangler ved fritekst. */
     institusjonUuid?: string;
@@ -92,25 +88,16 @@ export interface KursSøknadsdata {
     utenlandsoppholdIPerioden?: UtenlandsoppholdIPeriodenSøknadsdata;
 }
 
-export enum ArbeidIPeriodeType {
-    ARBEIDER_IKKE = 'arbeiderIkke',
-    ARBEIDER_VANLIG = 'arbeiderVanlig',
-    ARBEIDER_ULIKE_UKER_TIMER = 'arbeiderUlikeUkerTimer',
+/** Verdiene er de samme som jobberIPerioden i API-et. */
+export enum JobberIPeriodeSvar {
+    somVanlig = 'SOM_VANLIG',
+    redusert = 'REDUSERT',
+    heltFravær = 'HELT_FRAVÆR',
 }
 
 export type ArbeidIPeriodeSøknadsdata =
-    | { type: ArbeidIPeriodeType.ARBEIDER_IKKE; arbeiderIPerioden: false }
-    | {
-          type: ArbeidIPeriodeType.ARBEIDER_VANLIG;
-          arbeiderIPerioden: true;
-          arbeiderRedusert: false;
-      }
-    | {
-          type: ArbeidIPeriodeType.ARBEIDER_ULIKE_UKER_TIMER;
-          arbeiderIPerioden: true;
-          arbeiderRedusert: true;
-          enkeltdager: Record<string, string>;
-      };
+    | { jobberIPerioden: JobberIPeriodeSvar.heltFravær | JobberIPeriodeSvar.somVanlig }
+    | { jobberIPerioden: JobberIPeriodeSvar.redusert; enkeltdager: Record<string, string> };
 
 export enum ArbeidsgiverType {
     PRIVAT = 'PRIVAT',
@@ -129,53 +116,33 @@ export interface Arbeidsgiver {
 }
 
 export interface ArbeidAnsattSøknadsdata {
-    type: 'pågående' | 'avsluttet';
     erAnsattISøknadsperiode: boolean;
     jobberNormaltTimer: number;
     arbeidsgiver: Arbeidsgiver;
 }
 
 export type FrilansSøknadsdata =
-    | { type: 'erIkkeFrilanser'; erFrilanser: false }
-    | {
-          type: 'pågående';
-          erFrilanser: true;
-          startdato: string;
-          jobberFortsattSomFrilans: true;
-          jobberNormaltTimer: number;
-      }
-    | {
-          type: 'sluttetISøknadsperiode';
-          erFrilanser: true;
-          startdato: string;
-          jobberFortsattSomFrilans: false;
-          sluttdato: string;
-          jobberNormaltTimer: number;
-      }
-    | {
-          type: 'sluttetFørSøknadsperiode';
-          erFrilanser: true;
-          startdato: string;
-          jobberFortsattSomFrilans: false;
-          sluttdato: string;
-      };
+    | { type: 'erIkkeFrilanser' }
+    | { type: 'pågående'; startdato: ISODate; jobberNormaltTimer: number }
+    | { type: 'sluttetISøknadsperiode'; startdato: ISODate; sluttdato: ISODate; jobberNormaltTimer: number }
+    | { type: 'sluttetFørSøknadsperiode'; startdato: ISODate; sluttdato: ISODate };
 
 export interface SelvstendigVirksomhet {
     navnPåVirksomheten: string;
-    fraOgMed: string;
-    tilOgMed?: string;
+    fraOgMed: ISODate;
+    tilOgMed?: ISODate;
     registrertINorge: boolean;
     registrertIUtlandet?: Land;
     organisasjonsnummer?: string;
-    næringstype: 'FISKE' | 'JORDBRUK_SKOGBRUK' | 'DAGMAMMA' | 'ANNEN';
+    næringstype: Næringstype;
     harFlereAktiveVirksomheter: boolean;
     erNyoppstartet: boolean;
     fiskerErPåBladB?: boolean;
     næringsinntekt?: number;
     harBlittYrkesaktivILøpetAvDeTreSisteFerdigliknedeÅrene?: boolean;
-    blittYrkesaktivDato?: string;
+    blittYrkesaktivDato?: ISODate;
     hattVarigEndringAvNæringsinntektSiste4Kalenderår?: boolean;
-    varigEndringINæringsinntekt_dato?: string;
+    varigEndringINæringsinntekt_dato?: ISODate;
     varigEndringINæringsinntekt_inntektEtterEndring?: number;
     varigEndringINæringsinntekt_forklaring?: string;
     harRegnskapsfører?: boolean;
@@ -184,10 +151,9 @@ export interface SelvstendigVirksomhet {
 }
 
 export type SelvstendigSøknadsdata =
-    | { type: 'erIkkeSN'; erSelvstendigNæringsdrivende: false }
+    | { type: 'erIkkeSN' }
     | {
           type: 'erSN';
-          erSelvstendigNæringsdrivende: true;
           harFlereVirksomheter: boolean;
           virksomhet: SelvstendigVirksomhet;
           jobberNormaltTimer: number;
@@ -198,16 +164,16 @@ export interface OpptjeningUtland {
     navn: string;
     opptjeningType: 'ARBEIDSTAKER' | 'FRILANSER';
     land: Land;
-    fraOgMed: string;
-    tilOgMed: string;
+    fraOgMed: ISODate;
+    tilOgMed: ISODate;
 }
 
 export interface UtenlandskNæring {
     id: string;
-    fraOgMed: string;
-    tilOgMed?: string;
+    fraOgMed: ISODate;
+    tilOgMed?: ISODate;
     navnPåVirksomheten: string;
-    næringstype: 'JORDBRUK_SKOGBRUK' | 'DAGMAMMA' | 'FISKE' | 'ANNEN';
+    næringstype: UtenlandskNæringstype;
     land: Land;
     organisasjonsnummer?: string;
 }
@@ -222,7 +188,7 @@ export interface ArbeidssituasjonSøknadsdata {
         { type: 'harOpptjeningUtland'; opptjeningUtland: OpptjeningUtland[] } | { type: 'harIkkeOpptjeningUtland' };
     utenlandskNæring:
         { type: 'harUtenlandskNæring'; utenlandskNæring: UtenlandskNæring[] } | { type: 'harIkkeUtenlandskNæring' };
-    vernepliktig?: { type: 'harVærtEllerErVernepliktigYes' } | { type: 'harVærtEllerErVernepliktigNo' };
+    harVærtEllerErVernepliktig?: boolean;
 }
 
 export interface ArbeidstidSøknadsdata {

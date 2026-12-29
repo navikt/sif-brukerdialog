@@ -1,7 +1,8 @@
 import type { Søker } from '@sif/api/k9-brukerdialog-prosessering';
+import { Næringstype, UtenlandskNæringstype } from '@sif/soknad-forms';
 import type { ISODate } from '@sif/utils';
 
-import { ArbeidIPeriodeType, ArbeidsgiverType, type Søknadsdata, VedleggType } from '../../types/Soknadsdata';
+import { ArbeidsgiverType, JobberIPeriodeSvar, type Søknadsdata, VedleggType } from '../../types/Soknadsdata';
 import { SøknadStepId } from '../../types/SoknadStepId';
 import { søknadsdataToSøknadDTO } from '../soknadsdataToSoknadDTO';
 
@@ -21,48 +22,46 @@ describe('søknadsdataToSøknadDTO', () => {
             [SøknadStepId.OM_BARNET]: {
                 type: 'annetBarn',
                 barnetsNavn: 'Ola Barn',
-                barnetsFødselsdato: '2015-04-03',
+                barnetsFødselsdato: '2015-04-03' as ISODate,
                 barnetsFødselsnummer: '03041512345',
                 relasjonTilBarnet: 'ANNET',
                 relasjonTilBarnetBeskrivelse: 'Besteforelder',
             },
             [SøknadStepId.KURS]: {
-                søknadsperiode: { fraOgMed: '2026-01-03', tilOgMed: '2026-01-06' },
-                søknadsdatoer: ['2026-01-03', '2026-01-04', '2026-01-05', '2026-01-06'],
+                søknadsperiode: { fraOgMed: '2026-01-03' as ISODate, tilOgMed: '2026-01-06' as ISODate },
+                søknadsdatoer: ['2026-01-03', '2026-01-04', '2026-01-05', '2026-01-06'] as ISODate[],
                 kursholder: 'Testinstitusjon',
                 institusjonUuid: 'institusjon-id',
                 enkeltdagEllerPeriode: 'PERIODE',
                 kursperioder: [
                     {
                         id: 'periode-1',
-                        fraOgMed: '2026-01-03',
-                        tilOgMed: '2026-01-06',
+                        fraOgMed: '2026-01-03' as ISODate,
+                        tilOgMed: '2026-01-06' as ISODate,
                     },
                 ],
                 kursdager: [],
                 reisedager: {
                     reiserUtenforKursdager: true,
-                    reisedager: [{ id: 'reise-1', dato: '2026-01-02' }],
+                    reisedager: [{ id: 'reise-1', dato: '2026-01-02' as ISODate }],
                     reisedagerBeskrivelse: 'Lang reisevei',
                 },
                 ferieuttakIPerioden: {
-                    type: 'skalTaUtFerie',
                     skalTaUtFerieIPerioden: true,
                     ferieuttak: [
                         {
                             id: 'ferie-1',
-                            fraOgMed: '2026-01-06',
-                            tilOgMed: '2026-01-06',
+                            fraOgMed: '2026-01-06' as ISODate,
+                            tilOgMed: '2026-01-06' as ISODate,
                         },
                     ],
                 },
                 utenlandsoppholdIPerioden: {
-                    type: 'harUtenlandsopphold',
                     skalOppholdeSegIUtlandetIPerioden: true,
                     utenlandsopphold: [
                         {
-                            fraOgMed: '2026-01-05',
-                            tilOgMed: '2026-01-06',
+                            fraOgMed: '2026-01-05' as ISODate,
+                            tilOgMed: '2026-01-06' as ISODate,
                             landkode: 'SWE',
                             landnavn: 'Sverige',
                         },
@@ -72,7 +71,6 @@ describe('søknadsdataToSøknadDTO', () => {
             [SøknadStepId.ARBEIDSSITUASJON]: {
                 arbeidsgivere: {
                     arbeidsgiver: {
-                        type: 'pågående',
                         erAnsattISøknadsperiode: true,
                         jobberNormaltTimer: 37.5,
                         arbeidsgiver: {
@@ -85,26 +83,23 @@ describe('søknadsdataToSøknadDTO', () => {
                 },
                 frilans: {
                     type: 'pågående',
-                    erFrilanser: true,
-                    startdato: '2020-01-01',
-                    jobberFortsattSomFrilans: true,
+                    startdato: '2020-01-01' as ISODate,
                     jobberNormaltTimer: 10,
                 },
                 selvstendig: {
                     type: 'erSN',
-                    erSelvstendigNæringsdrivende: true,
                     harFlereVirksomheter: false,
                     jobberNormaltTimer: 30,
                     virksomhet: {
                         navnPåVirksomheten: 'Karis virksomhet',
-                        fraOgMed: '2019-01-01',
+                        fraOgMed: '2019-01-01' as ISODate,
                         registrertINorge: true,
                         organisasjonsnummer: '888888888',
-                        næringstype: 'ANNEN',
+                        næringstype: Næringstype.ANNEN,
                         harFlereAktiveVirksomheter: false,
                         erNyoppstartet: false,
                         hattVarigEndringAvNæringsinntektSiste4Kalenderår: true,
-                        varigEndringINæringsinntekt_dato: '2024-01-01',
+                        varigEndringINæringsinntekt_dato: '2024-01-01' as ISODate,
                         varigEndringINæringsinntekt_inntektEtterEndring: 500000,
                         varigEndringINæringsinntekt_forklaring: 'Mer oppdrag',
                     },
@@ -117,8 +112,8 @@ describe('søknadsdataToSøknadDTO', () => {
                             navn: 'Utland AS',
                             opptjeningType: 'ARBEIDSTAKER',
                             land: { landkode: 'SWE', landnavn: 'Sverige' },
-                            fraOgMed: '2025-09-01',
-                            tilOgMed: '2025-10-01',
+                            fraOgMed: '2025-09-01' as ISODate,
+                            tilOgMed: '2025-10-01' as ISODate,
                         },
                     ],
                 },
@@ -128,10 +123,10 @@ describe('søknadsdataToSøknadDTO', () => {
                         {
                             id: 'næring-1',
                             navnPåVirksomheten: 'Svensk virksomhet',
-                            næringstype: 'ANNEN',
+                            næringstype: UtenlandskNæringstype.ANNEN,
                             land: { landkode: 'SWE', landnavn: 'Sverige' },
-                            fraOgMed: '2024-01-01',
-                            tilOgMed: '2025-01-01',
+                            fraOgMed: '2024-01-01' as ISODate,
+                            tilOgMed: '2025-01-01' as ISODate,
                         },
                     ],
                 },
@@ -141,21 +136,16 @@ describe('søknadsdataToSøknadDTO', () => {
                     arbeidsgiver: {
                         navn: 'Arbeidsgiver AS',
                         arbeidIPeriode: {
-                            type: ArbeidIPeriodeType.ARBEIDER_ULIKE_UKER_TIMER,
-                            arbeiderIPerioden: true,
-                            arbeiderRedusert: true,
+                            jobberIPerioden: JobberIPeriodeSvar.redusert,
                             enkeltdager: { '2026-01-05': 'PT2H30M' },
                         },
                     },
                 },
                 frilans: {
-                    type: ArbeidIPeriodeType.ARBEIDER_VANLIG,
-                    arbeiderIPerioden: true,
-                    arbeiderRedusert: false,
+                    jobberIPerioden: JobberIPeriodeSvar.somVanlig,
                 },
                 selvstendig: {
-                    type: ArbeidIPeriodeType.ARBEIDER_IKKE,
-                    arbeiderIPerioden: false,
+                    jobberIPerioden: JobberIPeriodeSvar.heltFravær,
                 },
             },
             [SøknadStepId.MEDLEMSKAP]: {
@@ -362,33 +352,32 @@ describe('søknadsdataToSøknadDTO', () => {
     describe('med en enkel søknad som grunnlag', () => {
         /** Én kursdag, ingen arbeid og nei på alle tilleggsspørsmål. */
         const grunnArbeidssituasjon: NonNullable<Søknadsdata[SøknadStepId.ARBEIDSSITUASJON]> = {
-            frilans: { type: 'erIkkeFrilanser', erFrilanser: false },
-            selvstendig: { type: 'erIkkeSN', erSelvstendigNæringsdrivende: false },
+            frilans: { type: 'erIkkeFrilanser' },
+            selvstendig: { type: 'erIkkeSN' },
             opptjeningUtland: { type: 'harIkkeOpptjeningUtland' },
             utenlandskNæring: { type: 'harIkkeUtenlandskNæring' },
-            vernepliktig: { type: 'harVærtEllerErVernepliktigNo' },
+            harVærtEllerErVernepliktig: false,
         };
 
         const lagSøknadsdata = (overstyringer: Partial<Søknadsdata> = {}): Søknadsdata => ({
             [SøknadStepId.OM_BARNET]: {
                 type: 'annetBarn',
                 barnetsNavn: 'Ola Barn',
-                barnetsFødselsdato: '2015-04-03',
+                barnetsFødselsdato: '2015-04-03' as ISODate,
                 barnetsFødselsnummer: '03041512345',
                 relasjonTilBarnet: 'MOR',
             },
             [SøknadStepId.KURS]: {
-                søknadsperiode: { fraOgMed: '2026-02-02', tilOgMed: '2026-02-02' },
-                søknadsdatoer: ['2026-02-02'],
+                søknadsperiode: { fraOgMed: '2026-02-02' as ISODate, tilOgMed: '2026-02-02' as ISODate },
+                søknadsdatoer: ['2026-02-02'] as ISODate[],
                 kursholder: 'Testinstitusjon',
                 institusjonUuid: 'institusjon-id',
                 enkeltdagEllerPeriode: 'ENKELTDAG',
                 kursperioder: [],
-                kursdager: [{ id: 'dag-1', dato: '2026-02-02' }],
+                kursdager: [{ id: 'dag-1', dato: '2026-02-02' as ISODate }],
                 reisedager: { reiserUtenforKursdager: false },
-                ferieuttakIPerioden: { type: 'skalIkkeTaUtFerie', skalTaUtFerieIPerioden: false },
+                ferieuttakIPerioden: { skalTaUtFerieIPerioden: false },
                 utenlandsoppholdIPerioden: {
-                    type: 'harIkkeUtenlandsopphold',
                     skalOppholdeSegIUtlandetIPerioden: false,
                 },
             },
@@ -403,21 +392,31 @@ describe('søknadsdataToSøknadDTO', () => {
             ...overstyringer,
         });
 
+        it('avviser en lagret kursdag med feil datoformat', () => {
+            const søknadsdata = lagSøknadsdata();
+            const kurs = søknadsdata[SøknadStepId.KURS];
+            if (!kurs) {
+                throw new Error('Testgrunnlaget mangler kursdata');
+            }
+            kurs.kursdager = [{ id: 'dag-1', dato: '02.02.2026' as ISODate }];
+
+            expect(søknadsdataToSøknadDTO({ søker, søknadsdata, språk: 'nb' })).toBeUndefined();
+        });
+
         it('sender fiskerErPåBladB som false for fisker uten svar, som v1', () => {
             const søknadsdata = lagSøknadsdata({
                 [SøknadStepId.ARBEIDSSITUASJON]: {
                     ...grunnArbeidssituasjon,
                     selvstendig: {
                         type: 'erSN',
-                        erSelvstendigNæringsdrivende: true,
                         harFlereVirksomheter: false,
                         jobberNormaltTimer: 30,
                         virksomhet: {
                             navnPåVirksomheten: 'Fiske AS',
-                            fraOgMed: '2019-01-01',
+                            fraOgMed: '2019-01-01' as ISODate,
                             registrertINorge: true,
                             organisasjonsnummer: '888888888',
-                            næringstype: 'FISKE',
+                            næringstype: Næringstype.FISKE,
                             harFlereAktiveVirksomheter: false,
                             erNyoppstartet: false,
                         },
@@ -435,7 +434,7 @@ describe('søknadsdataToSøknadDTO', () => {
                 [SøknadStepId.OM_BARNET]: {
                     type: 'annetBarn',
                     barnetsNavn: 'Ola Barn',
-                    barnetsFødselsdato: '2015-04-03',
+                    barnetsFødselsdato: '2015-04-03' as ISODate,
                     barnetsFødselsnummer: '03041512345',
                     relasjonTilBarnet: 'MOR',
                     relasjonTilBarnetBeskrivelse: 'Gammel beskrivelse fra relasjonen ANNET',
@@ -444,7 +443,6 @@ describe('søknadsdataToSøknadDTO', () => {
                     ...grunnArbeidssituasjon,
                     arbeidsgivere: {
                         arbeidsgiver: {
-                            type: 'avsluttet',
                             erAnsattISøknadsperiode: false,
                             jobberNormaltTimer: 40,
                             arbeidsgiver: {
@@ -462,15 +460,13 @@ describe('søknadsdataToSøknadDTO', () => {
                         arbeidsgiver: {
                             navn: 'Tidligere arbeidsgiver',
                             arbeidIPeriode: {
-                                type: ArbeidIPeriodeType.ARBEIDER_ULIKE_UKER_TIMER,
-                                arbeiderIPerioden: true,
-                                arbeiderRedusert: true,
+                                jobberIPerioden: JobberIPeriodeSvar.redusert,
                                 enkeltdager: { '2026-02-02': 'PT7H30M' },
                             },
                         },
                     },
-                    frilans: { type: ArbeidIPeriodeType.ARBEIDER_IKKE, arbeiderIPerioden: false },
-                    selvstendig: { type: ArbeidIPeriodeType.ARBEIDER_IKKE, arbeiderIPerioden: false },
+                    frilans: { jobberIPerioden: JobberIPeriodeSvar.heltFravær },
+                    selvstendig: { jobberIPerioden: JobberIPeriodeSvar.heltFravær },
                 },
             });
 
@@ -538,10 +534,8 @@ describe('søknadsdataToSøknadDTO', () => {
                     ...grunnArbeidssituasjon,
                     frilans: {
                         type: 'sluttetISøknadsperiode',
-                        erFrilanser: true,
-                        startdato: '2025-01-01',
-                        sluttdato: '2026-02-02',
-                        jobberFortsattSomFrilans: false,
+                        startdato: '2025-01-01' as ISODate,
+                        sluttdato: '2026-02-02' as ISODate,
                         jobberNormaltTimer: 20,
                     },
                 },
@@ -558,7 +552,7 @@ describe('søknadsdataToSøknadDTO', () => {
                 [SøknadStepId.OM_BARNET]: {
                     type: 'annetBarnUtenFnr',
                     barnetsNavn: 'Ola Barn',
-                    barnetsFødselsdato: '2025-12-01',
+                    barnetsFødselsdato: '2025-12-01' as ISODate,
                     årsakManglerIdentitetsnummer: 'NYFØDT',
                     relasjonTilBarnet: 'MOR',
                     fødselsattest: [
@@ -591,11 +585,11 @@ describe('søknadsdataToSøknadDTO', () => {
             const medVerneplikt = lagSøknadsdata({
                 [SøknadStepId.ARBEIDSSITUASJON]: {
                     ...grunnArbeidssituasjon,
-                    vernepliktig: { type: 'harVærtEllerErVernepliktigYes' },
+                    harVærtEllerErVernepliktig: true,
                 },
             });
             const utenSpørsmål = lagSøknadsdata({
-                [SøknadStepId.ARBEIDSSITUASJON]: { ...grunnArbeidssituasjon, vernepliktig: undefined },
+                [SøknadStepId.ARBEIDSSITUASJON]: { ...grunnArbeidssituasjon, harVærtEllerErVernepliktig: undefined },
             });
 
             expect(
@@ -609,27 +603,32 @@ describe('søknadsdataToSøknadDTO', () => {
         it('sender enkeltdager med ferie og utenlandsopphold, uten kursperioder og reise', () => {
             const søknadsdata = lagSøknadsdata({
                 [SøknadStepId.KURS]: {
-                    søknadsperiode: { fraOgMed: '2026-02-02', tilOgMed: '2026-02-04' },
-                    søknadsdatoer: ['2026-02-02', '2026-02-04'],
+                    søknadsperiode: { fraOgMed: '2026-02-02' as ISODate, tilOgMed: '2026-02-04' as ISODate },
+                    søknadsdatoer: ['2026-02-02', '2026-02-04'] as ISODate[],
                     kursholder: 'Testinstitusjon',
                     institusjonUuid: 'institusjon-id',
                     enkeltdagEllerPeriode: 'ENKELTDAG',
                     kursperioder: [],
                     kursdager: [
-                        { id: 'dag-1', dato: '2026-02-02' },
-                        { id: 'dag-2', dato: '2026-02-04' },
+                        { id: 'dag-1', dato: '2026-02-02' as ISODate },
+                        { id: 'dag-2', dato: '2026-02-04' as ISODate },
                     ],
                     reisedager: { reiserUtenforKursdager: false },
                     ferieuttakIPerioden: {
-                        type: 'skalTaUtFerie',
                         skalTaUtFerieIPerioden: true,
-                        ferieuttak: [{ id: 'ferie-1', fraOgMed: '2026-02-03', tilOgMed: '2026-02-03' }],
+                        ferieuttak: [
+                            { id: 'ferie-1', fraOgMed: '2026-02-03' as ISODate, tilOgMed: '2026-02-03' as ISODate },
+                        ],
                     },
                     utenlandsoppholdIPerioden: {
-                        type: 'harUtenlandsopphold',
                         skalOppholdeSegIUtlandetIPerioden: true,
                         utenlandsopphold: [
-                            { fraOgMed: '2026-02-02', tilOgMed: '2026-02-04', landkode: 'SWE', landnavn: 'Sverige' },
+                            {
+                                fraOgMed: '2026-02-02' as ISODate,
+                                tilOgMed: '2026-02-04' as ISODate,
+                                landkode: 'SWE',
+                                landnavn: 'Sverige',
+                            },
                         ],
                     },
                 },
@@ -668,7 +667,6 @@ describe('søknadsdataToSøknadDTO', () => {
                     ...grunnArbeidssituasjon,
                     arbeidsgivere: {
                         arbeidsgiver: {
-                            type: 'pågående',
                             erAnsattISøknadsperiode: true,
                             jobberNormaltTimer: 37.5,
                             arbeidsgiver: {
@@ -686,9 +684,7 @@ describe('søknadsdataToSøknadDTO', () => {
                         arbeidsgiver: {
                             navn: 'Arbeidsgiver AS',
                             arbeidIPeriode: {
-                                type: ArbeidIPeriodeType.ARBEIDER_ULIKE_UKER_TIMER,
-                                arbeiderIPerioden: true,
-                                arbeiderRedusert: true,
+                                jobberIPerioden: JobberIPeriodeSvar.redusert,
                                 enkeltdager: { '2026-02-02': 'PT3H30M' },
                             },
                         },
@@ -698,9 +694,9 @@ describe('søknadsdataToSøknadDTO', () => {
             const kurs = søknadsdata[SøknadStepId.KURS]!;
             søknadsdata[SøknadStepId.KURS] = {
                 ...kurs,
-                søknadsperiode: { fraOgMed: '2026-02-03', tilOgMed: '2026-02-03' },
-                søknadsdatoer: ['2026-02-03'],
-                kursdager: [{ id: 'dag-1', dato: '2026-02-03' }],
+                søknadsperiode: { fraOgMed: '2026-02-03' as ISODate, tilOgMed: '2026-02-03' as ISODate },
+                søknadsdatoer: ['2026-02-03'] as ISODate[],
+                kursdager: [{ id: 'dag-1', dato: '2026-02-03' as ISODate }],
             };
 
             const dto = søknadsdataToSøknadDTO({ søker, søknadsdata, språk: 'nb' });

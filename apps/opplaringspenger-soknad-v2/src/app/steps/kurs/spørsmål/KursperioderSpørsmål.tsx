@@ -1,7 +1,7 @@
 import { AppText, useAppIntl } from '@app/i18n';
 import { PlusIcon, TrashIcon } from '@navikt/aksel-icons';
 import { BodyLong, Button, ReadMore, VStack } from '@navikt/ds-react';
-import { createSifFormComponents, SifInputGroup } from '@sif/rhf';
+import { createSifFormComponents, SifInputGroup, useSifValidate } from '@sif/rhf';
 import { FormLayout } from '@sif/soknad-ui/components';
 import { dateFormatter, type ISODate } from '@sif/utils';
 import { getISODateRangeValidator, ValidateDateError, ValidateDateRangeError } from '@sif/validation';
@@ -9,7 +9,7 @@ import { useEffect } from 'react';
 import { Controller, type Path, useFieldArray, useForm, useWatch } from 'react-hook-form';
 
 import type { KursFormValues } from '../types';
-import { focusInput, isoDate, isWeekendOnlyPeriod, validateKursperioder } from '../utils';
+import { focusInput, isWeekendOnlyPeriod, validateKursperioder } from '../utils';
 
 const { DateRangePicker } = createSifFormComponents<KursFormValues>();
 
@@ -21,6 +21,7 @@ interface Props {
 
 export const KursperioderSpørsmål = ({ methods, minDate, maxDate }: Props) => {
     const { locale, text } = useAppIntl();
+    const { validateField } = useSifValidate('steg.kurs');
     const { fields, append, remove } = useFieldArray({
         control: methods.control,
         name: 'kursperioder',
@@ -79,8 +80,7 @@ export const KursperioderSpørsmål = ({ methods, minDate, maxDate }: Props) => 
             name="kursperioder"
             control={methods.control}
             rules={{
-                validate: (value) =>
-                    validateKursperioder(value ?? []) ? text('steg.kurs.validation.kursperioder.overlap') : true,
+                validate: validateField('kursperioder', validateKursperioder),
             }}
             render={() => (
                 <SifInputGroup
@@ -96,14 +96,9 @@ export const KursperioderSpørsmål = ({ methods, minDate, maxDate }: Props) => 
                     <VStack gap="space-16">
                         {fields.map((field, index) => {
                             const current = periods[index];
-                            const disabledRanges = periods
-                                .filter(
-                                    (period, itemIndex) => itemIndex !== index && period.fraOgMed && period.tilOgMed,
-                                )
-                                .map((period) => ({
-                                    from: isoDate(period.fraOgMed as string),
-                                    to: isoDate(period.tilOgMed as string),
-                                }));
+                            const disabledRanges = periods.flatMap(({ fraOgMed, tilOgMed }, itemIndex) =>
+                                itemIndex !== index && fraOgMed && tilOgMed ? [{ from: fraOgMed, to: tilOgMed }] : [],
+                            );
                             const fromField = `kursperioder.${index}.fraOgMed` as Path<KursFormValues>;
                             const toField = `kursperioder.${index}.tilOgMed` as Path<KursFormValues>;
                             return (
@@ -130,9 +125,7 @@ export const KursperioderSpørsmål = ({ methods, minDate, maxDate }: Props) => 
                                                             required: true,
                                                             min: minDate,
                                                             max: maxDate,
-                                                            toDate: current?.tilOgMed
-                                                                ? isoDate(current.tilOgMed)
-                                                                : undefined,
+                                                            toDate: current?.tilOgMed,
                                                         }).validateFromDate(value),
                                                     ),
                                             }}
@@ -152,7 +145,7 @@ export const KursperioderSpørsmål = ({ methods, minDate, maxDate }: Props) => 
                                                             required: true,
                                                             min: minDate,
                                                             max: maxDate,
-                                                            fromDate: fraOgMed ? isoDate(fraOgMed) : undefined,
+                                                            fromDate: fraOgMed,
                                                         }).validateToDate(value),
                                                     );
                                                     if (error) {

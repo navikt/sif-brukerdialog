@@ -1,4 +1,5 @@
 import { YesOrNo } from '@sif/rhf';
+import type { ISODate } from '@sif/utils';
 import { describe, expect, it } from 'vitest';
 
 import type { KursFormValues, KursSøknadsdata } from '../types';
@@ -13,17 +14,17 @@ import {
 } from '../utils';
 
 // Mandag 2. mars til fredag 6. mars 2026
-const MANDAG = '2026-03-02';
-const ONSDAG = '2026-03-04';
-const FREDAG = '2026-03-06';
-const MANDAG_UKEN_ETTER = '2026-03-09';
+const MANDAG = '2026-03-02' as ISODate;
+const ONSDAG = '2026-03-04' as ISODate;
+const FREDAG = '2026-03-06' as ISODate;
+const MANDAG_UKEN_ETTER = '2026-03-09' as ISODate;
 
 /** Kurs i periodemodus fra mandag til fredag, der alle tilleggsspørsmål er besvart med nei. */
 const lagKursFormValues = (overstyringer: Partial<KursFormValues> = {}): KursFormValues => ({
     kursholder: ' Ahus ',
     modus: 'PERIODE',
     kursperioder: [{ id: 'periode', fraOgMed: MANDAG, tilOgMed: FREDAG }],
-    kursdager: [{ dato: '2026-03-26' }],
+    kursdager: [{ dato: '2026-03-26' as ISODate }],
     reiserUtenforKursdager: YesOrNo.NO,
     reisedager: [],
     reisedagerBeskrivelse: '',
@@ -57,9 +58,8 @@ describe('kurssteg-mapping', () => {
             kursperioder: [{ id: 'periode', fraOgMed: MANDAG, tilOgMed: FREDAG }],
             kursdager: [],
             reisedager: { reiserUtenforKursdager: false },
-            ferieuttakIPerioden: { type: 'skalIkkeTaUtFerie', skalTaUtFerieIPerioden: false },
+            ferieuttakIPerioden: { skalTaUtFerieIPerioden: false },
             utenlandsoppholdIPerioden: {
-                type: 'harIkkeUtenlandsopphold',
                 skalOppholdeSegIUtlandetIPerioden: false,
             },
         });
@@ -114,12 +114,10 @@ describe('kurssteg-mapping', () => {
             reisedagerBeskrivelse: 'Lang reisevei',
         });
         expect(result?.ferieuttakIPerioden).toEqual({
-            type: 'skalTaUtFerie',
             skalTaUtFerieIPerioden: true,
             ferieuttak: [{ id: 'ferie', fraOgMed: ONSDAG, tilOgMed: FREDAG }],
         });
         expect(result?.utenlandsoppholdIPerioden).toEqual({
-            type: 'harUtenlandsopphold',
             skalOppholdeSegIUtlandetIPerioden: true,
             utenlandsopphold: [{ fraOgMed: ONSDAG, tilOgMed: FREDAG, landkode: 'SWE', landnavn: 'Sverige' }],
         });
@@ -162,7 +160,6 @@ describe('kurssteg-mapping', () => {
                 reisedagerBeskrivelse: 'Skal ikke komme tilbake',
             },
             ferieuttakIPerioden: {
-                type: 'skalTaUtFerie',
                 skalTaUtFerieIPerioden: true,
                 ferieuttak: [{ id: 'ferie', fraOgMed: MANDAG, tilOgMed: ONSDAG }],
             },

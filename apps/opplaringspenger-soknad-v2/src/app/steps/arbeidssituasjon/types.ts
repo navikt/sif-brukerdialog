@@ -5,6 +5,7 @@ import type {
     UtenlandskNæring as UtenlandskNæringForm,
     Virksomhet,
 } from '@sif/soknad-forms';
+import type { ISODate } from '@sif/utils';
 
 export type AnsattFormValue = {
     arbeidsgiver: Arbeidsgiver;
@@ -14,9 +15,9 @@ export type AnsattFormValue = {
 
 export type FrilansFormValue = {
     harHattInntektSomFrilanser?: YesOrNo;
-    startdato?: string;
+    startdato?: ISODate;
     jobberFortsattSomFrilans?: YesOrNo;
-    sluttdato?: string;
+    sluttdato?: ISODate;
     jobberNormaltTimer?: string;
 };
 

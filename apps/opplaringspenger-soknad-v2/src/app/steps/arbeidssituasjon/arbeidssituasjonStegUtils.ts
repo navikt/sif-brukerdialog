@@ -15,47 +15,18 @@ import { YesOrNo } from '@sif/rhf';
 import { getNumberFromNumberInputValue } from '@sif/rhf/utils';
 import {
     erVirksomhetRegnetSomNyoppstartet,
-    Næringstype as FormNæringstype,
     OpptjeningAktivitet,
     type OpptjeningUtland as OpptjeningUtlandForm,
     type UtenlandskNæring as UtenlandskNæringForm,
-    UtenlandskNæringstype,
     type Virksomhet,
 } from '@sif/soknad-forms';
-import { createISODate, getCountryName, yesOrNoToBoolean } from '@sif/utils';
+import { getCountryName, yesOrNoIsAnswered, yesOrNoToBoolean } from '@sif/utils';
 
 import type { AnsattFormValue, ArbeidssituasjonFormValues, FrilansFormValue } from './types';
 
 const toYesOrNo = (value?: boolean) => (value === undefined ? undefined : value ? YesOrNo.YES : YesOrNo.NO);
-export const erSvart = (value?: YesOrNo) => value === YesOrNo.YES || value === YesOrNo.NO;
 const land = (landkode: string, locale = 'nb'): Land => ({ landkode, landnavn: getCountryName(landkode, locale) });
 const numberToFormValue = (value: number): string => String(value).replace('.', ',');
-
-const toVirksomhetNæringstype = (næringstype: SelvstendigVirksomhet['næringstype']): FormNæringstype => {
-    switch (næringstype) {
-        case 'FISKE':
-            return FormNæringstype.FISKE;
-        case 'JORDBRUK_SKOGBRUK':
-            return FormNæringstype.JORDBRUK_SKOGBRUK;
-        case 'DAGMAMMA':
-            return FormNæringstype.DAGMAMMA;
-        case 'ANNEN':
-            return FormNæringstype.ANNEN;
-    }
-};
-
-const toUtenlandskNæringstype = (næringstype: UtenlandskNæring['næringstype']): UtenlandskNæringstype => {
-    switch (næringstype) {
-        case 'FISKE':
-            return UtenlandskNæringstype.FISKE;
-        case 'JORDBRUK_SKOGBRUK':
-            return UtenlandskNæringstype.JORDBRUK_SKOGBRUK;
-        case 'DAGMAMMA':
-            return UtenlandskNæringstype.DAGMAMMA;
-        case 'ANNEN':
-            return UtenlandskNæringstype.ANNEN;
-    }
-};
 
 export const harFrilansoppdrag = (frilansoppdrag?: Arbeidsgiver[]) => (frilansoppdrag?.length ?? 0) > 0;
 
@@ -85,13 +56,13 @@ export const skalViseVerneplikt = (
     periode: { fraOgMed: string; tilOgMed: string },
 ): boolean => {
     const selvstendig = values.selvstendig;
-    if (!erSvart(selvstendig?.harHattInntektSomSN) || selvstendig?.harHattInntektSomSN === YesOrNo.YES) {
+    if (!yesOrNoIsAnswered(selvstendig?.harHattInntektSomSN) || selvstendig?.harHattInntektSomSN === YesOrNo.YES) {
         return false;
     }
 
     // Samme regel som v1 (visVernepliktSpørsmål): bare et «ja» på frilans kan skjule spørsmålet.
     const frilans = values.frilans ?? {};
-    if (!erSvart(frilans.harHattInntektSomFrilanser) && !harFrilansoppdrag(values.frilansoppdrag)) {
+    if (!yesOrNoIsAnswered(frilans.harHattInntektSomFrilanser) && !harFrilansoppdrag(values.frilansoppdrag)) {
         return false;
     }
     if (frilans.harHattInntektSomFrilanser === YesOrNo.YES) {
@@ -104,10 +75,7 @@ export const skalViseVerneplikt = (
     }
 
     const ansatt = values.ansatt_arbeidsforhold ?? [];
-    if (ansatt.some(({ erAnsatt }) => !erSvart(erAnsatt)) || ansatt.some(({ erAnsatt }) => erAnsatt === YesOrNo.YES)) {
-        return false;
-    }
-    return true;
+    return ansatt.every(({ erAnsatt }) => erAnsatt === YesOrNo.NO);
 };
 
 export const syncArbeidsgivere = (
@@ -116,18 +84,15 @@ export const syncArbeidsgivere = (
 ): { ansatt: AnsattFormValue[]; frilansoppdrag: Arbeidsgiver[] } => ({
     ansatt: [...new Set(arbeidsgivere.organisasjoner.map(({ organisasjonsnummer }) => organisasjonsnummer))].map(
         (id) => {
-            const organisasjon = arbeidsgivere.organisasjoner.find(
-                ({ organisasjonsnummer }) => organisasjonsnummer === id,
-            );
-            const draft = eksisterende.find(({ arbeidsgiver }) => arbeidsgiver.id === id);
             const perioder = arbeidsgivere.organisasjoner.filter(
                 ({ organisasjonsnummer }) => organisasjonsnummer === id,
             );
+            const draft = eksisterende.find(({ arbeidsgiver }) => arbeidsgiver.id === id);
             return {
                 arbeidsgiver: {
                     id,
                     type: ArbeidsgiverType.ORGANISASJON,
-                    navn: organisasjon?.navn || id,
+                    navn: perioder[0].navn || id,
                     organisasjonsnummer: id,
                     ansattFom: perioder.find(({ ansattFom }) => !!ansattFom)?.ansattFom,
                     ansattTom: perioder.find(({ ansattTom }) => !!ansattTom)?.ansattTom,
@@ -148,40 +113,32 @@ export const syncArbeidsgivere = (
     })),
 });
 
-const toVirksomhetForm = (virksomhet?: SelvstendigVirksomhet): Virksomhet | undefined =>
-    virksomhet
-        ? {
-              id: virksomhet.organisasjonsnummer || virksomhet.navnPåVirksomheten,
-              navnPåVirksomheten: virksomhet.navnPåVirksomheten,
-              fom: createISODate(virksomhet.fraOgMed),
-              tom: virksomhet.tilOgMed ? createISODate(virksomhet.tilOgMed) : undefined,
-              erPågående: !virksomhet.tilOgMed,
-              registrertINorge: virksomhet.registrertINorge ? YesOrNo.YES : YesOrNo.NO,
-              registrertILand: virksomhet.registrertIUtlandet?.landkode,
-              organisasjonsnummer: virksomhet.organisasjonsnummer,
-              næringstype: toVirksomhetNæringstype(virksomhet.næringstype),
-              harBlittYrkesaktivILøpetAvDeTreSisteFerdigliknedeÅrene: toYesOrNo(
-                  virksomhet.harBlittYrkesaktivILøpetAvDeTreSisteFerdigliknedeÅrene,
-              ),
-              blittYrkesaktivDato: virksomhet.blittYrkesaktivDato
-                  ? createISODate(virksomhet.blittYrkesaktivDato)
-                  : undefined,
-              hattVarigEndringAvNæringsinntektSiste4Kalenderår: toYesOrNo(
-                  virksomhet.hattVarigEndringAvNæringsinntektSiste4Kalenderår,
-              ),
-              varigEndringINæringsinntekt_dato: virksomhet.varigEndringINæringsinntekt_dato
-                  ? createISODate(virksomhet.varigEndringINæringsinntekt_dato)
-                  : undefined,
-              varigEndringINæringsinntekt_inntektEtterEndring:
-                  virksomhet.varigEndringINæringsinntekt_inntektEtterEndring,
-              varigEndringINæringsinntekt_forklaring: virksomhet.varigEndringINæringsinntekt_forklaring,
-              harRegnskapsfører: toYesOrNo(virksomhet.harRegnskapsfører) ?? YesOrNo.UNANSWERED,
-              regnskapsfører_navn: virksomhet.regnskapsfører_navn,
-              regnskapsfører_telefon: virksomhet.regnskapsfører_telefon,
-              fiskerErPåBladB: toYesOrNo(virksomhet.fiskerErPåBladB),
-              næringsinntekt: virksomhet.næringsinntekt,
-          }
-        : undefined;
+export const toVirksomhetForm = (virksomhet: SelvstendigVirksomhet): Virksomhet => ({
+    id: virksomhet.organisasjonsnummer || virksomhet.navnPåVirksomheten,
+    navnPåVirksomheten: virksomhet.navnPåVirksomheten,
+    fom: virksomhet.fraOgMed,
+    tom: virksomhet.tilOgMed,
+    erPågående: !virksomhet.tilOgMed,
+    registrertINorge: virksomhet.registrertINorge ? YesOrNo.YES : YesOrNo.NO,
+    registrertILand: virksomhet.registrertIUtlandet?.landkode,
+    organisasjonsnummer: virksomhet.organisasjonsnummer,
+    næringstype: virksomhet.næringstype,
+    harBlittYrkesaktivILøpetAvDeTreSisteFerdigliknedeÅrene: toYesOrNo(
+        virksomhet.harBlittYrkesaktivILøpetAvDeTreSisteFerdigliknedeÅrene,
+    ),
+    blittYrkesaktivDato: virksomhet.blittYrkesaktivDato,
+    hattVarigEndringAvNæringsinntektSiste4Kalenderår: toYesOrNo(
+        virksomhet.hattVarigEndringAvNæringsinntektSiste4Kalenderår,
+    ),
+    varigEndringINæringsinntekt_dato: virksomhet.varigEndringINæringsinntekt_dato,
+    varigEndringINæringsinntekt_inntektEtterEndring: virksomhet.varigEndringINæringsinntekt_inntektEtterEndring,
+    varigEndringINæringsinntekt_forklaring: virksomhet.varigEndringINæringsinntekt_forklaring,
+    harRegnskapsfører: toYesOrNo(virksomhet.harRegnskapsfører) ?? YesOrNo.UNANSWERED,
+    regnskapsfører_navn: virksomhet.regnskapsfører_navn,
+    regnskapsfører_telefon: virksomhet.regnskapsfører_telefon,
+    fiskerErPåBladB: toYesOrNo(virksomhet.fiskerErPåBladB),
+    næringsinntekt: virksomhet.næringsinntekt,
+});
 
 const toVirksomhetSøknadsdata = (
     virksomhet: Virksomhet,
@@ -234,16 +191,12 @@ export const toArbeidssituasjonFormValues = (data?: ArbeidssituasjonSøknadsdata
                 : {
                       harHattInntektSomFrilanser: YesOrNo.YES,
                       startdato: data.frilans.startdato,
-                      jobberFortsattSomFrilans: data.frilans.jobberFortsattSomFrilans ? YesOrNo.YES : YesOrNo.NO,
-                      sluttdato:
-                          data.frilans.type === 'sluttetFørSøknadsperiode' ||
-                          data.frilans.type === 'sluttetISøknadsperiode'
-                              ? data.frilans.sluttdato
-                              : undefined,
+                      jobberFortsattSomFrilans: data.frilans.type === 'pågående' ? YesOrNo.YES : YesOrNo.NO,
+                      sluttdato: data.frilans.type === 'pågående' ? undefined : data.frilans.sluttdato,
                       jobberNormaltTimer:
-                          'jobberNormaltTimer' in data.frilans
-                              ? numberToFormValue(data.frilans.jobberNormaltTimer)
-                              : undefined,
+                          data.frilans.type === 'sluttetFørSøknadsperiode'
+                              ? undefined
+                              : numberToFormValue(data.frilans.jobberNormaltTimer),
                   },
         selvstendig:
             data.selvstendig.type === 'erIkkeSN'
@@ -259,8 +212,8 @@ export const toArbeidssituasjonFormValues = (data?: ArbeidssituasjonSøknadsdata
             data.opptjeningUtland.type === 'harOpptjeningUtland'
                 ? data.opptjeningUtland.opptjeningUtland.map((item): OpptjeningUtlandForm => ({
                       id: item.id,
-                      fom: createISODate(item.fraOgMed),
-                      tom: createISODate(item.tilOgMed),
+                      fom: item.fraOgMed,
+                      tom: item.tilOgMed,
                       landkode: item.land.landkode,
                       opptjeningType:
                           item.opptjeningType === 'ARBEIDSTAKER'
@@ -275,62 +228,52 @@ export const toArbeidssituasjonFormValues = (data?: ArbeidssituasjonSøknadsdata
                 ? data.utenlandskNæring.utenlandskNæring.map((item): UtenlandskNæringForm => ({
                       id: item.id,
                       navnPåVirksomheten: item.navnPåVirksomheten,
-                      næringstype: toUtenlandskNæringstype(item.næringstype),
+                      næringstype: item.næringstype,
                       land: item.land.landkode,
-                      fraOgMed: createISODate(item.fraOgMed),
-                      tilOgMed: item.tilOgMed ? createISODate(item.tilOgMed) : undefined,
+                      fraOgMed: item.fraOgMed,
+                      tilOgMed: item.tilOgMed,
                       erPågående: item.tilOgMed ? undefined : true,
                       identifikasjonsnummer: item.organisasjonsnummer,
                   }))
                 : [],
-        harVærtEllerErVernepliktig: toYesOrNo(
-            data.vernepliktig?.type === 'harVærtEllerErVernepliktigYes'
-                ? true
-                : data.vernepliktig?.type === 'harVærtEllerErVernepliktigNo'
-                  ? false
-                  : undefined,
-        ),
+        harVærtEllerErVernepliktig: toYesOrNo(data.harVærtEllerErVernepliktig),
+    };
+};
+
+const cleanupFrilans = (
+    frilans: FrilansFormValue,
+    periode: { fraOgMed: string; tilOgMed: string },
+    frilansoppdrag?: Arbeidsgiver[],
+): FrilansFormValue => {
+    if (frilans.harHattInntektSomFrilanser === YesOrNo.NO && !harFrilansoppdrag(frilansoppdrag)) {
+        return { harHattInntektSomFrilanser: YesOrNo.NO };
+    }
+    return {
+        ...frilans,
+        sluttdato: frilans.jobberFortsattSomFrilans === YesOrNo.YES ? undefined : frilans.sluttdato,
+        jobberNormaltTimer: erFrilanserISøknadsperiode(periode, frilans, frilansoppdrag)
+            ? frilans.jobberNormaltTimer
+            : undefined,
     };
 };
 
 export const cleanupArbeidssituasjonFormValues = (
     values: ArbeidssituasjonFormValues,
     periode: { fraOgMed: string; tilOgMed: string },
-): ArbeidssituasjonFormValues => {
-    let frilans = values.frilans ? { ...values.frilans } : undefined;
-    const selvstendig = values.selvstendig ? { ...values.selvstendig } : undefined;
-    const ansatt = values.ansatt_arbeidsforhold?.map((forhold) =>
-        erSvart(forhold.erAnsatt) ? forhold : { ...forhold, jobberNormaltTimer: undefined },
-    );
-
-    if (frilans) {
-        if (frilans.harHattInntektSomFrilanser === YesOrNo.NO && !harFrilansoppdrag(values.frilansoppdrag)) {
-            frilans = { harHattInntektSomFrilanser: YesOrNo.NO };
-        } else {
-            if (frilans.jobberFortsattSomFrilans === YesOrNo.YES) {
-                delete frilans.sluttdato;
-            }
-            if (!erFrilanserISøknadsperiode(periode, frilans, values.frilansoppdrag)) {
-                delete frilans.jobberNormaltTimer;
-            }
-        }
-    }
-    if (selvstendig?.harHattInntektSomSN === YesOrNo.NO) {
-        delete selvstendig.harFlereVirksomheter;
-        delete selvstendig.virksomhet;
-        delete selvstendig.jobberNormaltTimer;
-    }
-
-    return {
-        ...values,
-        ansatt_arbeidsforhold: ansatt,
-        frilans,
-        selvstendig,
-        opptjeningUtland: values.harOpptjeningUtland === YesOrNo.YES ? values.opptjeningUtland : [],
-        utenlandskNæring: values.harUtenlandskNæring === YesOrNo.YES ? values.utenlandskNæring : [],
-        harVærtEllerErVernepliktig: skalViseVerneplikt(values, periode) ? values.harVærtEllerErVernepliktig : undefined,
-    };
-};
+): ArbeidssituasjonFormValues => ({
+    ...values,
+    ansatt_arbeidsforhold: values.ansatt_arbeidsforhold?.map((forhold) =>
+        yesOrNoIsAnswered(forhold.erAnsatt) ? forhold : { ...forhold, jobberNormaltTimer: undefined },
+    ),
+    frilans: values.frilans && cleanupFrilans(values.frilans, periode, values.frilansoppdrag),
+    selvstendig:
+        values.selvstendig?.harHattInntektSomSN === YesOrNo.NO
+            ? { harHattInntektSomSN: YesOrNo.NO }
+            : values.selvstendig,
+    opptjeningUtland: values.harOpptjeningUtland === YesOrNo.YES ? values.opptjeningUtland : [],
+    utenlandskNæring: values.harUtenlandskNæring === YesOrNo.YES ? values.utenlandskNæring : [],
+    harVærtEllerErVernepliktig: skalViseVerneplikt(values, periode) ? values.harVærtEllerErVernepliktig : undefined,
+});
 
 const toArbeidsgivereSøknadsdata = (
     ansatt: AnsattFormValue[] = [],
@@ -338,11 +281,10 @@ const toArbeidsgivereSøknadsdata = (
     const result: Record<string, ArbeidAnsattSøknadsdata> = {};
     for (const forhold of ansatt) {
         const jobberNormaltTimer = getNumberFromNumberInputValue(forhold.jobberNormaltTimer);
-        if (jobberNormaltTimer === undefined || !erSvart(forhold.erAnsatt)) {
+        if (jobberNormaltTimer === undefined || !yesOrNoIsAnswered(forhold.erAnsatt)) {
             continue;
         }
         result[forhold.arbeidsgiver.id] = {
-            type: forhold.erAnsatt === YesOrNo.YES ? 'pågående' : 'avsluttet',
             erAnsattISøknadsperiode: forhold.erAnsatt === YesOrNo.YES,
             jobberNormaltTimer,
             arbeidsgiver: forhold.arbeidsgiver,
@@ -360,9 +302,9 @@ const toFrilansSøknadsdata = (
         return undefined;
     }
     if (frilans.harHattInntektSomFrilanser === YesOrNo.NO && !harFrilansoppdrag(values.frilansoppdrag)) {
-        return { type: 'erIkkeFrilanser', erFrilanser: false };
+        return { type: 'erIkkeFrilanser' };
     }
-    if (!frilans.startdato || !erSvart(frilans.jobberFortsattSomFrilans)) {
+    if (!frilans.startdato || !yesOrNoIsAnswered(frilans.jobberFortsattSomFrilans)) {
         return undefined;
     }
     if (!erFrilanserISøknadsperiode(periode, frilans, values.frilansoppdrag)) {
@@ -371,13 +313,7 @@ const toFrilansSøknadsdata = (
             frilans.jobberFortsattSomFrilans === YesOrNo.NO &&
             frilans.sluttdato
         ) {
-            return {
-                type: 'sluttetFørSøknadsperiode',
-                erFrilanser: true,
-                startdato: frilans.startdato,
-                jobberFortsattSomFrilans: false,
-                sluttdato: frilans.sluttdato,
-            };
+            return { type: 'sluttetFørSøknadsperiode', startdato: frilans.startdato, sluttdato: frilans.sluttdato };
         }
         return undefined;
     }
@@ -388,20 +324,12 @@ const toFrilansSøknadsdata = (
     if (frilans.jobberFortsattSomFrilans === YesOrNo.NO && frilans.sluttdato) {
         return {
             type: 'sluttetISøknadsperiode',
-            erFrilanser: true,
             startdato: frilans.startdato,
-            jobberFortsattSomFrilans: false,
             sluttdato: frilans.sluttdato,
             jobberNormaltTimer,
         };
     }
-    return {
-        type: 'pågående',
-        erFrilanser: true,
-        startdato: frilans.startdato,
-        jobberFortsattSomFrilans: true,
-        jobberNormaltTimer,
-    };
+    return { type: 'pågående', startdato: frilans.startdato, jobberNormaltTimer };
 };
 
 const toSelvstendigSøknadsdata = (
@@ -411,11 +339,11 @@ const toSelvstendigSøknadsdata = (
 ): SelvstendigSøknadsdata | undefined => {
     const selvstendig = values.selvstendig;
     if (selvstendig?.harHattInntektSomSN === YesOrNo.NO) {
-        return { type: 'erIkkeSN', erSelvstendigNæringsdrivende: false };
+        return { type: 'erIkkeSN' };
     }
     if (
         !selvstendig?.virksomhet ||
-        !erSvart(selvstendig.harFlereVirksomheter) ||
+        !yesOrNoIsAnswered(selvstendig.harFlereVirksomheter) ||
         (selvstendig.virksomhet.tom && selvstendig.virksomhet.tom < periode.fraOgMed) ||
         selvstendig.virksomhet.fom > periode.tilOgMed
     ) {
@@ -427,7 +355,6 @@ const toSelvstendigSøknadsdata = (
     }
     return {
         type: 'erSN',
-        erSelvstendigNæringsdrivende: true,
         harFlereVirksomheter: selvstendig.harFlereVirksomheter === YesOrNo.YES,
         virksomhet: toVirksomhetSøknadsdata(
             selvstendig.virksomhet,
@@ -496,12 +423,6 @@ export const toArbeidssituasjonSøknadsdata = (
                       utenlandskNæring: (values.utenlandskNæring ?? []).map((item) => toUtenlandskNæring(item, locale)),
                   }
                 : { type: 'harIkkeUtenlandskNæring' },
-        vernepliktig: skalViseVerneplikt(values, periode)
-            ? values.harVærtEllerErVernepliktig === YesOrNo.YES
-                ? { type: 'harVærtEllerErVernepliktigYes' }
-                : values.harVærtEllerErVernepliktig === YesOrNo.NO
-                  ? { type: 'harVærtEllerErVernepliktigNo' }
-                  : undefined
-            : undefined,
+        harVærtEllerErVernepliktig: yesOrNoToBoolean(values.harVærtEllerErVernepliktig),
     };
 };

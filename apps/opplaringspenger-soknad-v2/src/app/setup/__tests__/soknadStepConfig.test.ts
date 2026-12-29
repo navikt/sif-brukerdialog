@@ -8,13 +8,12 @@ describe('erArbeidstidKomplett', () => {
     it('krever arbeidstid for en ny aktiv arbeidsgiver', () => {
         const søknadsdata: Søknadsdata = {
             [SøknadStepId.ARBEIDSSITUASJON]: {
-                frilans: { type: 'erIkkeFrilanser', erFrilanser: false },
-                selvstendig: { type: 'erIkkeSN', erSelvstendigNæringsdrivende: false },
+                frilans: { type: 'erIkkeFrilanser' },
+                selvstendig: { type: 'erIkkeSN' },
                 opptjeningUtland: { type: 'harIkkeOpptjeningUtland' },
                 utenlandskNæring: { type: 'harIkkeUtenlandskNæring' },
                 arbeidsgivere: {
                     nyArbeidsgiver: {
-                        type: 'pågående',
                         erAnsattISøknadsperiode: true,
                         jobberNormaltTimer: 37.5,
                         arbeidsgiver: {

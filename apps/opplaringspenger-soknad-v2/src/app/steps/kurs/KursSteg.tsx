@@ -3,9 +3,10 @@ import { AppText, useAppIntl } from '@app/i18n';
 import type { KursSøknadsdata, OmBarnetSøknadsdata } from '@app/types/Soknadsdata';
 import { SøknadStepId } from '@app/types/SoknadStepId';
 import { BodyLong, ReadMore } from '@navikt/ds-react';
-import { createSifFormComponents } from '@sif/rhf';
+import { createSifFormComponents, useSifValidate } from '@sif/rhf';
 import { SøknadStep, SøknadStepForm, useSøknadStepForm, useStepData } from '@sif/soknad-app';
 import { FormLayout, SifGuidePanel } from '@sif/soknad-ui/components';
+import type { ISODate } from '@sif/utils';
 import { getStringValidator } from '@sif/validation';
 import { useEffect } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
@@ -17,6 +18,19 @@ import type { KursFormValues } from './types';
 import { cleanupKursFormValues, fromKursDraft, getKursDatoLimits, toKursFormValues, toKursSøknadsdata } from './utils';
 
 const stepId = SøknadStepId.KURS;
+
+const getBarnetsFødselsdato = (omBarnet?: OmBarnetSøknadsdata): ISODate | undefined => {
+    switch (omBarnet?.type) {
+        case 'registrerteBarn':
+            return omBarnet.registrertBarn.fødselsdato;
+        case 'annetBarnUtenFnr':
+            return omBarnet.barnetsFødselsdato;
+        case 'annetBarn':
+        case undefined:
+            return undefined;
+    }
+};
+
 const { Combobox, RadioGroup } = createSifFormComponents<KursFormValues>();
 
 export const KursSteg = () => {
@@ -49,18 +63,13 @@ interface Props {
 
 const KursStegForm = ({ methods, onSubmit, institusjoner }: Props) => {
     const { text } = useAppIntl();
+    const { validateField } = useSifValidate('steg.kurs');
     const [mode, travelAnswer, vacationAnswer, foreignAnswer] = useWatch({
         control: methods.control,
         name: ['modus', 'reiserUtenforKursdager', 'skalTaUtFerieIPerioden', 'skalOppholdeSegIUtlandetIPerioden'],
     });
     const { lagretData: omBarnet } = useStepData<OmBarnetSøknadsdata>(SøknadStepId.OM_BARNET);
-    const barnetsFødselsdato =
-        omBarnet?.type === 'registrerteBarn'
-            ? omBarnet.registrertBarn.fødselsdato
-            : omBarnet?.type === 'annetBarnUtenFnr'
-              ? omBarnet.barnetsFødselsdato
-              : undefined;
-    const dateLimits = getKursDatoLimits(barnetsFødselsdato);
+    const dateLimits = getKursDatoLimits(getBarnetsFødselsdato(omBarnet));
 
     // Skjulte felt nullstilles, slik at verdier og feil fra et tidligere valg ikke blir liggende igjen.
     useEffect(() => {
@@ -96,25 +105,11 @@ const KursStegForm = ({ methods, onSubmit, institusjoner }: Props) => {
                             shouldAutocomplete={false}
                             maxLength={100}
                             minLength={2}
-                            validate={(value) => {
-                                const error = getStringValidator({
-                                    required: true,
-                                    minLength: 2,
-                                    maxLength: 100,
-                                })(value);
-                                if (error === 'stringHasNoValue') {
-                                    return text('steg.kurs.validation.opplæringsinstitusjon.stringHasNoValue');
-                                }
-                                if (error === 'stringIsTooShort') {
-                                    return text('steg.kurs.validation.opplæringsinstitusjon.stringIsTooShort');
-                                }
-                                if (error === 'stringIsTooLong') {
-                                    return text('steg.kurs.validation.opplæringsinstitusjon.stringIsTooLong', {
-                                        maks: 100,
-                                    });
-                                }
-                                return undefined;
-                            }}
+                            validate={validateField(
+                                'opplæringsinstitusjon',
+                                getStringValidator({ required: true, minLength: 2, maxLength: 100 }),
+                                { maks: 100 },
+                            )}
                             description={
                                 <ReadMore header={text('steg.kurs.opplæringsinstitusjon.readMore.header')}>
                                     <AppText id="steg.kurs.opplæringsinstitusjon.readMore.content" />
@@ -129,9 +124,9 @@ const KursStegForm = ({ methods, onSubmit, institusjoner }: Props) => {
                                 { label: text('steg.kurs.enkeltdagEllerPeriode.enkeltdag'), value: 'ENKELTDAG' },
                                 { label: text('steg.kurs.enkeltdagEllerPeriode.periode'), value: 'PERIODE' },
                             ]}
-                            validate={(value) =>
-                                value ? undefined : text('steg.kurs.validation.enkeltdagEllerPeriode.noValue')
-                            }
+                            validate={validateField('enkeltdagEllerPeriode', (value) =>
+                                value ? undefined : 'noValue',
+                            )}
                         />
                         {mode === 'PERIODE' && (
                             <KursperioderSeksjon

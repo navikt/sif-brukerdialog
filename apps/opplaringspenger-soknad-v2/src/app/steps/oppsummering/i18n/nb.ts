@@ -80,7 +80,6 @@ export const oppsummeringStegMessages_nb = {
     'oppsummeringSteg.fravær.tid':
         '{timer, plural, one {# time} other {# timer}} {minutter, plural, one {# minutt} other {# minutter}}',
 
-
     'oppsummeringSteg.dokumentasjon.header': 'Dokumentasjon på nødvendig opplæring',
     'oppsummeringSteg.dokumentasjon.lastetOpp': 'Dokumenter som er lastet opp',
     'oppsummeringSteg.dokumentasjon.ingen': 'Ingen dokumenter er lastet opp',

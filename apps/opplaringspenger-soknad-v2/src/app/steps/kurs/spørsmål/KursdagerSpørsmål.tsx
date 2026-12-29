@@ -8,7 +8,7 @@ import { getISODateValidator } from '@sif/validation';
 import { type Path, useFieldArray, useForm, useWatch } from 'react-hook-form';
 
 import type { KursFormValues } from '../types';
-import { focusInput, isoDate } from '../utils';
+import { focusInput } from '../utils';
 
 const { Datepicker } = createSifFormComponents<KursFormValues>();
 
@@ -52,13 +52,9 @@ export const KursdagerSpørsmål = ({ methods, minDate, maxDate }: Props) => {
                                 minDate={minDate}
                                 maxDate={maxDate}
                                 disableWeekends
-                                disabledDateRanges={days
-                                    .filter((_, dayIndex) => dayIndex !== index)
-                                    .filter((day) => day.dato)
-                                    .map((day) => ({
-                                        from: isoDate(day.dato as string),
-                                        to: isoDate(day.dato as string),
-                                    }))}
+                                disabledDateRanges={days.flatMap(({ dato }, dayIndex) =>
+                                    dayIndex !== index && dato ? [{ from: dato, to: dato }] : [],
+                                )}
                                 onChange={() => {
                                     if (methods.formState.submitCount > 0) {
                                         requestAnimationFrame(() => void methods.trigger('kursdager'));

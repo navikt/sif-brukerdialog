@@ -1,5 +1,5 @@
 import { AppText, useAppIntl } from '@app/i18n';
-import { createSifFormComponents, SifInputGroup, YesOrNo } from '@sif/rhf';
+import { createSifFormComponents, SifInputGroup, useSifValidate, YesOrNo } from '@sif/rhf';
 import {
     FerieuttakListAndDialog,
     type Utenlandsopphold as DialogUtenlandsopphold,
@@ -7,13 +7,13 @@ import {
 } from '@sif/soknad-forms';
 import { FormLayout, SifInfoCard } from '@sif/soknad-ui/components';
 import { dateFormatter, getCountryName, type ISODate } from '@sif/utils';
+import { getYesOrNoValidator } from '@sif/validation';
 import { Controller, useForm } from 'react-hook-form';
 
 import type { KursFormValues } from '../types';
 import {
-    getDatesInRange,
-    isDateInRanges,
-    isoDate,
+    getDatoerIPerioder,
+    getDatoerUtenforKursperioder,
     type KursperiodeFormValue,
     rangesToDisabledGaps,
     validateDateRangesWithinKursperioder,
@@ -40,9 +40,9 @@ export const FerieOgUtenlandsoppholdSpørsmål = ({
     foreignAnswer,
 }: Props) => {
     const { locale, text } = useAppIntl();
-    const minDate = periods.length > 0 ? isoDate(periods[0].fraOgMed) : fallbackMinDate;
-    const maxDate = periods.length > 0 ? isoDate(periods.at(-1)!.tilOgMed) : fallbackMaxDate;
-    const courseRanges = periods.map(({ fraOgMed, tilOgMed }) => ({ from: fraOgMed, to: tilOgMed }));
+    const { validateField } = useSifValidate('steg.kurs');
+    const minDate = periods[0]?.fraOgMed ?? fallbackMinDate;
+    const maxDate = periods.at(-1)?.tilOgMed ?? fallbackMaxDate;
     const disabledDateRanges = rangesToDisabledGaps(periods);
 
     return (
@@ -50,11 +50,7 @@ export const FerieOgUtenlandsoppholdSpørsmål = ({
             <YesOrNoQuestion
                 name="skalTaUtFerieIPerioden"
                 legend={text('steg.kurs.skalTaUtFerieIPerioden.label')}
-                validate={(value) =>
-                    value === YesOrNo.YES || value === YesOrNo.NO
-                        ? undefined
-                        : text('steg.kurs.validation.skalTaUtFerieIPerioden.yesOrNoIsUnanswered')
-                }
+                validate={validateField('skalTaUtFerieIPerioden', getYesOrNoValidator())}
             />
             {vacationAnswer === YesOrNo.YES && (
                 <FormLayout.Panel bleedTop>
@@ -63,32 +59,27 @@ export const FerieOgUtenlandsoppholdSpørsmål = ({
                         control={methods.control}
                         rules={{
                             validate: (value) => {
-                                const items = value ?? [];
-                                if (items.length === 0) {
+                                if (value.length === 0) {
                                     return text('steg.kurs.validation.ferieuttak.listIsEmpty');
                                 }
-                                const error = validateDateRangesWithinKursperioder(items, periods);
-                                if (!error || error === 'invalidDate' || error === 'overlap') {
-                                    return true;
-                                }
-                                const outsideDates = items
-                                    .flatMap(({ fraOgMed, tilOgMed }) => getDatesInRange(fraOgMed, tilOgMed))
-                                    .filter((date) => !isDateInRanges(date, courseRanges));
-                                return text('steg.kurs.validation.ferieuttak.outsideKursperioder', {
-                                    dager: outsideDates
-                                        .map((date) => dateFormatter.dayCompactDate(isoDate(date), locale))
-                                        .join(', '),
-                                });
+                                const utenfor = getDatoerUtenforKursperioder(getDatoerIPerioder(value), periods);
+                                return utenfor.length > 0
+                                    ? text('steg.kurs.validation.ferieuttak.outsideKursperioder', {
+                                          dager: utenfor
+                                              .map((dato) => dateFormatter.dayCompactDate(dato, locale))
+                                              .join(', '),
+                                      })
+                                    : undefined;
                             },
                         }}
                         render={({ field }) => (
                             <SifInputGroup name="ferieuttak" legend={text('steg.kurs.ferie.listTitle')}>
                                 <FerieuttakListAndDialog
                                     dialogTitle={text('steg.kurs.ferie.modalTitle')}
-                                    ferieuttak={field.value?.map((item) => ({
-                                        id: item.id,
-                                        from: isoDate(item.fraOgMed),
-                                        to: isoDate(item.tilOgMed),
+                                    ferieuttak={field.value.map(({ id, fraOgMed, tilOgMed }) => ({
+                                        id,
+                                        from: fraOgMed,
+                                        to: tilOgMed,
                                     }))}
                                     minDate={minDate}
                                     maxDate={maxDate}
@@ -117,11 +108,7 @@ export const FerieOgUtenlandsoppholdSpørsmål = ({
             <YesOrNoQuestion
                 name="skalOppholdeSegIUtlandetIPerioden"
                 legend={text('steg.kurs.utenlandsopphold.spm')}
-                validate={(value) =>
-                    value === YesOrNo.YES || value === YesOrNo.NO
-                        ? undefined
-                        : text('steg.kurs.validation.skalOppholdeSegIUtlandetIPerioden.yesOrNoIsUnanswered')
-                }
+                validate={validateField('skalOppholdeSegIUtlandetIPerioden', getYesOrNoValidator())}
             />
             {foreignAnswer === YesOrNo.YES && (
                 <FormLayout.Panel bleedTop>
@@ -129,31 +116,19 @@ export const FerieOgUtenlandsoppholdSpørsmål = ({
                         name="utenlandsoppholdIPerioden"
                         control={methods.control}
                         rules={{
-                            validate: (value) => {
-                                const items = value ?? [];
-                                if (items.length === 0) {
-                                    return text('steg.kurs.validation.utenlandsoppholdIPerioden.listIsEmpty');
-                                }
-                                const error = validateDateRangesWithinKursperioder(items, periods);
-                                if (error === 'outsideKursperioder') {
-                                    return text('steg.kurs.validation.utenlandsoppholdIPerioden.outsideKursperioder');
-                                }
-                                if (error === 'overlap') {
-                                    return text('steg.kurs.validation.utenlandsoppholdIPerioden.overlap');
-                                }
-                                return true;
-                            },
+                            validate: validateField('utenlandsoppholdIPerioden', (value) =>
+                                validateDateRangesWithinKursperioder(value, periods),
+                            ),
                         }}
                         render={({ field }) => {
-                            const dialogValues: Array<Extract<DialogUtenlandsopphold, { type: 'enkel' }>> = (
-                                field.value ?? []
-                            ).map((item) => ({
-                                type: 'enkel',
-                                id: item.id,
-                                fom: isoDate(item.fraOgMed),
-                                tom: isoDate(item.tilOgMed),
-                                landkode: item.landkode,
-                            }));
+                            const dialogValues: Array<Extract<DialogUtenlandsopphold, { type: 'enkel' }>> =
+                                field.value.map((item) => ({
+                                    type: 'enkel',
+                                    id: item.id,
+                                    fom: item.fraOgMed,
+                                    tom: item.tilOgMed,
+                                    landkode: item.landkode,
+                                }));
                             return (
                                 <SifInputGroup
                                     name="utenlandsoppholdIPerioden"

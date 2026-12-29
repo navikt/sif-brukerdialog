@@ -5,12 +5,12 @@ import { SifInputGroup, useSifValidate, YesOrNo } from '@sif/rhf';
 import { useMellomlagring } from '@sif/soknad-app';
 import { VirksomhetFormAndInfo } from '@sif/soknad-forms';
 import { FormLayout, SifInfoCard } from '@sif/soknad-ui/components';
+import { yesOrNoIsAnswered } from '@sif/utils';
 import { getYesOrNoValidator } from '@sif/validation';
 import { useEffect } from 'react';
 import { Controller, useFormContext } from 'react-hook-form';
 
 import { NumberInput, YesOrNoQuestion } from '../arbeidssituasjonFormComponents';
-import { erSvart } from '../arbeidssituasjonStegUtils';
 import { normalTimerGrenser, normalTimerValidator, validateVirksomhetIPeriode } from '../arbeidssituasjonValidation';
 import { NormalTimerHjelp } from '../info/NormalTimerHjelp';
 import type { ArbeidssituasjonFormValues } from '../types';
@@ -68,7 +68,7 @@ export const SelvstendigSeksjon = ({ fraOgMed, tilOgMed }: { fraOgMed: string; t
                                     </SifInfoCard>
                                 </FormLayout.QuestionRelatedMessage>
                             )}
-                            {erSvart(selvstendig.harFlereVirksomheter) && (
+                            {yesOrNoIsAnswered(selvstendig.harFlereVirksomheter) && (
                                 <Controller
                                     name="selvstendig.virksomhet"
                                     control={control}

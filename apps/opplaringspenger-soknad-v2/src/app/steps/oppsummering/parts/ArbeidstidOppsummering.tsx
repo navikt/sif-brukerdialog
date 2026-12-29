@@ -51,6 +51,12 @@ const FraværPerMåned = ({ dager }: { dager: Fraværsdag[] }) => {
     );
 };
 
+const jobberIPeriodenTekst = {
+    HELT_FRAVÆR: 'oppsummeringSteg.fravær.helt',
+    REDUSERT: 'oppsummeringSteg.fravær.redusert',
+    SOM_VANLIG: 'oppsummeringSteg.fravær.vanlig',
+} as const;
+
 const ArbeidstidSvar = ({
     tittel,
     hvor,
@@ -76,15 +82,7 @@ const ArbeidstidSvar = ({
                             <AppText id="oppsummeringSteg.fravær.spørsmål" values={{ hvor }} />
                         </FormSummary.Label>
                         <FormSummary.Value>
-                            <AppText
-                                id={
-                                    arbeidsforhold.arbeidIPeriode.jobberIPerioden === 'HELT_FRAVÆR'
-                                        ? 'oppsummeringSteg.fravær.helt'
-                                        : arbeidsforhold.arbeidIPeriode.jobberIPerioden === 'REDUSERT'
-                                          ? 'oppsummeringSteg.fravær.redusert'
-                                          : 'oppsummeringSteg.fravær.vanlig'
-                                }
-                            />
+                            <AppText id={jobberIPeriodenTekst[arbeidsforhold.arbeidIPeriode.jobberIPerioden]} />
                         </FormSummary.Value>
                     </FormSummary.Answer>
                     {arbeidsforhold.arbeidIPeriode.jobberIPerioden === 'REDUSERT' && (

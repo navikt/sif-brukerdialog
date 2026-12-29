@@ -3,11 +3,11 @@ import { Buildings3Icon } from '@navikt/aksel-icons';
 import { BodyLong, Box, Heading, HGrid, ReadMore, Show, VStack } from '@navikt/ds-react';
 import { useSifValidate, YesOrNo } from '@sif/rhf';
 import { FormLayout, SifInfoCard } from '@sif/soknad-ui/components';
+import { yesOrNoIsAnswered } from '@sif/utils';
 import { getYesOrNoValidator } from '@sif/validation';
 import { useFormContext } from 'react-hook-form';
 
 import { NumberInput, YesOrNoQuestion } from '../arbeidssituasjonFormComponents';
-import { erSvart } from '../arbeidssituasjonStegUtils';
 import { normalTimerGrenser, normalTimerValidator } from '../arbeidssituasjonValidation';
 import { HentArbeidsforholdFeilet } from '../info/HentArbeidsforholdFeilet';
 import { NormalTimerHjelp } from '../info/NormalTimerHjelp';
@@ -71,7 +71,7 @@ export const AnsattSeksjon = ({ feilet }: { feilet: boolean }) => {
                                                 </SifInfoCard>
                                             </FormLayout.QuestionRelatedMessage>
                                         )}
-                                        {erSvart(forhold.erAnsatt) && (
+                                        {yesOrNoIsAnswered(forhold.erAnsatt) && (
                                             <NumberInput
                                                 name={`ansatt_arbeidsforhold.${index}.jobberNormaltTimer`}
                                                 label={text(
