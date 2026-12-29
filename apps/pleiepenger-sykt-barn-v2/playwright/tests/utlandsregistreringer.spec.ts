@@ -108,5 +108,5 @@ test('registrerer et tidligere utenlandsopphold i medlemskap', async ({ page }) 
     await dialog.getByLabel('Til og med', { exact: true }).fill('10.03.2026');
     await dialog.getByRole('button', { name: 'Legg til', exact: true }).click();
 
-    await expect(page.getByText('01.03.2026 - 10.03.2026: Sverige', { exact: true })).toBeVisible();
+    await expect(page.getByRole('link', { name: '01.03.2026 - 10.03.2026: Sverige', exact: true })).toBeVisible();
 });
