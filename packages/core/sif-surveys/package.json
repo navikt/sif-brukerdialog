@@ -13,14 +13,14 @@
         "@navikt/ds-react": "8.24.0",
         "@sif/hooks": "workspace:*",
         "react": "19.3.1",
-        "react-router-dom": "7.18.7",
+        "react-router-dom": "7.18.8",
         "typescript": "6.0.3"
     },
     "devDependencies": {
         "@sif/config": "workspace:*",
         "@sif/eslint-config": "workspace:*",
         "@types/node": "26.6.12",
-        "@types/react": "19.3.3",
-        "eslint": "10.16.0"
+        "@types/react": "19.3.4",
+        "eslint": "10.17.0"
     }
 }

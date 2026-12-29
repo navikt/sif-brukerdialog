@@ -165,7 +165,7 @@ export interface SøknadApiData {
     arbeidsgivere: ArbeidsgiverAnsattApiData[];
     frilans: FrilansApiData;
     omsorgsstønad: OmsorgsstønadApiData;
-    fosterhjemsgodtgjørelse: FosterhjemsgodtgjørelseApiData;
+    fosterhjemgodtgjørelse: FosterhjemsgodtgjørelseApiData;
     selvstendigNæringsdrivende: SelvstendigApiData;
     harVærtEllerErVernepliktig?: boolean;
     opptjeningIUtlandet: OpptjeningIUtlandetApiData[];
