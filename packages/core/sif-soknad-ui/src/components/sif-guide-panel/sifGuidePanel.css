@@ -1,6 +1,6 @@
 .sif-guide-panel__body > p:first-child {
     margin-top: 0;
 }
-.sif-guide-panel__body > p:first-child {
+.sif-guide-panel__body > p:last-child {
     margin-bottom: 0;
 }

@@ -21,15 +21,17 @@ const renderBostedUtlandLabel = (
     locale: Locale,
     onEdit?: (bosted: BostedUtland) => void,
 ): ReactNode => {
-    const title = getTitle(bosted, locale);
+    const landnavn = getCountryName(bosted.landkode, locale);
 
     return (
         <HStack justify="space-between" paddingInline="space-0 space-16">
             <span>
                 {onEdit ? (
-                    <ActionLink onClick={() => onEdit(bosted)}>{getCountryName(bosted.landkode, locale)}</ActionLink>
+                    <ActionLink onClick={() => onEdit(bosted)} ariaLabel={getTitle(bosted, locale)}>
+                        {landnavn}
+                    </ActionLink>
                 ) : (
-                    title
+                    landnavn
                 )}
             </span>
             <span>{dateRangeFormatter.compact(bosted.periode)}</span>
