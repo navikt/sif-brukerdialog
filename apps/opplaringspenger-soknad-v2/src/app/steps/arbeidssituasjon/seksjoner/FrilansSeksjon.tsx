@@ -2,7 +2,7 @@ import { AppText, useAppIntl } from '@app/i18n';
 import { getLenker } from '@app/lenker';
 import type { Arbeidsgiver } from '@app/types/Soknadsdata';
 import { BriefcaseIcon } from '@navikt/aksel-icons';
-import { BodyLong, Box, Heading, HGrid, Link, List, ReadMore, Show } from '@navikt/ds-react';
+import { BodyLong, Box, Heading, HGrid, Link, List, ReadMore, Show, VStack } from '@navikt/ds-react';
 import { useSifValidate, YesOrNo } from '@sif/rhf';
 import { FormLayout } from '@sif/soknad-ui/components';
 import { dateFormatter, getDateToday, isISODate, prettifyDateExtended } from '@sif/utils';
@@ -88,19 +88,21 @@ export const FrilansSeksjon = ({ fraOgMed, tilOgMed }: { fraOgMed: string; tilOg
                                 <Heading level="3" size="small" spacing>
                                     <AppText id="frilansoppdragInfo.tittel" />
                                 </Heading>
-                                <List>
-                                    {frilansoppdrag.map((oppdrag) => (
-                                        <List.Item key={oppdrag.id}>
-                                            <BodyLong as="div" weight="semibold">
-                                                {oppdrag.navn}
-                                            </BodyLong>
-                                            <FrilansoppdragPeriode oppdrag={oppdrag} />
-                                        </List.Item>
-                                    ))}
-                                </List>
-                                <BodyLong>
-                                    <AppText id="frilansoppdragInfo.tekst" />
-                                </BodyLong>
+                                <VStack gap="space-16">
+                                    <List>
+                                        {frilansoppdrag.map((oppdrag) => (
+                                            <List.Item key={oppdrag.id}>
+                                                <BodyLong as="div" weight="semibold">
+                                                    {oppdrag.navn}
+                                                </BodyLong>
+                                                <FrilansoppdragPeriode oppdrag={oppdrag} />
+                                            </List.Item>
+                                        ))}
+                                    </List>
+                                    <BodyLong>
+                                        <AppText id="frilansoppdragInfo.tekst" />
+                                    </BodyLong>
+                                </VStack>
                             </Box>
                         </HGrid>
                     </FormLayout.Panel>
