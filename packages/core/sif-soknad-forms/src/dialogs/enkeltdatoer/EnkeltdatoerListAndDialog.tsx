@@ -13,6 +13,10 @@ interface Props extends EnkeltdatoDialogFormConfig {
     maxDate: ISODate;
     addButtonLabel: ReactNode;
     addButtonId?: string;
+    /** Overstyrer standardtittelen i dialogen */
+    dialogTitle?: ReactNode;
+    /** Vises over skjemaet i dialogen */
+    dialogDescription?: ReactNode;
     onChange: (enkeltdatoer: Enkeltdato[]) => void;
 }
 
@@ -22,6 +26,8 @@ export const EnkeltdatoerListAndDialog = ({
     maxDate,
     addButtonLabel,
     addButtonId,
+    dialogTitle,
+    dialogDescription,
     disabledDateRanges,
     disableWeekends,
     onChange,
@@ -38,6 +44,8 @@ export const EnkeltdatoerListAndDialog = ({
             )}
             dialogRenderer={({ item, allItems, isOpen, onSubmit, onCancel }) => (
                 <EnkeltdatoFormDialog
+                    title={dialogTitle}
+                    description={dialogDescription}
                     minDate={minDate}
                     maxDate={maxDate}
                     enkeltdato={item}
