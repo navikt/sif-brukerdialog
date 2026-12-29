@@ -49,6 +49,14 @@ describe('kurssteg-mapping', () => {
         ).toBeUndefined();
     });
 
+    it('gir ingen søknadsdata når ingen kursperiode er komplett', () => {
+        expect(
+            tilSøknadsdata(
+                lagKursFormValues({ kursperioder: [{ id: 'periode', fraOgMed: MANDAG, tilOgMed: '' as ISODate }] }),
+            ),
+        ).toBeUndefined();
+    });
+
     it('mapper periodemodus til søknadsdata og tar ikke med skjulte kursdager', () => {
         expect(tilSøknadsdata(lagKursFormValues())).toEqual({
             enkeltdagEllerPeriode: 'PERIODE',

@@ -103,7 +103,7 @@ const ArbeidstidSvar = ({
     );
 };
 
-export const ArbeidstidOppsummering = ({ data }: { data: Dto }) => {
+export const ArbeidstidOppsummering = ({ data, kanEndres }: { data: Dto; kanEndres: boolean }) => {
     const { text } = useAppIntl();
     const { arbeidsgivere, frilans, selvstendigNæringsdrivende } = data;
     const aktiveAnsatte = arbeidsgivere.filter((arbeidsgiver) => arbeidsgiver.arbeidsforhold !== undefined);
@@ -149,7 +149,7 @@ export const ArbeidstidOppsummering = ({ data }: { data: Dto }) => {
                     />
                 )}
             </FormSummary.Answers>
-            <SummaryEditFooter stepId={SøknadStepId.ARBEIDSTID} />
+            {kanEndres && <SummaryEditFooter stepId={SøknadStepId.ARBEIDSTID} />}
         </FormSummary>
     );
 };

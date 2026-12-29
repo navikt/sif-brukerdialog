@@ -202,6 +202,10 @@ export const toKursSøknadsdata = (
         )
         .sort((a, b) => a.fraOgMed.localeCompare(b.fraOgMed));
 
+    if (kursperioder.length === 0) {
+        return undefined;
+    }
+
     return {
         enkeltdagEllerPeriode: 'PERIODE',
         kursholder,

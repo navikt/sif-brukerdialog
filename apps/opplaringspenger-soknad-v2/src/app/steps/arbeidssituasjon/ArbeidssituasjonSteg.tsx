@@ -60,7 +60,8 @@ const ArbeidssituasjonStegContent = ({ kurs }: { kurs: KursSøknadsdata }) => {
         if (harSynkronisert.current || arbeidsgivereQuery.isPending) {
             return;
         }
-        harSynkronisert.current = true;
+        // Ved feil tømmes listene, men et senere vellykket oppslag skal fortsatt synkroniseres.
+        harSynkronisert.current = arbeidsgivereQuery.isSuccess;
         const synkronisert = arbeidsgivereQuery.isSuccess
             ? syncArbeidsgivere(arbeidsgivereQuery.data, methods.getValues('ansatt_arbeidsforhold'))
             : { ansatt: [], frilansoppdrag: [] };

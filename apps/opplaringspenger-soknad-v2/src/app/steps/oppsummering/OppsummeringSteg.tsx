@@ -24,6 +24,7 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 
 import { sendSøknad } from '../../api/sendSoknad';
+import { skalViseArbeidstid } from '../arbeidstid/arbeidstidStegUtils';
 import { ArbeidssituasjonOppsummering } from './parts/ArbeidssituasjonOppsummering';
 import { ArbeidstidOppsummering } from './parts/ArbeidstidOppsummering';
 import { BarnOppsummering } from './parts/BarnOppsummering';
@@ -121,7 +122,7 @@ export const OppsummeringSteg = () => {
                             />
                             <KursOppsummering data={dto} />
                             <ArbeidssituasjonOppsummering data={dto} frilansoppdrag={frilansoppdrag} />
-                            <ArbeidstidOppsummering data={dto} />
+                            <ArbeidstidOppsummering data={dto} kanEndres={skalViseArbeidstid(søknadsdata)} />
                             <MedlemskapSummary
                                 medlemskap={dto.medlemskap}
                                 onEdit={() => navigateToStep(SøknadStepId.MEDLEMSKAP)}

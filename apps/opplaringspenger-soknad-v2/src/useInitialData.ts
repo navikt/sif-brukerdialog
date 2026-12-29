@@ -1,4 +1,4 @@
-import { commonRequestHeaders } from '@sif/api';
+import { commonRequestHeaders, handleApiError } from '@sif/api';
 import { useRegistrerteBarn, useSøker } from '@sif/api/k9-brukerdialog-prosessering';
 import { k9Sak } from '@sif/k9-sak-innsyn-api';
 import { getSøknadInitialDataResult } from '@sif/soknad-app';
@@ -10,10 +10,14 @@ export const useInitialData = () => {
     const institusjoner = useQuery({
         queryKey: ['opplaringsinstitusjoner', 'aktive'],
         queryFn: async () => {
-            const response = await k9Sak.K9SakController.hentAktiveOpplæringsinstitusjoner({
-                headers: commonRequestHeaders,
-            });
-            return response.data;
+            try {
+                const response = await k9Sak.K9SakController.hentAktiveOpplæringsinstitusjoner({
+                    headers: commonRequestHeaders,
+                });
+                return response.data;
+            } catch (e) {
+                throw handleApiError(e, 'hentOpplæringsinstitusjoner');
+            }
         },
         staleTime: Infinity,
     });
