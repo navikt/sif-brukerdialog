@@ -1,5 +1,6 @@
-import { Button, Dialog } from '@navikt/ds-react';
+import { Button, Dialog, VStack } from '@navikt/ds-react';
 import { ISODate } from '@sif/utils';
+import { ReactNode } from 'react';
 
 import { SifSoknadFormsText } from '../../i18n';
 import { FerieuttakDialogForm, FerieuttakDialogFormConfig } from './FerieuttakDialogForm';
@@ -10,6 +11,10 @@ interface Props extends FerieuttakDialogFormConfig {
     alleFerieuttak?: Ferieuttak[];
     minDate: ISODate;
     maxDate: ISODate;
+    /** Vises over skjemaet i dialogen */
+    description?: ReactNode;
+    /** Overstyrer standardtittelen */
+    title?: ReactNode;
     isOpen?: boolean;
     onCancel: () => void;
     onValidSubmit: (ferieuttak: Ferieuttak) => void;
@@ -17,11 +22,14 @@ interface Props extends FerieuttakDialogFormConfig {
 
 export const FerieuttakFormDialog = ({
     isOpen,
+    title,
+    description,
     ferieuttak,
     alleFerieuttak,
     minDate,
     maxDate,
     disableWeekends,
+    disabledDateRanges,
     onValidSubmit,
     onCancel,
 }: Props) => {
@@ -39,19 +47,23 @@ export const FerieuttakFormDialog = ({
             <Dialog.Popup closeOnOutsideClick={false}>
                 <Dialog.Header>
                     <Dialog.Title>
-                        <SifSoknadFormsText id="@sifSoknadForms.ferieuttak.dialog.tittel" />
+                        {title ?? <SifSoknadFormsText id="@sifSoknadForms.ferieuttak.dialog.tittel" />}
                     </Dialog.Title>
                 </Dialog.Header>
                 <Dialog.Body>
-                    <FerieuttakDialogForm
-                        formId={formId}
-                        ferieuttak={ferieuttak}
-                        alleFerieuttak={alleFerieuttak}
-                        minDate={minDate}
-                        maxDate={maxDate}
-                        disableWeekends={disableWeekends}
-                        onValidSubmit={onValidSubmit}
-                    />
+                    <VStack gap="space-16">
+                        {description}
+                        <FerieuttakDialogForm
+                            formId={formId}
+                            ferieuttak={ferieuttak}
+                            alleFerieuttak={alleFerieuttak}
+                            minDate={minDate}
+                            maxDate={maxDate}
+                            disableWeekends={disableWeekends}
+                            disabledDateRanges={disabledDateRanges}
+                            onValidSubmit={onValidSubmit}
+                        />
+                    </VStack>
                 </Dialog.Body>
                 <Dialog.Footer>
                     <Dialog.CloseTrigger>

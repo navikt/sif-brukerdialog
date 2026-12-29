@@ -13,6 +13,10 @@ interface Props extends FerieuttakDialogFormConfig {
     maxDate: ISODate;
     addButtonLabel: ReactNode;
     addButtonId?: string;
+    /** Overstyrer standardtittelen i dialogen */
+    dialogTitle?: ReactNode;
+    /** Vises over skjemaet i dialogen */
+    dialogDescription?: ReactNode;
     onChange: (ferieuttak: Ferieuttak[]) => void;
 }
 
@@ -22,7 +26,10 @@ export const FerieuttakListAndDialog = ({
     maxDate,
     addButtonLabel,
     addButtonId,
+    dialogTitle,
+    dialogDescription,
     disableWeekends,
+    disabledDateRanges,
     onChange,
 }: Props) => {
     return (
@@ -42,6 +49,9 @@ export const FerieuttakListAndDialog = ({
                     ferieuttak={item}
                     alleFerieuttak={allItems}
                     disableWeekends={disableWeekends}
+                    disabledDateRanges={disabledDateRanges}
+                    description={dialogDescription}
+                    title={dialogTitle}
                     isOpen={isOpen}
                     onValidSubmit={onSubmit}
                     onCancel={onCancel}

@@ -16,14 +16,10 @@ export const medlemskapFormMessages_nn: Record<keyof typeof medlemskapFormMessag
     '@sifSoknadForms.medlemskapForm.utenlandsopphold.leggTil': 'Legg til utanlandsopphald',
     '@sifSoknadForms.medlemskapForm.hjelp.tittel': 'Kva tyder dette?',
     '@sifSoknadForms.medlemskapForm.summary.header': 'Medlemskap i folketrygda',
-    '@sifSoknadForms.medlemskapForm.summary.utlandetSiste12.header':
-        'Har budd i utlandet i dei siste 12 månadane',
-    '@sifSoknadForms.medlemskapForm.summary.utlandetNeste12.header':
-        'Skal bu i utlandet i dei neste 12 månadane',
-    '@sifSoknadForms.medlemskapForm.summary.utlandetSiste12.liste.header':
-        'Utanlandsopphald siste 12 månadar',
-    '@sifSoknadForms.medlemskapForm.summary.utlandetNeste12.liste.header':
-        'Utanlandsopphald neste 12 månadar',
+    '@sifSoknadForms.medlemskapForm.summary.utlandetSiste12.header': 'Har du budd i utlandet dei siste 12 månadane?',
+    '@sifSoknadForms.medlemskapForm.summary.utlandetNeste12.header': 'Skal du bu i utlandet dei neste 12 månadane?',
+    '@sifSoknadForms.medlemskapForm.summary.utlandetSiste12.liste.header': 'Utanlandsopphald siste 12 månadar',
+    '@sifSoknadForms.medlemskapForm.summary.utlandetNeste12.liste.header': 'Utanlandsopphald neste 12 månadar',
     '@sifSoknadForms.medlemskapForm.summary.tidsperiode': '{fraOgMed} - {tilOgMed}: {landnavn}',
     '@sifSoknadForms.medlemskapForm.validation.harBoddUtenforNorgeSiste12Mnd.yesOrNoIsUnanswered':
         'Du må svara på om du har budd i utlandet i heile eller deler av dei siste 12 månadane.',

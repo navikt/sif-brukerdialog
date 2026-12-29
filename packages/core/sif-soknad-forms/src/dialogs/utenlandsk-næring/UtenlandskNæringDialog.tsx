@@ -1,4 +1,5 @@
 import { Button, Dialog } from '@navikt/ds-react';
+import { ReactNode } from 'react';
 
 import { SifSoknadFormsText } from '../../i18n';
 import { UtenlandskNæring } from './types';
@@ -6,12 +7,14 @@ import { UtenlandskNæringDialogForm } from './UtenlandskNæringDialogForm';
 
 interface Props {
     næring?: UtenlandskNæring;
+    /** Overstyrer standardtittelen */
+    title?: ReactNode;
     isOpen?: boolean;
     onCancel: () => void;
     onValidSubmit: (næring: UtenlandskNæring) => void;
 }
 
-export const UtenlandskNæringFormDialog = ({ isOpen, næring, onValidSubmit, onCancel }: Props) => {
+export const UtenlandskNæringFormDialog = ({ isOpen, title, næring, onValidSubmit, onCancel }: Props) => {
     if (!isOpen) return null;
 
     const formId = 'utenlandskNæringForm';
@@ -26,7 +29,7 @@ export const UtenlandskNæringFormDialog = ({ isOpen, næring, onValidSubmit, on
             <Dialog.Popup closeOnOutsideClick={false}>
                 <Dialog.Header>
                     <Dialog.Title>
-                        <SifSoknadFormsText id="@sifSoknadForms.utenlandskNæring.dialog.tittel" />
+                        {title ?? <SifSoknadFormsText id="@sifSoknadForms.utenlandskNæring.dialog.tittel" />}
                     </Dialog.Title>
                 </Dialog.Header>
                 <Dialog.Body>

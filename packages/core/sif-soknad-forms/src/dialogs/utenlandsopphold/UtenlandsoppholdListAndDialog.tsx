@@ -13,6 +13,8 @@ interface Props extends UtenlandsoppholdDialogFormConfig {
     maxDate: ISODate;
     addButtonLabel: ReactNode;
     addButtonId?: string;
+    /** Overstyrer standardtittelen i dialogen */
+    dialogTitle?: ReactNode;
     onChange: (opphold: Utenlandsopphold[]) => void;
 }
 
@@ -22,6 +24,7 @@ export const UtenlandsoppholdListAndDialog = ({
     maxDate,
     addButtonLabel,
     addButtonId,
+    dialogTitle,
     variant,
     disabledDateRanges,
     onChange,
@@ -44,6 +47,7 @@ export const UtenlandsoppholdListAndDialog = ({
                     alleOpphold={allItems}
                     variant={variant}
                     disabledDateRanges={disabledDateRanges}
+                    title={dialogTitle}
                     isOpen={isOpen}
                     onValidSubmit={onSubmit}
                     onCancel={onCancel}

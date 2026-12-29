@@ -1,5 +1,6 @@
 import { Button, Dialog } from '@navikt/ds-react';
 import { ISODate } from '@sif/utils';
+import { ReactNode } from 'react';
 
 import { SifSoknadFormsText } from '../../i18n';
 import { OpptjeningUtlandDialogForm } from './OpptjeningUtlandDialogForm';
@@ -9,6 +10,8 @@ interface Props {
     opptjening?: OpptjeningUtland;
     minDate: ISODate;
     maxDate: ISODate;
+    /** Overstyrer standardtittelen */
+    title?: ReactNode;
     isOpen?: boolean;
     onCancel: () => void;
     onValidSubmit: (opptjening: OpptjeningUtland) => void;
@@ -16,6 +19,7 @@ interface Props {
 
 export const OpptjeningUtlandFormDialog = ({
     isOpen,
+    title,
     opptjening,
     minDate,
     maxDate,
@@ -36,7 +40,7 @@ export const OpptjeningUtlandFormDialog = ({
             <Dialog.Popup closeOnOutsideClick={false}>
                 <Dialog.Header>
                     <Dialog.Title>
-                        <SifSoknadFormsText id="@sifSoknadForms.opptjeningUtland.dialog.tittel" />
+                        {title ?? <SifSoknadFormsText id="@sifSoknadForms.opptjeningUtland.dialog.tittel" />}
                     </Dialog.Title>
                 </Dialog.Header>
                 <Dialog.Body>

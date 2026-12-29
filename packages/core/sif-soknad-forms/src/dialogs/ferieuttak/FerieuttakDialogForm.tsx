@@ -1,6 +1,6 @@
 import { createSifFormComponents, datePickerUtils, useSifValidate } from '@sif/rhf';
 import { FormLayout } from '@sif/soknad-ui/components';
-import { dateToISODate, ISODate } from '@sif/utils';
+import { type DateRange, dateToISODate, ISODate } from '@sif/utils';
 import { getISODateRangeValidator } from '@sif/validation';
 import { FormProvider, useForm } from 'react-hook-form';
 
@@ -10,6 +10,7 @@ import { Ferieuttak } from './types';
 
 export interface FerieuttakDialogFormConfig {
     disableWeekends?: boolean;
+    disabledDateRanges?: DateRange[];
 }
 
 interface Props extends FerieuttakDialogFormConfig {
@@ -18,7 +19,6 @@ interface Props extends FerieuttakDialogFormConfig {
     alleFerieuttak?: Ferieuttak[];
     minDate: ISODate;
     maxDate: ISODate;
-    disableWeekends?: boolean;
     onValidSubmit: (ferieuttak: Ferieuttak) => void;
 }
 
@@ -59,6 +59,7 @@ export const FerieuttakDialogForm = ({
     minDate,
     maxDate,
     disableWeekends,
+    disabledDateRanges = [],
     onValidSubmit,
 }: Props) => {
     const sifIntl = useSifSoknadFormsIntl();
@@ -68,10 +69,7 @@ export const FerieuttakDialogForm = ({
         defaultValues: ferieuttak ? ferieuttakToFormValues(ferieuttak) : undefined,
     });
 
-    const andreFerieuttak = (alleFerieuttak.filter((f) => f.id !== ferieuttak?.id) || []).map((f) => ({
-        from: f.from,
-        to: f.to,
-    }));
+    const sperredePerioder = [...alleFerieuttak.filter((f) => f.id !== ferieuttak?.id), ...disabledDateRanges];
 
     const handleValidSubmit = (values: FerieuttakFormValues): void => {
         onValidSubmit(formValuesToFerieuttak(values, ferieuttak?.id));
@@ -97,7 +95,7 @@ export const FerieuttakDialogForm = ({
                                 label: sifIntl.text('@sifSoknadForms.ferieuttak.form.fom.label'),
                                 minDate,
                                 maxDate,
-                                disabledDateRanges: andreFerieuttak,
+                                disabledDateRanges: sperredePerioder,
                                 disableWeekends,
                                 validate: validateField(
                                     FerieuttakFormFields.fom,
@@ -119,7 +117,7 @@ export const FerieuttakDialogForm = ({
                                 label: sifIntl.text('@sifSoknadForms.ferieuttak.form.tom.label'),
                                 minDate,
                                 maxDate,
-                                disabledDateRanges: andreFerieuttak,
+                                disabledDateRanges: sperredePerioder,
                                 disableWeekends,
                                 validate: validateField(
                                     FerieuttakFormFields.tom,
