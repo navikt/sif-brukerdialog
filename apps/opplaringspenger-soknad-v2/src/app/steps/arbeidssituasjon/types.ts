@@ -5,12 +5,12 @@ import type {
     UtenlandskNæring as UtenlandskNæringForm,
     Virksomhet,
 } from '@sif/soknad-forms';
-import type { ISODate } from '@sif/utils';
+import type { Duration, ISODate } from '@sif/utils';
 
 export type AnsattFormValue = {
     arbeidsgiver: Arbeidsgiver;
     erAnsatt?: YesOrNo;
-    jobberNormaltTimer?: string;
+    jobberNormaltTimer?: Duration;
 };
 
 export type FrilansFormValue = {
@@ -18,14 +18,14 @@ export type FrilansFormValue = {
     startdato?: ISODate;
     jobberFortsattSomFrilans?: YesOrNo;
     sluttdato?: ISODate;
-    jobberNormaltTimer?: string;
+    jobberNormaltTimer?: Duration;
 };
 
 export type SelvstendigFormValue = {
     harHattInntektSomSN?: YesOrNo;
     harFlereVirksomheter?: YesOrNo;
     virksomhet?: Virksomhet;
-    jobberNormaltTimer?: string;
+    jobberNormaltTimer?: Duration;
 };
 
 export interface ArbeidssituasjonFormValues {

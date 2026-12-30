@@ -1,4 +1,4 @@
-import { createISODate } from '@sif/utils';
+import { createISODate, createISODuration } from '@sif/utils';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
 import { storySøknadsdata, withSøknadStepStory } from '../../../storybook/SøknadStepStory';
@@ -29,7 +29,7 @@ export const ArbeidsgiverOgFrilans: Story = {
                         frilans: {
                             type: 'pågående',
                             startdato: createISODate('2020-01-01'),
-                            jobberNormaltTimer: 10,
+                            jobberNormaltTimer: createISODuration('PT10H0M'),
                         },
                     },
                 },

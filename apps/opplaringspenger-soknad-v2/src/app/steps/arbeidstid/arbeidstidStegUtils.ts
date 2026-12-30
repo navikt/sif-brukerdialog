@@ -8,6 +8,7 @@ import {
 } from '@app/types/Soknadsdata';
 import { SøknadStepId } from '@app/types/SoknadStepId';
 import {
+    durationToDecimalDuration,
     durationToISODuration,
     getDatesInDateRange,
     getMonthsInDateRange,
@@ -53,7 +54,9 @@ export const getArbeidstidAktiviteter = (
                 id,
                 type: 'ANSATT',
                 navn: arbeidsgiver.arbeidsgiver.navn,
-                normalarbeidstid: arbeidsgiver.jobberNormaltTimer,
+                normalarbeidstid: durationToDecimalDuration(
+                    ISODurationToDuration(arbeidsgiver.jobberNormaltTimer),
+                ),
                 fieldPrefix: `ansattArbeidstid.${aktiviteter.length}`,
             });
         }
@@ -67,7 +70,7 @@ export const getArbeidstidAktiviteter = (
             aktiviteter.push({
                 id: 'frilans',
                 type: 'FRILANSER',
-                normalarbeidstid: frilans.jobberNormaltTimer,
+                normalarbeidstid: durationToDecimalDuration(ISODurationToDuration(frilans.jobberNormaltTimer)),
                 periode,
                 fieldPrefix: 'frilansArbeidstid',
             });
@@ -82,7 +85,7 @@ export const getArbeidstidAktiviteter = (
             aktiviteter.push({
                 id: 'selvstendig',
                 type: 'SELVSTENDIG',
-                normalarbeidstid: selvstendig.jobberNormaltTimer,
+                normalarbeidstid: durationToDecimalDuration(ISODurationToDuration(selvstendig.jobberNormaltTimer)),
                 periode,
                 fieldPrefix: 'selvstendigArbeidstid',
             });

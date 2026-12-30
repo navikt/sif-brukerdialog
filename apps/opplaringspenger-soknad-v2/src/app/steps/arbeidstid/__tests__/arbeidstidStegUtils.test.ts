@@ -1,5 +1,5 @@
 import { Næringstype } from '@sif/soknad-forms';
-import type { ISODate } from '@sif/utils';
+import { createISODuration, type ISODate } from '@sif/utils';
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -148,7 +148,7 @@ const medSN = (fraOgMed: string, tilOgMed?: string): ArbeidssituasjonSøknadsdat
     selvstendig: {
         type: 'erSN',
         harFlereVirksomheter: false,
-        jobberNormaltTimer: 30,
+        jobberNormaltTimer: createISODuration('PT30H0M'),
         virksomhet: {
             navnPåVirksomheten: 'Virksomhet',
             fraOgMed: fraOgMed as ISODate,
@@ -170,7 +170,7 @@ describe('arbeidstidsperiode for frilans og selvstendig', () => {
                     type: 'sluttetISøknadsperiode',
                     startdato: '2025-01-01' as ISODate,
                     sluttdato: '2026-03-02' as ISODate,
-                    jobberNormaltTimer: 20,
+                    jobberNormaltTimer: createISODuration('PT20H0M'),
                 },
             },
             kursperiode,
@@ -261,7 +261,7 @@ describe('skalViseArbeidstid', () => {
                 type: 'sluttetISøknadsperiode',
                 startdato: '2025-01-01' as ISODate,
                 sluttdato: sluttdato as ISODate,
-                jobberNormaltTimer: 20,
+                jobberNormaltTimer: createISODuration('PT20H0M'),
             },
         },
     });
@@ -277,7 +277,7 @@ describe('skalViseArbeidstid', () => {
                 arbeidsgivere: {
                     arbeidsgiver: {
                         erAnsattISøknadsperiode: true,
-                        jobberNormaltTimer: 37.5,
+                        jobberNormaltTimer: createISODuration('PT37H30M'),
                         arbeidsgiver: {
                             id: '123',
                             type: ArbeidsgiverType.ORGANISASJON,

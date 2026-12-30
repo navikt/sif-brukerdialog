@@ -135,14 +135,22 @@ export const arbeidssituasjonStegMessages_nb = {
         'Hvor mange timer jobber du normalt per uke som selvstendig næringsdrivende når du ikke har fravær?',
     'arbeidssituasjonForm.validation.arbeidsforhold.erAnsatt.yesOrNoIsUnanswered':
         'Du må svare på om du er ansatt hos {navn} i perioden du søker opplæringspenger.',
-    'arbeidssituasjonForm.validation.arbeidsforhold.jobberNormaltTimer.numberHasNoValue':
-        'Du må oppgi hvor mange timer du {jobber} {hvor} i perioden, når du ikke har fravær.',
-    'arbeidssituasjonForm.validation.arbeidsforhold.jobberNormaltTimer.numberHasInvalidFormat':
-        'Antall timer du {jobber} per uke {hvor} har ikke gyldig format. Et gyldig tall inneholder kun siffer og komma som desimaltegn.',
-    'arbeidssituasjonForm.validation.arbeidsforhold.jobberNormaltTimer.numberIsTooSmall':
-        'Antall timer du {jobber} per uke {hvor} kan ikke være mindre enn {min}.',
-    'arbeidssituasjonForm.validation.arbeidsforhold.jobberNormaltTimer.numberIsTooLarge':
-        'Antall timer du {jobber} per uke {hvor} kan ikke være mer enn {max}.',
+    'arbeidssituasjonForm.validation.arbeidsforhold.jobberNormaltTimer.timeHasNoValue':
+        'Du må oppgi hvor mange timer og minutter du {jobber} per uke {hvor} i perioden når du ikke har fravær.',
+    'arbeidssituasjonForm.validation.arbeidsforhold.jobberNormaltTimer.hoursAreInvalid':
+        'Du må oppgi en gyldig tid for hvor mange timer og minutter du normalt {jobber} per uke {hvor}.',
+    'arbeidssituasjonForm.validation.arbeidsforhold.jobberNormaltTimer.minutesAreInvalid':
+        'Du må oppgi en gyldig tid for hvor mange timer og minutter du normalt {jobber} per uke {hvor}.',
+    'arbeidssituasjonForm.validation.arbeidsforhold.jobberNormaltTimer.tooManyMinutes':
+        'Du må oppgi en gyldig tid for hvor mange timer og minutter du normalt {jobber} per uke {hvor}.',
+    'arbeidssituasjonForm.validation.arbeidsforhold.jobberNormaltTimer.hoursAreNegative':
+        'Tiden du normalt {jobber} per uke {hvor} kan ikke være mindre enn {min} minutt.',
+    'arbeidssituasjonForm.validation.arbeidsforhold.jobberNormaltTimer.minutesAreNegative':
+        'Tiden du normalt {jobber} per uke {hvor} kan ikke være mindre enn {min} minutt.',
+    'arbeidssituasjonForm.validation.arbeidsforhold.jobberNormaltTimer.durationIsTooShort':
+        'Tiden du normalt {jobber} per uke {hvor} kan ikke være mindre enn {min} minutt.',
+    'arbeidssituasjonForm.validation.arbeidsforhold.jobberNormaltTimer.durationIsTooLong':
+        'Tiden du normalt {jobber} per uke {hvor} kan ikke være lengre enn {max} timer.',
     'arbeidssituasjonForm.validation.frilans.harHattInntektSomFrilanser.yesOrNoIsUnanswered':
         'Du må svare på om du er frilanser i perioden du søker for.',
     'arbeidssituasjonForm.validation.frilans.jobberFortsattSomFrilans.yesOrNoIsUnanswered':

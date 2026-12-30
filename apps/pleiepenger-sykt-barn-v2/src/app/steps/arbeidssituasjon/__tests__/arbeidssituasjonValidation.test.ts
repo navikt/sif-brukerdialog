@@ -16,8 +16,12 @@ const fra = dateToISODate('2026-06-01');
 const til = dateToISODate('2026-06-10');
 
 describe('validering av arbeidssituasjon som i v1', () => {
+    it('krever minst ett minutt normalarbeidstid', () => {
+        expect(validateNormalarbeidstid({ hours: '0', minutes: '0' })).toBe('durationIsTooShort');
+        expect(validateNormalarbeidstid({ hours: '0', minutes: '1' })).toBeUndefined();
+    });
+
     it('tillater normalarbeidstid i timer og minutter opp til 99 timer, også samlet med omsorgsstønad', () => {
-        expect(validateNormalarbeidstid({ hours: '0', minutes: '0' })).toBeUndefined();
         expect(validateNormalarbeidstid({ hours: '99', minutes: '0' })).toBeUndefined();
         expect(validateNormalarbeidstid({ hours: '99', minutes: '1' })).toBe('durationIsTooLong');
         expect(

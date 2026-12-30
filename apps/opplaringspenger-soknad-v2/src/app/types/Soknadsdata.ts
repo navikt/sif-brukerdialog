@@ -1,6 +1,6 @@
 import type { RegistrertBarn } from '@sif/api/k9-brukerdialog-prosessering';
 import type { BostedUtland, Næringstype, PersistedVedlegg, UtenlandskNæringstype } from '@sif/soknad-forms';
-import type { ISODate } from '@sif/utils';
+import type { ISODate, ISODuration } from '@sif/utils';
 
 import { SøknadStepId } from './SoknadStepId';
 
@@ -117,14 +117,14 @@ export interface Arbeidsgiver {
 
 export interface ArbeidAnsattSøknadsdata {
     erAnsattISøknadsperiode: boolean;
-    jobberNormaltTimer: number;
+    jobberNormaltTimer: ISODuration;
     arbeidsgiver: Arbeidsgiver;
 }
 
 export type FrilansSøknadsdata =
     | { type: 'erIkkeFrilanser' }
-    | { type: 'pågående'; startdato: ISODate; jobberNormaltTimer: number }
-    | { type: 'sluttetISøknadsperiode'; startdato: ISODate; sluttdato: ISODate; jobberNormaltTimer: number }
+    | { type: 'pågående'; startdato: ISODate; jobberNormaltTimer: ISODuration }
+    | { type: 'sluttetISøknadsperiode'; startdato: ISODate; sluttdato: ISODate; jobberNormaltTimer: ISODuration }
     | { type: 'sluttetFørSøknadsperiode'; startdato: ISODate; sluttdato: ISODate };
 
 export interface SelvstendigVirksomhet {
@@ -156,7 +156,7 @@ export type SelvstendigSøknadsdata =
           type: 'erSN';
           harFlereVirksomheter: boolean;
           virksomhet: SelvstendigVirksomhet;
-          jobberNormaltTimer: number;
+          jobberNormaltTimer: ISODuration;
       };
 
 export interface OpptjeningUtland {

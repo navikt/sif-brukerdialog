@@ -2,4 +2,4 @@ import { createSifFormComponents } from '@sif/rhf';
 
 import type { ArbeidssituasjonFormValues } from './types';
 
-export const { Datepicker, NumberInput, YesOrNoQuestion } = createSifFormComponents<ArbeidssituasjonFormValues>();
+export const { Datepicker, TimeInput, YesOrNoQuestion } = createSifFormComponents<ArbeidssituasjonFormValues>();

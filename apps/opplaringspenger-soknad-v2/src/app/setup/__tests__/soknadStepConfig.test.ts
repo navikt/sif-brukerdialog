@@ -1,3 +1,4 @@
+import { createISODuration } from '@sif/utils';
 import { describe, expect, it } from 'vitest';
 
 import { ArbeidsgiverType, type Søknadsdata } from '../../types/Soknadsdata';
@@ -15,7 +16,7 @@ describe('erArbeidstidKomplett', () => {
                 arbeidsgivere: {
                     nyArbeidsgiver: {
                         erAnsattISøknadsperiode: true,
-                        jobberNormaltTimer: 37.5,
+                        jobberNormaltTimer: createISODuration('PT37H30M'),
                         arbeidsgiver: {
                             id: 'nyArbeidsgiver',
                             type: ArbeidsgiverType.ORGANISASJON,

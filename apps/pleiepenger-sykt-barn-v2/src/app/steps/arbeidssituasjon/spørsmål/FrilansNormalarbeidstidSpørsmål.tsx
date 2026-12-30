@@ -3,7 +3,7 @@ import { useSifValidate, YesOrNo } from '@sif/rhf';
 import { useFormContext } from 'react-hook-form';
 
 import { TimeInput } from '../arbeidssituasjonFormComponents';
-import { MAKS_TIMER_PER_UKE, validateNormalarbeidstid } from '../arbeidssituasjonValidation';
+import { MAKS_TIMER_PER_UKE, MIN_MINUTTER_NORMALARBEIDSTID, validateNormalarbeidstid } from '../arbeidssituasjonValidation';
 import {
     InfoArbeiderNormaltTimerFrilanser,
     InfoArbeidetNormaltTimerFrilanserAvsluttet,
@@ -51,7 +51,7 @@ export const FrilansNormalarbeidstidSpørsmål = ({ avsluttet = false }: { avslu
                 (value) => validateNormalarbeidstid(value, mottarOmsorgsstønad ? omsorgsstønad.antallTimer : undefined),
                 {
                     ...intlValues,
-                    min: text('arbeidstid.timer', { timer: 0 }),
+                    min: text('arbeidstid.minutter', { minutter: MIN_MINUTTER_NORMALARBEIDSTID }),
                     max: text('arbeidstid.timer', { timer: MAKS_TIMER_PER_UKE }),
                 },
             )}

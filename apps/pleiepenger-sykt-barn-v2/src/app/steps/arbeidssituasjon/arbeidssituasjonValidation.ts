@@ -8,10 +8,15 @@ import { getStartdatoForNySomFrilanser } from './arbeidssituasjonStegUtils';
 const { parseDatePickerValueToISODate } = datePickerUtils;
 
 export const MAKS_TIMER_PER_UKE = 99;
+export const MIN_MINUTTER_NORMALARBEIDSTID = 1;
 export const MIN_TIMER_OMSORGSSTØNAD = 1;
 
 export const validateNormalarbeidstid = (value: InputTime | undefined, timerOmsorgsstønad?: Duration) => {
-    const error = getTimeValidator({ required: true, max: { hours: MAKS_TIMER_PER_UKE, minutes: 0 } })(value);
+    const error = getTimeValidator({
+        required: true,
+        min: { hours: 0, minutes: MIN_MINUTTER_NORMALARBEIDSTID },
+        max: { hours: MAKS_TIMER_PER_UKE, minutes: 0 },
+    })(value);
     if (error) {
         return error;
     }

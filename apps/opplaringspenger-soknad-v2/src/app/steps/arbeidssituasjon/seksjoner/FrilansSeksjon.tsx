@@ -10,13 +10,13 @@ import { getYesOrNoValidator } from '@sif/validation';
 import { useEffect } from 'react';
 import { useFormContext } from 'react-hook-form';
 
-import { Datepicker, NumberInput, YesOrNoQuestion } from '../arbeidssituasjonFormComponents';
+import { Datepicker, TimeInput, YesOrNoQuestion } from '../arbeidssituasjonFormComponents';
 import { erFrilanserISøknadsperiode, harFrilansoppdrag } from '../arbeidssituasjonStegUtils';
 import {
     getDate50YearsAgo,
     getFrilansSluttdatoValidator,
     getFrilansStartdatoValidator,
-    normalTimerGrenser,
+    normalarbeidstidGrenseverdier,
     normalTimerValidator,
 } from '../arbeidssituasjonValidation';
 import { NormalTimerHjelp } from '../info/NormalTimerHjelp';
@@ -167,7 +167,7 @@ export const FrilansSeksjon = ({ fraOgMed, tilOgMed }: { fraOgMed: string; tilOg
                                 />
                             )}
                             {aktiv && (
-                                <NumberInput
+                                <TimeInput
                                     name="frilans.jobberNormaltTimer"
                                     label={text(
                                         avsluttet
@@ -175,13 +175,13 @@ export const FrilansSeksjon = ({ fraOgMed, tilOgMed }: { fraOgMed: string; tilOg
                                             : 'frilanser.jobberNormaltTimer.spm',
                                     )}
                                     description={<NormalTimerHjelp type="arbeidsforhold.frilanser" />}
-                                    maxLength={5}
+                                    timeInputLayout={{ justifyContent: 'left', compact: true }}
                                     validate={validateField('arbeidsforhold.jobberNormaltTimer', normalTimerValidator, {
                                         jobber: text(
                                             avsluttet ? 'arbeidsforhold.part.jobbet' : 'arbeidsforhold.part.jobber',
                                         ),
                                         hvor: text('arbeidsforhold.part.som.FRILANSER'),
-                                        ...normalTimerGrenser,
+                                        ...normalarbeidstidGrenseverdier,
                                     })}
                                 />
                             )}

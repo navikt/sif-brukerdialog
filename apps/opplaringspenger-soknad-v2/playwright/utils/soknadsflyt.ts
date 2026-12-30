@@ -83,7 +83,9 @@ export const fyllUtKurs = async (page: Page) => {
 
 export const fyllUtArbeidssituasjonMedAktivtAnsattforhold = async (page: Page) => {
     await velgJa(page, /Stemmer det at du er ansatt hos/);
-    await page.getByLabel(/Hvor mange timer jobber du normalt/).fill('37,5');
+    const normalarbeidstid = page.getByRole('group', { name: /Hvor mange timer jobber du normalt/ });
+    await normalarbeidstid.getByLabel('Timer', { exact: true }).fill('37');
+    await normalarbeidstid.getByLabel('Minutter', { exact: true }).fill('30');
     await velgNei(page, 'Er du frilanser i perioden du søker for?');
     await velgNei(page, 'Er du selvstendig næringsdrivende i perioden du søker for?');
     await velgNei(page, /Har du jobbet som arbeidstaker eller frilanser i et annet EØS-land/);

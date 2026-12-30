@@ -5,6 +5,8 @@ import { åpneSøknad, fyllUtKurs, gåTilNesteSteg, startSøknad, svarOmBarnet, 
 
 const FRILANSER_SPØRSMÅL = 'Er du frilanser i perioden du søker for?';
 const NORMALTIMER_FRILANS = 'Hvor mange timer jobber du normalt per uke som frilanser når du ikke har fravær?';
+const getNormalarbeidstidFrilans = (page: Page) =>
+    page.getByRole('group', { name: NORMALTIMER_FRILANS, exact: true });
 
 const gåTilArbeidssituasjon = async (page: Page, scenario?: ScenarioType) => {
     await åpneSøknad(page, scenario);
@@ -27,10 +29,10 @@ test('viser registrerte frilansoppdrag og spør om normaltimer først når start
     await expect(page.getByRole('radiogroup', { name: FRILANSER_SPØRSMÅL })).toBeHidden();
 
     await velgJa(page, 'Jobber du fortsatt som frilanser?');
-    await expect(page.getByLabel(NORMALTIMER_FRILANS)).toBeHidden();
+    await expect(getNormalarbeidstidFrilans(page)).toBeHidden();
 
     await fyllInnFrilansStartdato(page, '16.09.2025');
-    await expect(page.getByLabel(NORMALTIMER_FRILANS)).toBeVisible();
+    await expect(getNormalarbeidstidFrilans(page)).toBeVisible();
 });
 
 test('beholder frilanssvarene når brukeren svarer nei og deretter ja igjen', async ({ page }) => {
@@ -39,13 +41,15 @@ test('beholder frilanssvarene når brukeren svarer nei og deretter ja igjen', as
     await velgJa(page, FRILANSER_SPØRSMÅL);
     await fyllInnFrilansStartdato(page, '01.09.2025');
     await velgJa(page, 'Jobber du fortsatt som frilanser?');
-    await page.getByLabel(NORMALTIMER_FRILANS).fill('20');
+    await getNormalarbeidstidFrilans(page).getByLabel('Timer', { exact: true }).fill('20');
+    await getNormalarbeidstidFrilans(page).getByLabel('Minutter', { exact: true }).fill('0');
 
     await velgNei(page, FRILANSER_SPØRSMÅL);
     await velgJa(page, FRILANSER_SPØRSMÅL);
 
     await expect(page.getByLabel('Når startet du å jobbe som frilanser?', { exact: true })).toHaveValue('01.09.2025');
-    await expect(page.getByLabel(NORMALTIMER_FRILANS)).toHaveValue('20');
+    await expect(getNormalarbeidstidFrilans(page).getByLabel('Timer', { exact: true })).toHaveValue('20');
+    await expect(getNormalarbeidstidFrilans(page).getByLabel('Minutter', { exact: true })).toHaveValue('0');
 });
 
 test('viser tidligste tillatte dato når frilansoppdraget startet for mer enn 50 år siden', async ({ page }) => {

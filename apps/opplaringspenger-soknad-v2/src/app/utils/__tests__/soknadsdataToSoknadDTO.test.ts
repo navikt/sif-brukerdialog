@@ -1,6 +1,6 @@
 import type { Søker } from '@sif/api/k9-brukerdialog-prosessering';
 import { Næringstype, UtenlandskNæringstype } from '@sif/soknad-forms';
-import type { ISODate } from '@sif/utils';
+import { createISODuration, type ISODate } from '@sif/utils';
 
 import { ArbeidsgiverType, JobberIPeriodeSvar, type Søknadsdata, VedleggType } from '../../types/Soknadsdata';
 import { SøknadStepId } from '../../types/SoknadStepId';
@@ -72,7 +72,7 @@ describe('søknadsdataToSøknadDTO', () => {
                 arbeidsgivere: {
                     arbeidsgiver: {
                         erAnsattISøknadsperiode: true,
-                        jobberNormaltTimer: 37.5,
+                        jobberNormaltTimer: createISODuration('PT37H30M'),
                         arbeidsgiver: {
                             id: 'arbeidsgiver',
                             type: ArbeidsgiverType.ORGANISASJON,
@@ -84,12 +84,12 @@ describe('søknadsdataToSøknadDTO', () => {
                 frilans: {
                     type: 'pågående',
                     startdato: '2020-01-01' as ISODate,
-                    jobberNormaltTimer: 10,
+                    jobberNormaltTimer: createISODuration('PT10H0M'),
                 },
                 selvstendig: {
                     type: 'erSN',
                     harFlereVirksomheter: false,
-                    jobberNormaltTimer: 30,
+                    jobberNormaltTimer: createISODuration('PT30H0M'),
                     virksomhet: {
                         navnPåVirksomheten: 'Karis virksomhet',
                         fraOgMed: '2019-01-01' as ISODate,
@@ -410,7 +410,7 @@ describe('søknadsdataToSøknadDTO', () => {
                     selvstendig: {
                         type: 'erSN',
                         harFlereVirksomheter: false,
-                        jobberNormaltTimer: 30,
+                        jobberNormaltTimer: createISODuration('PT30H0M'),
                         virksomhet: {
                             navnPåVirksomheten: 'Fiske AS',
                             fraOgMed: '2019-01-01' as ISODate,
@@ -444,7 +444,7 @@ describe('søknadsdataToSøknadDTO', () => {
                     arbeidsgivere: {
                         arbeidsgiver: {
                             erAnsattISøknadsperiode: false,
-                            jobberNormaltTimer: 40,
+                            jobberNormaltTimer: createISODuration('PT40H0M'),
                             arbeidsgiver: {
                                 id: 'arbeidsgiver',
                                 type: ArbeidsgiverType.ORGANISASJON,
@@ -536,7 +536,7 @@ describe('søknadsdataToSøknadDTO', () => {
                         type: 'sluttetISøknadsperiode',
                         startdato: '2025-01-01' as ISODate,
                         sluttdato: '2026-02-02' as ISODate,
-                        jobberNormaltTimer: 20,
+                        jobberNormaltTimer: createISODuration('PT20H0M'),
                     },
                 },
             });
@@ -668,7 +668,7 @@ describe('søknadsdataToSøknadDTO', () => {
                     arbeidsgivere: {
                         arbeidsgiver: {
                             erAnsattISøknadsperiode: true,
-                            jobberNormaltTimer: 37.5,
+                            jobberNormaltTimer: createISODuration('PT37H30M'),
                             arbeidsgiver: {
                                 id: 'arbeidsgiver',
                                 type: ArbeidsgiverType.ORGANISASJON,

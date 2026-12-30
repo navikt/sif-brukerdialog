@@ -12,7 +12,6 @@ import {
 } from '@app/types/Soknadsdata';
 import type { Arbeidsgivere } from '@sif/api/k9-brukerdialog-prosessering';
 import { YesOrNo } from '@sif/rhf';
-import { getNumberFromNumberInputValue } from '@sif/rhf/utils';
 import {
     erVirksomhetRegnetSomNyoppstartet,
     OpptjeningAktivitet,
@@ -20,13 +19,26 @@ import {
     type UtenlandskNæring as UtenlandskNæringForm,
     type Virksomhet,
 } from '@sif/soknad-forms';
-import { getCountryName, yesOrNoIsAnswered, yesOrNoToBoolean } from '@sif/utils';
+import {
+    type Duration,
+    durationToISODuration,
+    getCountryName,
+    ISODuration,
+    ISODurationToDuration,
+    yesOrNoIsAnswered,
+    yesOrNoToBoolean,
+} from '@sif/utils';
 
 import type { AnsattFormValue, ArbeidssituasjonFormValues, FrilansFormValue } from './types';
 
 const toYesOrNo = (value?: boolean) => (value === undefined ? undefined : value ? YesOrNo.YES : YesOrNo.NO);
 const land = (landkode: string, locale = 'nb'): Land => ({ landkode, landnavn: getCountryName(landkode, locale) });
-const numberToFormValue = (value: number): string => String(value).replace('.', ',');
+const getISODurationFromFormDuration = (value?: Partial<Duration>): ISODuration | undefined => {
+    if (!value || (!value.hours && !value.minutes)) {
+        return undefined;
+    }
+    return durationToISODuration(value);
+};
 
 export const harFrilansoppdrag = (frilansoppdrag?: Arbeidsgiver[]) => (frilansoppdrag?.length ?? 0) > 0;
 
@@ -182,7 +194,7 @@ export const toArbeidssituasjonFormValues = (data?: ArbeidssituasjonSøknadsdata
         ansatt_arbeidsforhold: Object.entries(data.arbeidsgivere ?? {}).map(([id, forhold]) => ({
             arbeidsgiver: forhold.arbeidsgiver.id === id ? forhold.arbeidsgiver : { ...forhold.arbeidsgiver, id },
             erAnsatt: forhold.erAnsattISøknadsperiode ? YesOrNo.YES : YesOrNo.NO,
-            jobberNormaltTimer: numberToFormValue(forhold.jobberNormaltTimer),
+            jobberNormaltTimer: ISODurationToDuration(forhold.jobberNormaltTimer),
         })),
         frilansoppdrag: data.frilansoppdrag,
         frilans:
@@ -196,7 +208,7 @@ export const toArbeidssituasjonFormValues = (data?: ArbeidssituasjonSøknadsdata
                       jobberNormaltTimer:
                           data.frilans.type === 'sluttetFørSøknadsperiode'
                               ? undefined
-                              : numberToFormValue(data.frilans.jobberNormaltTimer),
+                              : ISODurationToDuration(data.frilans.jobberNormaltTimer),
                   },
         selvstendig:
             data.selvstendig.type === 'erIkkeSN'
@@ -205,7 +217,7 @@ export const toArbeidssituasjonFormValues = (data?: ArbeidssituasjonSøknadsdata
                       harHattInntektSomSN: YesOrNo.YES,
                       harFlereVirksomheter: data.selvstendig.harFlereVirksomheter ? YesOrNo.YES : YesOrNo.NO,
                       virksomhet: toVirksomhetForm(data.selvstendig.virksomhet),
-                      jobberNormaltTimer: numberToFormValue(data.selvstendig.jobberNormaltTimer),
+                      jobberNormaltTimer: ISODurationToDuration(data.selvstendig.jobberNormaltTimer),
                   },
         harOpptjeningUtland: data.opptjeningUtland.type === 'harOpptjeningUtland' ? YesOrNo.YES : YesOrNo.NO,
         opptjeningUtland:
@@ -280,7 +292,7 @@ const toArbeidsgivereSøknadsdata = (
 ): Record<string, ArbeidAnsattSøknadsdata> | undefined => {
     const result: Record<string, ArbeidAnsattSøknadsdata> = {};
     for (const forhold of ansatt) {
-        const jobberNormaltTimer = getNumberFromNumberInputValue(forhold.jobberNormaltTimer);
+        const jobberNormaltTimer = getISODurationFromFormDuration(forhold.jobberNormaltTimer);
         if (jobberNormaltTimer === undefined || !yesOrNoIsAnswered(forhold.erAnsatt)) {
             continue;
         }
@@ -317,7 +329,7 @@ const toFrilansSøknadsdata = (
         }
         return undefined;
     }
-    const jobberNormaltTimer = getNumberFromNumberInputValue(frilans.jobberNormaltTimer);
+    const jobberNormaltTimer = getISODurationFromFormDuration(frilans.jobberNormaltTimer);
     if (jobberNormaltTimer === undefined) {
         return undefined;
     }
@@ -349,7 +361,7 @@ const toSelvstendigSøknadsdata = (
     ) {
         return undefined;
     }
-    const jobberNormaltTimer = getNumberFromNumberInputValue(selvstendig.jobberNormaltTimer);
+    const jobberNormaltTimer = getISODurationFromFormDuration(selvstendig.jobberNormaltTimer);
     if (jobberNormaltTimer === undefined) {
         return undefined;
     }
@@ -398,7 +410,7 @@ export const toArbeidssituasjonSøknadsdata = (
         !values.harOpptjeningUtland ||
         !values.harUtenlandskNæring ||
         (values.ansatt_arbeidsforhold ?? []).some(({ erAnsatt, jobberNormaltTimer }) => {
-            return !erAnsatt || getNumberFromNumberInputValue(jobberNormaltTimer) === undefined;
+            return !erAnsatt || getISODurationFromFormDuration(jobberNormaltTimer) === undefined;
         })
     ) {
         return undefined;

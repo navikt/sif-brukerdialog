@@ -72,6 +72,10 @@ Oppsummeringen bruker de lagrede vedleggslistene, og DTO-mapperne henter URL-ene
 
 V2 sender `arbeidsforholdAvsluttetFørSøknadsperiode: []`. Rettelsen i commit `ca027a902` tok bort v1-filteret som inkluderte forhold som ikke var avsluttet før perioden. Denne forskjellen beholdes når spørsmålet om sluttidspunkt fjernes. Backend-bruken av listen er ikke avklart.
 
+### Normalarbeidstid
+
+Når søknaden ber om normalarbeidstid, må den være minst ett minutt per uke.
+
 ### Avsluttede arbeidsforhold
 
 `SIF_PUBLIC_FEATURE_VIS_SPM_SLUTTET_I_PERIODE` og den tilhørende på-oppførselen er fjernet fra v2. Appen beholder v1-oppførselen med flagget av: Både ansatte og tidligere ansatte oppgir normalarbeidstid, men bare ansatte får spørsmål om arbeid i perioden.

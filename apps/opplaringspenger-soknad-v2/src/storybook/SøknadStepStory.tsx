@@ -3,7 +3,7 @@ import type { Arbeidsgivere, RegistrertBarn } from '@sif/api/k9-brukerdialog-pro
 import { mockRegistrertBarn, mockRegistrerteBarn, mockSøker } from '@sif/api/mock-data';
 import { OpplæringspengerApp } from '@sif/app-register';
 import { SøknadAppProvider, SøknadProvider, useSøknadAppContext } from '@sif/soknad-app';
-import { createISODate } from '@sif/utils';
+import { createISODate, createISODuration } from '@sif/utils';
 import { useQueryClient } from '@tanstack/react-query';
 import { type ReactElement, useEffect, useState } from 'react';
 import { MemoryRouter } from 'react-router-dom';
@@ -53,7 +53,7 @@ export const storySøknadsdata: Søknadsdata = {
         arbeidsgivere: {
             '123451234': {
                 erAnsattISøknadsperiode: true,
-                jobberNormaltTimer: 37.5,
+                jobberNormaltTimer: createISODuration('PT37H30M'),
                 arbeidsgiver: {
                     id: '123451234',
                     type: ArbeidsgiverType.ORGANISASJON,

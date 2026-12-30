@@ -1,7 +1,15 @@
 import type { Søker } from '@sif/api/k9-brukerdialog-prosessering';
 import type { opplaeringspenger } from '@sif/k9-brukerdialog-prosessering-api';
 import type { BostedUtland } from '@sif/soknad-forms';
-import { decimalDurationToISODuration, formatName, isISODate, type ISODate } from '@sif/utils';
+import {
+    decimalDurationToISODuration,
+    durationToDecimalDuration,
+    formatName,
+    isISODate,
+    type ISODate,
+    type ISODuration,
+    ISODurationToDuration,
+} from '@sif/utils';
 
 import { getArbeidstidsdatoer } from '../steps/arbeidstid/arbeidstidStegUtils';
 import type { SøknadApiData } from '../types/SoknadApiData';
@@ -76,19 +84,22 @@ const toVirksomhet = (virksomhet: SelvstendigVirksomhet): opplaeringspenger.Virk
 /** Mangler arbeidstid (ikke ansatt i perioden), sendes helt fravær med 0 timer, som i v1. */
 const toArbeidsforhold = (
     arbeidIPeriode: ArbeidIPeriodeSøknadsdata | undefined,
-    jobberNormaltTimer: number,
+    jobberNormaltTimer: ISODuration,
     søknadsdatoer: ISODate[],
-): opplaeringspenger.ArbeidsforholdOlp => ({
-    jobberNormaltTimer,
-    arbeidIPeriode: {
-        jobberIPerioden: arbeidIPeriode?.jobberIPerioden ?? JobberIPeriodeSvar.heltFravær,
-        enkeltdager: [],
-        enkeltdagerFravær: søknadsdatoer.map((dato) => ({
-            dato,
-            tid: arbeidIPeriode ? getFravær(arbeidIPeriode, dato, jobberNormaltTimer) : 'PT0H0M',
-        })),
-    },
-});
+): opplaeringspenger.ArbeidsforholdOlp => {
+    const timer = durationToDecimalDuration(ISODurationToDuration(jobberNormaltTimer));
+    return {
+        jobberNormaltTimer: timer,
+        arbeidIPeriode: {
+            jobberIPerioden: arbeidIPeriode?.jobberIPerioden ?? JobberIPeriodeSvar.heltFravær,
+            enkeltdager: [],
+            enkeltdagerFravær: søknadsdatoer.map((dato) => ({
+                dato,
+                tid: arbeidIPeriode ? getFravær(arbeidIPeriode, dato, timer) : 'PT0H0M',
+            })),
+        },
+    };
+};
 
 const toBarn = (barn: OmBarnetSøknadsdata): opplaeringspenger.BarnDetaljer => {
     if (barn.type === 'registrerteBarn') {

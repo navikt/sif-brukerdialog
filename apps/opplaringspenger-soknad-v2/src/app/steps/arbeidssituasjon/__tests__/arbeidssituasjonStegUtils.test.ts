@@ -1,6 +1,6 @@
 import { YesOrNo } from '@sif/rhf';
 import { OpptjeningAktivitet, UtenlandskNæringstype } from '@sif/soknad-forms';
-import type { ISODate } from '@sif/utils';
+import { createISODuration, type ISODate } from '@sif/utils';
 import { describe, expect, it } from 'vitest';
 
 import { ArbeidsgiverType } from '../../../types/Soknadsdata';
@@ -11,9 +11,17 @@ import {
     toArbeidssituasjonFormValues,
     toArbeidssituasjonSøknadsdata,
 } from '../arbeidssituasjonStegUtils';
+import { normalTimerValidator } from '../arbeidssituasjonValidation';
 import type { ArbeidssituasjonFormValues } from '../types';
 
 const periode = { fraOgMed: '2026-10-01' as ISODate, tilOgMed: '2026-10-31' as ISODate };
+
+describe('validering av normalarbeidstid', () => {
+    it('krever minst ett minutt normalarbeidstid', () => {
+        expect(normalTimerValidator({ hours: '0', minutes: '0' })).toBe('durationIsTooShort');
+        expect(normalTimerValidator({ hours: '0', minutes: '1' })).toBeUndefined();
+    });
+});
 
 describe('arbeidssituasjon mapping', () => {
     it('fjerner betingede relasjoner når svarene endres til nei', () => {
@@ -22,12 +30,12 @@ describe('arbeidssituasjon mapping', () => {
                 harHattInntektSomFrilanser: YesOrNo.NO,
                 startdato: '2026-01-01' as ISODate,
                 jobberFortsattSomFrilans: YesOrNo.YES,
-                jobberNormaltTimer: '37,5',
+                jobberNormaltTimer: { hours: '37', minutes: '30' },
             },
             selvstendig: {
                 harHattInntektSomSN: YesOrNo.NO,
                 harFlereVirksomheter: YesOrNo.YES,
-                jobberNormaltTimer: '10',
+                jobberNormaltTimer: { hours: '10', minutes: '0' },
             },
             harOpptjeningUtland: YesOrNo.NO,
             opptjeningUtland: [
@@ -154,7 +162,7 @@ describe('arbeidssituasjon mapping', () => {
                     startdato: '2026-01-01' as ISODate,
                     jobberFortsattSomFrilans: YesOrNo.NO,
                     sluttdato: '2026-09-01' as ISODate,
-                    jobberNormaltTimer: '37,5',
+                    jobberNormaltTimer: { hours: '37', minutes: '30' },
                 },
                 frilansoppdrag: [
                     {
@@ -185,7 +193,7 @@ describe('arbeidssituasjon mapping', () => {
                     harHattInntektSomFrilanser: YesOrNo.YES,
                     startdato: '2026-01-01' as ISODate,
                     jobberFortsattSomFrilans: YesOrNo.YES,
-                    jobberNormaltTimer: '10',
+                    jobberNormaltTimer: { hours: '10', minutes: '0' },
                 },
                 frilansoppdrag,
                 selvstendig: { harHattInntektSomSN: YesOrNo.NO },
@@ -197,6 +205,38 @@ describe('arbeidssituasjon mapping', () => {
 
         expect(result?.frilansoppdrag).toEqual(frilansoppdrag);
         expect(toArbeidssituasjonFormValues(result).frilansoppdrag).toEqual(frilansoppdrag);
+    });
+
+    it('konverterer timer og minutter til desimaltimer i søknadsdata', () => {
+        const arbeidsgiver = {
+            id: '1',
+            type: ArbeidsgiverType.ORGANISASJON,
+            navn: 'Arbeidsgiver',
+        };
+        const result = toArbeidssituasjonSøknadsdata(
+            {
+                ansatt_arbeidsforhold: [
+                    {
+                        arbeidsgiver,
+                        erAnsatt: YesOrNo.YES,
+                        jobberNormaltTimer: { hours: '37', minutes: '30' },
+                    },
+                ],
+                frilans: {
+                    harHattInntektSomFrilanser: YesOrNo.YES,
+                    startdato: '2026-01-01' as ISODate,
+                    jobberFortsattSomFrilans: YesOrNo.YES,
+                    jobberNormaltTimer: { hours: '7', minutes: '30' },
+                },
+                selvstendig: { harHattInntektSomSN: YesOrNo.NO },
+                harOpptjeningUtland: YesOrNo.NO,
+                harUtenlandskNæring: YesOrNo.NO,
+            },
+            periode,
+        );
+
+        expect(result?.arbeidsgivere?.['1'].jobberNormaltTimer).toBe('PT37H30M');
+        expect(result?.frilans).toMatchObject({ jobberNormaltTimer: 'PT7H30M' });
     });
 
     it('krever gyldig startdato før normalarbeidstid for pågående frilans vises', () => {
@@ -217,7 +257,7 @@ describe('arbeidssituasjon mapping', () => {
             arbeidsgivere: {
                 arbeidsgiver: {
                     erAnsattISøknadsperiode: true,
-                    jobberNormaltTimer: 7.5,
+                    jobberNormaltTimer: createISODuration('PT7H30M'),
                     arbeidsgiver: {
                         id: 'arbeidsgiver',
                         type: ArbeidsgiverType.ORGANISASJON,
@@ -228,7 +268,7 @@ describe('arbeidssituasjon mapping', () => {
             frilans: {
                 type: 'pågående',
                 startdato: '2026-01-01' as ISODate,
-                jobberNormaltTimer: 7.5,
+                jobberNormaltTimer: createISODuration('PT7H30M'),
             },
             selvstendig: { type: 'erIkkeSN' },
             opptjeningUtland: { type: 'harIkkeOpptjeningUtland' },
@@ -246,8 +286,8 @@ describe('arbeidssituasjon mapping', () => {
             },
         });
 
-        expect(values.ansatt_arbeidsforhold?.[0].jobberNormaltTimer).toBe('7,5');
-        expect(values.frilans?.jobberNormaltTimer).toBe('7,5');
+        expect(values.ansatt_arbeidsforhold?.[0].jobberNormaltTimer).toEqual({ hours: '7', minutes: '30' });
+        expect(values.frilans?.jobberNormaltTimer).toEqual({ hours: '7', minutes: '30' });
         expect(values.utenlandskNæring?.[0]).toMatchObject({
             erPågående: true,
             tilOgMed: undefined,

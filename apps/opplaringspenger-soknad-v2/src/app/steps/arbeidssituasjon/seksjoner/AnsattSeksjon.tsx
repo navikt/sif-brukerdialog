@@ -7,8 +7,8 @@ import { yesOrNoIsAnswered } from '@sif/utils';
 import { getYesOrNoValidator } from '@sif/validation';
 import { useFormContext } from 'react-hook-form';
 
-import { NumberInput, YesOrNoQuestion } from '../arbeidssituasjonFormComponents';
-import { normalTimerGrenser, normalTimerValidator } from '../arbeidssituasjonValidation';
+import { TimeInput, YesOrNoQuestion } from '../arbeidssituasjonFormComponents';
+import { normalarbeidstidGrenseverdier, normalTimerValidator } from '../arbeidssituasjonValidation';
 import { HentArbeidsforholdFeilet } from '../info/HentArbeidsforholdFeilet';
 import { NormalTimerHjelp } from '../info/NormalTimerHjelp';
 import type { ArbeidssituasjonFormValues } from '../types';
@@ -72,7 +72,7 @@ export const AnsattSeksjon = ({ feilet }: { feilet: boolean }) => {
                                             </FormLayout.QuestionRelatedMessage>
                                         )}
                                         {yesOrNoIsAnswered(forhold.erAnsatt) && (
-                                            <NumberInput
+                                            <TimeInput
                                                 name={`ansatt_arbeidsforhold.${index}.jobberNormaltTimer`}
                                                 label={text(
                                                     avsluttet
@@ -81,7 +81,7 @@ export const AnsattSeksjon = ({ feilet }: { feilet: boolean }) => {
                                                     { navn },
                                                 )}
                                                 description={<NormalTimerHjelp type="arbeidsforhold.ansatt" />}
-                                                maxLength={5}
+                                                timeInputLayout={{ justifyContent: 'left', compact: true }}
                                                 validate={validateField(
                                                     'arbeidsforhold.jobberNormaltTimer',
                                                     normalTimerValidator,
@@ -93,7 +93,7 @@ export const AnsattSeksjon = ({ feilet }: { feilet: boolean }) => {
                                                                 : 'arbeidsforhold.part.jobber',
                                                         ),
                                                         hvor: text('arbeidsforhold.part.hosArbeidsgiver', { navn }),
-                                                        ...normalTimerGrenser,
+                                                        ...normalarbeidstidGrenseverdier,
                                                     },
                                                 )}
                                             />

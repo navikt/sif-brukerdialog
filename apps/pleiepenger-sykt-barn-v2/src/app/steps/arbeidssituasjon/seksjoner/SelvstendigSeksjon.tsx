@@ -13,6 +13,7 @@ import { TimeInput, YesOrNoQuestion } from '../arbeidssituasjonFormComponents';
 import {
     getVirksomhetIPeriodeValidator,
     MAKS_TIMER_PER_UKE,
+    MIN_MINUTTER_NORMALARBEIDSTID,
     validateNormalarbeidstid,
 } from '../arbeidssituasjonValidation';
 import { InfoArbeiderNormaltTimerSN } from '../info/InfoArbeiderNormaltTimerIUken';
@@ -102,7 +103,9 @@ export const SelvstendigSeksjon = ({ fraOgMed, tilOgMed }: { fraOgMed: ISODate; 
                                         validateNormalarbeidstid,
                                         {
                                             ...intlValues,
-                                            min: text('arbeidstid.timer', { timer: 0 }),
+                                            min: text('arbeidstid.minutter', {
+                                                minutter: MIN_MINUTTER_NORMALARBEIDSTID,
+                                            }),
                                             max: text('arbeidstid.timer', { timer: MAKS_TIMER_PER_UKE }),
                                         },
                                     )}

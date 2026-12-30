@@ -285,6 +285,8 @@ export const arbeidssituasjonMessages_nn: Record<keyof typeof arbeidssituasjonMe
         'Tida du normalt {jobber} per veke {hvor} kan ikkje vere kortare enn {min}.',
     'arbeidssituasjonForm.validation.arbeidsforhold.arbeiderNormaltTimerPerUke.minutesAreNegative':
         'Tida du normalt {jobber} per veke {hvor} kan ikkje vere kortare enn {min}.',
+    'arbeidssituasjonForm.validation.arbeidsforhold.arbeiderNormaltTimerPerUke.durationIsTooShort':
+        'Tida du normalt {jobber} per veke {hvor} kan ikkje vere kortare enn {min}.',
     'arbeidssituasjonForm.validation.arbeidsforhold.arbeiderNormaltTimerPerUke.durationIsTooLong':
         'Tida du normalt {jobber} per veke {hvor} kan ikkje vere lengre enn {max}.',
     'arbeidssituasjonForm.validation.arbeidsforhold.arbeiderNormaltTimerPerUke.frilansOgOmsorgsstønad.durationIsTooLong':

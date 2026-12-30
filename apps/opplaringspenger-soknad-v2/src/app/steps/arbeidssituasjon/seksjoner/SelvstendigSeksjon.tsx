@@ -10,8 +10,12 @@ import { getYesOrNoValidator } from '@sif/validation';
 import { useEffect } from 'react';
 import { Controller, useFormContext } from 'react-hook-form';
 
-import { NumberInput, YesOrNoQuestion } from '../arbeidssituasjonFormComponents';
-import { normalTimerGrenser, normalTimerValidator, validateVirksomhetIPeriode } from '../arbeidssituasjonValidation';
+import { TimeInput, YesOrNoQuestion } from '../arbeidssituasjonFormComponents';
+import {
+    normalarbeidstidGrenseverdier,
+    normalTimerValidator,
+    validateVirksomhetIPeriode,
+} from '../arbeidssituasjonValidation';
 import { NormalTimerHjelp } from '../info/NormalTimerHjelp';
 import type { ArbeidssituasjonFormValues } from '../types';
 
@@ -101,15 +105,15 @@ export const SelvstendigSeksjon = ({ fraOgMed, tilOgMed }: { fraOgMed: string; t
                                 />
                             )}
                             {selvstendig.virksomhet && (
-                                <NumberInput
+                                <TimeInput
                                     name="selvstendig.jobberNormaltTimer"
                                     label={text('sn.arbeidsforhold.spm')}
                                     description={<NormalTimerHjelp type="arbeidsforhold.selvstendig" />}
-                                    maxLength={5}
+                                    timeInputLayout={{ justifyContent: 'left', compact: true }}
                                     validate={validateField('arbeidsforhold.jobberNormaltTimer', normalTimerValidator, {
                                         jobber: text('arbeidsforhold.part.jobber'),
                                         hvor: text('arbeidsforhold.part.som.SELVSTENDIG'),
-                                        ...normalTimerGrenser,
+                                        ...normalarbeidstidGrenseverdier,
                                     })}
                                 />
                             )}

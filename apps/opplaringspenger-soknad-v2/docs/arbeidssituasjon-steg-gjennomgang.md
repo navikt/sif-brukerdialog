@@ -52,6 +52,7 @@ Alle Playwright-testene er kjørt og passer.
 - Skjulte svar beholdes i skjemaet, men sendes ikke når de ikke gjelder.
 - Gjenopptak av desimaltimer og pågående utenlandsk næring er dekket av test.
 - Nytt aktivt arbeidsforhold krever arbeidstid før stegflyten regnes som komplett.
+- Normalarbeidstid oppgis i timer og minutter og må være minst ett minutt.
 - Dialogkomponentene i `@sif/soknad-forms` har titler. Standardtekstene er kontrollert mot komponentenes faktiske kallsteder.
 - Dialogene får eksplisitte `dialogTitle`-verdier der de brukes, og de delte dialogkomponentene rendrer `Dialog.Title`.
 

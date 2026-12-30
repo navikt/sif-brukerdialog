@@ -1,9 +1,21 @@
 import type { Virksomhet } from '@sif/soknad-forms';
 import { dateToISODate, getDateToday, isISODate, type ISODate } from '@sif/utils';
-import { getISODateValidator, getNumberValidator, getRequiredFieldValidator } from '@sif/validation';
+import { getISODateValidator, getRequiredFieldValidator, getTimeValidator } from '@sif/validation';
 
-export const normalTimerGrenser = { min: 0.01, max: 100 } as const;
-export const normalTimerValidator = getNumberValidator({ required: true, ...normalTimerGrenser });
+const normalarbeidstidGrenser = {
+    min: { hours: 0, minutes: 1 },
+    max: { hours: 99, minutes: 0 },
+};
+
+export const normalTimerValidator = getTimeValidator({
+    required: true,
+    ...normalarbeidstidGrenser,
+});
+
+export const normalarbeidstidGrenseverdier = {
+    min: normalarbeidstidGrenser.min.minutes,
+    max: normalarbeidstidGrenser.max.hours,
+};
 
 export const getDate50YearsAgo = (): ISODate => {
     const date = new Date();
