@@ -36,31 +36,33 @@ export const UtlandSeksjon = () => {
                     validate={validateField('harOpptjeningUtland', getYesOrNoValidator())}
                 />
                 {harOpptjeningUtland === YesOrNo.YES && (
-                    <Controller
-                        name="opptjeningUtland"
-                        control={control}
-                        defaultValue={[]}
-                        rules={{
-                            validate: validateField('opptjeningUtland', getListValidator({ required: true })),
-                        }}
-                        render={({ field }) => (
-                            <SifInputGroup
-                                name="opptjeningUtland"
-                                legend={text('steg.arbeidssituasjon.opptjeningUtland.listTitle')}>
-                                <OpptjeningUtlandListAndDialog
-                                    opptjeninger={field.value}
-                                    minDate={createISODate(getDate1YearAgo())}
-                                    maxDate={createISODate(getDate1YearFromNow())}
-                                    addButtonLabel={text('steg.arbeidssituasjon.opptjeningUtland.addLabel')}
-                                    dialogTitle={text('steg.arbeidssituasjon.opptjeningUtland.modalTitle')}
-                                    onChange={(items) => {
-                                        field.onChange(items);
-                                        void lagre();
-                                    }}
-                                />
-                            </SifInputGroup>
-                        )}
-                    />
+                    <FormLayout.Panel bleedTop={true}>
+                        <Controller
+                            name="opptjeningUtland"
+                            control={control}
+                            defaultValue={[]}
+                            rules={{
+                                validate: validateField('opptjeningUtland', getListValidator({ required: true })),
+                            }}
+                            render={({ field }) => (
+                                <SifInputGroup
+                                    name="opptjeningUtland"
+                                    legend={text('steg.arbeidssituasjon.opptjeningUtland.listTitle')}>
+                                    <OpptjeningUtlandListAndDialog
+                                        opptjeninger={field.value}
+                                        minDate={createISODate(getDate1YearAgo())}
+                                        maxDate={createISODate(getDate1YearFromNow())}
+                                        addButtonLabel={text('steg.arbeidssituasjon.opptjeningUtland.addLabel')}
+                                        dialogTitle={text('steg.arbeidssituasjon.opptjeningUtland.modalTitle')}
+                                        onChange={(items) => {
+                                            field.onChange(items);
+                                            void lagre();
+                                        }}
+                                    />
+                                </SifInputGroup>
+                            )}
+                        />
+                    </FormLayout.Panel>
                 )}
                 <YesOrNoQuestion
                     name="harUtenlandskNæring"
@@ -68,29 +70,31 @@ export const UtlandSeksjon = () => {
                     validate={validateField('harUtenlandskNæring', getYesOrNoValidator())}
                 />
                 {harUtenlandskNæring === YesOrNo.YES && (
-                    <Controller
-                        name="utenlandskNæring"
-                        control={control}
-                        defaultValue={[]}
-                        rules={{
-                            validate: validateField('utenlandskNæring', getListValidator({ required: true })),
-                        }}
-                        render={({ field }) => (
-                            <SifInputGroup
-                                name="utenlandskNæring"
-                                legend={text('steg.arbeidssituasjon.utenlandskNæring.listTitle')}>
-                                <UtenlandskNæringListAndDialog
-                                    næringer={field.value}
-                                    addButtonLabel={text('steg.arbeidssituasjon.utenlandskNæring.addLabel')}
-                                    dialogTitle={text('steg.arbeidssituasjon.utenlandskNæring.modalTitle')}
-                                    onChange={(items) => {
-                                        field.onChange(items);
-                                        void lagre();
-                                    }}
-                                />
-                            </SifInputGroup>
-                        )}
-                    />
+                    <FormLayout.Panel bleedTop={true}>
+                        <Controller
+                            name="utenlandskNæring"
+                            control={control}
+                            defaultValue={[]}
+                            rules={{
+                                validate: validateField('utenlandskNæring', getListValidator({ required: true })),
+                            }}
+                            render={({ field }) => (
+                                <SifInputGroup
+                                    name="utenlandskNæring"
+                                    legend={text('steg.arbeidssituasjon.utenlandskNæring.listTitle')}>
+                                    <UtenlandskNæringListAndDialog
+                                        næringer={field.value}
+                                        addButtonLabel={text('steg.arbeidssituasjon.utenlandskNæring.addLabel')}
+                                        dialogTitle={text('steg.arbeidssituasjon.utenlandskNæring.modalTitle')}
+                                        onChange={(items) => {
+                                            field.onChange(items);
+                                            void lagre();
+                                        }}
+                                    />
+                                </SifInputGroup>
+                            )}
+                        />
+                    </FormLayout.Panel>
                 )}
             </FormLayout.Questions>
         </FormLayout.Section>
