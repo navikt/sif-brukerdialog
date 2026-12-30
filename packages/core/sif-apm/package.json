@@ -14,7 +14,7 @@
     },
     "dependencies": {
         "@nais/apm": "0.7.5",
-        "axios": "1.22.0",
+        "axios": "1.23.0",
         "constate": "4.0.0",
         "react": "19.3.1"
     },

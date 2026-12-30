@@ -20,7 +20,7 @@
         "@types/react": "19.3.4",
         "eslint": "10.17.0",
         "react": "19.3.1",
-        "rimraf": "6.1.5",
+        "rimraf": "6.1.6",
         "typescript": "6.0.3"
     }
 }
