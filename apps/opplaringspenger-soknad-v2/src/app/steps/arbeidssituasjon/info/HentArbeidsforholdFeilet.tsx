@@ -7,13 +7,13 @@ export const HentArbeidsforholdFeilet = () => (
         <Heading level="3" size="small" spacing>
             <AppText id="hentArbeidsforholdFeiletInfo.tittel" />
         </Heading>
-        <BodyLong>
+        <BodyLong spacing>
             <AppText id="hentArbeidsforholdFeiletInfo.tekst.1" />
         </BodyLong>
-        <BodyLong>
+        <BodyLong spacing>
             <AppText id="hentArbeidsforholdFeiletInfo.tekst.2" />
         </BodyLong>
-        <BodyLong>
+        <BodyLong spacing>
             <AppText id="hentArbeidsforholdFeiletInfo.tekst.3" />
         </BodyLong>
     </SifInfoCard>
