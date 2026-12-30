@@ -31,12 +31,12 @@
         "@sif/soknad-ui": "workspace:*",
         "@sif/surveys": "workspace:*",
         "@sif/utils": "workspace:*",
-        "@tanstack/react-query": "5.108.8",
+        "@tanstack/react-query": "5.108.11",
         "js-cookie": "3.0.8",
-        "react-hook-form": "7.93.0",
+        "react-hook-form": "7.94.0",
         "react-intl": "12.2.3",
         "react-router-dom": "7.18.8",
-        "zustand": "5.1.0"
+        "zustand": "5.1.1"
     },
     "devDependencies": {
         "@sif/config": "workspace:*",

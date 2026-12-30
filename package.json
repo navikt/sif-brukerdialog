@@ -41,7 +41,7 @@
     },
     "dependencies": {
         "@changesets/cli": "3.2.0",
-        "glob": "15.0.8",
+        "glob": "15.0.16",
         "tailwindcss": "4.3.5",
         "turbo": "2.11.17"
     },
@@ -50,9 +50,9 @@
         "@sif/eslint-config": "workspace:*",
         "gh-pages": "6.3.0",
         "husky": "9.1.7",
-        "lint-staged": "17.7.0",
+        "lint-staged": "17.7.1",
         "prettier": "3.10.3",
-        "sort-package-json": "4.1.0",
+        "sort-package-json": "4.2.1",
         "typescript": "6.0.3",
         "vitest": "5.1.2"
     },

@@ -14,7 +14,7 @@
     },
     "dependencies": {
         "@navikt/aksel-icons": "8.24.0",
-        "@portabletext/react": "8.0.2",
+        "@portabletext/react": "8.0.3",
         "@sanity/client": "8.18.0",
         "@sif/hooks": "workspace:*",
         "@sif/utils": "workspace:*"
@@ -28,11 +28,11 @@
         "@types/react": "19.3.4",
         "@types/react-dom": "19.3.0",
         "eslint": "10.17.0",
-        "postcss": "^8.5.35",
+        "postcss": "^8.5.34",
         "prop-types": "15.8.1",
         "react": "19.3.1",
         "react-dom": "19.3.1",
-        "rimraf": "6.1.5",
+        "rimraf": "6.1.6",
         "sass": "1.109.0"
     }
 }

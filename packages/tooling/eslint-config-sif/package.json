@@ -11,7 +11,7 @@
     "dependencies": {
         "@eslint/eslintrc": "3.3.7",
         "@eslint/js": "10.0.1",
-        "@vitest/eslint-plugin": "1.6.28",
+        "@vitest/eslint-plugin": "1.6.29",
         "eslint": "10.17.0",
         "eslint-config-prettier": "10.2.0",
         "eslint-plugin-jsx-a11y": "6.10.2",
@@ -19,14 +19,14 @@
         "eslint-plugin-react": "7.37.5",
         "eslint-plugin-react-hooks": "7.1.1",
         "eslint-plugin-simple-import-sort": "14.0.0",
-        "eslint-plugin-storybook": "11.0.7",
-        "globals": "17.15.0",
+        "eslint-plugin-storybook": "11.1.0",
+        "globals": "17.15.1",
         "typescript": "6.0.3",
-        "typescript-eslint": "8.76.0"
+        "typescript-eslint": "8.77.0"
     },
     "devDependencies": {
-        "postcss": "^8.5.35",
+        "postcss": "^8.5.34",
         "prettier": "3.10.3",
-        "storybook": "11.0.7"
+        "storybook": "11.1.0"
     }
 }
