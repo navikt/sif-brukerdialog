@@ -36,7 +36,7 @@
         "@types/react": "19.3.4",
         "dayjs": "1.11.23",
         "eslint": "10.17.0",
-        "eslint-plugin-storybook": "11.0.7",
+        "eslint-plugin-storybook": "11.1.0",
         "globals": "17.15.0",
         "intl": "1.2.5",
         "less": "4.9.1",
