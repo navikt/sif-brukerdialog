@@ -39,6 +39,7 @@ Regler for hvordan en v2-app er bygd, står i `sif-soknad-setup`, `sif-soknad-ad
 
 ## Snubletråder
 
+- **Komponenttester for steg.** Ikke skriv `*.test.tsx` som rendrer steg med mockede rammeverk og API-er. Test regler i Vitest og oppførsel i Playwright, se «Tester» i `sif-soknad-add-step`.
 - **Appskallet er mer enn ruter.** v1 sin `SoknadApplication` og `App.tsx` har innstillinger for appstatus, språkvelger og analytics. Alle skal ha en v2-motpart. At en env-variabel ligger i Nais, betyr ikke at koden bruker den.
 - **Dockerfile skal være lik referanseappens.** Bruk samme images, stages, kommandoer og rekkefølge som `apps/omsorgspengesoknad-v2`. Bare `APP` og `SCOPE` skal peke på v2-workspace og -pakken. Ikke legg inn egne base images eller `USER`-håndtering.
 - **Legacy kommer inn bakveien.** Kopierte filer tar med seg `@navikt/sif-common-*`, også CSS-importer som `sif-ds-theme.css` (v2-versjonen ligger i `@sif/soknad-ui`). Legacy skal erstattes, ikke pakkes inn i en wrapper.

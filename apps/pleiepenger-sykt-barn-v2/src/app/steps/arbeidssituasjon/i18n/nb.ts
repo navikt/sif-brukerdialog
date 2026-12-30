@@ -296,9 +296,11 @@ export const arbeidssituasjonMessages_nb = {
     'arbeidssituasjonForm.validation.arbeidsforhold.arbeiderNormaltTimerPerUke.tooManyMinutes':
         'Du må oppgi en gyldig tid for hvor mange timer og minutter du normalt {jobber} per uke {hvor}.',
     'arbeidssituasjonForm.validation.arbeidsforhold.arbeiderNormaltTimerPerUke.hoursAreNegative':
-        'Tiden du normalt {jobber} per uke {hvor} kan ikke være kortere enn {min}.',
+        'Tiden du normalt {jobber} per uke {hvor} kan ikke være mindre enn {min}.',
     'arbeidssituasjonForm.validation.arbeidsforhold.arbeiderNormaltTimerPerUke.minutesAreNegative':
-        'Tiden du normalt {jobber} per uke {hvor} kan ikke være kortere enn {min}.',
+        'Tiden du normalt {jobber} per uke {hvor} kan ikke være mindre enn {min}.',
+    'arbeidssituasjonForm.validation.arbeidsforhold.arbeiderNormaltTimerPerUke.durationIsTooShort':
+        'Tiden du normalt {jobber} per uke {hvor} kan ikke være mindre enn {min}.',
     'arbeidssituasjonForm.validation.arbeidsforhold.arbeiderNormaltTimerPerUke.durationIsTooLong':
         'Tiden du normalt {jobber} per uke {hvor} kan ikke være lengre enn {max}.',
     'arbeidssituasjonForm.validation.arbeidsforhold.arbeiderNormaltTimerPerUke.frilansOgOmsorgsstønad.durationIsTooLong':
@@ -373,11 +375,11 @@ export const arbeidssituasjonMessages_nb = {
     'arbeidssituasjonForm.validation.omsorgsstønad.antallTimer.tooManyMinutes':
         'Du må oppgi en gyldig tid for hvor mange timer og minutter du normalt mottar i omsorgsstønad.',
     'arbeidssituasjonForm.validation.omsorgsstønad.antallTimer.hoursAreNegative':
-        'Tiden du normalt mottar i omsorgsstønad kan ikke være kortere enn {min}.',
+        'Tiden du normalt mottar i omsorgsstønad kan ikke være mindre enn {min}.',
     'arbeidssituasjonForm.validation.omsorgsstønad.antallTimer.minutesAreNegative':
-        'Tiden du normalt mottar i omsorgsstønad kan ikke være kortere enn {min}.',
+        'Tiden du normalt mottar i omsorgsstønad kan ikke være mindre enn {min}.',
     'arbeidssituasjonForm.validation.omsorgsstønad.antallTimer.durationIsTooShort':
-        'Tiden du normalt mottar i omsorgsstønad kan ikke være kortere enn {min}.',
+        'Tiden du normalt mottar i omsorgsstønad kan ikke være mindre enn {min}.',
     'arbeidssituasjonForm.validation.omsorgsstønad.antallTimer.durationIsTooLong':
         'Tiden du normalt mottar i omsorgsstønad kan ikke være lengre enn {max}.',
     'frilanser.frilanstype.FRILANS_HONORAR.info':

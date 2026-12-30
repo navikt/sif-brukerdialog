@@ -78,9 +78,9 @@ export const arbeidstidMessages_nb = {
     'arbeidstidForm.validation.arbeidIPeriode.snittTimerPerUke.tooManyMinutes':
         'Du må oppgi en gyldig tid for hvor mange timer og minutter du jobber {hvor}.',
     'arbeidstidForm.validation.arbeidIPeriode.snittTimerPerUke.hoursAreNegative':
-        'Tiden du jobber {hvor} kan ikke være kortere enn {min}.',
+        'Tiden du jobber {hvor} kan ikke være mindre enn {min}.',
     'arbeidstidForm.validation.arbeidIPeriode.snittTimerPerUke.minutesAreNegative':
-        'Tiden du jobber {hvor} kan ikke være kortere enn {min}.',
+        'Tiden du jobber {hvor} kan ikke være mindre enn {min}.',
     'arbeidstidForm.validation.arbeidIPeriode.snittTimerPerUke.durationIsTooLong':
         'Tiden du jobber {hvor} kan ikke være lengre enn det du jobber normalt ({max}).',
     'arbeidstidForm.validation.arbeidIPeriode.arbeidsuke.timeHasNoValue':
@@ -92,9 +92,9 @@ export const arbeidstidMessages_nb = {
     'arbeidstidForm.validation.arbeidIPeriode.arbeidsuke.tooManyMinutes':
         'Du må oppgi en gyldig tid for hvor mange timer og minutter du jobber i uke {ukenummer} {hvor}.',
     'arbeidstidForm.validation.arbeidIPeriode.arbeidsuke.hoursAreNegative':
-        'Tiden du jobber i uke {ukenummer} {hvor} kan ikke være kortere enn {min}.',
+        'Tiden du jobber i uke {ukenummer} {hvor} kan ikke være mindre enn {min}.',
     'arbeidstidForm.validation.arbeidIPeriode.arbeidsuke.minutesAreNegative':
-        'Tiden du jobber i uke {ukenummer} {hvor} kan ikke være kortere enn {min}.',
+        'Tiden du jobber i uke {ukenummer} {hvor} kan ikke være mindre enn {min}.',
     'arbeidstidForm.validation.arbeidIPeriode.arbeidsuke.durationIsTooLong':
         'Tiden du jobber i uke {ukenummer} {hvor} kan ikke være lengre enn {max}.',
     'arbeidstidForm.validation.arbeidIPeriode.arbeidsuke.flereTimerEnnTilgjengeligIUke':

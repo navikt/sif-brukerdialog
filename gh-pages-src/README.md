@@ -20,4 +20,6 @@ Lokalt vil de gi 404 fordi demoene ikke er bygget inn i samme `dist`.
    bygger forsiden).
 2. Legg til en oppføring i `src/sider.ts`. `path` må matche mappenavnet under `deployment/`.
 
+For Storybook: legg også til workspacet i `../storybook/storybooks.json` med en ledig port og samme `path`.
+
 Tekstene ligger direkte i `src/sider.ts` og kan redigeres fritt — ingen i18n.

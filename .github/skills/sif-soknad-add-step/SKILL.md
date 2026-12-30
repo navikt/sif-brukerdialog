@@ -20,6 +20,15 @@ description: Legg til et nytt steg i en søknadsapp som bruker @sif/soknad-app o
 - `src/app/steps/<steg>/i18n/nb.ts` og `nn.ts` — tekster og valideringsmeldinger
 - Oppdatert `SoknadStepId`, `soknadStepConfig`, `Soknadsdata`, appens konvertering av skjemaverdier, `steps/index.ts` og i18n-aggregering
 
+### Tester
+
+En v2-app har to testlag:
+
+- Vitest tester rene funksjoner som mapping, cleanup og validering. Testene ligger i `__tests__/*.test.ts`.
+- Playwright tester oppførsel i nettleseren, for eksempel betinget visning, feilmeldinger og svar som beholdes. Trengs andre testdata, lag et nytt MSW-scenario.
+
+Ikke skriv komponenttester (`*.test.tsx`) for steg eller komponenter i appen. Slike tester må mocke `@sif/soknad-app` og API-et og setter verdier med `setValue` i stedet for å klikke. De tester derfor ikke det brukeren møter, og de er tunge å lese. Komponenttester med Testing Library hører hjemme i `packages/core`, der det ikke finnes en app å kjøre Playwright mot.
+
 ## Avgrensning
 
 - **Kun** scaffold og kobling — ikke domenelogikk, API-kall eller avansert UI.
@@ -381,6 +390,7 @@ Kjør `pnpm --filter <app> lint:tsc` (eller `check:types` der det finnes). Ingen
 
 - [ ] 5 nye filer opprettet (`types.ts`, `*StegUtils.ts`, `i18n/nb.ts`, `i18n/nn.ts`, `*Steg.tsx`)
 - [ ] Mapping med logikk har tester i `__tests__/`
+- [ ] Ingen komponenttester (`*.test.tsx`) for steget. Oppførsel er dekket i Playwright
 - [ ] `SoknadStepId.ts` — ny enum-verdi
 - [ ] `soknadStepConfig.ts` — config + stepOrder
 - [ ] `Soknadsdata.ts` — type + interface-felt

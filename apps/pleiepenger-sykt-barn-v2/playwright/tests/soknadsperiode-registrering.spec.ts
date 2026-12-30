@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-import { gåTilSøknadsperiode, gåVidere } from '../utils/soknadsflyt';
+import { gåTilSøknadsperiode, gåVidere, velgJa } from '../utils/soknadsflyt';
 import { testAccessibility } from '../utils/testAccessibility';
 
 test('registrerer utenlandsopphold og ferie i søknadsperioden', async ({ page }) => {
@@ -59,4 +59,14 @@ test('registrerer utenlandsopphold og ferie i søknadsperioden', async ({ page }
 
     await gåVidere(page);
     await expect(page.getByRole('heading', { name: 'Arbeidssituasjonen din', exact: true })).toBeVisible();
+});
+
+test('lar søkeren legge til utenlandsopphold og ferie før søknadsperioden er fylt ut', async ({ page }) => {
+    await gåTilSøknadsperiode(page);
+
+    await velgJa(page, 'Skal du reise til utlandet i perioden du søker for?');
+    await velgJa(page, 'Skal du ha ferie i perioden du søker for?');
+
+    await expect(page.getByRole('button', { name: 'Legg til utenlandsopphold', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Legg til ferie', exact: true })).toBeVisible();
 });

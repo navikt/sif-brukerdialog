@@ -4,6 +4,11 @@ body.sif-ds-theme {
     }
 }
 
+.aksel-body-short.aksel-typo--spacing,
+.aksel-body-long.aksel-typo--spacing {
+    margin-bottom: var(--ax-space-20);
+}
+
 @layer utilities {
     logout-warning dialog {
         margin: auto;
@@ -45,14 +50,6 @@ body.sif-ds-theme {
     display: block;
 }
 
-p:not(.aksel-error-message):not(.aksel-textarea__counter):not(.noPadding) {
-    margin: 1rem 0;
-    padding: unset;
-}
-.aksel-list__item > div > p.aksel-body-short--medium:first-child,
-.aksel-list__item > div > p.aksel-body-long--medium:first-child {
-    margin: 0.125rem 0 !important;
-}
 .aksel-form-field__description > .aksel-list {
     padding: 0.25rem 0;
 }
