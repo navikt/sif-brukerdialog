@@ -65,7 +65,7 @@
         "newtype-ts": "0.3.5",
         "react": "19.3.1",
         "react-dom": "19.3.1",
-        "react-intl": "12.2.3",
+        "react-intl": "13.0.0",
         "react-router-dom": "7.18.8",
         "rimraf": "6.1.5",
         "sass": "1.109.0",

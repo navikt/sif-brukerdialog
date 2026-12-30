@@ -17,7 +17,7 @@
     },
     "dependencies": {
         "@navikt/sif-common-utils": "workspace:*",
-        "react-intl": "12.2.3"
+        "react-intl": "13.0.0"
     },
     "devDependencies": {
         "@sif/config": "workspace:*",

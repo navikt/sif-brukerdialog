@@ -62,7 +62,7 @@
         "react-day-picker": "10.0.3",
         "react-dom": "19.3.1",
         "react-fast-compare": "3.2.4",
-        "react-intl": "12.2.3",
+        "react-intl": "13.0.0",
         "react-router-dom": "7.18.8",
         "uuid": "^14.0.2",
         "zod": "4.6.7"
