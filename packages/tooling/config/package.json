@@ -7,8 +7,8 @@
         "tsconfig-base.json"
     ],
     "dependencies": {
-        "@typescript-eslint/eslint-plugin": "8.76.0",
-        "@typescript-eslint/parser": "8.76.0",
+        "@typescript-eslint/eslint-plugin": "8.77.0",
+        "@typescript-eslint/parser": "8.77.0",
         "eslint": "10.17.0",
         "eslint-config-prettier": "10.2.0",
         "eslint-plugin-jsx-a11y": "6.10.2",
