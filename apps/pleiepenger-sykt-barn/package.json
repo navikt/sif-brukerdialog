@@ -97,7 +97,7 @@
         "postcss": "^8.5.35",
         "react-dom": "19.3.1",
         "react-intl": "12.2.3",
-        "storybook": "11.0.7",
+        "storybook": "11.1.0",
         "typescript": "6.0.3",
         "vite": "8.4.4",
         "vite-plugin-checker": "1.1.0",

@@ -101,7 +101,7 @@
         "playwright-core": "1.66.1",
         "postcss": "^8.5.35",
         "prettier": "3.10.3",
-        "storybook": "11.0.7",
+        "storybook": "11.1.0",
         "tailwindcss": "4.3.5",
         "typescript": "6.0.3",
         "typescript-eslint": "8.76.0",

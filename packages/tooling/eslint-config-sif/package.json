@@ -27,6 +27,6 @@
     "devDependencies": {
         "postcss": "^8.5.35",
         "prettier": "3.10.3",
-        "storybook": "11.0.7"
+        "storybook": "11.1.0"
     }
 }
