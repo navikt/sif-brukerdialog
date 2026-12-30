@@ -57,7 +57,6 @@
         "@playwright/test": "1.66.1",
         "@sif/config": "workspace:*",
         "@sif/eslint-config": "workspace:*",
-        "@sonar/scan": "5.1.0",
         "@storybook/addon-a11y": "11.1.0",
         "@storybook/react-vite": "11.1.0",
         "@tailwindcss/vite": "4.3.5",
