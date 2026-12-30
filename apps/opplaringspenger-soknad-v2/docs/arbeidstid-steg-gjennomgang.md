@@ -2,31 +2,48 @@
 
 Gjennomgangen følger `codereview-steg.md`. v1 er `apps/opplaringspenger-soknad`, og PSB-v2 er brukt som referanse for v2-mønster.
 
-**Status etter utbedring:** Punkt 1–7 er fulgt opp, og v1 er fasit for alle punktene. Skjemaet og innsendingen bruker samme regel for ukedager. Kurssteget avviser perioder som kun består av helgedager, slik v1 gjorde.
+## Status etter oppfølging
+
+### Utbedret
+
+- Punktene 1–7 i den opprinnelige listen er fulgt opp, og v1 er fasit for reglene.
+- Skjemaet og innsendingen bruker samme regel for ukedager. Kurssteget avviser perioder som bare består av helgedager.
+- Steget vises bare når frilansen slutter etter kursstart. Frilansseksjonen vises når frilansen overlapper søknadsperioden.
+- Frilans og SN viser bare dager innenfor sin egen periode.
+- Tidsfeltene er gruppert per uke og deles ved månedsskifte. Dager uten søknad er gjennomstreket.
+- Maksgrensen på 24 timer er fjernet. Validatoren stopper bare timer over 24.
+- Frilansoppdrag og søker uten arbeid finnes som scenarioer.
+
+### Gjenstår
+
+- Port `ArbeidIPeriodeUke` og `getArbeidsuker` til RHF i `packages/core`, og bruk komponenten fra appen.
+
+### Åpne avklaringer
+
+- Oppsummeringen grupperer dagene per måned, ikke per uke som v1. Dette skal dokumenteres som tilsiktet v2-avvik eller rettes.
+
+Alle Playwright-testene er kjørt og passer.
 
 - Punkt 1 følger v1: Steget vises bare når frilansen slutter etter kursstart. Frilansseksjonen vises når frilansen overlapper søknadsperioden, også når den slutter på kursstart. Frilans som har sluttet og mangler arbeidstid, utelates fra innsendingen.
 - Frilans og SN viser bare dager innenfor sin egen periode, slik v1 gjorde. SN-seksjonen skjules når virksomheten starter etter kurset.
 - Tidsfeltene er gruppert per uke med v1-overskriften, og ukene deles ved månedsskifte. Dager det ikke er søkt for, vises gjennomstreket og skjules på smale skjermer.
 - Maksgrensen på 24 timer er fjernet. Som i v1 stopper validatoren bare timer over 24.
 
-## Gjenstår
-
-- **Porte ukekomponenten til core.** v1 brukte `DurationWeekdaysInput` fra `@navikt/sif-common-ui`. Den er bygd på Formik og kan ikke brukes i v2. `ArbeidIPeriodeUke` og `getArbeidsuker` er en midlertidig løsning i appen. Komponenten skal portes til RHF i `packages/core` i en egen runde, og appen skal deretter bruke den.
-- **Ukevisning i oppsummeringen.** Oppsummeringen viser dagene som en flat liste. v1 grupperte dem per uke med `TidEnkeltdager`. Tas når oppsummeringssteget gjennomgås.
-- **Playwright og visuell sjekk.** Ikke kjørt. Se scenarioene nederst.
-- **Mockdata** for frilansoppdrag og søker uten arbeid mangler. Se egen del.
-
 Ved første gjennomgang fant vi to feil som kunne stoppe eller gi feil data ved innsending. En frilanser som sluttet samme dag som kurset startet, ble stående fast på oppsummeringen. Innsendingen tok med fravær på helgedager, noe v1 ikke gjorde. Steget hadde også eget intl-oppsett og hardkodede seksjonstitler for frilans og selvstendig næringsdrivende.
 
-## Må utbedres
+Alle sju punktene i den opprinnelige utbedringslista er nå rettet. `skalViseArbeidstid` er brukt av stegkonfigurasjonen, funksjonene for datamapping har aktive lokale kallsteder, og bare `ArbeidstidSteg` eksporteres fra `index.ts`.
 
-1. **Frilanser som sluttet samme dag som kursstart kan ikke sende inn.** Arbeidssituasjon regner sluttdato lik kursstart som aktiv (`steps/arbeidssituasjon/arbeidssituasjonStegUtils.ts:35`, `>=`) og lagrer typen `sluttetISøknadsperiode`. Steg-config (`setup/soknadStepConfig.ts:20`) og `getArbeidstidAktiviteter` (`steps/arbeidstid/arbeidstidStegUtils.ts:59`) bruker `>`, så steget eller seksjonen utelates. DTO-en regner frilansen som aktiv (`utils/soknadsdataToSoknadDTO.ts:124–125`), finner ingen arbeidstid og returnerer `undefined` (`:244–248`). Oppsummeringen viser da `oppsummering.manglendeData` og stopper innsendingen. Verifisert med en midlertidig test: `erFrilanserIKurs` gir `true`, `skalViseArbeidstid` gir `false` og `getArbeidstidAktiviteter` gir 0 aktiviteter. Bruk én felles regel på alle tre stedene.
-2. **Helgedager vises i skjemaet og sendes med fravær.** `søknadsdatoer` tar med helg i periodemodus (`steps/kurs/utils.ts:67`). Skjemaet viser et tidsfelt per dato (`ArbeidstidSteg.tsx:111–135`), og `toArbeidIPeriode` sender alle datoer (`utils/soknadsdataToSoknadDTO.ts:30–38`). Ved helt fravær får lørdag og søndag normaltimer delt på 5. v1 viste bare ukedager (`DurationWeekdaysInput`) og filtrerte bort helg i API-dataene (`tidsbrukApiUtils.ts:71`, `getDatesInDateRange(periode, true)`).
-3. **Intl følger ikke v2-mønsteret.** Steget lager en lokal `useStepIntl` med `useIntl` (`ArbeidstidSteg.tsx:11`, `:25`) og bruker `text()` i JSX i stedet for `AppText` (`:63–109`, `:194–198`, `:211–230`). Om-barnet og PSB-v2 bruker `useAppIntl` og `AppText` fra `@app/i18n`. Kursrapporten påpekte det samme.
-4. **Seksjonstitlene for frilans og SN er hardkodet.** `navn: 'Frilans'` og `navn: 'Selvstendig næringsdrivende'` (`arbeidstidStegUtils.ts:64`, `:73`) brukes som tittel (`ArbeidstidSteg.tsx:202`). Nynorsk mister «Sjølvstendig næringsdrivande». v1 brukte `fraværIPeriode.FrilansLabel` og `fraværIPeriode.SNLabel`. Flytt tekstene til i18n med v1-ordlyden, slik PSB-v2 gjør i `getTittel`.
-5. **Logging av bekreftelsesdialogen mangler.** v1 logget `bekrefterIngenFraværFraArbeid` og `avkrefterIngenFraværFraArbeid` (`hooks/useLogSøknadInfo.ts`). PSB-v2 logger de samme hendelsene med `useAnalyticsInstance`. v2 logger ingenting (`ArbeidstidSteg.tsx:218–230`), selv om appen har analytics (`App.tsx:51`).
-6. **Død og duplisert kode.** `skalViseArbeidstid` i `arbeidstidStegUtils.ts:264–268` brukes ikke. Steg-config har sin egen versjon med en annen regel. Aliasene `getArbeidstidStepInitialValues` og `getArbeidstidSøknadsdataFromFormValues` (`:270–271`) brukes ikke. `index.ts` eksporterer også `cleanupArbeidstidFormValues`, `getArbeidstidAktiviteter`, `harKunValgtJobberSomNormalt`, `toArbeidIPeriodeSøknadsdata` og `toArbeidstidFormValues`, som ingen bruker utenfor steget.
-7. **Struktur.** `ArbeidIPeriodeSpørsmål` ligger inline i stegfila (`ArbeidstidSteg.tsx:38–145`). PSB-v2 har den i egen fil. `dato as ISODate` (`:118`, `:130`) skjuler at `søknadsdatoer` er typet som `string[]`.
+Scenarioene for frilansoppdrag og søker uten arbeid finnes nå i `mock/scenarios/scenarioer.ts`. Alle Playwright-testene er kjørt og passer.
+
+## Opprinnelige utbedringspunkter og status
+
+1. **Utbedret: frilanser som sluttet samme dag som kursstart kunne ikke sende inn.** Stegconfig, aktiviteter og DTO bruker nå samme regel.
+2. **Utbedret: helgedager ble vist i skjemaet og sendt med fravær.** Skjema og DTO filtrerer bort helg.
+3. **Utbedret: intl fulgte ikke v2-mønsteret.** Steget bruker `useAppIntl` og `AppText`.
+4. **Utbedret: seksjonstitlene for frilans og SN var hardkodet.** Titlene hentes nå fra i18n på bokmål og nynorsk.
+5. **Utbedret: logging av bekreftelsesdialogen manglet.** Bekreftelse og avkreftelse logges nå.
+6. **Utbedret: død og duplisert kode.** `skalViseArbeidstid` brukes nå av stegkonfigurasjonen. Aliasene er fjernet, og `index.ts` eksporterer bare `ArbeidstidSteg`. De andre funksjonene har lokale kallsteder eller er private.
+7. **Utbedret: strukturen var tett koblet.** `ArbeidIPeriodeSpørsmål` ligger i egen fil, og datoene er typet som `ISODate[]`.
 
 ## Avklart
 
@@ -37,7 +54,7 @@ Ved første gjennomgang fant vi to feil som kunne stoppe eller gi feil data ved 
 
 Bekreftet ved kodelesing:
 
-- punkt 1–7 under «Må utbedres», punkt 1 også med en midlertidig test
+- punktene 1–7 i den opprinnelige utbedringslista, punkt 1 også med en midlertidig test
 - radioknapper, bekreftelsesdialog og valideringstekster er ordrett like v1 på nb og nn. v2 har fjernet doble mellomrom i fire valideringstekster og et mellomrom på slutten av `enkeltdager_gruppe.legend`
 - bekreftelsesdialogen vises på samme vilkår som i v1, når alle aktiviteter har svaret «som vanlig»
 - `packages/core` har ingen delt bekreftelsesdialog. Lokal `Modal` er samme mønster som PSB-v2
@@ -54,15 +71,15 @@ Mistanker som ikke er verifisert:
 - nn-tekstene i oppsummeringen er ikke sammenlignet med v1.
 - `shouldUnregister: true` sammen med `methods.register('context')` beholder trolig `context` i utkastet, men det er ikke testet ved gjenopptak.
 
-## Mockdata
+## Mockdata etter oppfølging
 
-v2 har bare én arbeidsgiver i scenarioene (`mock/scenarios/scenarioer.ts:8–17`). v1 har i tillegg `arbeidsgiverMedFrilansoppdragMock` og `arbeidsgiverIngenArbeid`, som v1 sine Playwright-tester bruker. v2 mangler scenarioer for frilansoppdrag og for søker uten arbeid.
+v2 har nå scenarioer for arbeidsgiver med frilansoppdrag og søker uten arbeid i `mock/scenarios/scenarioer.ts`.
 
 ## Testresultat
 
 - `cd apps/opplaringspenger-soknad-v2 && npx vitest run src/app`: 9 testfiler og 50 tester består.
 - Testene dekker periode for frilans og SN, ukegruppering, stegregelen for frilansslutt og innsending når frilans mangler arbeidstid.
-- Playwright er ikke kjørt.
+- Alle Playwright-testene er kjørt og passer.
 
 ## Scenarioer å teste manuelt eller i Playwright
 

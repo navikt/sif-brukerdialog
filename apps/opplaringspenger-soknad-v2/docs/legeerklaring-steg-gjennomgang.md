@@ -2,30 +2,51 @@
 
 Rapporten sammenligner dokumentasjonssteget (`steps/legeerklaring`) i `opplaringspenger-soknad-v2` med v1 (`opplaringspenger-soknad/src/app/søknad/steps/legeerklæring`).
 
-Steget følger v2-mønsteret for vedlegg. Det bruker `useSøknadStepForm`, `VedleggPanel`, de delte vedleggshjelperne fra `@sif/soknad-forms` og `useManglendeVedlegg`. Spørsmål, betingelser, validering, tekster i skjema og oppsummering og innsendt payload er like v1. Avvikene er små. Det største er at steget ikke tar med fødselsattesten fra om-barnet-steget når samlet størrelse kontrolleres, slik om-barnet-steget gjør motsatt vei. V1 hadde samme mangel. Ellers gjelder funnene en ny nynorsk tekst, uklar sjekk av manglende vedlegg etter opplasting og manglende testdekning.
+Steget følger v2-mønsteret for vedlegg. Det bruker `useSøknadStepForm`, `VedleggPanel`, de delte vedleggshjelperne fra `@sif/soknad-forms` og `useManglendeVedlegg`. Spørsmål, betingelser, validering, tekster i skjema og oppsummering og innsendt payload er like v1. Den opprinnelige gjennomgangen fant at samlet størrelse ikke tok med fødselsattesten, en mulig ekstra sjekk etter opplasting og manglende testdekning. Disse tekniske problemene er rettet nedenfor. Den nye nynorske teksten og ønsket nullstillingsoppførsel står fortsatt åpne.
 
-## Må utbedres
+## Status etter oppfølging
+
+### Utbedret
+
+- Fødselsattesten inngår nå i både `otherFiles` og validatoren.
+- Vedleggs-ID-ene låses med `useState`, slik at opplasting eller sletting ikke endrer queryen i `useManglendeVedlegg`.
+- Ubrukte eksporter er fjernet.
+- Norske navn er brukt for veiledertekstene, og hjelpefila heter `legeerklæringStegUtils.ts`.
+- Standardmocken regner opplastede vedlegg som eksisterende. Egne scenarioer dekker manglende vedlegg og backendfeil.
+- Enhetstester dekker ubesvart svar og roundtrip av lagrede vedlegg. Playwright dekker opplasting, kategorier, payload og backendfeil.
+
+### Gjenstår
+
+- Legg til eksplisitt Playwright-test for sletting.
+- Legg til eksplisitt Playwright-test for kategorinullstilling ved «ja» til «nei» og tilbake til «ja».
+
+### Åpne avklaringer
+
+- Nullstilling av kategorier må dokumenteres som ønsket v2-oppførsel eller endres.
+
+## Opprinnelige utbedringspunkter og status
 
 Punktene er sortert etter prioritet.
 
-1. **Samlet størrelse tar ikke med fødselsattesten** (`LegeerklæringSteg.tsx:61–70`). `VedleggPanel` og `getVedleggValidator()` får ingen `otherFiles`. Om-barnet-steget sender legeerklæringene som `otherFiles` både til panelet og validatoren (`FødselsattestPart.tsx:23, 32, 38`). Konsekvens: Bruker kan laste opp fødselsattest på 20 MB og legeerklæringer på 20 MB uten feil eller varsel, fordi om-barnet-steget allerede er sendt inn og ikke valideres på nytt. V1 hadde samme mangel (`LegeerklæringForm.tsx:49`, `andreVedlegg` sendes aldri inn fra `LegeerklæringStep.tsx:77`). Dette er en feil i v1 som ikke bør kopieres. Hent fødselsattesten fra `søknadsdata[SøknadStepId.OM_BARNET]` når `type === 'annetBarnUtenFnr'`, og send den til både `otherFiles` og validatoren.
-2. **Mulig ny sjekk av manglende vedlegg etter hver opplasting** (`LegeerklæringSteg.tsx:32–34`). Lista med ID-er bygges fra `defaultValues`. `lagre()` oppdaterer `persistedFormValues` i storen (`useMellomlagring.ts:46`). `useStepData` abonnerer på den (`useStepData.ts:58, 62`), og `useSøknadStepForm` regner ut `defaultValues` på nytt ved hver render (`useSøknadStepForm.ts:25`). Da endres query-nøkkelen i `useManglendeVedlegg` (`useVedlegg.ts:31–33`), og hooken sender et nytt `POST /vedlegg/eksisterer`. Dokumentasjonen til hooken sier at sjekken ikke skal kjøres ved lagring eller sletting. V1 låste lista med `useState` (`LegeerklæringForm.tsx:54–57`). Konsekvensen er ekstra kall, ikke feil visning. Ikke bekreftet i nettleser (se «Bekreftet og mistanker»). Samme mønster finnes i `FødselsattestPart.tsx:24–26` og `omsorgspengesoknad-v2/.../DeltBostedSteg.tsx:36–38`, så løsningen bør tas samlet, helst i rammeverket eller ved å låse lista i steget.
-3. **Testdekningen mangler for viktige tilfeller** (`legeerklaeringStegUtils.test.ts`).
-   - Ingen test viser at ubesvart `skalEttersendeVedlegg` gir `undefined`. Konsistenssjekken er avhengig av det.
-   - Ingen test viser at hydrering og tilbakemapping gir identiske søknadsdata for et lagret vedlegg uten andre endringer. Konsistenssjekken sammenligner nettopp dette (`checkConsistencyForSteps.ts`). Den første testen dekker det bare indirekte.
-   - Playwright i v2 (`playwright/utils/soknadsflyt.ts:101–102`) svarer bare nei og laster ikke opp noe. V1-testen lastet opp en fil (`6.dokumentasjonStep.ts`). Ingen v2-test dekker opplasting, sletting, ettersending med kategorier eller vedlegg som mangler i backend.
-4. **Ubrukte eksporter i `index.ts`** (`index.ts:4–5`). `toLegeerklæringFormValues`, `LegeerklæringFormFields` og `VedleggType` brukes ikke via indeksen. `formValuesToSøknadsdata.ts:12` importerer typen direkte fra `types`. `VedleggType` reeksporteres i to ledd (`Soknadsdata.ts` → `types.ts` → `index.ts`). Fjern det som ikke brukes.
+1. **Utbedret: samlet størrelse tar ikke med fødselsattesten.** Steget henter attesten fra `OM_BARNET` og sender den til både `VedleggPanel` og validatoren. Begrensningen gjelder dermed total vedleggssamling.
+2. **Utbedret: sjekk av manglende vedlegg etter hver opplasting.** Steget låser lista med vedleggs-ID-er ved første render, slik at query-nøkkelen ikke endres når `defaultValues` oppdateres etter opplasting eller sletting.
+3. **Delvis utbedret: testdekningen manglet for viktige tilfeller.** Enhetstester og Playwright dekker nå hovedflyten. Sletting og kategorinullstilling etter svarendring mangler fortsatt som eksplisitte Playwright-scenarioer.
+   - Enhetstester dekker nå at ubesvart svar gir `undefined`, og at et lagret vedlegg kan hydreres og mappes tilbake uendret.
+   - Playwright dekker opplasting, ettersending med kategorier, payload og vedlegg som backend ikke finner.
+   - Sletting og kategorinullstilling etter svarendring mangler fortsatt som egne scenarioer.
+4. **Utbedret: ubrukte eksporter i `index.ts`.** Indeksen eksporterer bare komponenter og typer som har aktive brukere.
 
-## Må avklares
+## Åpne avklaringer
 
-- **Ny nynorsk tekst** (`i18n/nn.ts:15`). V1 hardkodet legendene «Skal du ettersende vedlegg?» og «Hvilke vedlegg skal du ettersende?» på bokmål for begge språk (`LegeerklæringForm.tsx:109, 127`). V2 har nynorskteksten «Kva vedlegg skal du ettersende?», som ikke finnes i v1. Den retter en feil i v1, men ordlyden må godkjennes.
 - **Valgte kategorier nullstilles når bruker svarer nei** (`LegeerklæringSteg.tsx:26`). Med `shouldUnregister: true` mister bruker valgene i avkrysningsgruppen hvis svaret endres fra ja til nei og tilbake. V1 husket valgene i skjemaet, men sendte dem ikke inn. Payload er lik. Avklar om dette er ønsket v2-oppførsel. Det er konsistent med arbeidssituasjon og arbeidstid i samme app.
-- **Vedlegg lagres ikke i søknadsdata før steget sendes inn.** V1 skrev vedleggene til søknadsdata ved hver endring (`LegeerklæringStep.tsx:51–60`) og satte `skalEttersendeVedlegg: false` hvis spørsmålet var ubesvart. V2 lagrer bare utkastet (`lagre()`), og konsistenssjekken fanger avvik før oppsummeringen. Konsekvens: Går bruker tilbake til om-barnet-steget uten å sende inn dette steget, teller `otherFiles` der bare de innsendte legeerklæringene. Dette er tilsiktet v2-oppførsel, men påvirker punkt 1 i «Må utbedres».
+
+## Avklart
+
+- **Nynorsk tekst.** Steget beholder «Kva vedlegg skal du ettersende?». Dette er godkjent i den helhetlige gjennomgangen.
+- **Vedlegg lagres ikke i søknadsdata før steget sendes inn.** V1 skrev vedleggene til søknadsdata ved hver endring (`LegeerklæringStep.tsx:51–60`) og satte `skalEttersendeVedlegg: false` hvis spørsmålet var ubesvart. V2 lagrer bare utkastet (`lagre()`), og konsistenssjekken fanger avvik før oppsummeringen. Konsekvens: Går bruker tilbake til om-barnet-steget uten å sende inn dette steget, teller `otherFiles` der bare de innsendte legeerklæringene. Dette er tilsiktet v2-oppførsel og er ikke en regresjon når stegene gjennomføres i vanlig rekkefølge.
 - **Maks antall vedlegg.** V1 tillot 100 opplastede vedlegg i validatoren. V2 tillater 20 per felt (`VedleggPanel`) og 20 totalt i `getVedleggValidator`. Dette kommer fra rammeverket og er felles for v2.
-- **Engelske og blandede navn.**
-  - Tekstnøklene heter `legeerklæringSteg.counsellorPanel.*` (`nb.ts:2–10`). Arbeidssituasjonssteget bruker `veileder`. Navnet er arvet fra v1, men punkt 6 i gjennomgangsprompten ber om norske navn. Kurssteget har samme navn, så valget bør tas for begge.
-  - Mappa og steg-ID-en skrives `legeerklaring`, mens filnavn og eksport skrives `legeerklaering` (`legeerklaeringStegUtils.ts`, `legeerklaeringStegMessages_nb`). Velg én skrivemåte.
-- **Mockdata for manglende vedlegg.** V2-MSW svarer `finnes` ut fra vedlegg i minnet (`mock/msw/handlers.ts:47–50`). Etter omlasting av siden regnes derfor alle mellomlagrede vedlegg som manglende. Det gjør feilvisningen enkel å teste, men skiller seg fra v1, som alltid svarte `finnes: true`. Avklar om dette er ønsket, eller om det trengs et eget scenario.
+- **Norske navn.** `counsellorPanel` og `legeerklaering` i de aktive stegmappene er fjernet. Steget bruker `veileder` og `legeerklæring`.
+- **Mockdata for manglende vedlegg.** Standardmocken svarer at opplastede vedlegg finnes, og egne scenarioer kan simulere manglende vedlegg og backendfeil.
 
 ## Bekreftet og mistanker
 
@@ -43,10 +64,7 @@ Bekreftet ved kodelesing og sammenligning med v1:
 - Oppsummeringen sjekker manglende vedlegg for både fødselsattest og legeerklæringer, sperrer innsending mens sjekken pågår eller noe mangler, og viser egen feilmelding (`OppsummeringSteg.tsx:54–61, 114–122`).
 - Konsistenssjekken fanger utkast som avviker fra innsendte søknadsdata, for eksempel et slettet vedlegg som ikke er sendt inn på nytt.
 
-Mistanker som ikke er kontrollert i nettleser:
-
-- Punkt 2 i «Må utbedres» er utledet fra koden. Kontroller i nettverkspanelet at `POST /vedlegg/eksisterer` sendes på nytt etter opplasting.
-- Optimistisk sletting ligger i `useFileUploader` i `@sif/rhf` og er ikke lest i denne gjennomgangen.
+Sletting er ikke omtalt i en egen Playwright-test. Optimistisk sletting ligger i `useFileUploader` i `@sif/rhf`.
 
 ## Testresultat
 

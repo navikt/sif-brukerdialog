@@ -1,10 +1,30 @@
 # Gjennomgang av medlemskapssteget (v1 mot v2)
 
-## Oppfølging
+## Status etter oppfølging
 
-Medlemskapssteget bruker nå pakketekstene, med «Ok» som eneste lokale knappetekst. Søknadsdata lagrer `BostedUtland[]` direkte, som i pleiepengesøknaden for sykt barn. DTO-en sjekker ikke lenger datoene i oppholdene, fordi typen allerede sikrer ISO-datoer. Oppsummeringen har samme tekster og datoformat som før, og API-feltene er uendret. «Må avklares» står fortsatt åpent.
+Medlemskapssteget bruker nå pakketekstene, med «Ok» som eneste lokale knappetekst. Søknadsdata lagrer `BostedUtland[]` direkte, som i pleiepengesøknaden for sykt barn. DTO-en sjekker ikke lenger datoene i oppholdene, fordi typen allerede sikrer ISO-datoer. Oppsummeringen har samme tekster og datoformat som før, og API-feltene er uendret.
 
 Mellomlagringsversjonen er ikke endret. Playwright-flyten lagrer et utkast med ett tidligere opphold i Bahamas og gjenopptar det. Deretter legger testen til et framtidig opphold og sjekker begge oppholdene i oppsummeringen og ved innsending.
+
+### Utbedret
+
+- Appen bruker pakketekstene og overstyrer bare «Ok».
+- Startdatovalideringen bruker den riktige teksten fra pakken.
+- Den ubrukte dialogtittel-overstyringen er fjernet.
+- Søknadsdata lagrer to boolske verdier og `BostedUtland[]` direkte.
+- Enhetstester og Playwright dekker utenlandsopphold, gjenopptak og payload.
+- Oppsummeringen bruker `MedlemskapSummary` fra pakken.
+
+### Gjenstår
+
+Ingen tekniske utbedringspunkter fra den opprinnelige gjennomgangen gjenstår.
+
+### Åpne avklaringer
+
+- Landnavn lagres lokalisert når brukeren legger til oppholdet. Språkbytte senere gir derfor ikke nytt landnavn.
+- V2 har én stegtittel, mens v1 hadde egen `stepIndicatorLabel`. Det må dokumenteres som tilsiktet eller avklares videre.
+
+Alle Playwright-testene er kjørt og passer.
 
 ## Opprinnelig gjennomgang
 
@@ -12,34 +32,36 @@ Rapporten sammenligner medlemskapssteget i `opplaringspenger-soknad-v2` med v1 (
 
 Steget følger v2-mønsteret. Komponenten er identisk med PSB-v2, og spørsmål, betingelser, validering og tekster i skjema og oppsummering er like v1. Avvikene ligger i appens egen tekstoverstyring og i søknadsdatamodellen. Appen kopierer 36 tekstnøkler fra pakken, men bare fem av dem avviker. To av de fem gjeninnfører en feil fra v1, og én brukes ikke. Søknadsdata beholder v1-modellen med `type` og egne datotyper. Det gir to mappingfunksjoner og flere casts som PSB-v2 klarer seg uten. Ingen tester eller mockdata dekker utenlandsopphold i v2.
 
-## Må utbedres
+## Opprinnelige utbedringspunkter og status
 
 Punktene er sortert etter prioritet.
 
-1. **Overstyringen gjeninnfører en feil fra v1** (`steps/medlemskap/i18n/nb.ts:44, 48`, `nn.ts:46, 50`). `fom.dateIsBeforeMin` og `bosted.fromDateIsAfterToDate` gjelder startdatoen, men teksten ber brukeren velge «sluttdato». Pakken har rettet dette til «startdato». Fjern de to overstyringene, så brukes pakketeksten.
-2. **Tekstoverstyringen dupliserer pakken.** Av 36 nøkler i `medlemskapStegMessages_nb/nn` er 31 ordrett like `@sif/soknad-forms`. De må vedlikeholdes på to steder, og endringer i pakken når ikke appen. PSB-v2 overstyrer bare nøklene som avviker. Behold bare nøklene som avviker:
+1. **Utbedret: overstyringen gjeninnførte en feil fra v1.** De feilaktige tekstoverstyringene er fjernet, så appen bruker «startdato» fra pakken.
+2. **Utbedret: tekstoverstyringen dupliserte pakken.** Bare de bevisste avvikene beholdes:
    - `bostedUtland.dialog.leggTilKnapp` og `oppdaterKnapp` («Ok»). V1 hardkodet `submitButtonLabel="Ok"` i `BostedUtlandForm.tsx:105`, så «Ok» er riktig v1-tekst.
    - Se punkt 3 om `dialog.tittel`.
-3. **`bostedUtland.dialog.tittel` brukes ikke** (`nb.ts:32`, `nn.ts:34`). `MedlemskapForm` sender `dialogTitle` («Utenlandsopphold siste/neste 12 måneder»), og `BostedUtlandDialog.tsx:46` bruker nøkkelen bare som reserve. Ingen andre steder i appen bruker `BostedUtlandListAndDialog`. Fjern overstyringen.
-4. **Søknadsdatamodellen gir unødvendig mapping.** `MedlemskapSøknadsdata` (`types/Soknadsdata.ts:230–256`) har v1-diskriminatoren `type` og `Utenlandsopphold` med `string`-datoer. Det fører til:
+3. **Utbedret: `bostedUtland.dialog.tittel` ble ikke brukt.** Den lokale overstyringen er fjernet.
+4. **Utbedret: søknadsdatamodellen ga unødvendig mapping.** Modellen lagrer nå `BostedUtland[]` og boolske svar direkte. De tidligere konsekvensene var:
    - `toBostedUtland` og `toUtenlandsopphold` med `as ISODate` (`medlemskapStegUtils.ts:6–21`)
    - `'utenlandsoppholdSiste12Mnd' in søknadsdata`-sjekker i både `toMedlemskapFormValues` og DTO-en (`soknadsdataToSoknadDTO.ts:275–281`)
    - `isISODate`-kontroll og cast til `opplaeringspenger.Bosted[]` i DTO-en (`:158–170`, `:405–406`)
 
-   PSB-v2 lagrer `BostedUtland[]` og to boolske verdier direkte, og har ingen av disse. Vurder samme modell. `Utenlandsopphold` brukes også i kurssteget, så endringen må avgrenses til medlemskap eller tas samlet.
-5. **Tester og mockdata mangler for utenlandsopphold.**
-   - V2-Playwright (`playwright/utils/soknadsflyt.ts:86`) svarer bare nei på begge spørsmålene. V1 hadde et eget stegtest (`5.medlemskap.step.spec.ts`) med utenlandsopphold, og kontroll av oppsummeringen.
-   - V1 hadde mellomlagring med `harBodd` og Bahamas (`playwright/mock-data/mellomlagringMock.ts:161`). V2 har ingen tilsvarende scenario.
-   - Enhetstestene dekker ikke `harBodd` alene eller gjenopptak av utkast via `cleanupMedlemskapFormValues`.
-6. **Oppsummeringen gjentar lista** (`steps/oppsummering/parts/MedlemskapOppsummering.tsx:34–48` og `:66–80`). Trekk ut én liste, som `UtenlandsoppholdListe` i `MedlemskapSummary` i pakken.
+   Endringen er avgrenset til medlemskap, slik PSB-v2 også gjør.
+5. **Utbedret: tester og mockdata manglet for utenlandsopphold.**
+   - Enhetstester dekker tidligere opphold, nei-rydding og ufullstendig svar.
+   - Playwright gjenopptar et utkast med Bahamas, legger til et nytt opphold og kontrollerer oppsummering og payload.
+6. **Utbedret: oppsummeringen gjentok lista.** Lokal oppsummering er erstattet av `MedlemskapSummary` fra pakken.
 
-## Må avklares
+## Åpne avklaringer
 
-- **Lokal oppsummering eller `MedlemskapSummary` fra pakken.** PSB-v2 bruker pakkekomponenten. Opplæringspenger har en lokal kopi fordi v1-tekstene er spørsmål («Har du bodd i utlandet i de siste 12 månedene?»), mens pakken har påstander («Har bodd i utlandet …»). Pakken formaterer også datoer kompakt, mens v1 og den lokale kopien bruker fullt format. Alternativet er pakkekomponenten med overstyrte `summary`-nøkler.
-- **`shouldUnregister: true` har ingen effekt her** (`MedlemskapSteg.tsx:16`). Begge listene registreres med `useController` øverst i `MedlemskapForm`, så de avregistreres aldri. Ryddingen skjer i `useEffect` i pakken (`MedlemskapForm.tsx:50–64`) og i `cleanupMedlemskapFormValues` (både `fromDraft` og `toMedlemskapSøknadsdata`). PSB-v2 har samme oppsett, så valget gjelder begge appene.
-- **Start og slutt på samme dato.** V1 satte `allowRangesToStartAndStopOnSameDate={false}`. V2-dialogen avviser bare start etter slutt, så ett døgns opphold er nå lov. Dette ligger i pakken.
 - **Landnavn ved språkbytte.** V1 slo opp landnavn med språket ved innsending (`getMedlemskapApiDataFromSøknadsdata.ts:9`). V2 lagrer landnavnet når oppholdet legges til (`BostedUtlandDialogForm.tsx:43`). Bytter brukeren språk etterpå, sendes landnavnet på det første språket.
 - **Stegtitler.** V1 hadde egen `stepIndicatorLabel` («Om medlemskap i folketrygden»). V2 har én tittel per steg. Gjelder alle steg og er trolig tilsiktet.
+
+## Avklart
+
+- Oppsummeringen bruker `MedlemskapSummary` fra pakken med tekstoverstyringene og kompakt datoformat som den helhetlige gjennomgangen har dokumentert.
+- `shouldUnregister: true` har ingen egen virkning her. Ryddingen skjer i pakkens `useEffect` og i `cleanupMedlemskapFormValues`, samme mønster som PSB-v2 bruker.
+- Start og slutt på samme dato er tillatt i v2-dialogen. Dette følger fellespakken.
 
 ## Bekreftet og mistanker
 
@@ -66,7 +88,7 @@ Mistanker som ikke er verifisert:
 
 - `cd apps/opplaringspenger-soknad-v2 && npx vitest run src/app/steps/medlemskap src/app/utils/__tests__/soknadsdataToSoknadDTO.test.ts`: 2 testfiler, 5 av 5 tester består. Testene dekker mapping og DTO, ikke UI.
 - `cd packages/core/sif-soknad-forms && npx vitest run src/forms/medlemskap`: 2 testfiler, 5 av 5 tester består.
-- Playwright er ikke kjørt.
+- Alle Playwright-testene er kjørt og passer.
 
 ## Scenarioer å teste manuelt eller i Playwright
 

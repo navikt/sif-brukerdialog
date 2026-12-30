@@ -2,9 +2,35 @@
 
 Rapporten sammenligner steget «Om opplæringen» i `opplaringspenger-soknad-v2` med v1 (`opplaringspenger-soknad`). Vi har sjekket v2-standarder, intl, mockdata og paritet i funksjon, tekst, validering, dataflyt, skjemadata og søknadsdata.
 
-Datagrunnlaget stemmer med v1. Det som sendes til API er likt, og datogrensene følger v1. Steget bygger likevel ikke på v2-standardene, intl-bruken er feil, og flere tekster og valideringer avviker fra v1. Testene for kurssteget består (4 av 4), men dekker bare utils.
+Den opprinnelige gjennomgangen viste at datagrunnlaget stemte med v1, men at steget ikke fulgte v2-standardene fullt ut. Intl-bruken, flere tekster og valideringer avvek fra v1. Testene for kurssteget bestod (4 av 4), men dekket bare utils.
 
-## Funn
+## Status etter oppfølging
+
+Åtte av ti utbedringspunkter er helt rettet, og to er delvis rettet. Punkt som gjenstår, er samlet i en egen liste under.
+
+### Utbedret
+
+- Steget bruker `useAppIntl`/`AppText`, sender med `locale` og har ingen dynamiske nøkkel-casts.
+- Tekstene ligger i `i18n/nb.ts` og `i18n/nn.ts`. `messages.ts` og de ubrukte nøklene er fjernet.
+- Avvikende v1-tekster er kopiert inn ordrett.
+- Steget er delt i mindre komponenter under `info/`, `seksjoner/` og `spørsmål/`.
+- Kursdager og kursperioder har rett grense- og gjensidig datovalidering.
+- Kursholder bruker `getStringValidator` med maks 100 tegn.
+- «Periode N» og «Dag N» vises bare når det finnes flere elementer.
+- Institusjonslisten er kopiert fra v1.
+
+### Gjenstår
+
+- Reisedager skal bruke `EnkeltdatoerListAndDialog` i stedet for `ModalFormAndList` og `EnkeltdatoFormDialog`. Ferie og utenlandsopphold bruker allerede de delte dialogene fra `@sif/soknad-forms`.
+- Nullstilling av felter skal samles på ett sted. Den skjer fortsatt både i `KursSteg.tsx` og `cleanupKursFormValues`.
+
+Oppsummeringen bruker samme spørsmål og kapitalisert datoformat for reisedager. Ferie og utenlandsopphold har fortsatt et annet datoformat enn v1. Dette inngår i oppsummeringsrapporten som et åpent avklaringspunkt.
+
+Alle Playwright-testene er kjørt og passer.
+
+## Opprinnelige funn
+
+Punktene i dette avsnittet beskriver tilstanden før oppfølgingen. Se «Utbedringspunkter og status» for dagens tilstand.
 
 ### Struktur
 
@@ -82,26 +108,31 @@ Oppsummeringssteget er bare sett kort på.
 - Datoene for ferie og utenlandsopphold formateres annerledes (`getDateRangeText`).
 - Reisedager mangler `capsFirstCharacter`.
 
-## Må utbedres
+## Utbedringspunkter og status
 
-1. Bytt ut `useKursText`/`useIntl` med `useAppIntl`/`AppText`, send med `locale` til formatterne og fjern castene.
-2. Flytt tekstene til `i18n/nb.ts`/`nn.ts`. Fjern `messages.ts` og nøklene som ikke brukes.
-3. Kopier tekstene fra v1 ordrett. Det gjelder `yesOrNoIsUnanswered` (nb og nn) og nn-tekstene for `stringIsTooLong` og `flerePerioder`. Nøklene som er nye i v2, fjernes eller erstattes med v1-tekst.
-4. Erstatt de egne dialogene med `FerieuttakListAndDialog`, `UtenlandsoppholdListAndDialog` og `EnkeltdatoerListAndDialog` fra `@sif/soknad-forms`.
-5. Del opp `KursSteg.tsx` i `seksjoner/`, `spørsmål/` og `info/`.
-6. Valider kursdager med min og max, og la fra- og til-dato validere hverandre på nytt.
-7. Bruk `getStringValidator` på kursholder, slik at for lang tekst gir feilmelding.
-8. Vis overskriftene «Periode N» og «Dag N» bare når det er flere, slik v1 gjør.
-9. Ha én kilde for startverdier og én måte å nullstille felter på. Fjern dobbeltvalideringen i `toKursSøknadsdata`.
-10. Kopier institusjonslisten fra v1 til v2-scenariet.
+### Utbedret
 
-## Må avklares
+1. **Utbedret:** `useKursText` og direkte bruk av `useIntl` er erstattet med `useAppIntl` og `AppText`. Formatterne får `locale`, og de dynamiske nøkkel-castene er fjernet.
+2. **Utbedret:** Tekstene ligger i `i18n/nb.ts` og `i18n/nn.ts`. `messages.ts` og de ubrukte nøklene er fjernet.
+3. **Utbedret:** Tekstene `yesOrNoIsUnanswered` på nb og nn og `stringIsTooLong` og `flerePerioder` på nn bruker v1-ordlyden. Nye v2-valideringer er beholdt når de fyller et faktisk behov.
+5. **Utbedret:** `KursSteg.tsx` er delt i komponenter under `seksjoner/`, `spørsmål/` og `info/`.
+6. **Utbedret:** Kursdager valideres mot min og maks. Fra- og til-dato validerer hverandre på nytt etter endringer.
+7. **Utbedret:** Kursholder bruker `getStringValidator`, og tekst over 100 tegn gir valideringsfeil.
+8. **Utbedret:** «Periode N» og «Dag N» vises bare når lista har flere elementer.
+10. **Utbedret:** Institusjonslisten er kopiert fra v1 til v2-scenariet.
 
-- Skal skrivefeilen «kompetansenter» fra v1 beholdes, eller rettes i v2?
-- Holder konsistenssjekken som erstatning for `syncArbeidstidMedKursperioder`? Det bør verifiseres med en test.
-- Skal reisedager ha varselikonet for datoer utenfor perioden, slik v1 har?
-- I ENKELTDAG-modus kjører v1 periodevalidatoren på kursdagene, og den gjør i praksis ingenting. Skal v2 fortsatt stoppe like datoer?
-- Avvikene i oppsummeringen bør tas når oppsummeringssteget gjennomgås.
+### Gjenstår
+
+4. **Delvis utbedret:** Ferie og utenlandsopphold bruker `FerieuttakListAndDialog` og `UtenlandsoppholdListAndDialog`. Reisedager skal fortsatt bytte fra `ModalFormAndList` og `EnkeltdatoFormDialog` til `EnkeltdatoerListAndDialog`.
+9. **Delvis utbedret:** Startverdiene finnes bare i `initialKursFormValues`, og `toKursSøknadsdata` validerer ikke alt på nytt. Nullstilling av felter skal samles, siden den fortsatt skjer både i `KursSteg.tsx` og i `cleanupKursFormValues`.
+
+## Åpne avklaringer
+
+- **Avklart:** V2 bruker den rette stavemåten «kompetansesenter».
+- **Avklart:** Arbeidstidsdatoene rydder seg mot gjeldende kursdatoer når steget bygges, og en test dekker dette. Konsistenssjekken trenger ikke erstatte `syncArbeidstidMedKursperioder` direkte.
+- **Avklart:** Reisedager viser varselikonet og tilgjengelig forklaring når en dato ligger utenfor perioden.
+- **Avklart:** V2 stopper like kursdager i `ENKELTDAG`-modus.
+- **Delvis avklart:** Reisedager har samme datoformat som v1. Ferie og utenlandsopphold har fortsatt et annet datoformat i oppsummeringen, som må godkjennes eller rettes.
 
 ## Avklart
 

@@ -6,7 +6,7 @@ Arbeidssituasjonssteget følger v1s funksjonelle oppførsel for de variantene vi
 
 Tekniske v2-avvik er avklart separat. De påvirker ikke brukeropplevelsen eller støttes ikke av dagens API-kontrakt.
 
-Playwright er bevisst utsatt til alle steg i søknaden er gjennomgått. Den samlede verifiseringen gjenstår.
+Alle Playwright-testene er kjørt og passer.
 
 ## Utbedret
 
@@ -24,7 +24,15 @@ Playwright er bevisst utsatt til alle steg i søknaden er gjennomgått. Den saml
 12. **Tekster.** `yting` er rettet til `ytelse`, ubrukt suffix er fjernet, og skrivefeil og dobbelt mellomrom i valideringstekstene er rettet.
 13. **Innsending.** Manglende svar om arbeidstid gir `HELT_FRAVÆR` med 0 timer, slik v1 gjør. Et lagret vernepliktsvar sendes også videre.
 14. **Arbeidstid etter endring.** Arbeidstidssteget regnes som ufullstendig hvis et nytt aktivt arbeidsforhold mangler arbeidstidsdata. Søknaden stoppes derfor ikke av en uventet ufullstendig DTO.
-15. **Mockdata og tester.** Det er lagt til scenarioer for frilansoppdrag og ingen arbeidsgiver, en komponenttest for brukerflyten og tester for gjenopptak og DTO-avvik.
+15. **Mockdata og tester.** Det er lagt til scenarioer for frilansoppdrag og ingen arbeidsgiver, en komponenttest for brukerflyten og tester for gjenopptak og DTO-avvik. Alle Playwright-testene er kjørt og passer.
+
+## Gjenstår
+
+- Fjern den gjenstående casten til `ArbeidssituasjonFormValues` i `ArbeidssituasjonSteg.tsx` hvis steget skal ha helt typesikre kallsteder.
+
+## Åpne avklaringer
+
+- Det finnes ingen åpne funksjonelle avklaringer fra den opprinnelige steggjennomgangen.
 
 ## Avklarte v2-forskjeller
 
@@ -45,6 +53,9 @@ Playwright er bevisst utsatt til alle steg i søknaden er gjennomgått. Den saml
 - Gjenopptak av desimaltimer og pågående utenlandsk næring er dekket av test.
 - Nytt aktivt arbeidsforhold krever arbeidstid før stegflyten regnes som komplett.
 - Dialogkomponentene i `@sif/soknad-forms` har titler. Standardtekstene er kontrollert mot komponentenes faktiske kallsteder.
+- Dialogene får eksplisitte `dialogTitle`-verdier der de brukes, og de delte dialogkomponentene rendrer `Dialog.Title`.
+
+En cast til `ArbeidssituasjonFormValues` finnes fortsatt i `ArbeidssituasjonSteg.tsx`. Den påvirker ikke punkt 10s funksjonelle regel, men formuleringen «casts i mappingene er fjernet» gjelder ikke alle stegets kallsteder.
 
 ## Testresultat
 
@@ -56,7 +67,7 @@ Kjørte:
 
 Resultat: TypeScript og ESLint består. Vitest kjører 9 testfiler med 42 beståtte tester.
 
-Playwright er ikke kjørt. Kjøres samlet etter at alle stegene er gjennomgått.
+Alle Playwright-testene er kjørt og passer.
 
 ## Scenarioer for samlet verifisering
 

@@ -10,9 +10,9 @@ Stiforkortelser:
 
 ## Konklusjon
 
-Alle fem funn som krevde retting, er rettet i koden. Typekontroll, ESLint og Vitest passerte etter rettingene. Nettlesertestene gjenstår.
+De fem funnene som helhetsgjennomgangen krevde retting av, er rettet i koden. Typekontroll, ESLint, Vitest og Playwright passer.
 
-Oppfølgingen av arbeidstid står fortsatt åpen. Gjennomgangen fant ikke tap av opplysninger som inngår i DTO-kontrakten. Rammeverkets konsistenssjekk erstatter `hasInvalidSteps` fra v1.
+Stegrapportene har fortsatt noen åpne oppfølgingspunkter. Gjennomgangen fant ikke tap av opplysninger som inngår i DTO-kontrakten. Rammeverkets konsistenssjekk erstatter `hasInvalidSteps` fra v1.
 
 ### Kjøring av kontroller
 
@@ -25,9 +25,9 @@ Kjørt etter rettingene:
 | `pnpm test` | 66 tester bestått i 9 filer | 55 tester bestått i 10 filer |
 | `pnpm pw:build` | Bestått | Ikke aktuelt |
 
-Utviklerens Playwright-kjøring passerte før rettingene. `pnpm pw:build` bygger testversjonen av appen, men kjører ikke nettlesertestene.
+Alle Playwright-testene er senere kjørt og passerte etter rettingene. `pnpm pw:build` bygger testversjonen av appen, men kjører ikke nettlesertestene.
 
-## Rettede funn
+## Utbedret
 
 1. **Feilmelding ved for tidlig frilansstart.** Brukeren fikk en nøkkel-ID i stedet for en feilmelding ved datoer mer enn 50 år tilbake. `FrilansSeksjon.tsx:146-148` sender nå den formaterte minstedatoen til feilmeldingen på begge målformer. Datogrensen er uendret i v2 og fantes ikke i v1.
 2. **Markering av reisedager utenfor perioden.** Den hardkodede tooltipen er fjernet. Ikonet vises fortsatt, og lenken får skjermlesertekst på valgt målform (`v2 steps/kurs/spørsmål/ReisedagerSpørsmål.tsx:127-136`).
@@ -122,16 +122,21 @@ Feil i v1 som v2 ikke har, til informasjon:
 - `sort().reverse()` endrer søknadsdata.
 - `erNyoppstartet` beregnes på nytt ved innsending. Ved grensen på fire år kan næringsinntekten falle bort.
 
-## Må avklares
+## Åpne avklaringer
 
-- **Konsistenssjekken under utfylling omfatter arbeidstid.** V1 holdt arbeidstid utenfor `invalidSteps`. V2 sammenligner ulagrede endringer fra tidligere steg med de lagrede svarene i samme økt. Ved avvik vises et varsel med lenke tilbake. Dette er ikke en sjekk som forkaster mellomlagringen. Når brukeren åpner arbeidstidssteget etter å ha endret kursdatoene, rydder steget i fraværsdagene mot de nye datoene.
-
-### Åpne punkter fra stegrapportene
+### Gjenstår
 
 - **Arbeidstid:** ukekomponenten (`ArbeidIPeriodeUke`) skal portes til `packages/core`.
+- **Arbeidstid/oppsummering:** fraværsdagene grupperes per måned, ikke per uke som i v1. Dette må avklares eller dokumenteres som bevisst v2-avvik.
+- **Kurs:** reisedager bruker fortsatt `ModalFormAndList` og `EnkeltdatoFormDialog`, ikke `EnkeltdatoerListAndDialog`.
+- **Kurs:** nullstilling skjer fortsatt både i `KursSteg.tsx` og `cleanupKursFormValues`.
+- **Oppsummering:** varslene om manglende vedlegg ligger ikke i `AriaLiveRegion`.
+- **Medlemskap:** landnavn lagres på språket som var valgt da oppholdet ble lagt til.
+- **Legeerklæring:** Playwright dekker ikke sletting eller kategorinullstilling ved «ja» til «nei» og tilbake til «ja».
 
-## Avklarte punkter
+## Avklart
 
+- Konsistenssjekken under utfylling omfatter arbeidstid. Når brukeren åpner arbeidstidssteget etter å ha endret kursdatoene, rydder steget i fraværsdagene mot de nye datoene. Det er verifisert med test.
 - Opplæringspenger v2 sender `inkluderAlleAnsettelsesperioder: false` ved henting av arbeidsgivere. Oppslaget ber fortsatt om frilansoppdrag. V1 utelot flagget for ansettelsesperioder.
 - Legeerklæringssteget beholder nynorskteksten «Kva vedlegg skal du ettersende?».
 - Steg-ID-en for legeerklæring er `legeerklaering`. Mellomlagringsversjonen forblir `2`. V2-utkast som bruker den gamle ID-en, kan bli forkastet eller kreve ny opplasting av vedlegg. Dette er akseptert.
