@@ -46,7 +46,7 @@
         "react-intl": "12.2.3",
         "react-router-dom": "7.18.8",
         "storybook": "11.0.7",
-        "typescript": "6.0.3"
+        "typescript": "7.1.2"
     },
     "readme": "ERROR: No README data found!",
     "_id": "@navikt/sif-common-ui@0.0.1"
