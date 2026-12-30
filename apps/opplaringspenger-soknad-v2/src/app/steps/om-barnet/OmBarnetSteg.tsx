@@ -55,7 +55,7 @@ export const OmBarnetSteg = () => {
     const visFødselsattest =
         visAnnetBarn && barnetHarIkkeFnr && årsakManglerIdentitetsnummer === 'BARNET_BOR_I_UTLANDET';
     const barnetsAlder = getBarnetsAlder(barnetsFødselsdato);
-    const barnErOver20År = barnetsAlder !== undefined && barnetsAlder >= 20;
+    const barnEr20ÅrEllerEldre = barnetsAlder !== undefined && barnetsAlder >= 20;
     const harVentendeOpplasting = visFødselsattest && fødselsattest.some((file) => file.pending);
     const tidligereBarnetHarIkkeFnr = useRef(barnetHarIkkeFnr);
 
@@ -118,7 +118,7 @@ export const OmBarnetSteg = () => {
                 )}
             />
 
-            {barnErOver20År && (
+            {barnEr20ÅrEllerEldre && (
                 <FormLayout.QuestionRelatedMessage>
                     <SifInfoCard>
                         <AppText id="omBarnetSteg.varsel20år" />

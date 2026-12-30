@@ -88,7 +88,7 @@ const ArbeidssituasjonStegContent = ({ kurs }: { kurs: KursSøknadsdata }) => {
                                 <AppText id="steg.arbeidssituasjon.veileder.1" />
                             </BodyLong>
                         </SifGuidePanel>
-                        <AnsattSeksjon feilet={arbeidsgivereQuery.isError} />
+                        <AnsattSeksjon hentingAvArbeidsgivereFeilet={arbeidsgivereQuery.isError} />
                         <FrilansSeksjon fraOgMed={fraOgMed} tilOgMed={tilOgMed} />
                         <SelvstendigSeksjon fraOgMed={fraOgMed} tilOgMed={tilOgMed} />
                         <UtlandSeksjon />

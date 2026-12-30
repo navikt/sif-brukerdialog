@@ -40,10 +40,10 @@ export const LegeerklæringSteg = () => {
     const hasPendingUploads = vedlegg.some((file) => file.pending);
     const skalEttersendeVedlegg = methods.watch(LegeerklæringFormFields.skalEttersendeVedlegg) === YesOrNo.YES;
     // Låses ved første render. defaultValues endres når lagre() oppdaterer utkastet, og da skal sjekken ikke kjøres på nytt.
-    const [initielleVedleggIder] = useState(() =>
+    const [vedleggIderVedStegstart] = useState(() =>
         (defaultValues[LegeerklæringFormFields.vedlegg] ?? []).flatMap((file) => (file.info ? [file.info.id] : [])),
     );
-    const { data: manglendeVedleggIder } = useManglendeVedlegg(initielleVedleggIder);
+    const { data: manglendeVedleggIder } = useManglendeVedlegg(vedleggIderVedStegstart);
 
     return (
         <SøknadStep stepId={stepId}>

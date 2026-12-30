@@ -26,7 +26,7 @@ export const isWeekendOnlyPeriod = ({ fraOgMed, tilOgMed }: DatoInput): boolean 
     isWeekend(fraOgMed) && isWeekend(tilOgMed) && getDatesInRange(fraOgMed, tilOgMed).length <= 2;
 
 /** Forventer perioder sortert på fraOgMed. */
-export const rangesToDisabledGaps = (periods: KursperiodeFormValue[]) =>
+export const getMellomromMellomKursperioder = (periods: KursperiodeFormValue[]) =>
     periods.length === 0
         ? []
         : getDateRangesBetweenDateRangesWithinDateRange(
@@ -110,14 +110,14 @@ export const toKursFormValues = (data?: KursSøknadsdata): KursFormValues => {
         return {
             ...structuredClone(initialKursFormValues),
             kursholder: data.kursholder,
-            modus: data.enkeltdagEllerPeriode,
+            enkeltdagEllerPeriode: data.enkeltdagEllerPeriode,
             kursdager: data.kursdager,
         };
     }
     const { reisedager: reise, ferieuttakIPerioden: ferie, utenlandsoppholdIPerioden: utenlandsopphold } = data;
     return {
         kursholder: data.kursholder,
-        modus: data.enkeltdagEllerPeriode,
+        enkeltdagEllerPeriode: data.enkeltdagEllerPeriode,
         kursperioder: data.kursperioder,
         kursdager: [{}],
         reiserUtenforKursdager: getYesOrNoFromBoolean(reise.reiserUtenforKursdager),
@@ -133,7 +133,7 @@ export const toKursFormValues = (data?: KursSøknadsdata): KursFormValues => {
 };
 
 export const cleanupKursFormValues = (values: KursFormValues): KursFormValues => {
-    if (values.modus === 'ENKELTDAG') {
+    if (values.enkeltdagEllerPeriode === 'ENKELTDAG') {
         return {
             ...values,
             kursperioder: [{}],
@@ -146,7 +146,7 @@ export const cleanupKursFormValues = (values: KursFormValues): KursFormValues =>
             utenlandsoppholdIPerioden: [],
         };
     }
-    if (values.modus === 'PERIODE') {
+    if (values.enkeltdagEllerPeriode === 'PERIODE') {
         return {
             ...values,
             kursdager: [{}],
@@ -173,13 +173,13 @@ export const toKursSøknadsdata = (
     values: KursFormValues,
     institusjoner: Array<Pick<k9Sak.Opplæringsinstitusjon, 'navn' | 'uuid'>>,
 ): KursSøknadsdata | undefined => {
-    if (!values.modus) {
+    if (!values.enkeltdagEllerPeriode) {
         return undefined;
     }
     const kursholder = values.kursholder;
     const institusjonUuid = institusjoner.find(({ navn }) => navn === kursholder)?.uuid;
 
-    if (values.modus === 'ENKELTDAG') {
+    if (values.enkeltdagEllerPeriode === 'ENKELTDAG') {
         const kursdager = values.kursdager
             .flatMap(({ id, dato }) => (dato ? [{ id: id || crypto.randomUUID(), dato }] : []))
             .sort((a, b) => a.dato.localeCompare(b.dato));

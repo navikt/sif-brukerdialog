@@ -13,8 +13,8 @@ import { ReisedagerInfo } from '../info/KursInfo';
 import type { KursFormValues } from '../types';
 import {
     getDatoerUtenforKursperioder,
+    getMellomromMellomKursperioder,
     type KursperiodeFormValue,
-    rangesToDisabledGaps,
     validateEnkeltdatoer,
 } from '../utils';
 
@@ -125,7 +125,7 @@ export const ReisedagerSpørsmål = ({ methods, periods, answer }: Props) => {
                                                         alleEnkeltdatoer={allItems}
                                                         minDate={minDate}
                                                         maxDate={maxDate}
-                                                        disabledDateRanges={rangesToDisabledGaps(periods)}
+                                                        disabledDateRanges={getMellomromMellomKursperioder(periods)}
                                                         disableWeekends
                                                         description={
                                                             <SifInfoCard>

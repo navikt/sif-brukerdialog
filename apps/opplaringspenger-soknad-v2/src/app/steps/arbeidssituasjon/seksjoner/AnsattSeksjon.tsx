@@ -13,7 +13,7 @@ import { HentArbeidsforholdFeilet } from '../info/HentArbeidsforholdFeilet';
 import { NormalTimerHjelp } from '../info/NormalTimerHjelp';
 import type { ArbeidssituasjonFormValues } from '../types';
 
-export const AnsattSeksjon = ({ feilet }: { feilet: boolean }) => {
+export const AnsattSeksjon = ({ hentingAvArbeidsgivereFeilet }: { hentingAvArbeidsgivereFeilet: boolean }) => {
     const { text } = useAppIntl();
     const { validateField } = useSifValidate('arbeidssituasjonForm');
     const { watch } = useFormContext<ArbeidssituasjonFormValues>();
@@ -22,7 +22,7 @@ export const AnsattSeksjon = ({ feilet }: { feilet: boolean }) => {
     return (
         <FormLayout.Section title={text('steg.arbeidssituasjon.arbeidsgivere.tittel')}>
             <VStack gap="space-24">
-                {feilet ? (
+                {hentingAvArbeidsgivereFeilet ? (
                     <HentArbeidsforholdFeilet />
                 ) : (
                     <VStack gap="space-8">

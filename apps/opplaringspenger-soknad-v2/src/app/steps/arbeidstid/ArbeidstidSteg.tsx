@@ -55,7 +55,7 @@ const ArbeidstidStegContent = ({
     const { logCustom } = useAnalyticsInstance();
     const aktiviteter = getArbeidstidAktiviteter(arbeidssituasjon, kurs.søknadsperiode);
     const arbeidstidsdatoer = getArbeidstidsdatoer(kurs.søknadsdatoer);
-    const [bekreftelse, setBekreftelse] = useState<ArbeidstidFormValues>();
+    const [verdierTilFraværsbekreftelse, setVerdierTilFraværsbekreftelse] = useState<ArbeidstidFormValues>();
     const { methods, onSubmit } = useSøknadStepForm<ArbeidstidSøknadsdata, ArbeidstidFormValues>({
         stepId,
         toFormValues: (data) => toArbeidstidFormValues(data, aktiviteter, arbeidstidsdatoer),
@@ -72,7 +72,7 @@ const ArbeidstidStegContent = ({
 
     const handleSubmit = (values: ArbeidstidFormValues) => {
         if (harKunValgtJobberSomNormalt(values)) {
-            setBekreftelse(values);
+            setVerdierTilFraværsbekreftelse(values);
             return;
         }
         onSubmit(values);
@@ -82,10 +82,10 @@ const ArbeidstidStegContent = ({
         void logCustom(CustomAnalyticsEvents.applikasjonInfo, {
             hendelse: bekrefter ? 'bekrefterIngenFraværFraArbeid' : 'avkrefterIngenFraværFraArbeid',
         });
-        if (bekrefter && bekreftelse) {
-            onSubmit(bekreftelse);
+        if (bekrefter && verdierTilFraværsbekreftelse) {
+            onSubmit(verdierTilFraværsbekreftelse);
         }
-        setBekreftelse(undefined);
+        setVerdierTilFraværsbekreftelse(undefined);
     };
 
     return (
@@ -118,8 +118,8 @@ const ArbeidstidStegContent = ({
                 </FormLayout.Content>
             </SøknadStepForm>
             <Modal
-                open={bekreftelse !== undefined}
-                onClose={() => setBekreftelse(undefined)}
+                open={verdierTilFraværsbekreftelse !== undefined}
+                onClose={() => setVerdierTilFraværsbekreftelse(undefined)}
                 header={{ heading: text('ingenFraværConfirmation.title') }}>
                 <Modal.Body>
                     <Heading level="2" size="small" spacing>

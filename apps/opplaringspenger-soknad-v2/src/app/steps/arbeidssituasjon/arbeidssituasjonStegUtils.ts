@@ -42,8 +42,11 @@ const getISODurationFromFormDuration = (value?: Partial<Duration>): ISODuration 
 
 export const harFrilansoppdrag = (frilansoppdrag?: Arbeidsgiver[]) => (frilansoppdrag?.length ?? 0) > 0;
 
-const erFrilanserIKurs = (periode: { fraOgMed: string; tilOgMed: string }, startdato: string, sluttdato?: string) =>
-    startdato <= periode.tilOgMed && (!sluttdato || sluttdato >= periode.fraOgMed);
+const overlapperFrilansperioden = (
+    periode: { fraOgMed: string; tilOgMed: string },
+    startdato: string,
+    sluttdato?: string,
+) => startdato <= periode.tilOgMed && (!sluttdato || sluttdato >= periode.fraOgMed);
 
 export const erFrilanserISøknadsperiode = (
     periode: { fraOgMed: string; tilOgMed: string },
@@ -59,7 +62,7 @@ export const erFrilanserISøknadsperiode = (
     return (
         frilans.jobberFortsattSomFrilans === YesOrNo.NO &&
         (harFrilansoppdrag(frilansoppdrag) || frilans.harHattInntektSomFrilanser === YesOrNo.YES) &&
-        erFrilanserIKurs(periode, frilans.startdato, frilans.sluttdato)
+        overlapperFrilansperioden(periode, frilans.startdato, frilans.sluttdato)
     );
 };
 
@@ -80,7 +83,7 @@ export const skalViseVerneplikt = (
     if (frilans.harHattInntektSomFrilanser === YesOrNo.YES) {
         const erFrilanser =
             frilans.jobberFortsattSomFrilans === YesOrNo.YES ||
-            (!!frilans.startdato && erFrilanserIKurs(periode, frilans.startdato, frilans.sluttdato));
+            (!!frilans.startdato && overlapperFrilansperioden(periode, frilans.startdato, frilans.sluttdato));
         if (erFrilanser) {
             return false;
         }

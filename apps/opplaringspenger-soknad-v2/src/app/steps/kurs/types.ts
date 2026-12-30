@@ -17,7 +17,7 @@ export interface UtenlandsoppholdFormValue extends Utenlandsopphold {
 
 export interface KursFormValues {
     kursholder: string;
-    modus?: Kursmodus;
+    enkeltdagEllerPeriode?: Kursmodus;
     kursperioder: Array<Partial<Pick<Kursperiode, 'id' | 'fraOgMed' | 'tilOgMed'>>>;
     kursdager: Array<Partial<Pick<Kursdag, 'id' | 'dato'>>>;
     reiserUtenforKursdager: YesOrNo;
@@ -31,7 +31,7 @@ export interface KursFormValues {
 
 export const initialKursFormValues: KursFormValues = {
     kursholder: '',
-    modus: undefined,
+    enkeltdagEllerPeriode: undefined,
     kursperioder: [{}],
     kursdager: [{}],
     reiserUtenforKursdager: YesOrNo.UNANSWERED,

@@ -63,8 +63,9 @@ export const OppsummeringSteg = () => {
 
     const vedleggskontroll = useManglendeVedlegg(vedlegg.map(({ id }) => id));
     const manglendeVedleggIder = vedleggskontroll.data ?? [];
-    const vedleggErKontrollert = vedlegg.length === 0 || (vedleggskontroll.isSuccess && !vedleggskontroll.isFetching);
-    const kanSendeInn = !!dto && vedleggErKontrollert && manglendeVedleggIder.length === 0;
+    const vedleggskontrollAvklart =
+        vedlegg.length === 0 || (vedleggskontroll.isSuccess && !vedleggskontroll.isFetching);
+    const kanSendeInn = !!dto && vedleggskontrollAvklart && manglendeVedleggIder.length === 0;
 
     const methods = useForm<FormValues>();
     const { sendSøknad: send, sendSøknadError } = useSendSøknad(sendSøknad);

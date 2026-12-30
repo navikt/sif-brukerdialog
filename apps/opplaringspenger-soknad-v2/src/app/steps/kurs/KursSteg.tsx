@@ -64,9 +64,14 @@ interface Props {
 const KursStegForm = ({ methods, onSubmit, institusjoner }: Props) => {
     const { text } = useAppIntl();
     const { validateField } = useSifValidate('steg.kurs');
-    const [mode, travelAnswer, vacationAnswer, foreignAnswer] = useWatch({
+    const [enkeltdagEllerPeriode, travelAnswer, vacationAnswer, foreignAnswer] = useWatch({
         control: methods.control,
-        name: ['modus', 'reiserUtenforKursdager', 'skalTaUtFerieIPerioden', 'skalOppholdeSegIUtlandetIPerioden'],
+        name: [
+            'enkeltdagEllerPeriode',
+            'reiserUtenforKursdager',
+            'skalTaUtFerieIPerioden',
+            'skalOppholdeSegIUtlandetIPerioden',
+        ],
     });
     const { lagretData: omBarnet } = useStepData<OmBarnetSøknadsdata>(SøknadStepId.OM_BARNET);
     const dateLimits = getKursDatoLimits(getBarnetsFødselsdato(omBarnet));
@@ -81,7 +86,7 @@ const KursStegForm = ({ methods, onSubmit, institusjoner }: Props) => {
                 methods.clearErrors(name);
             }
         });
-    }, [foreignAnswer, methods, mode, travelAnswer, vacationAnswer]);
+    }, [enkeltdagEllerPeriode, foreignAnswer, methods, travelAnswer, vacationAnswer]);
 
     return (
         <SøknadStep stepId={stepId}>
@@ -117,7 +122,7 @@ const KursStegForm = ({ methods, onSubmit, institusjoner }: Props) => {
                             }
                         />
                         <RadioGroup
-                            name="modus"
+                            name="enkeltdagEllerPeriode"
                             legend={text('steg.kurs.enkeltdagEllerPeriode.spm')}
                             description={text('steg.kurs.enkeltdagEllerPeriode.description')}
                             radios={[
@@ -128,14 +133,14 @@ const KursStegForm = ({ methods, onSubmit, institusjoner }: Props) => {
                                 value ? undefined : 'noValue',
                             )}
                         />
-                        {mode === 'PERIODE' && (
+                        {enkeltdagEllerPeriode === 'PERIODE' && (
                             <KursperioderSeksjon
                                 methods={methods}
                                 minDate={dateLimits.minDate}
                                 maxDate={dateLimits.maxDate}
                             />
                         )}
-                        {mode === 'ENKELTDAG' && (
+                        {enkeltdagEllerPeriode === 'ENKELTDAG' && (
                             <KursdagerSpørsmål
                                 methods={methods}
                                 minDate={dateLimits.minDate}

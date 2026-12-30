@@ -22,7 +22,7 @@ const MANDAG_UKEN_ETTER = '2026-03-09' as ISODate;
 /** Kurs i periodemodus fra mandag til fredag, der alle tilleggsspørsmål er besvart med nei. */
 const lagKursFormValues = (overstyringer: Partial<KursFormValues> = {}): KursFormValues => ({
     kursholder: ' Ahus ',
-    modus: 'PERIODE',
+    enkeltdagEllerPeriode: 'PERIODE',
     kursperioder: [{ id: 'periode', fraOgMed: MANDAG, tilOgMed: FREDAG }],
     kursdager: [{ dato: '2026-03-26' as ISODate }],
     reiserUtenforKursdager: YesOrNo.NO,
@@ -75,7 +75,7 @@ describe('kurssteg-mapping', () => {
 
     it('fjerner skjulte periodeverdier og sorterer kursdagene når enkeltdager er valgt', () => {
         const values = lagKursFormValues({
-            modus: 'ENKELTDAG',
+            enkeltdagEllerPeriode: 'ENKELTDAG',
             kursdager: [
                 { id: 'andre', dato: MANDAG_UKEN_ETTER },
                 { id: 'første', dato: MANDAG },
@@ -140,7 +140,7 @@ describe('kurssteg-mapping', () => {
     it('gir samme søknadsdata etter mapping fram og tilbake med enkeltdager', () => {
         const søknadsdata = tilSøknadsdata(
             lagKursFormValues({
-                modus: 'ENKELTDAG',
+                enkeltdagEllerPeriode: 'ENKELTDAG',
                 kursdager: [
                     { id: 'dag-2', dato: ONSDAG },
                     { id: 'dag-1', dato: MANDAG },
@@ -175,7 +175,7 @@ describe('kurssteg-mapping', () => {
 
         const result = toKursFormValues(søknadsdata);
 
-        expect(result.modus).toBe('ENKELTDAG');
+        expect(result.enkeltdagEllerPeriode).toBe('ENKELTDAG');
         expect(result.kursdager).toEqual(søknadsdata.kursdager);
         expect(result.kursperioder).toEqual([{}]);
         expect(result.reiserUtenforKursdager).toBe(YesOrNo.UNANSWERED);

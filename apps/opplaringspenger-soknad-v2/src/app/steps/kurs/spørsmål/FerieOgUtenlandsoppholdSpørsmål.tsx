@@ -14,8 +14,8 @@ import type { KursFormValues } from '../types';
 import {
     getDatoerIPerioder,
     getDatoerUtenforKursperioder,
+    getMellomromMellomKursperioder,
     type KursperiodeFormValue,
-    rangesToDisabledGaps,
     validateDateRangesWithinKursperioder,
 } from '../utils';
 
@@ -43,7 +43,7 @@ export const FerieOgUtenlandsoppholdSpørsmål = ({
     const { validateField } = useSifValidate('steg.kurs');
     const minDate = periods[0]?.fraOgMed ?? fallbackMinDate;
     const maxDate = periods.at(-1)?.tilOgMed ?? fallbackMaxDate;
-    const disabledDateRanges = rangesToDisabledGaps(periods);
+    const disabledDateRanges = getMellomromMellomKursperioder(periods);
 
     return (
         <>

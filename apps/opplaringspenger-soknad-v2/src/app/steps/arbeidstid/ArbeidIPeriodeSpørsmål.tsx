@@ -36,14 +36,14 @@ export const ArbeidIPeriodeSpørsmål = ({ aktivitet, periode, datoer }: Props) 
     const { control, watch, clearErrors, getFieldState, trigger } = useFormContext<ArbeidstidFormValues>();
     const prefix = `${aktivitet.fieldPrefix}.arbeidIPeriode` as const;
     const value = watch(prefix);
-    const erRedusert = value?.jobberIPerioden === JobberIPeriodeSvar.redusert;
+    const harDelvisFravær = value?.jobberIPerioden === JobberIPeriodeSvar.redusert;
     const hvor = getHvor(aktivitet, text);
 
     useEffect(() => {
-        if (!erRedusert) {
+        if (!harDelvisFravær) {
             clearErrors(`${prefix}.enkeltdager`);
         }
-    }, [clearErrors, erRedusert, prefix]);
+    }, [clearErrors, harDelvisFravær, prefix]);
 
     // Gruppefeltet endres aldri selv, så feilen må revalideres når dagene endres
     const enkeltdagerValue = useWatch({ control, name: `${prefix}.enkeltdager` });
@@ -74,7 +74,7 @@ export const ArbeidIPeriodeSpørsmål = ({ aktivitet, periode, datoer }: Props) 
                 ]}
                 validate={validateField('arbeidIPeriode.jobberIPerioden', getRequiredFieldValidator(), { hvor })}
             />
-            {erRedusert && (
+            {harDelvisFravær && (
                 <FormLayout.Panel bleedTop>
                     <FormLayout.Questions>
                         <SifInfoCard>
