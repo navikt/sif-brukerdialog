@@ -7,7 +7,7 @@ import { SøknadStep, SøknadStepForm, useSøknadStepForm, useStepData } from '@
 import { FormLayout, SifGuidePanel } from '@sif/soknad-ui/components';
 import { createISODate } from '@sif/utils';
 import { useEffect, useRef } from 'react';
-import { useWatch } from 'react-hook-form';
+import { type UseFormReturn, useWatch } from 'react-hook-form';
 
 import {
     cleanupArbeidssituasjonFormValues,
@@ -41,33 +41,21 @@ const ArbeidssituasjonStegContent = ({ kurs }: { kurs: KursSøknadsdata }) => {
         stepId,
         toFormValues: (data) => ({
             ...toArbeidssituasjonFormValues(data),
-            context: { periode: { fraOgMed, tilOgMed }, locale },
+            grunnlagForKonsistenssjekk: { periode: { fraOgMed, tilOgMed }, locale },
         }),
         fromDraft: (values) =>
             cleanupArbeidssituasjonFormValues(
-                { ...values, context: { periode: { fraOgMed, tilOgMed }, locale } },
+                { ...values, grunnlagForKonsistenssjekk: { periode: { fraOgMed, tilOgMed }, locale } },
                 { fraOgMed, tilOgMed },
             ),
         toSøknadsdata: (values) => toArbeidssituasjonSøknadsdata(values, { fraOgMed, tilOgMed }, locale),
     });
 
     useEffect(() => {
-        methods.register('context');
+        methods.register('grunnlagForKonsistenssjekk');
     }, [methods]);
 
-    const harSynkronisert = useRef(false);
-    useEffect(() => {
-        if (harSynkronisert.current || arbeidsgivereQuery.isPending) {
-            return;
-        }
-        // Ved feil tømmes listene, men et senere vellykket oppslag skal fortsatt synkroniseres.
-        harSynkronisert.current = arbeidsgivereQuery.isSuccess;
-        const synkronisert = arbeidsgivereQuery.isSuccess
-            ? syncArbeidsgivere(arbeidsgivereQuery.data, methods.getValues('ansatt_arbeidsforhold'))
-            : { ansatt: [], frilansoppdrag: [] };
-        methods.setValue('ansatt_arbeidsforhold', synkronisert.ansatt);
-        methods.setValue('frilansoppdrag', synkronisert.frilansoppdrag);
-    }, [arbeidsgivereQuery.data, arbeidsgivereQuery.isPending, arbeidsgivereQuery.isSuccess, methods]);
+    useSynkroniserArbeidsgivere(arbeidsgivereQuery, methods);
 
     const values = useWatch({ control: methods.control });
     const visVerneplikt = skalViseVerneplikt(values as ArbeidssituasjonFormValues, { fraOgMed, tilOgMed });
@@ -110,4 +98,23 @@ const ArbeidssituasjonStegContent = ({ kurs }: { kurs: KursSøknadsdata }) => {
             </SøknadStepForm>
         </SøknadStep>
     );
+};
+
+const useSynkroniserArbeidsgivere = (
+    { data, isPending, isSuccess }: ReturnType<typeof useArbeidsgivere>,
+    { getValues, setValue }: UseFormReturn<ArbeidssituasjonFormValues>,
+) => {
+    const harSynkronisert = useRef(false);
+    useEffect(() => {
+        if (harSynkronisert.current || isPending) {
+            return;
+        }
+        // Ved feil tømmes listene, men et senere vellykket oppslag skal fortsatt synkroniseres.
+        harSynkronisert.current = isSuccess;
+        const synkronisert = isSuccess
+            ? syncArbeidsgivere(data, getValues('ansatt_arbeidsforhold'))
+            : { ansatt: [], frilansoppdrag: [] };
+        setValue('ansatt_arbeidsforhold', synkronisert.ansatt);
+        setValue('frilansoppdrag', synkronisert.frilansoppdrag);
+    }, [data, isPending, isSuccess, getValues, setValue]);
 };

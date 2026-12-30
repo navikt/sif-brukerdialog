@@ -27,8 +27,13 @@ export const useFormValuesToSøknadsdata = (): FormValuesToSøknadsdata => {
                     return toKursSøknadsdata(formValues as unknown as KursFormValues, institusjoner);
                 case SøknadStepId.ARBEIDSSITUASJON: {
                     const values = formValues as unknown as ArbeidssituasjonFormValues;
-                    return values.context
-                        ? toArbeidssituasjonSøknadsdata(values, values.context.periode, values.context.locale)
+                    const { grunnlagForKonsistenssjekk } = values;
+                    return grunnlagForKonsistenssjekk
+                        ? toArbeidssituasjonSøknadsdata(
+                              values,
+                              grunnlagForKonsistenssjekk.periode,
+                              grunnlagForKonsistenssjekk.locale,
+                          )
                         : undefined;
                 }
                 case SøknadStepId.ARBEIDSTID: {

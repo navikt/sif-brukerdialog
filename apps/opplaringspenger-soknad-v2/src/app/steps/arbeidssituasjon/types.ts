@@ -29,7 +29,7 @@ export type SelvstendigFormValue = {
 };
 
 export interface ArbeidssituasjonFormValues {
-    context?: {
+    grunnlagForKonsistenssjekk?: {
         periode: { fraOgMed: string; tilOgMed: string };
         locale: string;
     };
