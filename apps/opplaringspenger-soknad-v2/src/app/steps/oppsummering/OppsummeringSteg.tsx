@@ -17,7 +17,7 @@ import {
     useStepNavigation,
 } from '@sif/soknad-app';
 import { MedlemskapSummary } from '@sif/soknad-forms';
-import { FormLayout, SifAlert, SifInfoCard, SøkerOppsummering } from '@sif/soknad-ui/components';
+import { FormLayout, SifInfoCard, SøkerOppsummering } from '@sif/soknad-ui/components';
 import { useSkyraReloader } from '@sif/surveys';
 import { getCheckedValidator } from '@sif/validation';
 import { useState } from 'react';
@@ -29,6 +29,7 @@ import { ArbeidstidOppsummering } from './parts/ArbeidstidOppsummering';
 import { BarnOppsummering } from './parts/BarnOppsummering';
 import { DokumentasjonOppsummering } from './parts/DokumentasjonOppsummering';
 import { KursOppsummering } from './parts/KursOppsummering';
+import { VedleggskontrollVarsel } from './parts/VedleggskontrollVarsel';
 
 interface FormValues {
     bekrefterOpplysninger: boolean;
@@ -140,32 +141,12 @@ export const OppsummeringSteg = () => {
                                 validate={validateField('bekrefterOpplysninger', getCheckedValidator())}>
                                 <AppText id="oppsummeringSteg.bekrefterOpplysninger.label" />
                             </Checkbox>
-                            {vedlegg.length > 0 && vedleggskontroll.isError ? (
-                                <SifAlert variant="error">
-                                    <VStack gap="space-8" align="start">
-                                        <BodyLong>
-                                            <AppText id="oppsummeringSteg.dokumentasjon.sjekkFeilet" />
-                                        </BodyLong>
-                                        <Button
-                                            type="button"
-                                            variant="secondary"
-                                            size="small"
-                                            loading={vedleggskontroll.isFetching}
-                                            onClick={() => void vedleggskontroll.refetch()}>
-                                            <AppText id="oppsummeringSteg.dokumentasjon.prøvIgjen" />
-                                        </Button>
-                                    </VStack>
-                                </SifAlert>
-                            ) : manglendeVedleggIder.length > 0 ? (
-                                <SifAlert variant="error">
-                                    <AppText
-                                        id="oppsummeringSteg.dokumentasjon.mangler"
-                                        values={{
-                                            antall: manglendeVedleggIder.length,
-                                        }}
-                                    />
-                                </SifAlert>
-                            ) : null}
+                            <VedleggskontrollVarsel
+                                kontrollFeilet={vedlegg.length > 0 && vedleggskontroll.isError}
+                                antallManglendeVedlegg={manglendeVedleggIder.length}
+                                kontrollererVedlegg={vedleggskontroll.isFetching}
+                                onPrøvIgjen={() => void vedleggskontroll.refetch()}
+                            />
                             {sendSøknadError && <SøknadSubmitErrorAlert error={sendSøknadError} />}
                         </FormLayout.Questions>
                     </VStack>
