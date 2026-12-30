@@ -10,8 +10,8 @@
     },
     "devDependencies": {
         "@sif/config": "workspace:*",
-        "@storybook/addon-docs": "11.0.7",
-        "@storybook/react-vite": "11.0.7",
+        "@storybook/addon-docs": "11.1.0",
+        "@storybook/react-vite": "11.1.0",
         "@types/node": "26.6.12",
         "@types/react": "19.3.4",
         "@types/react-dom": "19.3.0",
