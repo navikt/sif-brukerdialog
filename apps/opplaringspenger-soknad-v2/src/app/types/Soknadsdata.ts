@@ -1,4 +1,5 @@
 import type { RegistrertBarn } from '@sif/api/k9-brukerdialog-prosessering';
+import type { opplaeringspenger } from '@sif/k9-brukerdialog-prosessering-api';
 import type {
     Ferieuttak,
     MedlemskapSøknadsdata,
@@ -59,8 +60,8 @@ export type OmBarnetSøknadsdata =
           fødselsattest: PersistedVedlegg[];
       };
 
-export type RelasjonTilBarnet = 'MOR' | 'MEDMOR' | 'FAR' | 'FOSTERFORELDER' | 'ANNET';
-export type ÅrsakBarnetManglerIdentitet = 'NYFØDT' | 'BARNET_BOR_I_UTLANDET' | 'ANNET';
+export type RelasjonTilBarnet = NonNullable<opplaeringspenger.BarnDetaljer['relasjonTilBarnet']>;
+export type ÅrsakBarnetManglerIdentitet = NonNullable<opplaeringspenger.BarnDetaljer['årsakManglerIdentitetsnummer']>;
 
 export type ReisedagerSøknadsdata =
     | { reiserUtenforKursdager: false }
