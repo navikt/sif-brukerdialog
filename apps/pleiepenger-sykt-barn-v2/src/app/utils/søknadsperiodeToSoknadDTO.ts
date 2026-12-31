@@ -1,4 +1,5 @@
 import { SøknadsperiodeSøknadsdata } from '@app/types/SøknadsperiodeSoknadsdata';
+import { ferieuttakToDto } from '@sif/soknad-forms';
 import { getCountryName } from '@sif/utils';
 export const søknadsperiodeToSoknadDTO = (data: SøknadsperiodeSøknadsdata, locale: 'nb' | 'nn') => ({
     fraOgMed: data.fraOgMed,
@@ -30,9 +31,6 @@ export const søknadsperiodeToSoknadDTO = (data: SøknadsperiodeSøknadsdata, lo
     },
     ferieuttakIPerioden: {
         skalTaUtFerieIPerioden: data.ferieuttakIPerioden.skalTaUtFerieIPerioden,
-        ferieuttak: data.ferieuttakIPerioden.ferieuttak.map(({ from, to }) => ({
-            fraOgMed: from,
-            tilOgMed: to,
-        })),
+        ferieuttak: ferieuttakToDto(data.ferieuttakIPerioden.ferieuttak),
     },
 });

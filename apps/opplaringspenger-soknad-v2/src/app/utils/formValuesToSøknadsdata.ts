@@ -1,4 +1,5 @@
 import type { FormValuesToSøknadsdata } from '@sif/soknad-app';
+import { toMedlemskapSøknadsdata } from '@sif/soknad-forms';
 import { useCallback } from 'react';
 
 import { useAppContext } from '../context/AppContext';
@@ -9,7 +10,6 @@ import type { ArbeidstidFormValues } from '../steps/arbeidstid/types';
 import type { KursFormValues } from '../steps/kurs/types';
 import { toKursSøknadsdata } from '../steps/kurs/utils';
 import { type LegeerklæringFormValues, toLegeerklæringSøknadsdata } from '../steps/legeerklæring';
-import { toMedlemskapSøknadsdata } from '../steps/medlemskap';
 import type { MedlemskapFormValues } from '../steps/medlemskap/types';
 import { toOmBarnetSøknadsdata } from '../steps/om-barnet/omBarnetStegUtils';
 import type { OmBarnetFormValues } from '../steps/om-barnet/types';

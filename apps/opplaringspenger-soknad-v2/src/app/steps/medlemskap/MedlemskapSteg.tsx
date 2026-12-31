@@ -5,9 +5,9 @@ import {
     MedlemskapForm,
     type MedlemskapFormValues,
     type MedlemskapSøknadsdata,
+    toMedlemskapFormValues,
+    toMedlemskapSøknadsdata,
 } from '@sif/soknad-forms';
-
-import { toMedlemskapFormValues, toMedlemskapSøknadsdata } from './medlemskapStegUtils';
 
 const stepId = SøknadStepId.MEDLEMSKAP;
 

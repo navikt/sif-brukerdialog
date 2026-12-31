@@ -1,4 +1,4 @@
-export type { Virksomhet, VirksomhetApiData } from './types';
+export type { Virksomhet } from './types';
 export { Næringstype } from './types';
 export * from './VirksomhetDialog';
 export * from './VirksomhetDialogForm';

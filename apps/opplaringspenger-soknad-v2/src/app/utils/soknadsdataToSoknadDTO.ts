@@ -1,6 +1,12 @@
 import type { Søker } from '@sif/api/k9-brukerdialog-prosessering';
 import type { opplaeringspenger } from '@sif/k9-brukerdialog-prosessering-api';
-import { medlemskapToDto, opptjeningUtlandToDto, utenlandskNæringToDto, virksomhetToDto } from '@sif/soknad-forms';
+import {
+    ferieuttakToDto,
+    medlemskapToDto,
+    opptjeningUtlandToDto,
+    utenlandskNæringToDto,
+    virksomhetToDto,
+} from '@sif/soknad-forms';
 import {
     decimalDurationToISODuration,
     durationToDecimalDuration,
@@ -120,7 +126,8 @@ export const søknadsdataToSøknadDTO = ({
         kursData.kursdager.some(({ dato }) => !isISODate(dato)) ||
         (kursData.reisedager.reiserUtenforKursdager &&
             kursData.reisedager.reisedager.some(({ dato }) => !isISODate(dato))) ||
-        (ferie?.skalTaUtFerieIPerioden && ferie.ferieuttak.some(harUgyldigPeriode)) ||
+        (ferie?.skalTaUtFerieIPerioden &&
+            ferie.ferieuttak.some(({ from, to }) => !isISODate(from) || !isISODate(to))) ||
         (utenlandsopphold?.skalOppholdeSegIUtlandetIPerioden &&
             utenlandsopphold.utenlandsopphold.some(harUgyldigPeriode))
     ) {
@@ -246,9 +253,7 @@ export const søknadsdataToSøknadDTO = ({
         },
         ferieuttakIPerioden: ferie && {
             skalTaUtFerieIPerioden: ferie.skalTaUtFerieIPerioden,
-            ferieuttak: ferie.skalTaUtFerieIPerioden
-                ? ferie.ferieuttak.map(({ fraOgMed, tilOgMed }) => ({ fraOgMed, tilOgMed }))
-                : [],
+            ferieuttak: ferie.skalTaUtFerieIPerioden ? ferieuttakToDto(ferie.ferieuttak) : [],
         },
         utenlandsoppholdIPerioden: utenlandsopphold && {
             skalOppholdeSegIUtlandetIPerioden: utenlandsopphold.skalOppholdeSegIUtlandetIPerioden,

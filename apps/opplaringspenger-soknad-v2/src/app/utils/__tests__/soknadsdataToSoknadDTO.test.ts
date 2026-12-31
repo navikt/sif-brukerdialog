@@ -1,4 +1,5 @@
 import type {
+    FerieuttakDTO,
     MedlemskapDTO,
     OpptjeningIUtlandetDTO,
     Søker,
@@ -24,6 +25,7 @@ const søker: Søker = {
     fødselsnummer: '01019012345',
 };
 
+expectTypeOf<FerieuttakDTO>().toEqualTypeOf<opplaeringspenger.Ferieuttak>();
 expectTypeOf<MedlemskapDTO>().toEqualTypeOf<opplaeringspenger.Medlemskap>();
 expectTypeOf<OpptjeningIUtlandetDTO>().toEqualTypeOf<opplaeringspenger.OpptjeningIUtlandet>();
 expectTypeOf<UtenlandskNæringDTO>().toEqualTypeOf<opplaeringspenger.UtenlandskNæring>();
@@ -65,8 +67,8 @@ describe('søknadsdataToSøknadDTO', () => {
                     ferieuttak: [
                         {
                             id: 'ferie-1',
-                            fraOgMed: '2026-01-06' as ISODate,
-                            tilOgMed: '2026-01-06' as ISODate,
+                            from: '2026-01-06' as ISODate,
+                            to: '2026-01-06' as ISODate,
                         },
                     ],
                 },
@@ -418,6 +420,31 @@ describe('søknadsdataToSøknadDTO', () => {
             expect(søknadsdataToSøknadDTO({ søker, søknadsdata, språk: 'nb' })).toBeUndefined();
         });
 
+        it('utelater ferieuttak når det ikke finnes i søknadsdataene', () => {
+            const søknadsdata = lagSøknadsdata();
+            const kurs = søknadsdata[SøknadStepId.KURS];
+            if (!kurs) {
+                throw new Error('Testgrunnlaget mangler kursdata');
+            }
+            kurs.ferieuttakIPerioden = undefined;
+
+            expect(søknadsdataToSøknadDTO({ søker, søknadsdata, språk: 'nb' })?.ferieuttakIPerioden).toBeUndefined();
+        });
+
+        it('avviser lagret ferieuttak med feil datoformat', () => {
+            const søknadsdata = lagSøknadsdata();
+            const kurs = søknadsdata[SøknadStepId.KURS];
+            if (!kurs) {
+                throw new Error('Testgrunnlaget mangler kursdata');
+            }
+            kurs.ferieuttakIPerioden = {
+                skalTaUtFerieIPerioden: true,
+                ferieuttak: [{ id: 'ferie-1', from: '03.02.2026' as ISODate, to: '2026-02-03' as ISODate }],
+            };
+
+            expect(søknadsdataToSøknadDTO({ søker, søknadsdata, språk: 'nb' })).toBeUndefined();
+        });
+
         it('sender fiskerErPåBladB som false for fisker uten svar, som v1', () => {
             const søknadsdata = lagSøknadsdata({
                 [SøknadStepId.ARBEIDSSITUASJON]: {
@@ -662,7 +689,7 @@ describe('søknadsdataToSøknadDTO', () => {
                     ferieuttakIPerioden: {
                         skalTaUtFerieIPerioden: true,
                         ferieuttak: [
-                            { id: 'ferie-1', fraOgMed: '2026-02-03' as ISODate, tilOgMed: '2026-02-03' as ISODate },
+                            { id: 'ferie-1', from: '2026-02-03' as ISODate, to: '2026-02-03' as ISODate },
                         ],
                     },
                     utenlandsoppholdIPerioden: {

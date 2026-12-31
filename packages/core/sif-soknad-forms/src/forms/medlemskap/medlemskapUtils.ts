@@ -5,12 +5,14 @@ import {
     dateRangesExceedsRange,
     dateToISODate,
     getDagensDatoIOslo,
+    getYesOrNoFromBoolean,
     ISODate,
+    yesOrNoIsAnswered,
 } from '@sif/utils';
 import dayjs from 'dayjs';
 
 import { BostedUtland } from '../../dialogs/bosted-utland';
-import { MedlemskapFormValues } from './types';
+import { MedlemskapFormValues, MedlemskapSøknadsdata } from './types';
 
 export enum MedlemskapValidationError {
     utenlandsopphold_ikke_registrert = 'utenlandsopphold_ikke_registrert',
@@ -54,3 +56,34 @@ export const cleanupMedlemskapFormValues = (values: MedlemskapFormValues): Medle
     utenlandsoppholdNeste12Mnd:
         values.skalBoUtenforNorgeNeste12Mnd === YesOrNo.YES ? (values.utenlandsoppholdNeste12Mnd ?? []) : [],
 });
+
+export const toMedlemskapFormValues = (data: MedlemskapSøknadsdata | undefined): MedlemskapFormValues => {
+    if (!data) {
+        return {};
+    }
+    return {
+        harBoddUtenforNorgeSiste12Mnd: getYesOrNoFromBoolean(data.harBoddIUtlandetSiste12Mnd),
+        utenlandsoppholdSiste12Mnd: data.utenlandsoppholdSiste12Mnd,
+        skalBoUtenforNorgeNeste12Mnd: getYesOrNoFromBoolean(data.skalBoIUtlandetNeste12Mnd),
+        utenlandsoppholdNeste12Mnd: data.utenlandsoppholdNeste12Mnd,
+    };
+};
+
+export const toMedlemskapSøknadsdata = (values: MedlemskapFormValues): MedlemskapSøknadsdata | undefined => {
+    const {
+        harBoddUtenforNorgeSiste12Mnd,
+        skalBoUtenforNorgeNeste12Mnd,
+        utenlandsoppholdSiste12Mnd = [],
+        utenlandsoppholdNeste12Mnd = [],
+    } = cleanupMedlemskapFormValues(values);
+
+    if (!yesOrNoIsAnswered(harBoddUtenforNorgeSiste12Mnd) || !yesOrNoIsAnswered(skalBoUtenforNorgeNeste12Mnd)) {
+        return undefined;
+    }
+    return {
+        harBoddIUtlandetSiste12Mnd: harBoddUtenforNorgeSiste12Mnd === YesOrNo.YES,
+        utenlandsoppholdSiste12Mnd,
+        skalBoIUtlandetNeste12Mnd: skalBoUtenforNorgeNeste12Mnd === YesOrNo.YES,
+        utenlandsoppholdNeste12Mnd,
+    };
+};

@@ -1,5 +1,6 @@
 import type { RegistrertBarn } from '@sif/api/k9-brukerdialog-prosessering';
 import type {
+    Ferieuttak,
     MedlemskapSøknadsdata,
     OpptjeningUtland,
     PersistedVedlegg,
@@ -36,10 +37,6 @@ export interface Kursdag {
 export interface Enkeltdato {
     id: string;
     dato: ISODate;
-}
-
-export interface Ferieuttak extends Periode {
-    id: string;
 }
 
 export type OmBarnetSøknadsdata =

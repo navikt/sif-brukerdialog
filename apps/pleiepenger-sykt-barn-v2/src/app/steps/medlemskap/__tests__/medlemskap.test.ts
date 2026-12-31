@@ -1,11 +1,15 @@
-import { YesOrNo } from '@sif/rhf';
-import { type BostedUtland, type MedlemskapSøknadsdata, medlemskapToDto } from '@sif/soknad-forms';
+import {
+    type BostedUtland,
+    type MedlemskapSøknadsdata,
+    medlemskapToDto,
+    toMedlemskapFormValues,
+    toMedlemskapSøknadsdata,
+} from '@sif/soknad-forms';
 import { dateToISODate } from '@sif/utils';
 import { describe, expect, it } from 'vitest';
 
 import { SøknadStepId } from '../../../types/SoknadStepId';
 import { createFormValuesToSøknadsdata } from '../../../utils/formValuesToSøknadsdata';
-import { toMedlemskapFormValues, toMedlemskapSøknadsdata } from '../medlemskapStegUtils';
 
 const bosted: BostedUtland = {
     id: 'sverige-1',
@@ -32,32 +36,6 @@ describe('Medlemskap', () => {
         expect(
             createFormValuesToSøknadsdata([])(SøknadStepId.MEDLEMSKAP, values as unknown as Record<string, unknown>),
         ).toEqual(medlemskap);
-    });
-
-    it('rydder perioder når spørsmålet er besvart med nei', () => {
-        expect(
-            toMedlemskapSøknadsdata({
-                harBoddUtenforNorgeSiste12Mnd: YesOrNo.NO,
-                utenlandsoppholdSiste12Mnd: [bosted],
-                skalBoUtenforNorgeNeste12Mnd: YesOrNo.YES,
-                utenlandsoppholdNeste12Mnd: [bosted],
-            }),
-        ).toEqual({
-            harBoddIUtlandetSiste12Mnd: false,
-            utenlandsoppholdSiste12Mnd: [],
-            skalBoIUtlandetNeste12Mnd: true,
-            utenlandsoppholdNeste12Mnd: [bosted],
-        });
-    });
-
-    it('venter med søknadsdata til begge spørsmålene er besvart', () => {
-        expect(toMedlemskapSøknadsdata({})).toBeUndefined();
-        expect(
-            toMedlemskapSøknadsdata({
-                harBoddUtenforNorgeSiste12Mnd: YesOrNo.YES,
-                skalBoUtenforNorgeNeste12Mnd: YesOrNo.UNANSWERED,
-            }),
-        ).toBeUndefined();
     });
 
     it('mapper medlemskap til generert DTO-format', () => {

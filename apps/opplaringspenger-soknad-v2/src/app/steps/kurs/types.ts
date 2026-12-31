@@ -1,6 +1,5 @@
 import type {
     Enkeltdato,
-    Ferieuttak,
     Kursdag,
     Kursmodus,
     Kursperiode,
@@ -8,6 +7,7 @@ import type {
     Utenlandsopphold,
 } from '@app/types/Soknadsdata';
 import { YesOrNo } from '@sif/rhf';
+import type { Ferieuttak } from '@sif/soknad-forms';
 
 export type { Enkeltdato, Ferieuttak, Kursdag, Kursmodus, Kursperiode, KursSøknadsdata, Utenlandsopphold };
 

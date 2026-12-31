@@ -84,7 +84,7 @@ describe('kurssteg-mapping', () => {
             reisedager: [{ id: 'reise', dato: MANDAG }],
             reisedagerBeskrivelse: 'Lang reisevei',
             skalTaUtFerieIPerioden: YesOrNo.YES,
-            ferieuttak: [{ id: 'ferie', fraOgMed: MANDAG, tilOgMed: MANDAG_UKEN_ETTER }],
+            ferieuttak: [{ id: 'ferie', from: MANDAG, to: MANDAG_UKEN_ETTER }],
         });
 
         expect(tilSøknadsdata(values)).toEqual({
@@ -107,7 +107,7 @@ describe('kurssteg-mapping', () => {
             reisedager: [{ id: 'reise', dato: MANDAG }],
             reisedagerBeskrivelse: 'Lang reisevei',
             skalTaUtFerieIPerioden: YesOrNo.YES,
-            ferieuttak: [{ id: 'ferie', fraOgMed: ONSDAG, tilOgMed: FREDAG }],
+            ferieuttak: [{ id: 'ferie', from: ONSDAG, to: FREDAG }],
             skalOppholdeSegIUtlandetIPerioden: YesOrNo.YES,
             utenlandsoppholdIPerioden: [
                 { id: 'utland', fraOgMed: ONSDAG, tilOgMed: FREDAG, landkode: 'SWE', landnavn: 'Sverige' },
@@ -123,7 +123,7 @@ describe('kurssteg-mapping', () => {
         });
         expect(result?.ferieuttakIPerioden).toEqual({
             skalTaUtFerieIPerioden: true,
-            ferieuttak: [{ id: 'ferie', fraOgMed: ONSDAG, tilOgMed: FREDAG }],
+            ferieuttak: [{ id: 'ferie', from: ONSDAG, to: FREDAG }],
         });
         expect(result?.utenlandsoppholdIPerioden).toEqual({
             skalOppholdeSegIUtlandetIPerioden: true,
@@ -169,7 +169,7 @@ describe('kurssteg-mapping', () => {
             },
             ferieuttakIPerioden: {
                 skalTaUtFerieIPerioden: true,
-                ferieuttak: [{ id: 'ferie', fraOgMed: MANDAG, tilOgMed: ONSDAG }],
+                ferieuttak: [{ id: 'ferie', from: MANDAG, to: ONSDAG }],
             },
         };
 
@@ -191,7 +191,7 @@ describe('kurssteg-opprydding', () => {
             reisedager: [{ id: 'reise', dato: MANDAG }],
             reisedagerBeskrivelse: 'Skal fjernes',
             skalTaUtFerieIPerioden: YesOrNo.NO,
-            ferieuttak: [{ id: 'ferie', fraOgMed: MANDAG, tilOgMed: ONSDAG }],
+            ferieuttak: [{ id: 'ferie', from: MANDAG, to: ONSDAG }],
         });
 
         const cleaned = cleanupKursFormValues(values);
