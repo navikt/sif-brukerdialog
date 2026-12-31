@@ -31,7 +31,6 @@ export type SelvstendigFormValue = {
 export interface ArbeidssituasjonFormValues {
     grunnlagForKonsistenssjekk?: {
         periode: { fraOgMed: string; tilOgMed: string };
-        locale: string;
     };
     ansatt_arbeidsforhold?: AnsattFormValue[];
     frilansoppdrag?: Arbeidsgiver[];

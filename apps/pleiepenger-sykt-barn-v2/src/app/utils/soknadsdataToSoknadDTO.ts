@@ -1,4 +1,5 @@
 import type { Søker } from '@sif/api/k9-brukerdialog-prosessering';
+import { medlemskapToDto } from '@sif/soknad-forms';
 
 import { skalViseArbeidstid } from '../steps/arbeidstid/arbeidstidStegUtils';
 import { skalViseNattevåkOgBeredskap } from '../steps/omsorgstilbud/omsorgstilbudStegUtils';
@@ -6,7 +7,6 @@ import type { Søknadsdata } from '../types/Soknadsdata';
 import { SøknadStepId } from '../types/SoknadStepId';
 import { arbeidssituasjonToSoknadDTO } from './arbeidssituasjonToSoknadDTO';
 import { legeerklæringToSoknadDTO } from './legeerklæringToSoknadDTO';
-import { medlemskapToSoknadDTO } from './medlemskapToSoknadDTO';
 import { omBarnetToSøknadDTO } from './omBarnetToSoknadDTO';
 import { omsorgstilbudToSoknadDTO } from './omsorgstilbudToSoknadDTO';
 import { søknadsperiodeToSoknadDTO } from './søknadsperiodeToSoknadDTO';
@@ -54,7 +54,7 @@ export const søknadsdataToSøknadDTO = ({ søker, søknadsdata, språk }: Param
         omsorgstilbud: omsorgstilbudToSoknadDTO(omsorgstilbud),
         nattevåk: nattevåkOgBeredskap?.nattevåk,
         beredskap: nattevåkOgBeredskap?.beredskap,
-        ...medlemskapToSoknadDTO(medlemskap),
+        medlemskap: medlemskapToDto(medlemskap),
         ...legeerklæringToSoknadDTO(legeerklæring),
         dataBruktTilUtledningAnnetData: JSON.stringify({ arbeidsforholdAvsluttetFørSøknadsperiode: [] }),
     };

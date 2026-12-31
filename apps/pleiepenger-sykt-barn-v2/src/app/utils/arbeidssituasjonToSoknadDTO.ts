@@ -1,8 +1,8 @@
 import type { ArbeidssituasjonSøknadsdata } from '@app/types/ArbeidssituasjonSoknadsdata';
 import type { ArbeidIPeriodeSøknadsdata, ArbeidstidSøknadsdata } from '@app/types/ArbeidstidSoknadsdata';
 import type { pleiepengerSyktBarnSoknad } from '@sif/k9-brukerdialog-prosessering-api';
-import { erVirksomhetRegnetSomNyoppstartet } from '@sif/soknad-forms';
-import { getCountryName, type ISODate, type ISODuration } from '@sif/utils';
+import { opptjeningUtlandToDto, utenlandskNæringToDto, virksomhetToDto } from '@sif/soknad-forms';
+import type { ISODate, ISODuration } from '@sif/utils';
 
 import { getDagenFørStartdatoForNySomFrilanser } from '../steps/arbeidssituasjon/arbeidssituasjonStegUtils';
 
@@ -129,68 +129,13 @@ export const arbeidssituasjonToSoknadDTO = (
             harInntektSomSelvstendig: data.selvstendig.harInntektSomSelvstendig,
             arbeidsforhold: toArbeidsforhold(data.selvstendig.timerPerUke, arbeidstid?.selvstendig),
             virksomhet: virksomhet
-                ? {
-                      fraOgMed: virksomhet.fom,
-                      tilOgMed: virksomhet.tom,
-                      næringstype: virksomhet.næringstype,
-                      fiskerErPåBladB:
-                          virksomhet.fiskerErPåBladB === undefined ? undefined : virksomhet.fiskerErPåBladB === 'yes',
-                      erNyoppstartet: erVirksomhetRegnetSomNyoppstartet(virksomhet.fom),
-                      næringsinntekt: virksomhet.næringsinntekt,
-                      navnPåVirksomheten: virksomhet.navnPåVirksomheten,
-                      organisasjonsnummer: virksomhet.organisasjonsnummer,
-                      registrertINorge: virksomhet.registrertINorge === 'yes',
-                      registrertIUtlandet:
-                          virksomhet.registrertINorge === 'yes' || !virksomhet.registrertILand
-                              ? undefined
-                              : {
-                                    landkode: virksomhet.registrertILand,
-                                    landnavn: getCountryName(virksomhet.registrertILand, locale),
-                                },
-                      harFlereAktiveVirksomheter: data.selvstendig.harFlereVirksomheter ?? false,
-                      yrkesaktivSisteTreFerdigliknedeÅrene: virksomhet.blittYrkesaktivDato
-                          ? { oppstartsdato: virksomhet.blittYrkesaktivDato }
-                          : undefined,
-                      varigEndring: virksomhet.varigEndringINæringsinntekt_dato
-                          ? {
-                                dato: virksomhet.varigEndringINæringsinntekt_dato,
-                                forklaring: virksomhet.varigEndringINæringsinntekt_forklaring ?? '',
-                                inntektEtterEndring: virksomhet.varigEndringINæringsinntekt_inntektEtterEndring ?? 0,
-                            }
-                          : undefined,
-                      regnskapsfører:
-                          virksomhet.harRegnskapsfører === 'yes'
-                              ? {
-                                    navn: virksomhet.regnskapsfører_navn ?? '',
-                                    telefon: virksomhet.regnskapsfører_telefon ?? '',
-                                }
-                              : undefined,
-                  }
+                ? virksomhetToDto(virksomhet, data.selvstendig.harFlereVirksomheter ?? false, locale)
                 : undefined,
         },
         omsorgsstønad,
         fosterhjemgodtgjørelse: fosterhjem,
-        opptjeningIUtlandet: data.opptjeningIUtlandet.map((opptjening) => ({
-            fraOgMed: opptjening.fom,
-            tilOgMed: opptjening.tom,
-            land: {
-                landkode: opptjening.landkode,
-                landnavn: getCountryName(opptjening.landkode, locale),
-            },
-            navn: opptjening.navn,
-            opptjeningType: opptjening.opptjeningType,
-        })),
-        utenlandskNæring: data.utenlandskNæring.map((næring) => ({
-            fraOgMed: næring.fraOgMed,
-            tilOgMed: næring.tilOgMed,
-            land: {
-                landkode: næring.land,
-                landnavn: getCountryName(næring.land, locale),
-            },
-            navnPåVirksomheten: næring.navnPåVirksomheten,
-            næringstype: næring.næringstype,
-            organisasjonsnummer: næring.identifikasjonsnummer,
-        })),
+        opptjeningIUtlandet: data.opptjeningIUtlandet.map((opptjening) => opptjeningUtlandToDto(opptjening, locale)),
+        utenlandskNæring: data.utenlandskNæring.map((næring) => utenlandskNæringToDto(næring, locale)),
         harVærtEllerErVernepliktig: data.harVærtEllerErVernepliktig,
     } satisfies ArbeidssituasjonDTO;
 };

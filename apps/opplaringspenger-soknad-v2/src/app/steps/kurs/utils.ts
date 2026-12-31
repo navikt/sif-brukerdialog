@@ -160,7 +160,9 @@ export const cleanupKursFormValues = (values: KursFormValues): KursFormValues =>
     return values;
 };
 
+/** Bruker kursutkastet som startverdier og fyller inn manglende standardverdier og ID-er for utenlandsopphold. */
 export const fromKursDraft = (draft: Partial<KursFormValues>): KursFormValues => ({
+    // Dypkopier standardverdiene så skjemaet ikke deler lister og objekter med malen.
     ...structuredClone(initialKursFormValues),
     ...draft,
     utenlandsoppholdIPerioden: (draft.utenlandsoppholdIPerioden ?? []).map((opphold) => ({

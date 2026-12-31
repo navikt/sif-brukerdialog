@@ -30,32 +30,3 @@ export interface Virksomhet {
     regnskapsfører_navn?: string;
     regnskapsfører_telefon?: string;
 }
-
-export interface VirksomhetApiData {
-    næringstype: Næringstype;
-    fiskerErPåBladB?: boolean;
-    fraOgMed: ISODate;
-    tilOgMed?: ISODate | null;
-    erNyoppstartet: boolean;
-    næringsinntekt?: number;
-    navnPåVirksomheten: string;
-    organisasjonsnummer?: string;
-    registrertINorge: boolean;
-    registrertIUtlandet?: {
-        landkode: string;
-        landnavn: string;
-    };
-    yrkesaktivSisteTreFerdigliknedeÅrene?: {
-        oppstartsdato: ISODate;
-    };
-    varigEndring?: {
-        dato: ISODate;
-        inntektEtterEndring: number;
-        forklaring: string;
-    };
-    regnskapsfører?: {
-        navn: string;
-        telefon: string;
-    };
-    harFlereAktiveVirksomheter: boolean;
-}

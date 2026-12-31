@@ -12,7 +12,7 @@ import { Controller, useForm } from 'react-hook-form';
 
 import type { KursFormValues } from '../types';
 import {
-    getDatoerIPerioder,
+    getDatesInRange,
     getDatoerUtenforKursperioder,
     getMellomromMellomKursperioder,
     type KursperiodeFormValue,
@@ -62,7 +62,10 @@ export const FerieOgUtenlandsoppholdSpørsmål = ({
                                 if (value.length === 0) {
                                     return text('steg.kurs.validation.ferieuttak.listIsEmpty');
                                 }
-                                const utenfor = getDatoerUtenforKursperioder(getDatoerIPerioder(value), periods);
+                                const utenfor = getDatoerUtenforKursperioder(
+                                    value.flatMap(({ from, to }) => getDatesInRange(from, to)),
+                                    periods,
+                                );
                                 return utenfor.length > 0
                                     ? text('steg.kurs.validation.ferieuttak.outsideKursperioder', {
                                           dager: utenfor
@@ -76,11 +79,7 @@ export const FerieOgUtenlandsoppholdSpørsmål = ({
                             <SifInputGroup name="ferieuttak" legend={text('steg.kurs.ferie.listTitle')}>
                                 <FerieuttakListAndDialog
                                     dialogTitle={text('steg.kurs.ferie.modalTitle')}
-                                    ferieuttak={field.value.map(({ id, fraOgMed, tilOgMed }) => ({
-                                        id,
-                                        from: fraOgMed,
-                                        to: tilOgMed,
-                                    }))}
+                                    ferieuttak={field.value}
                                     minDate={minDate}
                                     maxDate={maxDate}
                                     disabledDateRanges={disabledDateRanges}
@@ -90,15 +89,7 @@ export const FerieOgUtenlandsoppholdSpørsmål = ({
                                             <AppText id="steg.kurs.ferie.modalDescription" />
                                         </SifInfoCard>
                                     }
-                                    onChange={(items) =>
-                                        field.onChange(
-                                            items.map(({ id, from, to }) => ({
-                                                id,
-                                                fraOgMed: from,
-                                                tilOgMed: to,
-                                            })),
-                                        )
-                                    }
+                                    onChange={field.onChange}
                                 />
                             </SifInputGroup>
                         )}

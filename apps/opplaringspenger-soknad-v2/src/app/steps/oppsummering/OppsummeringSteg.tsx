@@ -39,28 +39,29 @@ const { Checkbox } = createSifFormComponents<FormValues>();
 
 export const OppsummeringSteg = () => {
     useSkyraReloader();
+
     const { søker } = useAppContext();
     const { locale, text } = useAppIntl();
     const { validateField } = useSifValidate('oppsummeringForm');
+
     const { avbryt } = useAvbryt();
     const { navigateToStep } = useStepNavigation();
     const [starterPåNytt, setStarterPåNytt] = useState(false);
-    const søknadsdata = useSøknadsdata<Søknadsdata>();
 
+    const søknadsdata = useSøknadsdata<Søknadsdata>();
     const dto = søknadsdataToSøknadDTO({
         søker,
         søknadsdata,
         språk: locale,
     });
+    // Frilansoppdrag finnes ikke i DTO.
+    const frilansoppdrag = søknadsdata[SøknadStepId.ARBEIDSSITUASJON]?.frilansoppdrag ?? [];
 
     // Vedlegg hentes fra søknadsdata fordi DTO bare har URL-ene.
     const barnData = søknadsdata[SøknadStepId.OM_BARNET];
     const fødselsattester = barnData?.type === 'annetBarnUtenFnr' ? barnData.fødselsattest : [];
     const legeerklæringer = søknadsdata[SøknadStepId.LEGEERKLÆRING]?.vedlegg ?? [];
     const vedlegg = [...fødselsattester, ...legeerklæringer];
-    // Frilansoppdrag finnes ikke i DTO.
-    const frilansoppdrag = søknadsdata[SøknadStepId.ARBEIDSSITUASJON]?.frilansoppdrag ?? [];
-
     const vedleggskontroll = useManglendeVedlegg(vedlegg.map(({ id }) => id));
     const manglendeVedleggIder = vedleggskontroll.data ?? [];
     const vedleggskontrollAvklart =

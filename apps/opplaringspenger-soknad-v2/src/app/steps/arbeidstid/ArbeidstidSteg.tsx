@@ -52,10 +52,9 @@ const ArbeidstidStegContent = ({
     kurs: KursSøknadsdata;
 }) => {
     const { text } = useAppIntl();
-    const { logCustom } = useAnalyticsInstance();
     const aktiviteter = getArbeidstidAktiviteter(arbeidssituasjon, kurs.søknadsperiode);
     const arbeidstidsdatoer = getArbeidstidsdatoer(kurs.søknadsdatoer);
-    const [verdierTilFraværsbekreftelse, setVerdierTilFraværsbekreftelse] = useState<ArbeidstidFormValues>();
+
     const { methods, onSubmit } = useSøknadStepForm<ArbeidstidSøknadsdata, ArbeidstidFormValues>({
         stepId,
         toFormValues: (data) => toArbeidstidFormValues(data, aktiviteter, arbeidstidsdatoer),
@@ -69,6 +68,9 @@ const ArbeidstidStegContent = ({
     useEffect(() => {
         methods.register('context');
     }, [methods]);
+
+    const { logCustom } = useAnalyticsInstance();
+    const [verdierTilFraværsbekreftelse, setVerdierTilFraværsbekreftelse] = useState<ArbeidstidFormValues>();
 
     const handleSubmit = (values: ArbeidstidFormValues) => {
         if (harKunValgtJobberSomNormalt(values)) {

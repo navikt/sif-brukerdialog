@@ -1,5 +1,6 @@
 import { RegistrertBarn } from '@sif/api/k9-brukerdialog-prosessering';
 import { FormValuesToSøknadsdata } from '@sif/soknad-app';
+import { toMedlemskapSøknadsdata } from '@sif/soknad-forms';
 
 import { toArbeidssituasjonSøknadsdata } from '../steps/arbeidssituasjon/arbeidssituasjonStegUtils';
 import { ArbeidssituasjonFormValues } from '../steps/arbeidssituasjon/types';
@@ -10,7 +11,6 @@ import {
 import { ArbeidstidFormValues } from '../steps/arbeidstid/types';
 import { toLegeerklæringSøknadsdata } from '../steps/legeerklæring/legeerklæringStegUtils';
 import { LegeerklæringFormValues } from '../steps/legeerklæring/types';
-import { toMedlemskapSøknadsdata } from '../steps/medlemskap/medlemskapStegUtils';
 import { MedlemskapFormValues } from '../steps/medlemskap/types';
 import { toNattevåkOgBeredskapSøknadsdata } from '../steps/nattevåk-og-beredskap/nattevåkOgBeredskapStegUtils';
 import { NattevåkOgBeredskapFormValues } from '../steps/nattevåk-og-beredskap/types';

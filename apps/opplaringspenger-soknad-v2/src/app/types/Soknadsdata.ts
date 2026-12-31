@@ -1,5 +1,13 @@
 import type { RegistrertBarn } from '@sif/api/k9-brukerdialog-prosessering';
-import type { BostedUtland, Næringstype, PersistedVedlegg, UtenlandskNæringstype } from '@sif/soknad-forms';
+import type { opplaeringspenger } from '@sif/k9-brukerdialog-prosessering-api';
+import type {
+    Ferieuttak,
+    MedlemskapSøknadsdata,
+    OpptjeningUtland,
+    PersistedVedlegg,
+    UtenlandskNæring,
+    Virksomhet,
+} from '@sif/soknad-forms';
 import type { ISODate, ISODuration } from '@sif/utils';
 
 import { SøknadStepId } from './SoknadStepId';
@@ -32,10 +40,6 @@ export interface Enkeltdato {
     dato: ISODate;
 }
 
-export interface Ferieuttak extends Periode {
-    id: string;
-}
-
 export type OmBarnetSøknadsdata =
     | { type: 'registrerteBarn'; registrertBarn: RegistrertBarn }
     | {
@@ -56,8 +60,8 @@ export type OmBarnetSøknadsdata =
           fødselsattest: PersistedVedlegg[];
       };
 
-export type RelasjonTilBarnet = 'MOR' | 'MEDMOR' | 'FAR' | 'FOSTERFORELDER' | 'ANNET';
-export type ÅrsakBarnetManglerIdentitet = 'NYFØDT' | 'BARNET_BOR_I_UTLANDET' | 'ANNET';
+export type RelasjonTilBarnet = NonNullable<opplaeringspenger.BarnDetaljer['relasjonTilBarnet']>;
+export type ÅrsakBarnetManglerIdentitet = NonNullable<opplaeringspenger.BarnDetaljer['årsakManglerIdentitetsnummer']>;
 
 export type ReisedagerSøknadsdata =
     | { reiserUtenforKursdager: false }
@@ -127,56 +131,14 @@ export type FrilansSøknadsdata =
     | { type: 'sluttetISøknadsperiode'; startdato: ISODate; sluttdato: ISODate; jobberNormaltTimer: ISODuration }
     | { type: 'sluttetFørSøknadsperiode'; startdato: ISODate; sluttdato: ISODate };
 
-export interface SelvstendigVirksomhet {
-    navnPåVirksomheten: string;
-    fraOgMed: ISODate;
-    tilOgMed?: ISODate;
-    registrertINorge: boolean;
-    registrertIUtlandet?: Land;
-    organisasjonsnummer?: string;
-    næringstype: Næringstype;
-    harFlereAktiveVirksomheter: boolean;
-    erNyoppstartet: boolean;
-    fiskerErPåBladB?: boolean;
-    næringsinntekt?: number;
-    harBlittYrkesaktivILøpetAvDeTreSisteFerdigliknedeÅrene?: boolean;
-    blittYrkesaktivDato?: ISODate;
-    hattVarigEndringAvNæringsinntektSiste4Kalenderår?: boolean;
-    varigEndringINæringsinntekt_dato?: ISODate;
-    varigEndringINæringsinntekt_inntektEtterEndring?: number;
-    varigEndringINæringsinntekt_forklaring?: string;
-    harRegnskapsfører?: boolean;
-    regnskapsfører_navn?: string;
-    regnskapsfører_telefon?: string;
-}
-
 export type SelvstendigSøknadsdata =
     | { type: 'erIkkeSN' }
     | {
           type: 'erSN';
           harFlereVirksomheter: boolean;
-          virksomhet: SelvstendigVirksomhet;
+          virksomhet: Virksomhet;
           jobberNormaltTimer: ISODuration;
       };
-
-export interface OpptjeningUtland {
-    id: string;
-    navn: string;
-    opptjeningType: 'ARBEIDSTAKER' | 'FRILANSER';
-    land: Land;
-    fraOgMed: ISODate;
-    tilOgMed: ISODate;
-}
-
-export interface UtenlandskNæring {
-    id: string;
-    fraOgMed: ISODate;
-    tilOgMed?: ISODate;
-    navnPåVirksomheten: string;
-    næringstype: UtenlandskNæringstype;
-    land: Land;
-    organisasjonsnummer?: string;
-}
 
 export interface ArbeidssituasjonSøknadsdata {
     arbeidsgivere?: Record<string, ArbeidAnsattSøknadsdata>;
@@ -196,13 +158,6 @@ export interface ArbeidstidSøknadsdata {
     frilans?: ArbeidIPeriodeSøknadsdata;
     selvstendig?: ArbeidIPeriodeSøknadsdata;
 }
-
-export type MedlemskapSøknadsdata = {
-    harBoddIUtlandetSiste12Mnd: boolean;
-    utenlandsoppholdSiste12Mnd: BostedUtland[];
-    skalBoIUtlandetNeste12Mnd: boolean;
-    utenlandsoppholdNeste12Mnd: BostedUtland[];
-};
 
 export enum VedleggType {
     LEGEERKLÆRING = 'LEGEERKLÆRING',
