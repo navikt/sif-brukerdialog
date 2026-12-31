@@ -55,10 +55,10 @@ test('gjenopptar medlemskap og sender begge utenlandsopphold', async ({ page }) 
     await tidligere.getByLabel('Velg land').selectOption('BHS');
     await fyllDato(tidligere.getByLabel('Fra og med'), '01.03.2025');
     await fyllDato(tidligere.getByLabel('Til og med'), '10.02.2026');
-    await tidligere.getByRole('button', { name: 'Ok', exact: true }).click();
+    await tidligere.getByRole('button', { name: 'Legg til', exact: true }).click();
     await expect(tidligere.getByText(/velg startdato fra datovelgeren/)).toBeVisible();
     await fyllDato(tidligere.getByLabel('Fra og med'), '10.01.2026');
-    await tidligere.getByRole('button', { name: 'Ok', exact: true }).click();
+    await tidligere.getByRole('button', { name: 'Legg til', exact: true }).click();
     await expect(tidligere).toBeHidden();
 
     const mellomlagret = venterPåMellomlagring(page);
@@ -81,7 +81,7 @@ test('gjenopptar medlemskap og sender begge utenlandsopphold', async ({ page }) 
     await framtidig.getByLabel('Velg land').selectOption('DNK');
     await fyllDato(framtidig.getByLabel('Fra og med'), '01.05.2026');
     await fyllDato(framtidig.getByLabel('Til og med'), '01.06.2026');
-    await framtidig.getByRole('button', { name: 'Ok', exact: true }).click();
+    await framtidig.getByRole('button', { name: 'Legg til', exact: true }).click();
     await expect(framtidig).toBeHidden();
 
     await gåTilNesteSteg(page);
