@@ -1,4 +1,5 @@
 // Krever at appen har kalt initK9BrukerdialogProsesseringApiClients fra @sif/k9-brukerdialog-prosessering-api.
+import type { pleiepengerSyktBarnSoknad } from '@sif/k9-brukerdialog-prosessering-api';
 
 // Hooks
 export { useArbeidsgivere } from './arbeidsgivere/useArbeidsgivere';
@@ -48,3 +49,6 @@ export type {
 export { MellomlagringYtelse } from './mellomlagring/MellomlagringYtelse';
 export type { RegistrertBarn } from './registrert-barn/RegistrertBarn';
 export type { Søker } from './soker/Soker';
+export type OpptjeningIUtlandetDTO = pleiepengerSyktBarnSoknad.OpptjeningIUtlandet;
+export type UtenlandskNæringDTO = pleiepengerSyktBarnSoknad.UtenlandskNæring;
+export type VirksomhetDTO = pleiepengerSyktBarnSoknad.VirksomhetWritable;

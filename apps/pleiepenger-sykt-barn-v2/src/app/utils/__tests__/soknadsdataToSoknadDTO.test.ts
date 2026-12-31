@@ -202,6 +202,33 @@ describe('søknadsdataToSøknadDTO', () => {
         expect(dto?.selvstendigNæringsdrivende.virksomhet?.erNyoppstartet).toBe(true);
     });
 
+    it('utelater tidligere svar for nyoppstartede virksomheter når virksomheten ikke lenger er nyoppstartet', () => {
+        const data = søknadsdata();
+        data[SøknadStepId.ARBEIDSSITUASJON]!.selvstendig = {
+            harInntektSomSelvstendig: true,
+            virksomhet: {
+                id: 'virksomhet',
+                næringstype: Næringstype.ANNEN,
+                fom: createISODate('2019-01-01'),
+                navnPåVirksomheten: 'Testvirksomhet',
+                registrertINorge: YesOrNo.YES,
+                organisasjonsnummer: '999999999',
+                harRegnskapsfører: YesOrNo.NO,
+                næringsinntekt: 400000,
+                harBlittYrkesaktivILøpetAvDeTreSisteFerdigliknedeÅrene: YesOrNo.YES,
+                blittYrkesaktivDato: createISODate('2019-01-01'),
+            },
+        };
+
+        const dto = søknadsdataToSøknadDTO({ søker, søknadsdata: data, språk: 'nb' });
+
+        expect(dto?.selvstendigNæringsdrivende.virksomhet).toMatchObject({
+            erNyoppstartet: false,
+            næringsinntekt: undefined,
+            yrkesaktivSisteTreFerdigliknedeÅrene: undefined,
+        });
+    });
+
     it('gir gyldig søknad mot API-skjemaet med annet barn, utenlandsopphold, alle arbeidsformer og nattevåk', () => {
         const data: Søknadsdata = {
             ...søknadsdata(),

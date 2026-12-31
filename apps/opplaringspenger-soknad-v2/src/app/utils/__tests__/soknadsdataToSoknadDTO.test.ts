@@ -1,6 +1,14 @@
-import type { Søker } from '@sif/api/k9-brukerdialog-prosessering';
-import { Næringstype, UtenlandskNæringstype } from '@sif/soknad-forms';
-import { createISODuration, type ISODate } from '@sif/utils';
+import type {
+    OpptjeningIUtlandetDTO,
+    Søker,
+    UtenlandskNæringDTO,
+    VirksomhetDTO,
+} from '@sif/api/k9-brukerdialog-prosessering';
+import type { opplaeringspenger } from '@sif/k9-brukerdialog-prosessering-api';
+import { YesOrNo } from '@sif/rhf';
+import { Næringstype, OpptjeningAktivitet, UtenlandskNæringstype } from '@sif/soknad-forms';
+import { createISODuration, getDate4YearsAgo, type ISODate } from '@sif/utils';
+import { expectTypeOf } from 'vitest';
 
 import { ArbeidsgiverType, JobberIPeriodeSvar, type Søknadsdata, VedleggType } from '../../types/Soknadsdata';
 import { SøknadStepId } from '../../types/SoknadStepId';
@@ -14,6 +22,10 @@ const søker: Søker = {
     fødselsdato: '1990-01-01' as ISODate,
     fødselsnummer: '01019012345',
 };
+
+expectTypeOf<OpptjeningIUtlandetDTO>().toEqualTypeOf<opplaeringspenger.OpptjeningIUtlandet>();
+expectTypeOf<UtenlandskNæringDTO>().toEqualTypeOf<opplaeringspenger.UtenlandskNæring>();
+expectTypeOf<VirksomhetDTO>().toEqualTypeOf<opplaeringspenger.VirksomhetWritable>();
 
 describe('søknadsdataToSøknadDTO', () => {
     it('genererer hele request-bodyen med aktive opplysninger og fravær bare på ukedager', () => {
@@ -88,17 +100,17 @@ describe('søknadsdataToSøknadDTO', () => {
                 },
                 selvstendig: {
                     type: 'erSN',
-                    harFlereVirksomheter: false,
+                    harFlereVirksomheter: true,
                     jobberNormaltTimer: createISODuration('PT30H0M'),
                     virksomhet: {
+                        id: 'virksomhet-1',
                         navnPåVirksomheten: 'Karis virksomhet',
-                        fraOgMed: '2019-01-01' as ISODate,
-                        registrertINorge: true,
+                        fom: '2019-01-01' as ISODate,
+                        registrertINorge: YesOrNo.YES,
+                        harRegnskapsfører: YesOrNo.NO,
                         organisasjonsnummer: '888888888',
                         næringstype: Næringstype.ANNEN,
-                        harFlereAktiveVirksomheter: false,
-                        erNyoppstartet: false,
-                        hattVarigEndringAvNæringsinntektSiste4Kalenderår: true,
+                        hattVarigEndringAvNæringsinntektSiste4Kalenderår: YesOrNo.YES,
                         varigEndringINæringsinntekt_dato: '2024-01-01' as ISODate,
                         varigEndringINæringsinntekt_inntektEtterEndring: 500000,
                         varigEndringINæringsinntekt_forklaring: 'Mer oppdrag',
@@ -110,10 +122,10 @@ describe('søknadsdataToSøknadDTO', () => {
                         {
                             id: 'opptjening-1',
                             navn: 'Utland AS',
-                            opptjeningType: 'ARBEIDSTAKER',
-                            land: { landkode: 'SWE', landnavn: 'Sverige' },
-                            fraOgMed: '2025-09-01' as ISODate,
-                            tilOgMed: '2025-10-01' as ISODate,
+                            opptjeningType: OpptjeningAktivitet.ARBEIDSTAKER,
+                            landkode: 'AUT',
+                            fom: '2025-09-01' as ISODate,
+                            tom: '2025-10-01' as ISODate,
                         },
                     ],
                 },
@@ -122,9 +134,10 @@ describe('søknadsdataToSøknadDTO', () => {
                     utenlandskNæring: [
                         {
                             id: 'næring-1',
-                            navnPåVirksomheten: 'Svensk virksomhet',
+                            navnPåVirksomheten: 'Utenlandsk virksomhet',
                             næringstype: UtenlandskNæringstype.ANNEN,
-                            land: { landkode: 'SWE', landnavn: 'Sverige' },
+                            land: 'AUT',
+                            identifikasjonsnummer: '12345',
                             fraOgMed: '2024-01-01' as ISODate,
                             tilOgMed: '2025-01-01' as ISODate,
                         },
@@ -189,11 +202,11 @@ describe('søknadsdataToSøknadDTO', () => {
             søknadsdataToSøknadDTO({
                 søker,
                 søknadsdata,
-                språk: 'nb',
+                språk: 'nn',
             }),
         ).toEqual({
             søkerNorskIdent: '01019012345',
-            språk: 'nb',
+            språk: 'nn',
             harForståttRettigheterOgPlikter: true,
             fraOgMed: '2026-01-03',
             tilOgMed: '2026-01-06',
@@ -259,7 +272,7 @@ describe('søknadsdataToSøknadDTO', () => {
                     registrertIUtlandet: undefined,
                     organisasjonsnummer: '888888888',
                     næringstype: 'ANNEN',
-                    harFlereAktiveVirksomheter: false,
+                    harFlereAktiveVirksomheter: true,
                     erNyoppstartet: false,
                     fiskerErPåBladB: undefined,
                     næringsinntekt: undefined,
@@ -308,19 +321,19 @@ describe('søknadsdataToSøknadDTO', () => {
                 {
                     navn: 'Utland AS',
                     opptjeningType: 'ARBEIDSTAKER',
-                    land: { landkode: 'SWE', landnavn: 'Sverige' },
+                    land: { landkode: 'AUT', landnavn: 'Austerrike' },
                     fraOgMed: '2025-09-01',
                     tilOgMed: '2025-10-01',
                 },
             ],
             utenlandskNæring: [
                 {
-                    navnPåVirksomheten: 'Svensk virksomhet',
+                    navnPåVirksomheten: 'Utenlandsk virksomhet',
                     næringstype: 'ANNEN',
-                    land: { landkode: 'SWE', landnavn: 'Sverige' },
+                    land: { landkode: 'AUT', landnavn: 'Austerrike' },
                     fraOgMed: '2024-01-01',
                     tilOgMed: '2025-01-01',
-                    organisasjonsnummer: undefined,
+                    organisasjonsnummer: '12345',
                 },
             ],
             vedlegg: ['https://api.test/vedlegg/1'],
@@ -412,13 +425,13 @@ describe('søknadsdataToSøknadDTO', () => {
                         harFlereVirksomheter: false,
                         jobberNormaltTimer: createISODuration('PT30H0M'),
                         virksomhet: {
+                            id: 'fiske',
                             navnPåVirksomheten: 'Fiske AS',
-                            fraOgMed: '2019-01-01' as ISODate,
-                            registrertINorge: true,
+                            fom: '2019-01-01' as ISODate,
+                            registrertINorge: YesOrNo.YES,
+                            harRegnskapsfører: YesOrNo.NO,
                             organisasjonsnummer: '888888888',
                             næringstype: Næringstype.FISKE,
-                            harFlereAktiveVirksomheter: false,
-                            erNyoppstartet: false,
                         },
                     },
                 },
@@ -427,6 +440,36 @@ describe('søknadsdataToSøknadDTO', () => {
             const dto = søknadsdataToSøknadDTO({ søker, søknadsdata, språk: 'nb' });
 
             expect(dto?.selvstendigNæringsdrivende?.virksomhet.fiskerErPåBladB).toBe(false);
+        });
+
+        it('regner ikke en virksomhet som nyoppstartet på fireårsdagen', () => {
+            const søknadsdata = lagSøknadsdata({
+                [SøknadStepId.ARBEIDSSITUASJON]: {
+                    ...grunnArbeidssituasjon,
+                    selvstendig: {
+                        type: 'erSN',
+                        harFlereVirksomheter: false,
+                        jobberNormaltTimer: createISODuration('PT30H0M'),
+                        virksomhet: {
+                            id: 'virksomhet',
+                            navnPåVirksomheten: 'Testvirksomhet',
+                            fom: getDate4YearsAgo(),
+                            registrertINorge: YesOrNo.YES,
+                            harRegnskapsfører: YesOrNo.NO,
+                            organisasjonsnummer: '888888888',
+                            næringstype: Næringstype.ANNEN,
+                            næringsinntekt: 400000,
+                        },
+                    },
+                },
+            });
+
+            const dto = søknadsdataToSøknadDTO({ søker, søknadsdata, språk: 'nb' });
+
+            expect(dto?.selvstendigNæringsdrivende?.virksomhet).toMatchObject({
+                erNyoppstartet: false,
+                næringsinntekt: undefined,
+            });
         });
 
         it('fjerner arbeidstid og relasjonsbeskrivelse som er skjult i nye svar', () => {

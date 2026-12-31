@@ -1,3 +1,4 @@
+import { YesOrNo } from '@sif/rhf';
 import { Næringstype } from '@sif/soknad-forms';
 import { createISODuration, type ISODate } from '@sif/utils';
 import { describe, expect, it } from 'vitest';
@@ -150,13 +151,13 @@ const medSN = (fraOgMed: string, tilOgMed?: string): ArbeidssituasjonSøknadsdat
         harFlereVirksomheter: false,
         jobberNormaltTimer: createISODuration('PT30H0M'),
         virksomhet: {
+            id: 'virksomhet',
             navnPåVirksomheten: 'Virksomhet',
-            fraOgMed: fraOgMed as ISODate,
-            tilOgMed: tilOgMed as ISODate | undefined,
-            registrertINorge: true,
+            fom: fraOgMed as ISODate,
+            tom: tilOgMed as ISODate | undefined,
+            registrertINorge: YesOrNo.YES,
+            harRegnskapsfører: YesOrNo.NO,
             næringstype: Næringstype.ANNEN,
-            harFlereAktiveVirksomheter: false,
-            erNyoppstartet: true,
         },
     },
 });

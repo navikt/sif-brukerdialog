@@ -29,11 +29,7 @@ export const useFormValuesToSøknadsdata = (): FormValuesToSøknadsdata => {
                     const values = formValues as unknown as ArbeidssituasjonFormValues;
                     const { grunnlagForKonsistenssjekk } = values;
                     return grunnlagForKonsistenssjekk
-                        ? toArbeidssituasjonSøknadsdata(
-                              values,
-                              grunnlagForKonsistenssjekk.periode,
-                              grunnlagForKonsistenssjekk.locale,
-                          )
+                        ? toArbeidssituasjonSøknadsdata(values, grunnlagForKonsistenssjekk.periode)
                         : undefined;
                 }
                 case SøknadStepId.ARBEIDSTID: {

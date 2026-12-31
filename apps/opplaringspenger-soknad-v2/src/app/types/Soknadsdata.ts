@@ -1,5 +1,5 @@
 import type { RegistrertBarn } from '@sif/api/k9-brukerdialog-prosessering';
-import type { BostedUtland, Næringstype, PersistedVedlegg, UtenlandskNæringstype } from '@sif/soknad-forms';
+import type { BostedUtland, OpptjeningUtland, PersistedVedlegg, UtenlandskNæring, Virksomhet } from '@sif/soknad-forms';
 import type { ISODate, ISODuration } from '@sif/utils';
 
 import { SøknadStepId } from './SoknadStepId';
@@ -127,56 +127,14 @@ export type FrilansSøknadsdata =
     | { type: 'sluttetISøknadsperiode'; startdato: ISODate; sluttdato: ISODate; jobberNormaltTimer: ISODuration }
     | { type: 'sluttetFørSøknadsperiode'; startdato: ISODate; sluttdato: ISODate };
 
-export interface SelvstendigVirksomhet {
-    navnPåVirksomheten: string;
-    fraOgMed: ISODate;
-    tilOgMed?: ISODate;
-    registrertINorge: boolean;
-    registrertIUtlandet?: Land;
-    organisasjonsnummer?: string;
-    næringstype: Næringstype;
-    harFlereAktiveVirksomheter: boolean;
-    erNyoppstartet: boolean;
-    fiskerErPåBladB?: boolean;
-    næringsinntekt?: number;
-    harBlittYrkesaktivILøpetAvDeTreSisteFerdigliknedeÅrene?: boolean;
-    blittYrkesaktivDato?: ISODate;
-    hattVarigEndringAvNæringsinntektSiste4Kalenderår?: boolean;
-    varigEndringINæringsinntekt_dato?: ISODate;
-    varigEndringINæringsinntekt_inntektEtterEndring?: number;
-    varigEndringINæringsinntekt_forklaring?: string;
-    harRegnskapsfører?: boolean;
-    regnskapsfører_navn?: string;
-    regnskapsfører_telefon?: string;
-}
-
 export type SelvstendigSøknadsdata =
     | { type: 'erIkkeSN' }
     | {
           type: 'erSN';
           harFlereVirksomheter: boolean;
-          virksomhet: SelvstendigVirksomhet;
+          virksomhet: Virksomhet;
           jobberNormaltTimer: ISODuration;
       };
-
-export interface OpptjeningUtland {
-    id: string;
-    navn: string;
-    opptjeningType: 'ARBEIDSTAKER' | 'FRILANSER';
-    land: Land;
-    fraOgMed: ISODate;
-    tilOgMed: ISODate;
-}
-
-export interface UtenlandskNæring {
-    id: string;
-    fraOgMed: ISODate;
-    tilOgMed?: ISODate;
-    navnPåVirksomheten: string;
-    næringstype: UtenlandskNæringstype;
-    land: Land;
-    organisasjonsnummer?: string;
-}
 
 export interface ArbeidssituasjonSøknadsdata {
     arbeidsgivere?: Record<string, ArbeidAnsattSøknadsdata>;

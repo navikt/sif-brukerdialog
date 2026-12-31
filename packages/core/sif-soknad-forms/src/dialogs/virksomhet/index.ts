@@ -6,4 +6,5 @@ export * from './VirksomhetFormAndInfo';
 export * from './VirksomhetList';
 export * from './VirksomhetSummary';
 export * from './VirksomhetSummaryBlock';
+export * from './virksomhetToDto';
 export * from './virksomhetUtils';

@@ -1,4 +1,4 @@
-import { AppText, useAppIntl } from '@app/i18n';
+import { AppText } from '@app/i18n';
 import type { ArbeidssituasjonSøknadsdata, KursSøknadsdata } from '@app/types/Soknadsdata';
 import { SøknadStepId } from '@app/types/SoknadStepId';
 import { BodyLong, Box, Loader } from '@navikt/ds-react';
@@ -31,7 +31,6 @@ export const ArbeidssituasjonSteg = () => {
 };
 
 const ArbeidssituasjonStegContent = ({ kurs }: { kurs: KursSøknadsdata }) => {
-    const { locale } = useAppIntl();
     const { fraOgMed, tilOgMed } = kurs.søknadsperiode;
     const arbeidsgivereQuery = useArbeidsgivere(createISODate(fraOgMed), createISODate(tilOgMed), {
         inkluderAlleAnsettelsesperioder: false,
@@ -41,14 +40,14 @@ const ArbeidssituasjonStegContent = ({ kurs }: { kurs: KursSøknadsdata }) => {
         stepId,
         toFormValues: (data) => ({
             ...toArbeidssituasjonFormValues(data),
-            grunnlagForKonsistenssjekk: { periode: { fraOgMed, tilOgMed }, locale },
+            grunnlagForKonsistenssjekk: { periode: { fraOgMed, tilOgMed } },
         }),
         fromDraft: (values) =>
             cleanupArbeidssituasjonFormValues(
-                { ...values, grunnlagForKonsistenssjekk: { periode: { fraOgMed, tilOgMed }, locale } },
+                { ...values, grunnlagForKonsistenssjekk: { periode: { fraOgMed, tilOgMed } } },
                 { fraOgMed, tilOgMed },
             ),
-        toSøknadsdata: (values) => toArbeidssituasjonSøknadsdata(values, { fraOgMed, tilOgMed }, locale),
+        toSøknadsdata: (values) => toArbeidssituasjonSøknadsdata(values, { fraOgMed, tilOgMed }),
     });
 
     useEffect(() => {

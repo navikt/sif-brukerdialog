@@ -1,5 +1,5 @@
 import { YesOrNo } from '@sif/rhf';
-import { OpptjeningAktivitet, UtenlandskNæringstype } from '@sif/soknad-forms';
+import { Næringstype, OpptjeningAktivitet, UtenlandskNæringstype, type Virksomhet } from '@sif/soknad-forms';
 import { createISODuration, type ISODate } from '@sif/utils';
 import { describe, expect, it } from 'vitest';
 
@@ -114,7 +114,7 @@ describe('arbeidssituasjon mapping', () => {
         });
     });
 
-    it('bruker landnavn på valgt språk for opptjening og næring i utlandet', () => {
+    it('beholder landkoder i søknadsdata for opptjening og næring i utlandet', () => {
         const result = toArbeidssituasjonSøknadsdata(
             {
                 frilans: { harHattInntektSomFrilanser: YesOrNo.NO },
@@ -143,15 +143,44 @@ describe('arbeidssituasjon mapping', () => {
                 ],
             },
             periode,
-            'nn',
         );
 
         expect(result?.opptjeningUtland).toMatchObject({
-            opptjeningUtland: [{ land: { landkode: 'AUT', landnavn: 'Austerrike' } }],
+            opptjeningUtland: [{ landkode: 'AUT', fom: '2026-01-01', tom: '2026-02-01' }],
         });
         expect(result?.utenlandskNæring).toMatchObject({
-            utenlandskNæring: [{ land: { landkode: 'AUT', landnavn: 'Austerrike' } }],
+            utenlandskNæring: [{ land: 'AUT', erPågående: true }],
         });
+    });
+
+    it('beholder virksomhetens identitet og svar når arbeidssituasjonen gjenopptas', () => {
+        const virksomhet: Virksomhet = {
+            id: 'opprinnelig-id',
+            navnPåVirksomheten: 'Testvirksomhet',
+            næringstype: Næringstype.ANNEN,
+            fom: '2019-01-01' as ISODate,
+            erPågående: true,
+            registrertINorge: YesOrNo.NO,
+            registrertILand: 'AUT',
+            harRegnskapsfører: YesOrNo.UNANSWERED,
+        };
+        const data = toArbeidssituasjonSøknadsdata(
+            {
+                frilans: { harHattInntektSomFrilanser: YesOrNo.NO },
+                selvstendig: {
+                    harHattInntektSomSN: YesOrNo.YES,
+                    harFlereVirksomheter: YesOrNo.YES,
+                    jobberNormaltTimer: { hours: '30', minutes: '0' },
+                    virksomhet,
+                },
+                harOpptjeningUtland: YesOrNo.NO,
+                harUtenlandskNæring: YesOrNo.NO,
+            },
+            periode,
+        );
+
+        expect(data?.selvstendig).toMatchObject({ virksomhet, harFlereVirksomheter: true });
+        expect(toArbeidssituasjonFormValues(data).selvstendig?.virksomhet).toEqual(virksomhet);
     });
 
     it('sender ikke normalarbeidstid for frilans som sluttet før kursperioden', () => {
@@ -279,8 +308,9 @@ describe('arbeidssituasjon mapping', () => {
                         id: 'næring',
                         navnPåVirksomheten: 'Næringen',
                         næringstype: UtenlandskNæringstype.ANNEN,
-                        land: { landkode: 'SWE', landnavn: 'Sverige' },
+                        land: 'SWE',
                         fraOgMed: '2025-01-01' as ISODate,
+                        erPågående: true,
                     },
                 ],
             },
@@ -288,9 +318,7 @@ describe('arbeidssituasjon mapping', () => {
 
         expect(values.ansatt_arbeidsforhold?.[0].jobberNormaltTimer).toEqual({ hours: '7', minutes: '30' });
         expect(values.frilans?.jobberNormaltTimer).toEqual({ hours: '7', minutes: '30' });
-        expect(values.utenlandskNæring?.[0]).toMatchObject({
-            erPågående: true,
-            tilOgMed: undefined,
-        });
+        expect(values.utenlandskNæring?.[0].erPågående).toBe(true);
+        expect(values.utenlandskNæring?.[0].tilOgMed).toBeUndefined();
     });
 });

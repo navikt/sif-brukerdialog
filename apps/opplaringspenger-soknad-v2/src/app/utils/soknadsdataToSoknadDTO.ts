@@ -1,6 +1,6 @@
 import type { Søker } from '@sif/api/k9-brukerdialog-prosessering';
 import type { opplaeringspenger } from '@sif/k9-brukerdialog-prosessering-api';
-import type { BostedUtland } from '@sif/soknad-forms';
+import { type BostedUtland, opptjeningUtlandToDto, utenlandskNæringToDto, virksomhetToDto } from '@sif/soknad-forms';
 import {
     decimalDurationToISODuration,
     durationToDecimalDuration,
@@ -18,7 +18,6 @@ import {
     JobberIPeriodeSvar,
     type OmBarnetSøknadsdata,
     type Periode,
-    type SelvstendigVirksomhet,
     type Søknadsdata,
 } from '../types/Soknadsdata';
 import { SøknadStepId } from '../types/SoknadStepId';
@@ -41,45 +40,6 @@ const getFravær = (data: ArbeidIPeriodeSøknadsdata, dato: ISODate, jobberNorma
             return data.enkeltdager[dato] ?? 'PT0H0M';
     }
 };
-
-const toVirksomhet = (virksomhet: SelvstendigVirksomhet): opplaeringspenger.VirksomhetWritable => ({
-    navnPåVirksomheten: virksomhet.navnPåVirksomheten,
-    fraOgMed: virksomhet.fraOgMed,
-    tilOgMed: virksomhet.tilOgMed,
-    registrertINorge: virksomhet.registrertINorge,
-    registrertIUtlandet: virksomhet.registrertIUtlandet,
-    organisasjonsnummer: virksomhet.organisasjonsnummer,
-    næringstype: virksomhet.næringstype,
-    harFlereAktiveVirksomheter: virksomhet.harFlereAktiveVirksomheter,
-    erNyoppstartet: virksomhet.erNyoppstartet,
-    fiskerErPåBladB: virksomhet.næringstype === 'FISKE' ? virksomhet.fiskerErPåBladB === true : undefined,
-    næringsinntekt: virksomhet.erNyoppstartet ? virksomhet.næringsinntekt : undefined,
-    yrkesaktivSisteTreFerdigliknedeÅrene:
-        virksomhet.erNyoppstartet &&
-        virksomhet.harBlittYrkesaktivILøpetAvDeTreSisteFerdigliknedeÅrene &&
-        isISODate(virksomhet.blittYrkesaktivDato)
-            ? { oppstartsdato: virksomhet.blittYrkesaktivDato }
-            : undefined,
-    varigEndring:
-        !virksomhet.erNyoppstartet &&
-        virksomhet.hattVarigEndringAvNæringsinntektSiste4Kalenderår &&
-        isISODate(virksomhet.varigEndringINæringsinntekt_dato) &&
-        virksomhet.varigEndringINæringsinntekt_inntektEtterEndring !== undefined &&
-        virksomhet.varigEndringINæringsinntekt_forklaring
-            ? {
-                  dato: virksomhet.varigEndringINæringsinntekt_dato,
-                  inntektEtterEndring: virksomhet.varigEndringINæringsinntekt_inntektEtterEndring,
-                  forklaring: virksomhet.varigEndringINæringsinntekt_forklaring,
-              }
-            : undefined,
-    regnskapsfører:
-        virksomhet.harRegnskapsfører && virksomhet.regnskapsfører_navn && virksomhet.regnskapsfører_telefon
-            ? {
-                  navn: virksomhet.regnskapsfører_navn,
-                  telefon: virksomhet.regnskapsfører_telefon,
-              }
-            : undefined,
-});
 
 /** Mangler arbeidstid (ikke ansatt i perioden), sendes helt fravær med 0 timer, som i v1. */
 const toArbeidsforhold = (
@@ -210,8 +170,8 @@ export const søknadsdataToSøknadDTO = ({
     if (
         (frilans && (!isISODate(frilans.startdato) || (frilans.sluttdato && !isISODate(frilans.sluttdato)))) ||
         (selvstendig.type === 'erSN' &&
-            (!isISODate(selvstendig.virksomhet.fraOgMed) ||
-                (selvstendig.virksomhet.tilOgMed && !isISODate(selvstendig.virksomhet.tilOgMed))))
+            (!isISODate(selvstendig.virksomhet.fom) ||
+                (selvstendig.virksomhet.tom && !isISODate(selvstendig.virksomhet.tom))))
     ) {
         return undefined;
     }
@@ -219,7 +179,7 @@ export const søknadsdataToSøknadDTO = ({
     const selvstendigNæringsdrivende: opplaeringspenger.SelvstendigNæringsdrivendeOlpWritable | undefined =
         selvstendig.type === 'erSN'
             ? {
-                  virksomhet: toVirksomhet(selvstendig.virksomhet),
+                  virksomhet: virksomhetToDto(selvstendig.virksomhet, selvstendig.harFlereVirksomheter, språk),
                   arbeidsforhold: toArbeidsforhold(
                       arbeidstidData?.selvstendig,
                       selvstendig.jobberNormaltTimer,
@@ -230,29 +190,12 @@ export const søknadsdataToSøknadDTO = ({
 
     const opptjeningIUtlandet: opplaeringspenger.OpptjeningIUtlandet[] =
         arbeidData.opptjeningUtland.type === 'harOpptjeningUtland'
-            ? arbeidData.opptjeningUtland.opptjeningUtland.map(
-                  ({ navn, opptjeningType, fraOgMed, tilOgMed, land }) => ({
-                      navn,
-                      opptjeningType,
-                      fraOgMed,
-                      tilOgMed,
-                      land,
-                  }),
-              )
+            ? arbeidData.opptjeningUtland.opptjeningUtland.map((item) => opptjeningUtlandToDto(item, språk))
             : [];
 
     const utenlandskNæring: opplaeringspenger.UtenlandskNæring[] =
         arbeidData.utenlandskNæring.type === 'harUtenlandskNæring'
-            ? arbeidData.utenlandskNæring.utenlandskNæring.map(
-                  ({ navnPåVirksomheten, næringstype, land, organisasjonsnummer, fraOgMed, tilOgMed }) => ({
-                      navnPåVirksomheten,
-                      næringstype,
-                      land,
-                      organisasjonsnummer,
-                      fraOgMed,
-                      tilOgMed,
-                  }),
-              )
+            ? arbeidData.utenlandskNæring.utenlandskNæring.map((item) => utenlandskNæringToDto(item, språk))
             : [];
 
     if (

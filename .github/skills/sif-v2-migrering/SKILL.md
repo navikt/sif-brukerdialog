@@ -23,8 +23,8 @@ Regler for hvordan en v2-app er bygd, står i `sif-soknad-setup`, `sif-soknad-ad
 
 ## Overgang fra v1 til v2
 
-- Gjenopptak av v1-mellomlagring er ikke et krav. v1- og v2-mellomlagring har ulike skjemaer, og det er akseptabelt at brukeren må starte på nytt etter migreringen.
-- Bruk en v2-versjon som gjør den gamle blob-en ugyldig. Verifiser at appen da starter på velkomstsiden og ikke prøver å bruke felt fra v1-formatet.
+- Ikke migrer eksisterende mellomlagringer fra v1 til v2. Du trenger heller ikke støtte tidligere v2-utkast mens v2-appen fortsatt er under utvikling og ikke er satt i produksjon.
+- Bruk en ny mellomlagringsversjon når formatet endres i denne perioden. Sjekk at appen starter på velkomstsiden i stedet for å prøve å lese et utkast i gammelt format.
 - Sammenlign v1 sin invalidering av mellomlagring med v2. Hvis søknaden avhenger av endringer i oppstartsdata, bruk `mellomlagringGrunnlag` med ikke-sensitive, grove verdier.
 - **Frem til v2 er satt i produksjon, skal en dev-deploy av v2 erstatte v1 i dev.** La den manuelle workflowen bygge v2-workspacet, men bruk samme Nais-navn, namespace og ingress som v1 i v2 sin `nais/dev-gcp.json`. Behold samme `PUBLIC_PATH` og pek inn- og utlogging til samme host. Behold v2 sin egen APM-nøkkel i dev etter overgangsregelen i `sif-apm`. Ikke endre v1 eller prod som del av dev-oppsettet.
 - Avklar tidlig om den manuelle workflowen har v2 som eget byggevalg. Meld fra hvis valget mangler, og be om godkjenning før du endrer workflowen eller deployer. Så lenge begge valg finnes, kan en manuell v1-deploy gjenopprette v1 i dev.
