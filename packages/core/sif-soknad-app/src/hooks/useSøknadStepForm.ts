@@ -7,7 +7,9 @@ interface Options<TCommitted, TFormValues extends FieldValues> {
     stepId: string;
     toFormValues: (data: TCommitted | undefined) => DefaultValues<TFormValues>;
     toSøknadsdata: (values: TFormValues) => TCommitted | undefined;
-    /** Tilpasser et utkast før det brukes som startverdier, f.eks. når valg i tidligere steg er endret. Default: utkastet brukes uendret. */
+    /** Draft er rå skjemaverdier fra sist brukeren var på steget.
+     * fromDraft tilpasser skjemaverdier fra økta eller mellomlagringen før de brukes som startverdier.
+     */
     fromDraft?: (draft: Partial<TFormValues>) => DefaultValues<TFormValues>;
     formOptions?: Omit<UseFormProps<TFormValues>, 'defaultValues'>;
 }
