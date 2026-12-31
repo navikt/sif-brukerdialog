@@ -1,7 +1,11 @@
-import type { MedlemskapSøknadsdata } from '@app/types/MedlemskapSoknadsdata';
 import { SøknadStepId } from '@app/types/SoknadStepId';
 import { SøknadStep, SøknadStepForm, useSøknadStepForm } from '@sif/soknad-app';
-import { cleanupMedlemskapFormValues, MedlemskapForm, MedlemskapFormValues } from '@sif/soknad-forms';
+import {
+    cleanupMedlemskapFormValues,
+    MedlemskapForm,
+    type MedlemskapFormValues,
+    type MedlemskapSøknadsdata,
+} from '@sif/soknad-forms';
 
 import { toMedlemskapFormValues, toMedlemskapSøknadsdata } from './medlemskapStegUtils';
 

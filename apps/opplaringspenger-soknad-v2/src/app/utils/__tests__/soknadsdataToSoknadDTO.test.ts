@@ -1,4 +1,5 @@
 import type {
+    MedlemskapDTO,
     OpptjeningIUtlandetDTO,
     Søker,
     UtenlandskNæringDTO,
@@ -23,6 +24,7 @@ const søker: Søker = {
     fødselsnummer: '01019012345',
 };
 
+expectTypeOf<MedlemskapDTO>().toEqualTypeOf<opplaeringspenger.Medlemskap>();
 expectTypeOf<OpptjeningIUtlandetDTO>().toEqualTypeOf<opplaeringspenger.OpptjeningIUtlandet>();
 expectTypeOf<UtenlandskNæringDTO>().toEqualTypeOf<opplaeringspenger.UtenlandskNæring>();
 expectTypeOf<VirksomhetDTO>().toEqualTypeOf<opplaeringspenger.VirksomhetWritable>();

@@ -1,7 +1,8 @@
+import type { MedlemskapSøknadsdata } from '@sif/soknad-forms';
+
 import { ArbeidssituasjonSøknadsdata } from './ArbeidssituasjonSoknadsdata';
 import { ArbeidstidSøknadsdata } from './ArbeidstidSoknadsdata';
 import { LegeerklæringSøknadsdata } from './LegeerklæringSoknadsdata';
-import { MedlemskapSøknadsdata } from './MedlemskapSoknadsdata';
 import { NattevåkOgBeredskapSøknadsdata } from './NattevåkOgBeredskapSoknadsdata';
 import { OmBarnetSøknadsdata } from './OmBarnetSoknadsdata';
 import { OmsorgstilbudSøknadsdata } from './OmsorgstilbudSoknadsdata';

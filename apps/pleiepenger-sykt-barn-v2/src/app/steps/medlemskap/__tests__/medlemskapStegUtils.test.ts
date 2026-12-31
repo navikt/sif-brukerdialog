@@ -1,12 +1,10 @@
-import type { MedlemskapSøknadsdata } from '@app/types/MedlemskapSoknadsdata';
 import { YesOrNo } from '@sif/rhf';
-import { BostedUtland } from '@sif/soknad-forms';
+import { type BostedUtland, type MedlemskapSøknadsdata, medlemskapToDto } from '@sif/soknad-forms';
 import { dateToISODate } from '@sif/utils';
 import { describe, expect, it } from 'vitest';
 
 import { SøknadStepId } from '../../../types/SoknadStepId';
 import { createFormValuesToSøknadsdata } from '../../../utils/formValuesToSøknadsdata';
-import { medlemskapToSoknadDTO } from '../../../utils/medlemskapToSoknadDTO';
 import { toMedlemskapFormValues, toMedlemskapSøknadsdata } from '../medlemskapStegUtils';
 
 const bosted: BostedUtland = {
@@ -63,20 +61,18 @@ describe('Medlemskap', () => {
     });
 
     it('mapper medlemskap til generert DTO-format', () => {
-        expect(medlemskapToSoknadDTO(medlemskap)).toEqual({
-            medlemskap: {
-                harBoddIUtlandetSiste12Mnd: true,
-                skalBoIUtlandetNeste12Mnd: false,
-                utenlandsoppholdSiste12Mnd: [
-                    {
-                        fraOgMed: '2026-01-10',
-                        tilOgMed: '2026-02-10',
-                        landkode: 'SWE',
-                        landnavn: 'Sverige',
-                    },
-                ],
-                utenlandsoppholdNeste12Mnd: [],
-            },
+        expect(medlemskapToDto(medlemskap)).toEqual({
+            harBoddIUtlandetSiste12Mnd: true,
+            skalBoIUtlandetNeste12Mnd: false,
+            utenlandsoppholdSiste12Mnd: [
+                {
+                    fraOgMed: '2026-01-10',
+                    tilOgMed: '2026-02-10',
+                    landkode: 'SWE',
+                    landnavn: 'Sverige',
+                },
+            ],
+            utenlandsoppholdNeste12Mnd: [],
         });
     });
 });

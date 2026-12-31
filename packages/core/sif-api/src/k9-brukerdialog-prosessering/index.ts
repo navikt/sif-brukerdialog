@@ -49,6 +49,7 @@ export type {
 export { MellomlagringYtelse } from './mellomlagring/MellomlagringYtelse';
 export type { RegistrertBarn } from './registrert-barn/RegistrertBarn';
 export type { Søker } from './soker/Soker';
+export type MedlemskapDTO = pleiepengerSyktBarnSoknad.Medlemskap;
 export type OpptjeningIUtlandetDTO = pleiepengerSyktBarnSoknad.OpptjeningIUtlandet;
 export type UtenlandskNæringDTO = pleiepengerSyktBarnSoknad.UtenlandskNæring;
 export type VirksomhetDTO = pleiepengerSyktBarnSoknad.VirksomhetWritable;

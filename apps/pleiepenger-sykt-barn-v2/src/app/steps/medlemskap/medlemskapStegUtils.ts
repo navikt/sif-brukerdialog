@@ -1,6 +1,5 @@
-import type { MedlemskapSøknadsdata } from '@app/types/MedlemskapSoknadsdata';
 import { YesOrNo } from '@sif/rhf';
-import { cleanupMedlemskapFormValues, MedlemskapFormValues } from '@sif/soknad-forms';
+import { cleanupMedlemskapFormValues, type MedlemskapFormValues, type MedlemskapSøknadsdata } from '@sif/soknad-forms';
 
 export const toMedlemskapFormValues = (data: MedlemskapSøknadsdata | undefined): MedlemskapFormValues => {
     if (!data) {

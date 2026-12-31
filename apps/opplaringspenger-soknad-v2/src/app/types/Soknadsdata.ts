@@ -1,5 +1,11 @@
 import type { RegistrertBarn } from '@sif/api/k9-brukerdialog-prosessering';
-import type { BostedUtland, OpptjeningUtland, PersistedVedlegg, UtenlandskNæring, Virksomhet } from '@sif/soknad-forms';
+import type {
+    MedlemskapSøknadsdata,
+    OpptjeningUtland,
+    PersistedVedlegg,
+    UtenlandskNæring,
+    Virksomhet,
+} from '@sif/soknad-forms';
 import type { ISODate, ISODuration } from '@sif/utils';
 
 import { SøknadStepId } from './SoknadStepId';
@@ -154,13 +160,6 @@ export interface ArbeidstidSøknadsdata {
     frilans?: ArbeidIPeriodeSøknadsdata;
     selvstendig?: ArbeidIPeriodeSøknadsdata;
 }
-
-export type MedlemskapSøknadsdata = {
-    harBoddIUtlandetSiste12Mnd: boolean;
-    utenlandsoppholdSiste12Mnd: BostedUtland[];
-    skalBoIUtlandetNeste12Mnd: boolean;
-    utenlandsoppholdNeste12Mnd: BostedUtland[];
-};
 
 export enum VedleggType {
     LEGEERKLÆRING = 'LEGEERKLÆRING',

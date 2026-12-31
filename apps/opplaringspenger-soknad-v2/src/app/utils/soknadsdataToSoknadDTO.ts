@@ -1,6 +1,6 @@
 import type { Søker } from '@sif/api/k9-brukerdialog-prosessering';
 import type { opplaeringspenger } from '@sif/k9-brukerdialog-prosessering-api';
-import { type BostedUtland, opptjeningUtlandToDto, utenlandskNæringToDto, virksomhetToDto } from '@sif/soknad-forms';
+import { medlemskapToDto, opptjeningUtlandToDto, utenlandskNæringToDto, virksomhetToDto } from '@sif/soknad-forms';
 import {
     decimalDurationToISODuration,
     durationToDecimalDuration,
@@ -84,13 +84,6 @@ const toBarn = (barn: OmBarnetSøknadsdata): opplaeringspenger.BarnDetaljer => {
               fødselsattestVedleggUrls: barn.fødselsattest.map(({ backendUrl }) => backendUrl),
           };
 };
-
-const toBosted = ({ periode, landkode, landnavn }: BostedUtland): opplaeringspenger.Bosted => ({
-    fraOgMed: periode.from,
-    tilOgMed: periode.to,
-    landkode,
-    landnavn,
-});
 
 export const søknadsdataToSøknadDTO = ({
     søker,
@@ -239,12 +232,7 @@ export const søknadsdataToSøknadDTO = ({
         frilans,
         selvstendigNæringsdrivende,
         harVærtEllerErVernepliktig: arbeidData.harVærtEllerErVernepliktig,
-        medlemskap: {
-            harBoddIUtlandetSiste12Mnd: medlemskapData.harBoddIUtlandetSiste12Mnd,
-            skalBoIUtlandetNeste12Mnd: medlemskapData.skalBoIUtlandetNeste12Mnd,
-            utenlandsoppholdSiste12Mnd: medlemskapData.utenlandsoppholdSiste12Mnd.map(toBosted),
-            utenlandsoppholdNeste12Mnd: medlemskapData.utenlandsoppholdNeste12Mnd.map(toBosted),
-        },
+        medlemskap: medlemskapToDto(medlemskapData),
         opptjeningIUtlandet,
         utenlandskNæring,
         vedlegg: dokumentasjonData.vedlegg.map(({ backendUrl }) => backendUrl),

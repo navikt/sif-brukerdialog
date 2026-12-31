@@ -10,6 +10,13 @@ export interface MedlemskapFormValues {
     utenlandsoppholdNeste12Mnd?: BostedUtland[];
 }
 
+export interface MedlemskapSøknadsdata {
+    harBoddIUtlandetSiste12Mnd: boolean;
+    utenlandsoppholdSiste12Mnd: BostedUtland[];
+    skalBoIUtlandetNeste12Mnd: boolean;
+    utenlandsoppholdNeste12Mnd: BostedUtland[];
+}
+
 export interface MedlemskapSummaryUtenlandsopphold {
     fraOgMed: ISODate;
     tilOgMed: ISODate;
