@@ -35,6 +35,7 @@ const { Combobox, RadioGroup } = createSifFormComponents<KursFormValues>();
 
 export const KursSteg = () => {
     const { institusjoner } = useAppContext();
+
     const { methods, onSubmit } = useSøknadStepForm<KursSøknadsdata, KursFormValues>({
         stepId,
         toFormValues: toKursFormValues,
@@ -64,6 +65,10 @@ interface Props {
 const KursStegForm = ({ methods, onSubmit, institusjoner }: Props) => {
     const { text } = useAppIntl();
     const { validateField } = useSifValidate('steg.kurs');
+
+    const { lagretData: omBarnet } = useStepData<OmBarnetSøknadsdata>(SøknadStepId.OM_BARNET);
+    const dateLimits = getKursDatoLimits(getBarnetsFødselsdato(omBarnet));
+
     const [enkeltdagEllerPeriode, travelAnswer, vacationAnswer, foreignAnswer] = useWatch({
         control: methods.control,
         name: [
@@ -73,8 +78,6 @@ const KursStegForm = ({ methods, onSubmit, institusjoner }: Props) => {
             'skalOppholdeSegIUtlandetIPerioden',
         ],
     });
-    const { lagretData: omBarnet } = useStepData<OmBarnetSøknadsdata>(SøknadStepId.OM_BARNET);
-    const dateLimits = getKursDatoLimits(getBarnetsFødselsdato(omBarnet));
 
     // Skjulte felt nullstilles, slik at verdier og feil fra et tidligere valg ikke blir liggende igjen.
     useEffect(() => {

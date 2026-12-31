@@ -36,6 +36,7 @@ const ArbeidssituasjonStegContent = ({ kurs }: { kurs: KursSøknadsdata }) => {
         inkluderAlleAnsettelsesperioder: false,
         frilansoppdrag: true,
     });
+
     const { methods, onSubmit } = useSøknadStepForm<ArbeidssituasjonSøknadsdata, ArbeidssituasjonFormValues>({
         stepId,
         toFormValues: (data) => ({
@@ -49,7 +50,6 @@ const ArbeidssituasjonStegContent = ({ kurs }: { kurs: KursSøknadsdata }) => {
             ),
         toSøknadsdata: (values) => toArbeidssituasjonSøknadsdata(values, { fraOgMed, tilOgMed }),
     });
-
     useEffect(() => {
         methods.register('grunnlagForKonsistenssjekk');
     }, [methods]);

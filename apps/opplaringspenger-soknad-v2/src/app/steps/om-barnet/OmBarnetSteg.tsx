@@ -19,6 +19,7 @@ export const OmBarnetSteg = () => {
     const { text } = useAppIntl();
     const { validateField } = useSifValidate('omBarnetForm');
     const { registrerteBarn } = useAppContext();
+
     const { methods, onSubmit, defaultValues } = useSøknadStepForm<OmBarnetSøknadsdata, OmBarnetFormValues>({
         stepId,
         toFormValues: toOmBarnetFormValues,
@@ -37,7 +38,6 @@ export const OmBarnetSteg = () => {
     const visFødselsattest =
         visAnnetBarn && barnetHarIkkeFnr && årsakManglerIdentitetsnummer === 'BARNET_BOR_I_UTLANDET';
     const harVentendeOpplasting = visFødselsattest && fødselsattest.some((file) => file.pending);
-    const tidligereBarnetHarIkkeFnr = useRef(barnetHarIkkeFnr);
 
     // Fjerner valideringsfeil for felt som ikke vises.
     useEffect(() => {
@@ -62,6 +62,7 @@ export const OmBarnetSteg = () => {
         }
     }, [methods, relasjonTilBarnet, visAnnetBarn, visFødselsattest]);
 
+    const tidligereBarnetHarIkkeFnr = useRef(barnetHarIkkeFnr);
     // Tilbakestiller felt når valget «Barnet har ikke fødselsnummer/D-nummer» endres.
     useEffect(() => {
         if (tidligereBarnetHarIkkeFnr.current === barnetHarIkkeFnr) {

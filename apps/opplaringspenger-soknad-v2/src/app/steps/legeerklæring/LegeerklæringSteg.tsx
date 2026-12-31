@@ -28,17 +28,20 @@ const getFødselsattest = (data: OmBarnetSøknadsdata | undefined) =>
 export const LegeerklæringSteg = () => {
     const { text, intl } = useAppIntl();
     const { validateField } = useSifValidate('legeerklæringForm');
-    const søknadsdata = useSøknadsdata<Søknadsdata>();
-    const fødselsattest = getFødselsattest(søknadsdata[SøknadStepId.OM_BARNET]);
+
     const { methods, onSubmit, defaultValues } = useSøknadStepForm<LegeerklæringSøknadsdata, LegeerklæringFormValues>({
         stepId,
         toFormValues: toLegeerklæringFormValues,
         toSøknadsdata: toLegeerklæringSøknadsdata,
     });
-    const { lagre } = useMellomlagring();
+
     const vedlegg: UploadedFile[] = methods.watch(LegeerklæringFormFields.vedlegg) ?? [];
-    const hasPendingUploads = vedlegg.some((file) => file.pending);
     const skalEttersendeVedlegg = methods.watch(LegeerklæringFormFields.skalEttersendeVedlegg) === YesOrNo.YES;
+    const hasPendingUploads = vedlegg.some((file) => file.pending);
+
+    const søknadsdata = useSøknadsdata<Søknadsdata>();
+    const fødselsattest = getFødselsattest(søknadsdata[SøknadStepId.OM_BARNET]);
+    const { lagre } = useMellomlagring();
     // Låses ved første render. defaultValues endres når lagre() oppdaterer utkastet, og da skal sjekken ikke kjøres på nytt.
     const [vedleggIderVedStegstart] = useState(() =>
         (defaultValues[LegeerklæringFormFields.vedlegg] ?? []).flatMap((file) => (file.info ? [file.info.id] : [])),
