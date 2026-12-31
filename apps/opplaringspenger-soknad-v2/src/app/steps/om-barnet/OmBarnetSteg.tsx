@@ -39,6 +39,7 @@ export const OmBarnetSteg = () => {
     const harVentendeOpplasting = visFødselsattest && fødselsattest.some((file) => file.pending);
     const tidligereBarnetHarIkkeFnr = useRef(barnetHarIkkeFnr);
 
+    // Fjerner valideringsfeil for felt som ikke vises.
     useEffect(() => {
         if (!visAnnetBarn) {
             methods.clearErrors([
@@ -51,9 +52,17 @@ export const OmBarnetSteg = () => {
                 'relasjonTilBarnetBeskrivelse',
                 'fødselsattest',
             ]);
+            return;
         }
-    }, [methods, visAnnetBarn]);
+        if (relasjonTilBarnet !== 'ANNET') {
+            methods.clearErrors('relasjonTilBarnetBeskrivelse');
+        }
+        if (!visFødselsattest) {
+            methods.clearErrors('fødselsattest');
+        }
+    }, [methods, relasjonTilBarnet, visAnnetBarn, visFødselsattest]);
 
+    // Tilbakestiller felt når valget «Barnet har ikke fødselsnummer/D-nummer» endres.
     useEffect(() => {
         if (tidligereBarnetHarIkkeFnr.current === barnetHarIkkeFnr) {
             return;
@@ -66,15 +75,6 @@ export const OmBarnetSteg = () => {
         }
         tidligereBarnetHarIkkeFnr.current = barnetHarIkkeFnr;
     }, [barnetHarIkkeFnr, methods]);
-
-    useEffect(() => {
-        if (relasjonTilBarnet !== 'ANNET') {
-            methods.clearErrors('relasjonTilBarnetBeskrivelse');
-        }
-        if (!visFødselsattest) {
-            methods.clearErrors('fødselsattest');
-        }
-    }, [methods, relasjonTilBarnet, visFødselsattest]);
 
     return (
         <SøknadStep stepId={stepId}>
