@@ -299,6 +299,7 @@ const getArbeidstidEnkeltdagMapFromPerioder = (
             enkeltdager[isoDate] = {
                 faktisk: arbeidstidPeriode.faktiskArbeidTimerPerDag,
                 normalt: arbeidstidPeriode.jobberNormaltTimerPerDag,
+                normaltISO: arbeidstidPeriode.jobberNormaltTimerPerDagISO,
             };
         });
     });
@@ -350,9 +351,7 @@ export const getArbeidsukeFromEnkeltdagerIUken = (
      * Uten denne sjekken blir «ikke oppgitt» tolket som 0 timer av skjema og oppsummering.
      */
     const harFaktiskArbeidstid = faktiskEnkeltdager.some((f) => f !== undefined);
-    const faktiskSummertHeleUken = harFaktiskArbeidstid
-        ? summerDurations(faktiskEnkeltdager)
-        : undefined;
+    const faktiskSummertHeleUken = harFaktiskArbeidstid ? summerDurations(faktiskEnkeltdager) : undefined;
 
     const arbeidsuke: Arbeidsuke = {
         isoDateRange: dateRangeToISODateRange(ansattUke),
@@ -423,7 +422,6 @@ const getArbeidsukerFromEnkeltdager = (
     /** Legg dager til uker */
     Object.keys(enkeltdager).forEach((isoDate) => {
         const date = ISODateToDate(isoDate);
-        const { faktisk, normalt } = enkeltdager[isoDate];
 
         /** Midlertidig nøkkel som tar hele uken */
         const uke = getIsoWeekDateRangeForDate(date);
@@ -443,10 +441,7 @@ const getArbeidsukerFromEnkeltdager = (
             };
         }
         /** Legg til enkeltdag i arbeidsuken */
-        ukerMap[isoDateRange].dagerMap[isoDate] = {
-            faktisk,
-            normalt,
-        };
+        ukerMap[isoDateRange].dagerMap[isoDate] = enkeltdager[isoDate];
     });
 
     const arbeidsuker = Object.keys(ukerMap).map((isoDateRange) => {

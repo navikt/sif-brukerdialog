@@ -22,6 +22,7 @@ import {
     getDateRangesFromDates,
     ISODate,
     ISODateToDate,
+    ISODuration,
     sortDateRange,
 } from '@navikt/sif-common-utils';
 
@@ -35,7 +36,7 @@ type ArbeidstidInfo = { perioder: ArbeidstidPeriodeApiDataMap };
 
 type ArbeidstidPeriode = {
     periode: DateRange;
-    normalt: DurationMedSekunder;
+    normaltISO: ISODuration;
     faktisk?: DurationMedSekunder;
 };
 
@@ -43,7 +44,7 @@ const getArbeidstidPerioder = (arbeidsuke: Arbeidsuke): ArbeidstidPeriode[] => {
     const dagerMedLikArbeidstid = new Map<string, ISODate[]>();
     getDagerFraEnkeltdagMap(arbeidsuke.arbeidstidEnkeltdager).forEach((isoDate) => {
         const arbeidstid = arbeidsuke.arbeidstidEnkeltdager[isoDate];
-        const key = `${durationToISODurationMedSekunder(arbeidstid.normalt)}/${
+        const key = `${arbeidstid.normaltISO}/${
             arbeidstid.faktisk ? durationToISODurationMedSekunder(arbeidstid.faktisk) : ''
         }`;
         dagerMedLikArbeidstid.set(key, [...(dagerMedLikArbeidstid.get(key) ?? []), isoDate]);
@@ -54,7 +55,7 @@ const getArbeidstidPerioder = (arbeidsuke: Arbeidsuke): ArbeidstidPeriode[] => {
             const arbeidstid = arbeidsuke.arbeidstidEnkeltdager[dager[0]];
             return {
                 periode,
-                normalt: arbeidstid.normalt,
+                normaltISO: arbeidstid.normaltISO,
                 faktisk: arbeidstid.faktisk,
             };
         }),
@@ -96,9 +97,9 @@ const getEndretArbeidstid = (
             .sort((a, b) => sortDateRange(a.periode, b.periode))
             .forEach((periode) => {
                 perioderMedEndretArbeidstid[dateRangeToISODateRange(periode.periode)] = {
-                    jobberNormaltTimerPerDag: durationToISODurationMedSekunder(periode.normalt),
+                    jobberNormaltTimerPerDag: periode.normaltISO,
                     faktiskArbeidTimerPerDag: durationToISODurationMedSekunder(faktiskArbeidTimerPerDag),
-                    _opprinneligNormaltPerDag: durationToISODurationMedSekunder(periode.normalt),
+                    _opprinneligNormaltPerDag: periode.normaltISO,
                     _opprinneligFaktiskPerDag: periode.faktisk
                         ? durationToISODurationMedSekunder(periode.faktisk)
                         : undefined,
@@ -205,7 +206,7 @@ export const getArbeidstidApiDataFromSøknadsdata = (
                         arbeidstidInfo.perioder[dateRangeToISODateRange(periode.periode)] = {
                             jobberNormaltTimerPerDag: durationToISODurationMedSekunder(jobberNormaltTimerPerDag),
                             faktiskArbeidTimerPerDag: durationToISODurationMedSekunder(faktiskArbeidTimerPerDag),
-                            _opprinneligNormaltPerDag: durationToISODurationMedSekunder(periode.normalt),
+                            _opprinneligNormaltPerDag: periode.normaltISO,
                             _opprinneligFaktiskPerDag: periode.faktisk
                                 ? durationToISODurationMedSekunder(periode.faktisk)
                                 : undefined,

@@ -100,7 +100,7 @@ Normal arbeidstid skal aldri endres for eksisterende arbeidsforhold. I dag regne
 
 For eksisterende arbeidsforhold skal vi sende den samme verdien som vi fikk fra k9, uten å regne på den:
 
-- Ta vare på normaltiden per dag med sekunder (eller den rå ISO-strengen) når `getSakFromK9Sak` lager enkeltdagene.
+- Ta vare på den rå ISO-strengen for normaltid per dag (`normaltISO`) når `getSakFromK9Sak` lager enkeltdagene, og send den ordrett tilbake. Da kan ikke parsing eller avrunding endre verdien.
 - Del opp periodene vi sender der normaltiden skifter, ikke bare der det er hull i dagene. Faktisk arbeidstid er lik for alle dagene i uka, så den kan følge samme oppdeling.
 
 For ukjent arbeidsforhold oppgir brukeren normaltiden. Der må vi fortsatt fordele, men i hele sekunder som for faktisk arbeidstid.

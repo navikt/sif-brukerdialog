@@ -9,13 +9,16 @@ const tilTall = (value?: string): number => {
 export const durationToSeconds = (duration: Partial<DurationMedSekunder>): number =>
     tilTall(duration.hours) * 3600 + tilTall(duration.minutes) * 60 + tilTall(duration.seconds);
 
+/** Java Duration har maks ni desimaler på sekunder */
+const NANO = 1e9;
+
 export const secondsToDuration = (seconds: number): DurationMedSekunder => {
-    const totalSeconds = Math.round(seconds);
+    const totalSeconds = Math.round(seconds * NANO) / NANO;
     const remainingSeconds = totalSeconds % 60;
     return {
         hours: `${Math.floor(totalSeconds / 3600)}`,
         minutes: `${Math.floor((totalSeconds % 3600) / 60)}`,
-        ...(remainingSeconds ? { seconds: `${remainingSeconds}` } : {}),
+        ...(remainingSeconds ? { seconds: remainingSeconds.toFixed(9).replace(/\.?0+$/, '') } : {}),
     };
 };
 

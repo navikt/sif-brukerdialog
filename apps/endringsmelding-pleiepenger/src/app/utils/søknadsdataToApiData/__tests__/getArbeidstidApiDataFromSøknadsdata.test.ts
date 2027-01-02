@@ -1,4 +1,10 @@
-import { Arbeidsaktiviteter, ArbeidsaktivitetType, Arbeidsuke } from '@app/types';
+import {
+    ArbeiderIPeriodenSvar,
+    Arbeidsaktiviteter,
+    ArbeidsaktivitetType,
+    ArbeidsgiverMedAnsettelseperioder,
+    Arbeidsuke,
+} from '@app/types';
 import { ISODateRangeToDateRange } from '@navikt/sif-common-utils';
 
 import { getArbeidstidApiDataFromSøknadsdata } from '../getArbeidstidApiDataFromSøknadsdata';
@@ -15,23 +21,28 @@ const arbeidsuke: Arbeidsuke = {
     antallDagerMedArbeidstid: 5,
     arbeidstidEnkeltdager: {
         '2026-01-05': {
-            normalt: { hours: '7', minutes: '30' },
+            normalt: { hours: '7', minutes: '30', seconds: '0.5' },
+            normaltISO: 'PT7H30M0.5S',
             faktisk: { hours: '3', minutes: '0' },
         },
         '2026-01-06': {
-            normalt: { hours: '7', minutes: '45', seconds: '30' },
+            normalt: { hours: '7', minutes: '45' },
+            normaltISO: 'PT7H45M',
             faktisk: { hours: '3', minutes: '0' },
         },
         '2026-01-07': {
-            normalt: { hours: '7', minutes: '45', seconds: '30' },
+            normalt: { hours: '7', minutes: '45' },
+            normaltISO: 'PT7H45M',
             faktisk: { hours: '3', minutes: '0' },
         },
         '2026-01-08': {
-            normalt: { hours: '7', minutes: '45', seconds: '30' },
+            normalt: { hours: '7', minutes: '45' },
+            normaltISO: 'PT7H45M',
             faktisk: { hours: '3', minutes: '0' },
         },
         '2026-01-09': {
-            normalt: { hours: '7', minutes: '45', seconds: '30' },
+            normalt: { hours: '7', minutes: '45' },
+            normaltISO: 'PT7H45M',
             faktisk: { hours: '3', minutes: '0' },
         },
     },
@@ -74,20 +85,20 @@ const getArbeidstidApiData = (timer: number) =>
     );
 
 describe('getArbeidstidApiDataFromSøknadsdata', () => {
-    it('sender sekunder og beholder normalarbeidstid per periode', () => {
+    it('sender normalarbeidstid uendret fra k9 og faktisk arbeidstid med sekunder', () => {
         const result = getArbeidstidApiData(37.3);
 
         expect(result.arbeidstakerList[0].arbeidstidInfo.perioder).toEqual({
             '2026-01-05/2026-01-05': {
-                jobberNormaltTimerPerDag: 'PT7H30M0S',
+                jobberNormaltTimerPerDag: 'PT7H30M0.5S',
                 faktiskArbeidTimerPerDag: 'PT7H27M36S',
-                _opprinneligNormaltPerDag: 'PT7H30M0S',
+                _opprinneligNormaltPerDag: 'PT7H30M0.5S',
                 _opprinneligFaktiskPerDag: 'PT3H0M0S',
             },
             '2026-01-06/2026-01-09': {
-                jobberNormaltTimerPerDag: 'PT7H45M30S',
+                jobberNormaltTimerPerDag: 'PT7H45M',
                 faktiskArbeidTimerPerDag: 'PT7H27M36S',
-                _opprinneligNormaltPerDag: 'PT7H45M30S',
+                _opprinneligNormaltPerDag: 'PT7H45M',
                 _opprinneligFaktiskPerDag: 'PT3H0M0S',
             },
         });
@@ -95,5 +106,40 @@ describe('getArbeidstidApiDataFromSøknadsdata', () => {
 
     it('sender ikke arbeidsforhold der endringen er under ett minutt', () => {
         expect(getArbeidstidApiData(15).arbeidstakerList).toEqual([]);
+    });
+
+    it('fordeler oppgitt normalarbeidstid for nytt arbeidsforhold i hele sekunder', () => {
+        const arbeidsgiver = {
+            key: 'ukjent',
+            organisasjonsnummer: '987654321',
+            navn: 'Ny arbeidsgiver',
+            ansettelsesperioder: [periode],
+        } as ArbeidsgiverMedAnsettelseperioder;
+
+        const result = getArbeidstidApiDataFromSøknadsdata(
+            periode,
+            [periode],
+            { ukjent: { arbeiderIPerioden: ArbeiderIPeriodenSvar.somVanlig, endringer: {} } },
+            { arbeidstakerAktiviteter: [] },
+            [arbeidsgiver],
+            {
+                arbeidsforhold: [
+                    {
+                        arbeidsgiverKey: 'ukjent',
+                        erAnsatt: true,
+                        normalarbeidstid: { timerPerUke: { hours: '37', minutes: '23' } },
+                    },
+                ],
+            },
+        );
+
+        expect(result.arbeidstakerList[0].arbeidstidInfo.perioder).toEqual({
+            '2026-01-05/2026-01-09': {
+                jobberNormaltTimerPerDag: 'PT7H28M36S',
+                faktiskArbeidTimerPerDag: 'PT7H28M36S',
+                _opprinneligNormaltPerDag: 'PT7H28M36S',
+                _opprinneligFaktiskPerDag: 'PT7H28M36S',
+            },
+        });
     });
 });

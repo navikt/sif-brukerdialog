@@ -1,4 +1,4 @@
-import { DateDurationMap, DateRange, Duration, ISODate, ISODateRangeMap } from '@navikt/sif-common-utils';
+import { DateDurationMap, DateRange, Duration, ISODate, ISODateRangeMap, ISODuration } from '@navikt/sif-common-utils';
 
 import { FeriedagMap } from '../søknad/steps/lovbestemt-ferie/LovbestemtFerieStep';
 import { ArbeidsgiverMedAnsettelseperioder } from './ArbeidsgiverMedAnsettelseperioder';
@@ -48,6 +48,8 @@ export type FaktiskOgNormalArbeidstid = {
 export type ArbeidstidPerDag = {
     faktisk?: DurationMedSekunder;
     normalt: DurationMedSekunder;
+    /** Normaltid slik den sendes inn. For perioder fra k9 er dette verdien uendret fra k9 */
+    normaltISO: ISODuration;
 };
 
 export type ArbeidstidEnkeltdagMap = {

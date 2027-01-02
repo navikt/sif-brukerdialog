@@ -44,6 +44,7 @@ export const parseK9FormatArbeidstidInfo = (arbeidstid: K9FormatArbeidstidInfo):
         periodeMap[key] = {
             faktiskArbeidTimerPerDag: ISODurationToDurationMedSekunder(periode.faktiskArbeidTimerPerDag),
             jobberNormaltTimerPerDag: ISODurationToDurationMedSekunder(periode.jobberNormaltTimerPerDag),
+            jobberNormaltTimerPerDagISO: periode.jobberNormaltTimerPerDag,
         };
     });
 

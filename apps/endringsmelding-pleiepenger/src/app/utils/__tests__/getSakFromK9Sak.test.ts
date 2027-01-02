@@ -1,7 +1,7 @@
 import {
     ArbeidsgiverMedAnsettelseperioder,
     ArbeidstidEnkeltdagMap,
-    FaktiskOgNormalArbeidstid,
+    ArbeidstidPerDag,
     K9SakArbeidstidPeriodeMap,
 } from '@app/types';
 import {
@@ -37,6 +37,7 @@ const normaltISODuration: ISODuration = 'PT7H30M';
 
 const faktiskArbeidTimerPerDag: Duration = ISODurationToDuration(faktiskISODuration);
 const jobberNormaltTimerPerDag: Duration = ISODurationToDuration(normaltISODuration);
+const jobberNormaltTimerPerDagISO = normaltISODuration;
 
 describe('getSakFromK9Sak', () => {
     describe('getEndringsperiodeForArbeidsgiver', () => {
@@ -110,10 +111,12 @@ describe('getSakFromK9Sak', () => {
             [isoPeriode1]: {
                 faktiskArbeidTimerPerDag,
                 jobberNormaltTimerPerDag,
+                jobberNormaltTimerPerDagISO,
             },
             [isoPeriode2]: {
                 faktiskArbeidTimerPerDag,
                 jobberNormaltTimerPerDag,
+                jobberNormaltTimerPerDagISO,
             },
         };
         it('beholder alle perioder når endringsperioden er større enn perioder på sak', () => {
@@ -147,8 +150,16 @@ describe('getSakFromK9Sak', () => {
     describe('getPerioderMedArbeidstid', () => {
         const tillattEndringsperiode = ISODateRangeToDateRange('2022-01-03/2022-02-04');
         const perioder: K9SakArbeidstidPeriodeMap = {
-            '2022-01-03/2022-01-07': { faktiskArbeidTimerPerDag, jobberNormaltTimerPerDag },
-            '2022-01-24/2022-01-28': { faktiskArbeidTimerPerDag, jobberNormaltTimerPerDag },
+            '2022-01-03/2022-01-07': {
+                faktiskArbeidTimerPerDag,
+                jobberNormaltTimerPerDag,
+                jobberNormaltTimerPerDagISO,
+            },
+            '2022-01-24/2022-01-28': {
+                faktiskArbeidTimerPerDag,
+                jobberNormaltTimerPerDag,
+                jobberNormaltTimerPerDagISO,
+            },
         };
 
         it('utelater perioder hvor ingen dager er innenfor ansettelsesperiodene', () => {
@@ -182,10 +193,12 @@ describe('getSakFromK9Sak', () => {
             [isoPeriode1]: {
                 faktiskArbeidTimerPerDag,
                 jobberNormaltTimerPerDag,
+                jobberNormaltTimerPerDagISO,
             },
             [isoPeriode2]: {
                 faktiskArbeidTimerPerDag,
                 jobberNormaltTimerPerDag,
+                jobberNormaltTimerPerDagISO,
             },
         };
 
@@ -217,14 +230,17 @@ describe('getSakFromK9Sak', () => {
             [isoPeriode1]: {
                 faktiskArbeidTimerPerDag,
                 jobberNormaltTimerPerDag,
+                jobberNormaltTimerPerDagISO,
             },
             [isoPeriode2]: {
                 faktiskArbeidTimerPerDag,
                 jobberNormaltTimerPerDag,
+                jobberNormaltTimerPerDagISO,
             },
             [isoPeriode3]: {
                 faktiskArbeidTimerPerDag,
                 jobberNormaltTimerPerDag,
+                jobberNormaltTimerPerDagISO,
             },
         };
 
@@ -246,10 +262,12 @@ describe('getSakFromK9Sak', () => {
             [isoPeriode1]: {
                 faktiskArbeidTimerPerDag,
                 jobberNormaltTimerPerDag,
+                jobberNormaltTimerPerDagISO,
             },
             [isoPeriode2]: {
                 faktiskArbeidTimerPerDag: ISODurationToDuration(periode2ISODuration),
                 jobberNormaltTimerPerDag,
+                jobberNormaltTimerPerDagISO,
             },
         };
         it('returnerer riktig alle enkeltdager', () => {
@@ -261,6 +279,7 @@ describe('getSakFromK9Sak', () => {
 
             expect(durationToISODuration(dag1.faktisk!)).toEqual(faktiskISODuration);
             expect(durationToISODuration(dag1.normalt)).toEqual(normaltISODuration);
+            expect(dag1.normaltISO).toEqual(normaltISODuration);
 
             expect(durationToISODuration(dag4.faktisk!)).toEqual(periode2ISODuration);
             expect(durationToISODuration(dag4.normalt)).toEqual(normaltISODuration);
@@ -271,9 +290,10 @@ describe('getSakFromK9Sak', () => {
         const ansettelsesperioder: DateRange[] = [
             { from: ISODateToDate('2022-01-01'), to: ISODateToDate('2023-01-31') },
         ];
-        const arbeidstid: FaktiskOgNormalArbeidstid = {
+        const arbeidstid: ArbeidstidPerDag = {
             faktisk: faktiskArbeidTimerPerDag,
             normalt: jobberNormaltTimerPerDag,
+            normaltISO: jobberNormaltTimerPerDagISO,
         };
         const enkeltdag: ArbeidstidEnkeltdagMap = {
             '2022-01-03': arbeidstid,
@@ -325,9 +345,10 @@ describe('getSakFromK9Sak', () => {
         const periodeEnDag: DateRange = ISODateRangeToDateRange('2022-01-03/2022-01-03');
         const periodeHelUke: DateRange = ISODateRangeToDateRange('2022-01-03/2022-01-07');
 
-        const arbeidstid: FaktiskOgNormalArbeidstid = {
+        const arbeidstid: ArbeidstidPerDag = {
             faktisk: faktiskArbeidTimerPerDag,
             normalt: jobberNormaltTimerPerDag,
+            normaltISO: jobberNormaltTimerPerDagISO,
         };
         const enkeltdag: ArbeidstidEnkeltdagMap = {
             '2022-01-03': arbeidstid,
@@ -343,8 +364,8 @@ describe('getSakFromK9Sak', () => {
         it('returnerer riktig for én enkeltdag', () => {
             const uke = getArbeidsukeFromEnkeltdagerIUken(periodeEnDag, enkeltdag);
             expect(uke.antallDagerMedArbeidstid).toEqual(1);
-            expect(durationToISODuration(uke.faktisk!.dag)).toEqual(durationToISODuration(arbeidstid.faktisk));
-            expect(durationToISODuration(uke.faktisk!.uke)).toEqual(durationToISODuration(arbeidstid.faktisk));
+            expect(durationToISODuration(uke.faktisk!.dag)).toEqual(durationToISODuration(arbeidstid.faktisk!));
+            expect(durationToISODuration(uke.faktisk!.uke)).toEqual(durationToISODuration(arbeidstid.faktisk!));
             expect(durationToISODuration(uke.normalt.dag)).toEqual(durationToISODuration(arbeidstid.normalt));
             expect(durationToISODuration(uke.normalt.uke)).toEqual(durationToISODuration(arbeidstid.normalt));
         });
@@ -352,16 +373,16 @@ describe('getSakFromK9Sak', () => {
         it('fjerner dager som ikke er innenfor uken', () => {
             const uke = getArbeidsukeFromEnkeltdagerIUken(periodeEnDag, helUke);
             expect(uke.antallDagerMedArbeidstid).toEqual(1);
-            expect(durationToISODuration(uke.faktisk!.dag)).toEqual(durationToISODuration(arbeidstid.faktisk));
-            expect(durationToISODuration(uke.faktisk!.uke)).toEqual(durationToISODuration(arbeidstid.faktisk));
+            expect(durationToISODuration(uke.faktisk!.dag)).toEqual(durationToISODuration(arbeidstid.faktisk!));
+            expect(durationToISODuration(uke.faktisk!.uke)).toEqual(durationToISODuration(arbeidstid.faktisk!));
             expect(durationToISODuration(uke.normalt.dag)).toEqual(durationToISODuration(arbeidstid.normalt));
             expect(durationToISODuration(uke.normalt.uke)).toEqual(durationToISODuration(arbeidstid.normalt));
         });
 
         it('setter faktisk til undefined når ingen dager har faktisk arbeidstid', () => {
             const utenFaktisk: ArbeidstidEnkeltdagMap = {
-                '2022-01-03': { normalt: jobberNormaltTimerPerDag },
-                '2022-01-04': { normalt: jobberNormaltTimerPerDag },
+                '2022-01-03': { normalt: jobberNormaltTimerPerDag, normaltISO: jobberNormaltTimerPerDagISO },
+                '2022-01-04': { normalt: jobberNormaltTimerPerDag, normaltISO: jobberNormaltTimerPerDagISO },
             };
             const uke = getArbeidsukeFromEnkeltdagerIUken(periodeHelUke, utenFaktisk);
             expect(uke.faktisk).toBeUndefined();
@@ -372,7 +393,7 @@ describe('getSakFromK9Sak', () => {
             const uke = getArbeidsukeFromEnkeltdagerIUken(periodeHelUke, helUke);
             expect(uke.antallDagerMedArbeidstid).toEqual(5);
             expect(uke.isoDateRange).toEqual(dateRangeToISODateRange(periodeHelUke));
-            expect(durationToISODuration(uke.faktisk!.dag)).toEqual(durationToISODuration(arbeidstid.faktisk));
+            expect(durationToISODuration(uke.faktisk!.dag)).toEqual(durationToISODuration(arbeidstid.faktisk!));
             expect(durationToISODuration(uke.faktisk!.uke)).toEqual('PT10H0M');
             expect(durationToISODuration(uke.normalt.dag)).toEqual(durationToISODuration(arbeidstid.normalt));
             expect(durationToISODuration(uke.normalt.uke)).toEqual('PT37H30M');
@@ -385,6 +406,7 @@ describe('getSakFromK9Sak', () => {
                     {
                         faktisk: { hours: '7', minutes: '27', seconds: '36' },
                         normalt: { hours: '7', minutes: '27', seconds: '36' },
+                        normaltISO: 'PT7H27M36S',
                     },
                 ]),
             );

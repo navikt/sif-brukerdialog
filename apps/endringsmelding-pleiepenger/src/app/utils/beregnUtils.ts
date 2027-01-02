@@ -20,8 +20,11 @@ export const beregnEndretFaktiskArbeidstidPerDag = (
     return beregnSnittTimerPerDag(decimalDurationToDuration(endring.timer), antallDager);
 };
 
-export const beregnSnittTimerPerDag = (timerIPeriode: DurationMedSekunder, antallDager: number): DurationMedSekunder => {
-    return secondsToDuration(durationToSeconds(timerIPeriode) / antallDager);
+export const beregnSnittTimerPerDag = (
+    timerIPeriode: DurationMedSekunder,
+    antallDager: number,
+): DurationMedSekunder => {
+    return secondsToDuration(Math.round(durationToSeconds(timerIPeriode) / antallDager));
 };
 
 export const summerTimerPerDag = (timerPerDag: DurationMedSekunder, antallDager: number): DurationMedSekunder => {
