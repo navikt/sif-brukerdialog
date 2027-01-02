@@ -1,9 +1,13 @@
 import { UtenlandsoppholdÅrsak } from '@navikt/sif-common-forms-ds/src/forms/utenlandsopphold/types';
-import { DateRange, Duration, ISODateRange, ISODateRangeMap } from '@navikt/sif-common-utils';
+import { DateRange, Duration, ISODateRange, ISODateRangeMap, ISODuration } from '@navikt/sif-common-utils';
+
+import { DurationMedSekunder } from './DurationMedSekunder';
 
 export interface K9SakArbeidstidPeriode {
-    jobberNormaltTimerPerDag: Duration;
-    faktiskArbeidTimerPerDag: Duration;
+    jobberNormaltTimerPerDag: DurationMedSekunder;
+    /** Normaltid slik den kom fra k9. Sendes tilbake uendret */
+    jobberNormaltTimerPerDagISO: ISODuration;
+    faktiskArbeidTimerPerDag: DurationMedSekunder;
 }
 
 export interface K9SakTilsynsordningPeriode {

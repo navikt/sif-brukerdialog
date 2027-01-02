@@ -1,7 +1,7 @@
 import { Arbeidsforhold, ArbeidsgiverMedAnsettelseperioder, UkjentArbeidsforholdSøknadsdata } from '@app/types';
 import { getNumberFromNumberInputValue, IntlErrorObject, YesOrNo } from '@navikt/sif-common-formik-ds';
-import { decimalDurationToDuration, durationToDecimalDuration } from '@navikt/sif-common-utils';
-import { getNumberValidator, getYesOrNoValidator } from '@sif/validation';
+import { decimalDurationToDuration, Duration, ensureDuration } from '@navikt/sif-common-utils';
+import { getTimeValidator, getYesOrNoValidator } from '@sif/validation';
 
 import {
     UkjentArbeidsforholdArbeidsgiverFormValues,
@@ -16,7 +16,10 @@ const arbeidsforholdSøknadsdataToFormValues = (
     return arbeidsforhold.erAnsatt
         ? {
               erAnsatt: YesOrNo.YES,
-              timerPerUke: `${durationToDecimalDuration(arbeidsforhold.normalarbeidstid.timerPerUke)}`,
+              timerPerUke: {
+                  hours: arbeidsforhold.normalarbeidstid.timerPerUke.hours,
+                  minutes: arbeidsforhold.normalarbeidstid.timerPerUke.minutes,
+              },
           }
         : {
               erAnsatt: YesOrNo.NO,
@@ -32,14 +35,14 @@ const ukjentArbeidsgiverFormValuesToSøknadsdata = (
         return undefined;
     }
     const erAnsatt = formValues.erAnsatt === YesOrNo.YES;
-    const timerPerUke = getNumberFromNumberInputValue(formValues.timerPerUke);
+    const timerPerUke = getTimerPerUkeDuration(formValues.timerPerUke);
 
-    if (erAnsatt && timerPerUke !== undefined) {
+    if (erAnsatt && timerPerUke) {
         return {
             erAnsatt,
             arbeidsgiverKey: arbeidsgiver.key,
             normalarbeidstid: {
-                timerPerUke: decimalDurationToDuration(timerPerUke),
+                timerPerUke,
             },
         };
     }
@@ -52,13 +55,34 @@ const ukjentArbeidsgiverFormValuesToSøknadsdata = (
     return undefined;
 };
 
+const getTimerPerUkeDuration = (
+    value: UkjentArbeidsforholdArbeidsgiverFormValues['timerPerUke'],
+): Duration | undefined => {
+    if (typeof value === 'string') {
+        const decimalDuration = getNumberFromNumberInputValue(value);
+        return decimalDuration === undefined ? undefined : decimalDurationToDuration(decimalDuration);
+    }
+    return value ? ensureDuration(value) : undefined;
+};
+
 export const getUkjentArbeidsforholdStepInitialValues = (
     ukjentArbeidsforholdSøknadsdata: UkjentArbeidsforholdSøknadsdata | undefined,
     formValues: UkjentArbeidsforholdFormValues | undefined,
     arbeidsgivereIkkeISak: ArbeidsgiverMedAnsettelseperioder[],
 ): UkjentArbeidsforholdFormValues => {
     if (formValues) {
-        return formValues;
+        const arbeidsforhold: UkjentArbeidsforholdArbeidsgiverMap = {};
+        Object.keys(formValues.arbeidsforhold).forEach((key) => {
+            const value = formValues.arbeidsforhold[key];
+            arbeidsforhold[key] = {
+                ...value,
+                timerPerUke:
+                    typeof value.timerPerUke === 'string'
+                        ? getTimerPerUkeDuration(value.timerPerUke)
+                        : value.timerPerUke,
+            };
+        });
+        return { arbeidsforhold };
     }
     const arbeidsforhold: UkjentArbeidsforholdArbeidsgiverMap = {};
     if (ukjentArbeidsforholdSøknadsdata === undefined) {
@@ -110,11 +134,9 @@ export const getErAnsattValidator =
     };
 
 export const getTimerPerUkeValidator = (arbeidsgiverNavn: string) => (value) => {
-    const error = getNumberValidator({
-        allowDecimals: true,
+    const error = getTimeValidator({
         required: true,
-        max: 100,
-        min: 0,
+        max: { hours: 100, minutes: 0 },
     })(value);
     return error
         ? {

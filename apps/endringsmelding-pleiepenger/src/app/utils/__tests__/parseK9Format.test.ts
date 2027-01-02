@@ -27,6 +27,7 @@ describe('parseK9Format', () => {
                         '2022-01-01/2022-01-01': {
                             faktiskArbeidTimerPerDag: faktisk,
                             jobberNormaltTimerPerDag: ingenDuration,
+                            jobberNormaltTimerPerDagISO: ingenISODuration,
                         },
                     },
                 }),
@@ -39,10 +40,12 @@ describe('parseK9Format', () => {
                         '2022-01-01/2022-01-01': {
                             faktiskArbeidTimerPerDag: faktisk,
                             jobberNormaltTimerPerDag: ingenDuration,
+                            jobberNormaltTimerPerDagISO: ingenISODuration,
                         },
                         '2022-01-02/2022-01-02': {
                             faktiskArbeidTimerPerDag: faktisk,
                             jobberNormaltTimerPerDag: normalt,
+                            jobberNormaltTimerPerDagISO: normaltISODuration,
                         },
                     },
                 }),
@@ -54,6 +57,7 @@ describe('parseK9Format', () => {
             perioder: {
                 '2022-01-01/2022-02-01': {
                     jobberNormaltTimerPerDag: ingenDuration,
+                    jobberNormaltTimerPerDagISO: ingenISODuration,
                     faktiskArbeidTimerPerDag: ingenDuration,
                 },
             },
@@ -62,10 +66,12 @@ describe('parseK9Format', () => {
             perioder: {
                 '2022-01-01/2022-02-01': {
                     jobberNormaltTimerPerDag: ingenDuration,
+                    jobberNormaltTimerPerDagISO: ingenISODuration,
                     faktiskArbeidTimerPerDag: ingenDuration,
                 },
                 '2022-01-02/2022-02-02': {
                     jobberNormaltTimerPerDag: ingenDuration,
+                    jobberNormaltTimerPerDagISO: ingenISODuration,
                     faktiskArbeidTimerPerDag: ingenDuration,
                 },
             },
@@ -74,6 +80,7 @@ describe('parseK9Format', () => {
             perioder: {
                 '2022-01-01/2022-02-01': {
                     jobberNormaltTimerPerDag: normalt,
+                    jobberNormaltTimerPerDagISO: normaltISODuration,
                     faktiskArbeidTimerPerDag: faktisk,
                 },
             },

@@ -4,6 +4,7 @@ export * from './ArbeidsgiverIkkeFunnetError';
 export * from './ArbeidsgiverMedAnsettelseperioder';
 export * from './ArbeidstidEndring';
 export * from './ArbeidstidSøknadsdata';
+export * from './DurationMedSekunder';
 export * from './EndringType';
 export * from './IngenTilgangÅrsak';
 export * from './K9Format';
