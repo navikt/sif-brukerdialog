@@ -23,7 +23,11 @@ test('Endre nytt arbeidsforhold fra nei til ja fra oppsummeringen går via arbei
     /** Oppsummering - endrer det ene arbeidsforholdet fra nei til ja */
     await page.getByRole('link', { name: 'Endre nytt arbeidsforhold' }).click();
     await page.getByTestId('ukjentArbeidsforhold_a_947064643').getByLabel('Ja').check();
-    await page.getByTestId('ukjentArbeidsforhold_a_947064643').getByLabel('Hvor mange timer jobber du').fill('30');
+    await page
+        .getByTestId('ukjentArbeidsforhold_a_947064643')
+        .getByRole('group', { name: /Hvor mange timer og minutter jobber du/ })
+        .getByLabel('Timer')
+        .fill('30');
     await page.getByLabel('Hovedinnhold').click();
     await page.getByTestId('typedFormikForm-submitButton').click();
 

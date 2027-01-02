@@ -120,7 +120,7 @@ const TimeInput = ({
                             placeholder={placeholders?.hours}
                             min={0}
                             max={maxHours}
-                            maxLength={2}
+                            maxLength={Math.max(2, `${maxHours}`.length)}
                             value={stateTime?.hours || ''}
                             disabled={disabled}
                             onChange={(evt: React.ChangeEvent<HTMLInputElement>) => {

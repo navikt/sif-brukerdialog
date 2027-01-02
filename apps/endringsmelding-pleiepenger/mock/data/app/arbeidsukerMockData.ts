@@ -5,6 +5,7 @@ import {
     decimalDurationToDuration,
     Duration,
     durationToDecimalDuration,
+    durationToISODuration,
     getDatesInDateRange,
     ISODateRange,
     ISODateRangeToDateRange,
@@ -25,6 +26,7 @@ const getMockArbeidsuke = (
     dagerSøktFor.forEach((isoDate) => {
         arbeidstidEnkeltdager[isoDate] = {
             normalt: normaltPerDag,
+            normaltISO: durationToISODuration(normaltPerDag),
             faktisk: faktiskPerDag,
         };
     });

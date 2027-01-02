@@ -38,4 +38,12 @@ describe('arbeidsukerHarLikNormaltidPerDag', () => {
         };
         expect(arbeidsukerHarLikNormaltidPerDag(uker)).toBeFalsy();
     });
+    it('returnerer false når normalarbeidstid per dag kun er ulik i sekunder', () => {
+        const [første, ...resten] = arbeidsukerHele;
+        const førsteMedSekunder = {
+            ...første,
+            normalt: { ...første.normalt, dag: { ...resten[0].normalt.dag, seconds: '36' } },
+        };
+        expect(arbeidsukerHarLikNormaltidPerDag([førsteMedSekunder, ...resten])).toBeFalsy();
+    });
 });
