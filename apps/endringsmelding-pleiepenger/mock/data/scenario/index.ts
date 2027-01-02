@@ -15,11 +15,13 @@ import { EnArbeidsgiverToPerioder } from './en-arbeidsgiver-to-perioder/EnArbeid
 import { FlereSaker } from './flere-saker/FlereSaker';
 import { IngenSak } from './ingen-sak/IngenSak';
 import { SelvstendigNæringsdrivende } from './selvstendig-næringsdrivende/SelvstendigNæringsdrivende';
+import { UtenArbeidsforhold } from './uten-arbeidsforhold/UtenArbeidsforhold';
 
 type ScenarioMap = Record<ScenarioType, ScenarioData>;
 
 export const mockData: ScenarioMap = {
     ['en-arbeidsgiver-en-periode']: EnArbeidsgiverEnPeriode,
+    ['uten-arbeidsforhold']: UtenArbeidsforhold,
     ['en-arbeidsgiver-to-perioder']: EnArbeidsgiverToPerioder,
     ['arbeidsgiver-og-frilanser']: ArbeidsgiverOgFrilanser,
     ['arbeidsgivere-og-frilanser']: ArbeidsgivereOgFrilanser,

@@ -5,7 +5,6 @@ import {
     ArbeidstidPeriodeApiData,
     ArbeidstidPeriodeApiDataMap,
     LovbestemtFerieApiData,
-    Sak,
     TilsynsordningApiData,
     UkjentArbeidsforholdApiData,
 } from '@app/types';
@@ -133,17 +132,14 @@ const erArbeidstidEndringerGyldig = (arbeidstid?: ArbeidstidApiData): boolean =>
     ].every((info) => info === undefined || erArbeidstidInfoGyldig(info.perioder));
 };
 
-/** Antall arbeidsforhold (arbeidstaker, frilans og selvstendig) med minst én periode med endret arbeidstid */
-const getAntallArbeidsforholdMedEndretArbeidstid = (arbeidstid?: ArbeidstidApiData): number => {
-    if (!arbeidstid) {
-        return 0;
-    }
-    return [
+/** Minst ett arbeidsforhold (arbeidstaker, frilans eller selvstendig) har en periode med endret arbeidstid */
+const harEndretArbeidstidIPerioder = (arbeidstid?: ArbeidstidApiData): boolean =>
+    !!arbeidstid &&
+    [
         ...arbeidstid.arbeidstakerList.map((a) => a.arbeidstidInfo.perioder),
         arbeidstid.frilanserArbeidstidInfo?.perioder,
         arbeidstid.selvstendigNæringsdrivendeArbeidstidInfo?.perioder,
-    ].filter((perioder) => perioder && Object.keys(perioder).length > 0).length;
-};
+    ].some((perioder) => perioder && Object.keys(perioder).length > 0);
 
 const getFerieEndringer = (lovbestemtFerie?: LovbestemtFerieApiData) => {
     if (!lovbestemtFerie) {
@@ -152,11 +148,6 @@ const getFerieEndringer = (lovbestemtFerie?: LovbestemtFerieApiData) => {
     const { perioderLagtTil, perioderFjernet } = getLovbestemtFerieOppsummeringInfo(lovbestemtFerie);
     return { harLagtTil: perioderLagtTil.length > 0, harFjernet: perioderFjernet.length > 0 };
 };
-
-/** Arbeidsforhold i saken pluss nye arbeidsforhold bruker har lagt inn */
-const getAntallArbeidsforholdTotalt = (sak: Sak, arbeidstid?: ArbeidstidApiData): number =>
-    sak.utledet.aktiviteterSomKanEndres.length +
-    (arbeidstid?.arbeidstakerList.filter((a) => a._erUkjentArbeidsforhold).length ?? 0);
 
 export type NyttArbeidsforhold = {
     arbeidsgiver: ArbeidsgiverMedAnsettelseperioder;
@@ -176,12 +167,15 @@ const getNyeArbeidsforhold = (
     });
 
 export type OppsummeringEndringer = {
-    ferie: boolean;
-    arbeidstid: boolean;
-    tilsynsordning: boolean;
+    arbeidstid: { erEndret: boolean };
+    ferie: { erEndret: boolean; harLagtTil: boolean; harFjernet: boolean };
+    tilsynsordning: { erEndret: boolean };
+    harIngenEndringer: boolean;
+    harEndretAlt: boolean;
 };
 
-const getEndringer = ({
+/** Samlet utledning av hva bruker har endret, brukt av alle delene av oppsummeringen */
+const getOppsummeringEndringer = ({
     lovbestemtFerie,
     arbeidstid,
     tilsynsordning,
@@ -189,19 +183,25 @@ const getEndringer = ({
     lovbestemtFerie?: LovbestemtFerieApiData;
     arbeidstid?: ArbeidstidApiData;
     tilsynsordning?: TilsynsordningApiData;
-}): OppsummeringEndringer => ({
-    ferie: harEndringerILovbestemtFerieApiData(lovbestemtFerie),
-    arbeidstid: getAntallArbeidsforholdMedEndretArbeidstid(arbeidstid) > 0,
-    tilsynsordning: harEndringerITilsynsordningApiData(tilsynsordning),
-});
+}): OppsummeringEndringer => {
+    const ferie = getFerieEndringer(lovbestemtFerie);
+    const arbeidstidErEndret = harEndretArbeidstidIPerioder(arbeidstid);
+    const ferieErEndret = ferie.harLagtTil || ferie.harFjernet;
+    const tilsynsordningErEndret = harEndringerITilsynsordningApiData(tilsynsordning);
+    return {
+        arbeidstid: { erEndret: arbeidstidErEndret },
+        ferie: { erEndret: ferieErEndret, ...ferie },
+        tilsynsordning: { erEndret: tilsynsordningErEndret },
+        harIngenEndringer: !arbeidstidErEndret && !ferieErEndret && !tilsynsordningErEndret,
+        harEndretAlt: arbeidstidErEndret && ferieErEndret && tilsynsordningErEndret,
+    };
+};
 
 type MånedMedDagerMedEndretTilsyn = {
     måned: Date;
     dagerMedEndretTilsyn: DagMedEndretTilsyn[];
 };
-const getMånederMedDagerEndretTilsyn = (
-    tilsynsordning: TilsynsordningApiData,
-): MånedMedDagerMedEndretTilsyn[] => {
+const getMånederMedDagerEndretTilsyn = (tilsynsordning: TilsynsordningApiData): MånedMedDagerMedEndretTilsyn[] => {
     const dagerMedEndretTilsyn = getTilsynsordningOppsummeringInfo(tilsynsordning);
 
     const månederMedDager: Record<string, MånedMedDagerMedEndretTilsyn> = {};
@@ -221,10 +221,7 @@ export const oppsummeringStepUtils = {
     harEndringerIArbeidstid,
     harEndringerITilsynsordningApiData,
     erArbeidstidEndringerGyldig,
-    getAntallArbeidsforholdMedEndretArbeidstid,
-    getAntallArbeidsforholdTotalt,
-    getEndringer,
-    getFerieEndringer,
+    getOppsummeringEndringer,
     getMånederMedDagerEndretTilsyn,
     getNyeArbeidsforhold,
 };

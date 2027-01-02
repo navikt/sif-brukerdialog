@@ -119,21 +119,6 @@ const ArbeidstidForm = ({ goBack }: Props) => {
                     ...getAktiviteterSomSkalEndres(sak.arbeidsaktiviteter),
                 ];
 
-                if (arbeidsaktiviteter.length === 0) {
-                    return (
-                        <Alert variant="warning">
-                            <AppText
-                                id="arbeidstidStep.ingenArbeidsaktiviteter"
-                                values={{
-                                    Lenke: (txt: string) => (
-                                        <Link href={getLenker(intl.locale).skrivTilOss}>{txt}</Link>
-                                    ),
-                                }}
-                            />
-                        </Alert>
-                    );
-                }
-
                 return (
                     <>
                         <PersistStepFormValues stepId={stepId} />
@@ -144,34 +129,49 @@ const ArbeidstidForm = ({ goBack }: Props) => {
                             submitButtonLabel={submitButtonLabel}
                             runDelayedFormValidation={true}
                             onBack={goBack}>
-                            <VStack gap="space-16">
-                                {arbeidsaktiviteter.map((arbeidsaktivitet) => (
-                                    <ArbeidsaktivitetFormPart
-                                        key={arbeidsaktivitet.key}
-                                        arbeidsaktivitet={arbeidsaktivitet}
-                                        lovbestemtFerie={søknadsdata.lovbestemtFerie}
-                                        tillattEndringsperiode={tillattEndringsperiode}
-                                        aktivitetFormValues={(values.arbeidsaktivitet || {})[arbeidsaktivitet.key]}
-                                        onArbeidstidChange={(arbeidstidEndringer) => {
-                                            onArbeidstidAktivitetChange(
-                                                arbeidsaktivitet.key,
-                                                arbeidstidEndringer,
-                                                values,
-                                                setValues,
-                                            );
-                                            setTimeout(() => {
-                                                validateForm();
-                                            });
+                            {arbeidsaktiviteter.length === 0 ? (
+                                <Alert variant="warning">
+                                    <AppText
+                                        id="arbeidstidStep.ingenArbeidsaktiviteter"
+                                        values={{
+                                            Lenke: (txt: string) => (
+                                                <Link href={getLenker(intl.locale).skrivTilOss}>{txt}</Link>
+                                            ),
                                         }}
-                                        renderAsExpansionCard={arbeidsaktiviteter.length > 1}
-                                        expansionCardDefaultOpen={
-                                            arbeidsaktiviteter.length <= 2 ||
-                                            (arbeidsaktivitet.type === ArbeidsaktivitetType.arbeidstaker &&
-                                                arbeidsaktivitet.erUkjentArbeidsforhold === true)
-                                        }
                                     />
-                                ))}
-                            </VStack>
+                                </Alert>
+                            ) : (
+                                <VStack gap="space-16">
+                                    {arbeidsaktiviteter.map((arbeidsaktivitet) => (
+                                        <ArbeidsaktivitetFormPart
+                                            key={arbeidsaktivitet.key}
+                                            arbeidsaktivitet={arbeidsaktivitet}
+                                            lovbestemtFerie={søknadsdata.lovbestemtFerie}
+                                            tillattEndringsperiode={tillattEndringsperiode}
+                                            aktivitetFormValues={
+                                                (values.arbeidsaktivitet || {})[arbeidsaktivitet.key]
+                                            }
+                                            onArbeidstidChange={(arbeidstidEndringer) => {
+                                                onArbeidstidAktivitetChange(
+                                                    arbeidsaktivitet.key,
+                                                    arbeidstidEndringer,
+                                                    values,
+                                                    setValues,
+                                                );
+                                                setTimeout(() => {
+                                                    validateForm();
+                                                });
+                                            }}
+                                            renderAsExpansionCard={arbeidsaktiviteter.length > 1}
+                                            expansionCardDefaultOpen={
+                                                arbeidsaktiviteter.length <= 2 ||
+                                                (arbeidsaktivitet.type === ArbeidsaktivitetType.arbeidstaker &&
+                                                    arbeidsaktivitet.erUkjentArbeidsforhold === true)
+                                            }
+                                        />
+                                    ))}
+                                </VStack>
+                            )}
                         </Form>
                     </>
                 );

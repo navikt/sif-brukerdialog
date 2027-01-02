@@ -7,14 +7,13 @@ import EndreLenke from './EndreLenke';
 
 interface Props {
     endringer: OppsummeringEndringer;
-    harIngenEndringer: boolean;
     onEndre: (stepId: EndringStepId) => void;
 }
 
-const FlereEndringer = ({ endringer, harIngenEndringer, onEndre }: Props) => {
+const FlereEndringer = ({ endringer, onEndre }: Props) => {
     const { text } = useAppIntl();
-    // Hvis alle endringer er gjort, vis ikke komponenten
-    if (endringer.ferie && endringer.arbeidstid && endringer.tilsynsordning) {
+    const { harIngenEndringer } = endringer;
+    if (endringer.harEndretAlt) {
         return null;
     }
     return (
@@ -32,16 +31,16 @@ const FlereEndringer = ({ endringer, harIngenEndringer, onEndre }: Props) => {
                 )}
             </VStack>
 
-            {!endringer.ferie && (
+            {!endringer.ferie.erEndret && (
                 <EndreLenke
                     label={text('flereEndringer.endreFerie')}
                     onClick={() => onEndre(StepId.LOVBESTEMT_FERIE)}
                 />
             )}
-            {!endringer.arbeidstid && (
+            {!endringer.arbeidstid.erEndret && (
                 <EndreLenke label={text('flereEndringer.endreArbeidstid')} onClick={() => onEndre(StepId.ARBEIDSTID)} />
             )}
-            {!endringer.tilsynsordning && (
+            {!endringer.tilsynsordning.erEndret && (
                 <EndreLenke
                     label={text('flereEndringer.endreTilsynsordning')}
                     onClick={() => onEndre(StepId.TILSYNSORDNING)}
