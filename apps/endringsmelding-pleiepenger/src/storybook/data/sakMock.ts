@@ -82,6 +82,7 @@ export const sakMock: Sak = {
                                             hours: '8',
                                             minutes: '0',
                                         },
+                                        normaltISO: 'PT8H0M',
                                     },
                                     '2024-02-27': {
                                         faktisk: {
@@ -92,6 +93,7 @@ export const sakMock: Sak = {
                                             hours: '8',
                                             minutes: '0',
                                         },
+                                        normaltISO: 'PT8H0M',
                                     },
                                     '2024-02-28': {
                                         faktisk: {
@@ -102,6 +104,7 @@ export const sakMock: Sak = {
                                             hours: '8',
                                             minutes: '0',
                                         },
+                                        normaltISO: 'PT8H0M',
                                     },
                                     '2024-02-29': {
                                         faktisk: {
@@ -112,6 +115,7 @@ export const sakMock: Sak = {
                                             hours: '8',
                                             minutes: '0',
                                         },
+                                        normaltISO: 'PT8H0M',
                                     },
                                 },
                                 faktisk: {
@@ -159,6 +163,7 @@ export const sakMock: Sak = {
                                             hours: '7',
                                             minutes: '30',
                                         },
+                                        normaltISO: 'PT7H30M',
                                     },
                                     '2024-03-26': {
                                         faktisk: {
@@ -169,6 +174,7 @@ export const sakMock: Sak = {
                                             hours: '7',
                                             minutes: '30',
                                         },
+                                        normaltISO: 'PT7H30M',
                                     },
                                     '2024-03-27': {
                                         faktisk: {
@@ -179,6 +185,7 @@ export const sakMock: Sak = {
                                             hours: '4',
                                             minutes: '0',
                                         },
+                                        normaltISO: 'PT4H0M',
                                     },
                                     '2024-03-28': {
                                         faktisk: {
@@ -189,6 +196,7 @@ export const sakMock: Sak = {
                                             hours: '4',
                                             minutes: '0',
                                         },
+                                        normaltISO: 'PT4H0M',
                                     },
                                     '2024-03-29': {
                                         faktisk: {
@@ -199,6 +207,7 @@ export const sakMock: Sak = {
                                             hours: '4',
                                             minutes: '0',
                                         },
+                                        normaltISO: 'PT4H0M',
                                     },
                                 },
                                 faktisk: {
@@ -240,6 +249,7 @@ export const sakMock: Sak = {
                                             hours: '0',
                                             minutes: '0',
                                         },
+                                        normaltISO: 'PT0H0M',
                                     },
                                     '2024-04-02': {
                                         faktisk: {
@@ -250,6 +260,7 @@ export const sakMock: Sak = {
                                             hours: '0',
                                             minutes: '0',
                                         },
+                                        normaltISO: 'PT0H0M',
                                     },
                                     '2024-04-03': {
                                         faktisk: {
@@ -260,6 +271,7 @@ export const sakMock: Sak = {
                                             hours: '0',
                                             minutes: '0',
                                         },
+                                        normaltISO: 'PT0H0M',
                                     },
                                     '2024-04-04': {
                                         faktisk: {
@@ -270,6 +282,7 @@ export const sakMock: Sak = {
                                             hours: '0',
                                             minutes: '0',
                                         },
+                                        normaltISO: 'PT0H0M',
                                     },
                                     '2024-04-05': {
                                         faktisk: {
@@ -280,6 +293,7 @@ export const sakMock: Sak = {
                                             hours: '0',
                                             minutes: '0',
                                         },
+                                        normaltISO: 'PT0H0M',
                                     },
                                 },
                                 faktisk: {
@@ -321,6 +335,7 @@ export const sakMock: Sak = {
                                             hours: '0',
                                             minutes: '0',
                                         },
+                                        normaltISO: 'PT0H0M',
                                     },
                                     '2024-04-09': {
                                         faktisk: {
@@ -331,6 +346,7 @@ export const sakMock: Sak = {
                                             hours: '0',
                                             minutes: '0',
                                         },
+                                        normaltISO: 'PT0H0M',
                                     },
                                     '2024-04-10': {
                                         faktisk: {
@@ -341,6 +357,7 @@ export const sakMock: Sak = {
                                             hours: '7',
                                             minutes: '30',
                                         },
+                                        normaltISO: 'PT7H30M',
                                     },
                                     '2024-04-11': {
                                         faktisk: {
@@ -351,6 +368,7 @@ export const sakMock: Sak = {
                                             hours: '7',
                                             minutes: '30',
                                         },
+                                        normaltISO: 'PT7H30M',
                                     },
                                     '2024-04-12': {
                                         faktisk: {
@@ -361,6 +379,7 @@ export const sakMock: Sak = {
                                             hours: '7',
                                             minutes: '30',
                                         },
+                                        normaltISO: 'PT7H30M',
                                     },
                                 },
                                 faktisk: {
@@ -402,6 +421,7 @@ export const sakMock: Sak = {
                                             hours: '7',
                                             minutes: '30',
                                         },
+                                        normaltISO: 'PT7H30M',
                                     },
                                     '2024-04-16': {
                                         faktisk: {
@@ -412,6 +432,7 @@ export const sakMock: Sak = {
                                             hours: '7',
                                             minutes: '30',
                                         },
+                                        normaltISO: 'PT7H30M',
                                     },
                                     '2024-04-17': {
                                         faktisk: {
@@ -422,6 +443,7 @@ export const sakMock: Sak = {
                                             hours: '7',
                                             minutes: '30',
                                         },
+                                        normaltISO: 'PT7H30M',
                                     },
                                     '2024-04-18': {
                                         faktisk: {
@@ -432,6 +454,7 @@ export const sakMock: Sak = {
                                             hours: '7',
                                             minutes: '30',
                                         },
+                                        normaltISO: 'PT7H30M',
                                     },
                                     '2024-04-19': {
                                         faktisk: {
@@ -442,6 +465,7 @@ export const sakMock: Sak = {
                                             hours: '7',
                                             minutes: '30',
                                         },
+                                        normaltISO: 'PT7H30M',
                                     },
                                 },
                                 faktisk: {
@@ -483,6 +507,7 @@ export const sakMock: Sak = {
                                             hours: '7',
                                             minutes: '30',
                                         },
+                                        normaltISO: 'PT7H30M',
                                     },
                                     '2024-04-23': {
                                         faktisk: {
@@ -493,6 +518,7 @@ export const sakMock: Sak = {
                                             hours: '7',
                                             minutes: '30',
                                         },
+                                        normaltISO: 'PT7H30M',
                                     },
                                     '2024-04-24': {
                                         faktisk: {
@@ -503,6 +529,7 @@ export const sakMock: Sak = {
                                             hours: '7',
                                             minutes: '30',
                                         },
+                                        normaltISO: 'PT7H30M',
                                     },
                                     '2024-04-25': {
                                         faktisk: {
@@ -513,6 +540,7 @@ export const sakMock: Sak = {
                                             hours: '7',
                                             minutes: '30',
                                         },
+                                        normaltISO: 'PT7H30M',
                                     },
                                     '2024-04-26': {
                                         faktisk: {
@@ -523,6 +551,7 @@ export const sakMock: Sak = {
                                             hours: '7',
                                             minutes: '30',
                                         },
+                                        normaltISO: 'PT7H30M',
                                     },
                                 },
                                 faktisk: {
@@ -564,6 +593,7 @@ export const sakMock: Sak = {
                                             hours: '7',
                                             minutes: '30',
                                         },
+                                        normaltISO: 'PT7H30M',
                                     },
                                     '2024-04-30': {
                                         faktisk: {
@@ -574,6 +604,7 @@ export const sakMock: Sak = {
                                             hours: '7',
                                             minutes: '30',
                                         },
+                                        normaltISO: 'PT7H30M',
                                     },
                                     '2024-05-01': {
                                         faktisk: {
@@ -584,6 +615,7 @@ export const sakMock: Sak = {
                                             hours: '7',
                                             minutes: '30',
                                         },
+                                        normaltISO: 'PT7H30M',
                                     },
                                     '2024-05-02': {
                                         faktisk: {
@@ -594,6 +626,7 @@ export const sakMock: Sak = {
                                             hours: '7',
                                             minutes: '30',
                                         },
+                                        normaltISO: 'PT7H30M',
                                     },
                                     '2024-05-03': {
                                         faktisk: {
@@ -604,6 +637,7 @@ export const sakMock: Sak = {
                                             hours: '7',
                                             minutes: '30',
                                         },
+                                        normaltISO: 'PT7H30M',
                                     },
                                 },
                                 faktisk: {
@@ -645,6 +679,7 @@ export const sakMock: Sak = {
                                             hours: '7',
                                             minutes: '30',
                                         },
+                                        normaltISO: 'PT7H30M',
                                     },
                                     '2024-05-07': {
                                         faktisk: {
@@ -655,6 +690,7 @@ export const sakMock: Sak = {
                                             hours: '7',
                                             minutes: '30',
                                         },
+                                        normaltISO: 'PT7H30M',
                                     },
                                     '2024-05-08': {
                                         faktisk: {
@@ -665,6 +701,7 @@ export const sakMock: Sak = {
                                             hours: '7',
                                             minutes: '30',
                                         },
+                                        normaltISO: 'PT7H30M',
                                     },
                                     '2024-05-09': {
                                         faktisk: {
@@ -675,6 +712,7 @@ export const sakMock: Sak = {
                                             hours: '7',
                                             minutes: '30',
                                         },
+                                        normaltISO: 'PT7H30M',
                                     },
                                     '2024-05-10': {
                                         faktisk: {
@@ -685,6 +723,7 @@ export const sakMock: Sak = {
                                             hours: '7',
                                             minutes: '30',
                                         },
+                                        normaltISO: 'PT7H30M',
                                     },
                                 },
                                 faktisk: {
@@ -726,6 +765,7 @@ export const sakMock: Sak = {
                                             hours: '7',
                                             minutes: '30',
                                         },
+                                        normaltISO: 'PT7H30M',
                                     },
                                     '2024-05-14': {
                                         faktisk: {
@@ -736,6 +776,7 @@ export const sakMock: Sak = {
                                             hours: '7',
                                             minutes: '30',
                                         },
+                                        normaltISO: 'PT7H30M',
                                     },
                                     '2024-05-15': {
                                         faktisk: {
@@ -746,6 +787,7 @@ export const sakMock: Sak = {
                                             hours: '7',
                                             minutes: '30',
                                         },
+                                        normaltISO: 'PT7H30M',
                                     },
                                     '2024-05-16': {
                                         faktisk: {
@@ -756,6 +798,7 @@ export const sakMock: Sak = {
                                             hours: '7',
                                             minutes: '30',
                                         },
+                                        normaltISO: 'PT7H30M',
                                     },
                                     '2024-05-17': {
                                         faktisk: {
@@ -766,6 +809,7 @@ export const sakMock: Sak = {
                                             hours: '7',
                                             minutes: '30',
                                         },
+                                        normaltISO: 'PT7H30M',
                                     },
                                 },
                                 faktisk: {
@@ -807,6 +851,7 @@ export const sakMock: Sak = {
                                             hours: '7',
                                             minutes: '30',
                                         },
+                                        normaltISO: 'PT7H30M',
                                     },
                                     '2024-05-21': {
                                         faktisk: {
@@ -817,6 +862,7 @@ export const sakMock: Sak = {
                                             hours: '7',
                                             minutes: '30',
                                         },
+                                        normaltISO: 'PT7H30M',
                                     },
                                     '2024-05-22': {
                                         faktisk: {
@@ -827,6 +873,7 @@ export const sakMock: Sak = {
                                             hours: '7',
                                             minutes: '30',
                                         },
+                                        normaltISO: 'PT7H30M',
                                     },
                                     '2024-05-23': {
                                         faktisk: {
@@ -837,6 +884,7 @@ export const sakMock: Sak = {
                                             hours: '7',
                                             minutes: '30',
                                         },
+                                        normaltISO: 'PT7H30M',
                                     },
                                     '2024-05-24': {
                                         faktisk: {
@@ -847,6 +895,7 @@ export const sakMock: Sak = {
                                             hours: '7',
                                             minutes: '30',
                                         },
+                                        normaltISO: 'PT7H30M',
                                     },
                                 },
                                 faktisk: {
@@ -888,6 +937,7 @@ export const sakMock: Sak = {
                                             hours: '7',
                                             minutes: '30',
                                         },
+                                        normaltISO: 'PT7H30M',
                                     },
                                     '2024-05-28': {
                                         faktisk: {
@@ -898,6 +948,7 @@ export const sakMock: Sak = {
                                             hours: '7',
                                             minutes: '30',
                                         },
+                                        normaltISO: 'PT7H30M',
                                     },
                                     '2024-05-29': {
                                         faktisk: {
@@ -908,6 +959,7 @@ export const sakMock: Sak = {
                                             hours: '7',
                                             minutes: '30',
                                         },
+                                        normaltISO: 'PT7H30M',
                                     },
                                     '2024-05-30': {
                                         faktisk: {
@@ -918,6 +970,7 @@ export const sakMock: Sak = {
                                             hours: '7',
                                             minutes: '30',
                                         },
+                                        normaltISO: 'PT7H30M',
                                     },
                                     '2024-05-31': {
                                         faktisk: {
@@ -928,6 +981,7 @@ export const sakMock: Sak = {
                                             hours: '7',
                                             minutes: '30',
                                         },
+                                        normaltISO: 'PT7H30M',
                                     },
                                 },
                                 faktisk: {
@@ -988,6 +1042,7 @@ export const sakMock: Sak = {
                                         hours: '0',
                                         minutes: '48',
                                     },
+                                    normaltISO: 'PT0H48M',
                                 },
                                 '2024-04-09': {
                                     faktisk: {
@@ -998,6 +1053,7 @@ export const sakMock: Sak = {
                                         hours: '0',
                                         minutes: '48',
                                     },
+                                    normaltISO: 'PT0H48M',
                                 },
                             },
                             faktisk: {
@@ -1081,6 +1137,7 @@ export const sakMock: Sak = {
                                             hours: '8',
                                             minutes: '0',
                                         },
+                                        normaltISO: 'PT8H0M',
                                     },
                                     '2024-02-27': {
                                         faktisk: {
@@ -1091,6 +1148,7 @@ export const sakMock: Sak = {
                                             hours: '8',
                                             minutes: '0',
                                         },
+                                        normaltISO: 'PT8H0M',
                                     },
                                     '2024-02-28': {
                                         faktisk: {
@@ -1101,6 +1159,7 @@ export const sakMock: Sak = {
                                             hours: '8',
                                             minutes: '0',
                                         },
+                                        normaltISO: 'PT8H0M',
                                     },
                                     '2024-02-29': {
                                         faktisk: {
@@ -1111,6 +1170,7 @@ export const sakMock: Sak = {
                                             hours: '8',
                                             minutes: '0',
                                         },
+                                        normaltISO: 'PT8H0M',
                                     },
                                 },
                                 faktisk: {
@@ -1158,6 +1218,7 @@ export const sakMock: Sak = {
                                             hours: '7',
                                             minutes: '30',
                                         },
+                                        normaltISO: 'PT7H30M',
                                     },
                                     '2024-03-26': {
                                         faktisk: {
@@ -1168,6 +1229,7 @@ export const sakMock: Sak = {
                                             hours: '7',
                                             minutes: '30',
                                         },
+                                        normaltISO: 'PT7H30M',
                                     },
                                     '2024-03-27': {
                                         faktisk: {
@@ -1178,6 +1240,7 @@ export const sakMock: Sak = {
                                             hours: '4',
                                             minutes: '0',
                                         },
+                                        normaltISO: 'PT4H0M',
                                     },
                                     '2024-03-28': {
                                         faktisk: {
@@ -1188,6 +1251,7 @@ export const sakMock: Sak = {
                                             hours: '4',
                                             minutes: '0',
                                         },
+                                        normaltISO: 'PT4H0M',
                                     },
                                     '2024-03-29': {
                                         faktisk: {
@@ -1198,6 +1262,7 @@ export const sakMock: Sak = {
                                             hours: '4',
                                             minutes: '0',
                                         },
+                                        normaltISO: 'PT4H0M',
                                     },
                                 },
                                 faktisk: {
@@ -1239,6 +1304,7 @@ export const sakMock: Sak = {
                                             hours: '0',
                                             minutes: '0',
                                         },
+                                        normaltISO: 'PT0H0M',
                                     },
                                     '2024-04-02': {
                                         faktisk: {
@@ -1249,6 +1315,7 @@ export const sakMock: Sak = {
                                             hours: '0',
                                             minutes: '0',
                                         },
+                                        normaltISO: 'PT0H0M',
                                     },
                                     '2024-04-03': {
                                         faktisk: {
@@ -1259,6 +1326,7 @@ export const sakMock: Sak = {
                                             hours: '0',
                                             minutes: '0',
                                         },
+                                        normaltISO: 'PT0H0M',
                                     },
                                     '2024-04-04': {
                                         faktisk: {
@@ -1269,6 +1337,7 @@ export const sakMock: Sak = {
                                             hours: '0',
                                             minutes: '0',
                                         },
+                                        normaltISO: 'PT0H0M',
                                     },
                                     '2024-04-05': {
                                         faktisk: {
@@ -1279,6 +1348,7 @@ export const sakMock: Sak = {
                                             hours: '0',
                                             minutes: '0',
                                         },
+                                        normaltISO: 'PT0H0M',
                                     },
                                 },
                                 faktisk: {
@@ -1320,6 +1390,7 @@ export const sakMock: Sak = {
                                             hours: '0',
                                             minutes: '0',
                                         },
+                                        normaltISO: 'PT0H0M',
                                     },
                                     '2024-04-09': {
                                         faktisk: {
@@ -1330,6 +1401,7 @@ export const sakMock: Sak = {
                                             hours: '0',
                                             minutes: '0',
                                         },
+                                        normaltISO: 'PT0H0M',
                                     },
                                     '2024-04-10': {
                                         faktisk: {
@@ -1340,6 +1412,7 @@ export const sakMock: Sak = {
                                             hours: '7',
                                             minutes: '30',
                                         },
+                                        normaltISO: 'PT7H30M',
                                     },
                                     '2024-04-11': {
                                         faktisk: {
@@ -1350,6 +1423,7 @@ export const sakMock: Sak = {
                                             hours: '7',
                                             minutes: '30',
                                         },
+                                        normaltISO: 'PT7H30M',
                                     },
                                     '2024-04-12': {
                                         faktisk: {
@@ -1360,6 +1434,7 @@ export const sakMock: Sak = {
                                             hours: '7',
                                             minutes: '30',
                                         },
+                                        normaltISO: 'PT7H30M',
                                     },
                                 },
                                 faktisk: {
@@ -1401,6 +1476,7 @@ export const sakMock: Sak = {
                                             hours: '7',
                                             minutes: '30',
                                         },
+                                        normaltISO: 'PT7H30M',
                                     },
                                     '2024-04-16': {
                                         faktisk: {
@@ -1411,6 +1487,7 @@ export const sakMock: Sak = {
                                             hours: '7',
                                             minutes: '30',
                                         },
+                                        normaltISO: 'PT7H30M',
                                     },
                                     '2024-04-17': {
                                         faktisk: {
@@ -1421,6 +1498,7 @@ export const sakMock: Sak = {
                                             hours: '7',
                                             minutes: '30',
                                         },
+                                        normaltISO: 'PT7H30M',
                                     },
                                     '2024-04-18': {
                                         faktisk: {
@@ -1431,6 +1509,7 @@ export const sakMock: Sak = {
                                             hours: '7',
                                             minutes: '30',
                                         },
+                                        normaltISO: 'PT7H30M',
                                     },
                                     '2024-04-19': {
                                         faktisk: {
@@ -1441,6 +1520,7 @@ export const sakMock: Sak = {
                                             hours: '7',
                                             minutes: '30',
                                         },
+                                        normaltISO: 'PT7H30M',
                                     },
                                 },
                                 faktisk: {
@@ -1482,6 +1562,7 @@ export const sakMock: Sak = {
                                             hours: '7',
                                             minutes: '30',
                                         },
+                                        normaltISO: 'PT7H30M',
                                     },
                                     '2024-04-23': {
                                         faktisk: {
@@ -1492,6 +1573,7 @@ export const sakMock: Sak = {
                                             hours: '7',
                                             minutes: '30',
                                         },
+                                        normaltISO: 'PT7H30M',
                                     },
                                     '2024-04-24': {
                                         faktisk: {
@@ -1502,6 +1584,7 @@ export const sakMock: Sak = {
                                             hours: '7',
                                             minutes: '30',
                                         },
+                                        normaltISO: 'PT7H30M',
                                     },
                                     '2024-04-25': {
                                         faktisk: {
@@ -1512,6 +1595,7 @@ export const sakMock: Sak = {
                                             hours: '7',
                                             minutes: '30',
                                         },
+                                        normaltISO: 'PT7H30M',
                                     },
                                     '2024-04-26': {
                                         faktisk: {
@@ -1522,6 +1606,7 @@ export const sakMock: Sak = {
                                             hours: '7',
                                             minutes: '30',
                                         },
+                                        normaltISO: 'PT7H30M',
                                     },
                                 },
                                 faktisk: {
@@ -1563,6 +1648,7 @@ export const sakMock: Sak = {
                                             hours: '7',
                                             minutes: '30',
                                         },
+                                        normaltISO: 'PT7H30M',
                                     },
                                     '2024-04-30': {
                                         faktisk: {
@@ -1573,6 +1659,7 @@ export const sakMock: Sak = {
                                             hours: '7',
                                             minutes: '30',
                                         },
+                                        normaltISO: 'PT7H30M',
                                     },
                                     '2024-05-01': {
                                         faktisk: {
@@ -1583,6 +1670,7 @@ export const sakMock: Sak = {
                                             hours: '7',
                                             minutes: '30',
                                         },
+                                        normaltISO: 'PT7H30M',
                                     },
                                     '2024-05-02': {
                                         faktisk: {
@@ -1593,6 +1681,7 @@ export const sakMock: Sak = {
                                             hours: '7',
                                             minutes: '30',
                                         },
+                                        normaltISO: 'PT7H30M',
                                     },
                                     '2024-05-03': {
                                         faktisk: {
@@ -1603,6 +1692,7 @@ export const sakMock: Sak = {
                                             hours: '7',
                                             minutes: '30',
                                         },
+                                        normaltISO: 'PT7H30M',
                                     },
                                 },
                                 faktisk: {
@@ -1644,6 +1734,7 @@ export const sakMock: Sak = {
                                             hours: '7',
                                             minutes: '30',
                                         },
+                                        normaltISO: 'PT7H30M',
                                     },
                                     '2024-05-07': {
                                         faktisk: {
@@ -1654,6 +1745,7 @@ export const sakMock: Sak = {
                                             hours: '7',
                                             minutes: '30',
                                         },
+                                        normaltISO: 'PT7H30M',
                                     },
                                     '2024-05-08': {
                                         faktisk: {
@@ -1664,6 +1756,7 @@ export const sakMock: Sak = {
                                             hours: '7',
                                             minutes: '30',
                                         },
+                                        normaltISO: 'PT7H30M',
                                     },
                                     '2024-05-09': {
                                         faktisk: {
@@ -1674,6 +1767,7 @@ export const sakMock: Sak = {
                                             hours: '7',
                                             minutes: '30',
                                         },
+                                        normaltISO: 'PT7H30M',
                                     },
                                     '2024-05-10': {
                                         faktisk: {
@@ -1684,6 +1778,7 @@ export const sakMock: Sak = {
                                             hours: '7',
                                             minutes: '30',
                                         },
+                                        normaltISO: 'PT7H30M',
                                     },
                                 },
                                 faktisk: {
@@ -1725,6 +1820,7 @@ export const sakMock: Sak = {
                                             hours: '7',
                                             minutes: '30',
                                         },
+                                        normaltISO: 'PT7H30M',
                                     },
                                     '2024-05-14': {
                                         faktisk: {
@@ -1735,6 +1831,7 @@ export const sakMock: Sak = {
                                             hours: '7',
                                             minutes: '30',
                                         },
+                                        normaltISO: 'PT7H30M',
                                     },
                                     '2024-05-15': {
                                         faktisk: {
@@ -1745,6 +1842,7 @@ export const sakMock: Sak = {
                                             hours: '7',
                                             minutes: '30',
                                         },
+                                        normaltISO: 'PT7H30M',
                                     },
                                     '2024-05-16': {
                                         faktisk: {
@@ -1755,6 +1853,7 @@ export const sakMock: Sak = {
                                             hours: '7',
                                             minutes: '30',
                                         },
+                                        normaltISO: 'PT7H30M',
                                     },
                                     '2024-05-17': {
                                         faktisk: {
@@ -1765,6 +1864,7 @@ export const sakMock: Sak = {
                                             hours: '7',
                                             minutes: '30',
                                         },
+                                        normaltISO: 'PT7H30M',
                                     },
                                 },
                                 faktisk: {
@@ -1806,6 +1906,7 @@ export const sakMock: Sak = {
                                             hours: '7',
                                             minutes: '30',
                                         },
+                                        normaltISO: 'PT7H30M',
                                     },
                                     '2024-05-21': {
                                         faktisk: {
@@ -1816,6 +1917,7 @@ export const sakMock: Sak = {
                                             hours: '7',
                                             minutes: '30',
                                         },
+                                        normaltISO: 'PT7H30M',
                                     },
                                     '2024-05-22': {
                                         faktisk: {
@@ -1826,6 +1928,7 @@ export const sakMock: Sak = {
                                             hours: '7',
                                             minutes: '30',
                                         },
+                                        normaltISO: 'PT7H30M',
                                     },
                                     '2024-05-23': {
                                         faktisk: {
@@ -1836,6 +1939,7 @@ export const sakMock: Sak = {
                                             hours: '7',
                                             minutes: '30',
                                         },
+                                        normaltISO: 'PT7H30M',
                                     },
                                     '2024-05-24': {
                                         faktisk: {
@@ -1846,6 +1950,7 @@ export const sakMock: Sak = {
                                             hours: '7',
                                             minutes: '30',
                                         },
+                                        normaltISO: 'PT7H30M',
                                     },
                                 },
                                 faktisk: {
@@ -1887,6 +1992,7 @@ export const sakMock: Sak = {
                                             hours: '7',
                                             minutes: '30',
                                         },
+                                        normaltISO: 'PT7H30M',
                                     },
                                     '2024-05-28': {
                                         faktisk: {
@@ -1897,6 +2003,7 @@ export const sakMock: Sak = {
                                             hours: '7',
                                             minutes: '30',
                                         },
+                                        normaltISO: 'PT7H30M',
                                     },
                                     '2024-05-29': {
                                         faktisk: {
@@ -1907,6 +2014,7 @@ export const sakMock: Sak = {
                                             hours: '7',
                                             minutes: '30',
                                         },
+                                        normaltISO: 'PT7H30M',
                                     },
                                     '2024-05-30': {
                                         faktisk: {
@@ -1917,6 +2025,7 @@ export const sakMock: Sak = {
                                             hours: '7',
                                             minutes: '30',
                                         },
+                                        normaltISO: 'PT7H30M',
                                     },
                                     '2024-05-31': {
                                         faktisk: {
@@ -1927,6 +2036,7 @@ export const sakMock: Sak = {
                                             hours: '7',
                                             minutes: '30',
                                         },
+                                        normaltISO: 'PT7H30M',
                                     },
                                 },
                                 faktisk: {
@@ -1986,6 +2096,7 @@ export const sakMock: Sak = {
                                             hours: '0',
                                             minutes: '48',
                                         },
+                                        normaltISO: 'PT0H48M',
                                     },
                                     '2024-04-09': {
                                         faktisk: {
@@ -1996,6 +2107,7 @@ export const sakMock: Sak = {
                                             hours: '0',
                                             minutes: '48',
                                         },
+                                        normaltISO: 'PT0H48M',
                                     },
                                 },
                                 faktisk: {

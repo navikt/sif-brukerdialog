@@ -25,6 +25,7 @@ import {
 
 import { ArbeidsaktivitetFormValuesMap } from '../søknad/steps/arbeidstid/ArbeidstidForm';
 import { beregnSnittTimerPerDag } from './beregnUtils';
+import { durationToISODurationMedSekunder } from './durationMedSekunderUtils';
 import { getArbeidsukeFromEnkeltdagerIUken } from './getSakFromK9Sak';
 
 export const getSøknadsperioderForUkjentArbeidsforhold = (
@@ -57,9 +58,11 @@ export const getPerioderMedArbeidstidForUkjentArbeidsforhold = (
 
     const perioderMedArbeidstid: PeriodeMedArbeidstid[] = [];
 
+    const normalt = beregnSnittTimerPerDag(normalarbeidstidPerUke, 5);
     const arbeidstidPerDag: ArbeidstidPerDag = {
         faktisk: faktiskArbeidstidPerUke ? beregnSnittTimerPerDag(faktiskArbeidstidPerUke, 5) : undefined,
-        normalt: beregnSnittTimerPerDag(normalarbeidstidPerUke, 5),
+        normalt,
+        normaltISO: durationToISODurationMedSekunder(normalt),
     };
     søknadsperioderForArbeidsforhold.forEach((periode) => {
         const uker = getWeeksInDateRange(periode);

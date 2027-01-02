@@ -58,8 +58,19 @@ describe(`validateTime`, () => {
     it(`returns ${ValidateTimeError.tooManyHours} when hours are more than 24 hours`, () => {
         expect(getTimeValidator()({ hours: '25' })).toEqual(ValidateTimeError.tooManyHours);
     });
-    it(`returns ${ValidateTimeError.tooManyMinutes} when hours are more than 59 minutes`, () => {
+    it(`allows more than 24 hours when max allows it`, () => {
+        expect(getTimeValidator({ max: { hours: 120, minutes: 0 } })({ hours: '120' })).toBeUndefined();
+    });
+    it(`returns ${ValidateTimeError.durationIsTooLong} instead of ${ValidateTimeError.tooManyHours} when max is set`, () => {
+        expect(getTimeValidator({ max: { hours: 7, minutes: 30 } })({ hours: '25' })).toEqual(
+            ValidateTimeError.durationIsTooLong,
+        );
+    });
+    it(`returns ${ValidateTimeError.tooManyMinutes} when minutes are 60`, () => {
         expect(getTimeValidator()({ minutes: '60' })).toEqual(ValidateTimeError.tooManyMinutes);
+    });
+    it(`returns undefined when minutes are 59`, () => {
+        expect(getTimeValidator()({ minutes: '59' })).toBeUndefined();
     });
     it(`returns ${ValidateTimeError.durationIsTooLong} when hours and minutes are more than max duration`, () => {
         expect(getTimeValidator({ max: { hours: 5, minutes: 0 } })({ hours: '5', minutes: '1' })).toEqual(
